@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=284';
-import { HairSwing } from './hairswing.js?v=284';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=284';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=285';
+import { HairSwing } from './hairswing.js?v=285';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=285';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=284';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=284';
-import { farPerson } from './lod.js?v=284';
-import { MOVES, move, rest } from './moves.js?v=284';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=285';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=285';
+import { farPerson } from './lod.js?v=285';
+import { MOVES, move, rest } from './moves.js?v=285';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -96,7 +96,7 @@ export class Avatar3 {
   // detailed up close, one light mesh further off; d = distance from the camera
   lod(d) {
     if (!this.mixer) return; if (!this.far) { if (!mayBuild(20)) return; this.far = farPerson(this); this.host.add(this.far); this.isFar = null; built(); }
-    const own = this.outfit && /^c\d\d$/.test(this.outfit.full || '') ? 3.4 : 1, want = this.isFar ? d > 16 * own : d > 18.5 * own;   // the dress collection keeps its pallu and borders much further
+    const own = this.outfit && /^[cn]\d\d$/.test(this.outfit.full || '') ? 3.4 : 1, want = this.isFar ? d > 16 * own : d > 18.5 * own;   // the dress collection keeps its pallu and borders much further
     if (want === this.isFar) return; this.isFar = want; this.far.material = want ? this.far.userData.farMat : this.far.userData.ghost;
     this.model.traverse((o) => { if (o.isMesh && o !== this.far) { o.visible = !want && !(this.bagOff && this.bagMeshes && this.bagMeshes.includes(o)); o.castShadow = false; } });
   }
@@ -106,14 +106,14 @@ export class Avatar3 {
     const mat = this.bodyMesh.material; if (!mat.userData.cut) {
       mat.userData.foot = { value: -9 }; mat.userData.bare = { value: new THREE.Vector4(0, 0, 0, 0) }; mat.userData.jaw = { value: 0 }; mat.userData.cut = { value: new THREE.Vector2(0, 0) }; mat.onBeforeCompile = (sh) => { sh.uniforms.uCut = mat.userData.cut; sh.uniforms.uFoot = mat.userData.foot; sh.uniforms.uJaw = mat.userData.jaw; sh.uniforms.uBare = mat.userData.bare;
         sh.vertexShader = 'varying vec3 vBp; varying float vIn; attribute vec2 aJaw; uniform float uJaw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp = position; vIn = aJaw.y * uJaw; transformed.y -= aJaw.x * uJaw * 0.016; transformed.z -= aJaw.x * uJaw * 0.005;');
-        sh.fragmentShader = 'varying vec3 vBp; varying float vIn; uniform vec2 uCut; uniform float uFoot; uniform vec4 uBare;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vBp.y > uCut.x && vBp.y < uCut.y && abs(vBp.x) < 0.26 || vBp.y < uFoot) discard;').replace('#include <color_fragment>', '#include <color_fragment>\n if (uBare.a > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, uBare.rgb * diffuse, smoothstep(1.19, 1.24, vBp.y) * (1.0 - smoothstep(1.38, 1.45, vBp.y)) * (1.0 - smoothstep(0.2, 0.3, abs(vBp.x))) * (1.0 - smoothstep(-0.05, 0.03, vBp.z)));\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.012, 0.012), smoothstep(0.02, 0.2, vIn));'); };
-      mat.customProgramCacheKey = () => 'legcutm'; mat.needsUpdate = true; }
+        sh.fragmentShader = 'varying vec3 vBp; varying float vIn; uniform vec2 uCut; uniform float uFoot; uniform vec4 uBare;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vBp.y > uCut.x && vBp.y < uCut.y && abs(vBp.x) < 0.26 || vBp.y < uFoot) discard;').replace('#include <color_fragment>', '#include <color_fragment>\n if (uBare.a > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, uBare.rgb * diffuse, smoothstep(1.19, 1.24, vBp.y) * (1.0 - (uBare.a > 1.5 ? smoothstep(1.44, 1.5, vBp.y) : smoothstep(1.38, 1.45, vBp.y))) * (1.0 - smoothstep(0.2, 0.3, abs(vBp.x))) * (uBare.a > 1.5 ? 1.0 : 1.0 - smoothstep(-0.05, 0.03, vBp.z)));\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.012, 0.012), smoothstep(0.02, 0.2, vIn));'); };
+      mat.customProgramCacheKey = () => 'legcutn'; mat.needsUpdate = true; }
     v ? mat.userData.cut.value.set(v[0], v[1]) : mat.userData.cut.value.set(0, 0);
   }
   setOutfit(o) {
     this.opts.outfit = o; if (!this.mixer) return; if (this.far) { this.dropFar(); this.isFar = false; this.model.traverse((m) => { if (m.isMesh) m.visible = true; }); }
     this.layers.forEach((m) => { this.host.remove(m); m.geometry.dispose(); }); this.layers = [];
-    const r = buildOutfit(this.bodyMesh, o); this.setLegCut(r.legCut || 0); this.bodyMesh.material.userData.bare.value.set(BASE_SKIN.r, BASE_SKIN.g, BASE_SKIN.b, r.bare ? 1 : 0);   // an open back shows plain skin
+    const r = buildOutfit(this.bodyMesh, o); this.setLegCut(r.legCut || 0); this.bodyMesh.material.userData.bare.value.set(BASE_SKIN.r, BASE_SKIN.g, BASE_SKIN.b, r.bare || 0);   // an open back shows plain skin
     r.layers.forEach((m) => { this.host.add(m); this.layers.push(m); }); this.skirtOn = false; this.bodyMesh.material.userData.foot.value = r.footCut; this.bagMeshes = r.bag; r.bag.forEach((m) => { m.visible = !this.bagOff; this.host.add(m); this.layers.push(m); }); this.outfit = o; this.brim = r.brim; this.hideHair = r.hideHair; this.buildHair(o, r.hideHair);
   }
 

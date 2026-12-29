@@ -1,18 +1,18 @@
 // Wardrobe: every garment is cut from the body mesh (so it bends with the animations) or built rigidly on the head and feet.
 import * as THREE from 'three';
-import { topology, weldPoints, smooth, weldNormals } from './bodyfit.js?v=284';
-import { glasses, ghutra, cap, footwear, bagOn } from './wearables.js?v=284';
-export { hairExtra, flowerHair } from './wearables.js?v=284';
-import { sew, scarfFor, reliefOf, jewels, isDress, isScarf, dressOf } from './collection.js?v=284';
-export { DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, dressPic, dressColor } from './collection.js?v=284';
+import { topology, weldPoints, smooth, weldNormals } from './bodyfit.js?v=285';
+import { glasses, ghutra, cap, footwear, bagOn } from './wearables.js?v=285';
+export { hairExtra, flowerHair } from './wearables.js?v=285';
+import { sew, scarfFor, reliefOf, jewels, cowHat, isShopwear, isDress, isScarf, dressOf } from './collection.js?v=285';
+export { isShopwear, DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, dressPic, dressColor } from './collection.js?v=285';
 
 export const COLORS = ['#3b7dd8', '#e56b9a', '#2f9e6b', '#e9a23b', '#8a5ad6', '#d94f4f', '#f5f0e6', '#1c1c1f', '#7a5a3a', '#1f3b6b', '#c9a227', '#6b1f2a', '#8a9aa8', '#f08a4b', '#2e3b54', '#1f7a7a', '#d8c9a0', '#3f3a58', '#8e2f5c', '#7c8f3c', '#c4705a', '#a7c4b5', '#f2c4c9', '#b7a6cf', '#5e1f3f', '#0f4c4a', '#e2b04a', '#94624a'];
 export const ITEMS = {
   top: [['tshirt', 'T-shirt', 0], ['shirt', 'Full-sleeve shirt', 0], ['halfshirt', 'Half-sleeve shirt', 0], ['sleeveless', 'Sleeveless top', 12], ['kurta', 'Kurta', 30], ['blazer', 'Blazer', 60]],
   bottom: [['jeans', 'Jeans / pants', 0], ['shorts', 'Shorts', 0], ['longskirt', 'Long skirt', 20], ['dhoti', 'Dhoti / lungi', 20], ['lungi', 'Lungi, folded up', 15], ['palazzo', 'Palazzo pants', 25]],
-  full: [['', 'None (mix top and bottom)', 0], ['saree', 'Cotton saree with blouse', 50], ['silk', 'Kanchipuram silk saree', 110], ['abaya', 'Abaya', 45], ['abayae', 'Abaya with embroidery', 70], ['kandura', 'Kandura (thobe)', 50], ['suit', 'Business suit and tie', 90], ['vetti', 'Vetti and sattai', 40], ['salwar', 'Salwar kameez', 45], ['patiala', 'Patiala salwar', 55], ['sherwani', 'Sherwani (Eid)', 85], ['anarkali', 'Anarkali gown (Eid)', 75]],
+  full: [['', 'None (mix top and bottom)', 0], ['saree', 'Cotton saree with blouse', 50], ['silk', 'Kanchipuram silk saree', 110], ['abaya', 'Abaya', 45], ['abayae', 'Abaya with embroidery', 70], ['kandura', 'Kandura (thobe)', 50], ['suit', 'Business suit and tie', 90], ['vetti', 'Vetti and sattai', 40], ['salwar', 'Salwar kameez', 45], ['patiala', 'Patiala salwar', 55], ['sherwani', 'Sherwani (Eid)', 85], ['anarkali', 'Anarkali gown (Eid)', 75], ['n01', 'One-shoulder wrap maxi', 85], ['n02', 'Sundress with tied straps', 55], ['n03', 'Pleated maxi with loose top', 65], ['n04', 'Western set with fringes', 95], ['n05', 'Star print playsuit', 60]],
   shoes: [['none', 'Barefoot', 0], ['slippers', 'Slippers', 8], ['sandal', 'Paadham leather sandals', 16], ['kolha', 'Paadham village chappals', 20], ['flat', 'Malli flats with a bow', 22], ['jutti', 'Malli gold-work juttis', 28], ['shoes', 'Shoes', 30], ['canvas', 'Siragu canvas high-tops', 38], ['loafer', 'Thoni loafers', 45], ['runner', 'Siragu running shoes', 55], ['formal', 'Thoni leather shoes', 65], ['boot', 'Malai ankle boots', 75]],
-  head: [['none', 'Nothing', 0], ['cap', 'Cap', 8], ['topi', 'Prayer cap (topi)', 5], ['turban', 'Head towel', 4], ['veil', 'Pallu over the head', 0], ['hijab', 'Hijab / headscarf', 12], ['khimar', 'Long hijab (khimar)', 18], ['ghutra', 'Ghutra and agal', 18]],
+  head: [['none', 'Nothing', 0], ['cap', 'Cap', 8], ['western', 'Western hat', 24], ['topi', 'Prayer cap (topi)', 5], ['turban', 'Head towel', 4], ['veil', 'Pallu over the head', 0], ['hijab', 'Hijab / headscarf', 12], ['khimar', 'Long hijab (khimar)', 18], ['ghutra', 'Ghutra and agal', 18]],
   glasses: [['none', 'None', 0], ['round', 'Round glasses', 12], ['square', 'Reading glasses', 15], ['sun', 'Sunglasses', 20], ['avi', 'Gold-frame sunglasses', 30]],
   bag: [['pack', 'Backpack', 0], ['jola', 'Cloth shoulder bag', 12], ['sling', 'Black quilted sling bag', 0], ['school', 'Siragu school backpack', 25], ['messenger', 'Siragu messenger bag', 32], ['bucket', 'Malli bucket bag', 34], ['tote', 'Malli shoulder tote', 38], ['round', 'Malli round cane bag', 42], ['laptop', 'Thoni office backpack', 45], ['satchel', 'Thoni handbag', 58], ['trek', 'Malai trekking backpack', 70], ['leather', 'Thoni leather backpack', 90], ['none', 'No bag on the back', 0]],
   shawl: [['none', 'None', 0], ['shawl', 'Shawl / dupatta', 14]],
@@ -131,7 +131,7 @@ export function robe(body, p) {
 }
 const gaussA = (a) => Math.exp(-Math.pow((a - Math.PI / 2) / 0.35, 2));   // the bunch of pleats at the front of a saree
 // printed patterns, borders, buttons, belts, folds and weave, drawn in the shader from the bind-pose position (crisp at any size)
-export { patPic, seenOn } from './patpic.js?v=284';
+export { patPic, seenOn } from './patpic.js?v=285';
 export const PATS = ['Plain', 'Stripes', 'Bands', 'Checks', 'Dots', 'Pinstripe', 'Lungi checks', 'Flowers', 'Leaf print', 'Woven mangoes', 'Madras checks', 'Ikat', 'Block print', 'Roses', 'Tie and dye'];
 function decorate(m, pat, c2, det) {
   const F = m.userData.fab = Object.assign({ lo: -9, hi: 9, clip: 0, hemY: -9, hemC: '#000', fold: 1 }, m.userData.fab); m.userData.look = { pat, c2 };
@@ -274,14 +274,15 @@ function collar(body, color, band, thick = 0) {
 
 // returns { layers: [SkinnedMesh], hideHair: bool }
 export function buildOutfit(body, o) {
+  if (o.full === 'c30') o = { ...o, full: 'n05', fullC: 7 };   // it was in her own wardrobe for a day
   const C = COLORS, out = [], col = (i) => C[i % C.length];
   let legCut = [0.1, 1.034]; if (!o.full && o.bottom === 'shorts') legCut = [0.66, 1.034]; if (!o.full && o.bottom === 'lungi') legCut = [0.6, 1.034]; if (o.full === 'bodyview' && o.him) legCut = [0.62, 1.034]; if (o.full === 'frock') legCut = [0.6, 1.034]; const addDefs = (defs, ex = {}) => { const tl = defs.findIndex((d) => d.robe && d.robe.join && d.robe.yHem >= 0.79); if (tl > 0) { const h = Math.max(topology(body.geometry, body.skeleton.bones).dh < 0.01 ? 0.884 : 0.87, defs[tl].robe.yHem), up = defs[tl - 1]; defs = defs.filter((d, i) => i !== tl); defs[tl - 1] = [[...up[0], [G.thigh, up[0].find((q) => q[0] === G.pelvis)[1]]], ...up.slice(1, 5), { ...up[5], lo: h, hang: 1 }]; }   // short tops are one piece down to the hem
     defs.forEach((d) => {
     if (d.robe) { const last = out[out.length - 1], rg = d.robe.join && last && last.userData.ring; return out.push(decorate(robe(body, rg ? { ...d.robe, ring: rg } : d.robe), (!ex.only || d.robe.color === ex.only) ? ex.pat : 0, ex.c2, d.robe.det || (d.robe.join && ex.det === 1 ? 1 : 0))); }
     if (d.collar) return out.push(collar(body, d.collar, d.band, o.full === 'suit' ? 0.004 : o.top === 'blazer' && !o.full ? 0.022 : 0));
     let [gr, color, pred, hem, kind, op] = d; if (gr[0][0] === G.torso && defs.some((e) => e.collar)) { gr = [...gr, [NECK, 0.01]]; const yN = 1.526 + topology(body.geometry, body.skeleton.bones).dh * 0.8, was = pred; pred = (x, y, z) => (!was || was(x, y, z)) && (y < yN - 0.024 * sm01(-0.1, 0.03, z) || Math.abs(x) > 0.08); } out.push(decorate(cloth(body, gr, color, pred, hem, op), (!ex.only || color === ex.only) ? ex.pat : 0, ex.c2, kind === 'sash' ? 0 : kind === 'suit' ? 4 : kind || ex.det)); }); };
-  const her = isDress(o.full) ? sew({ cloth, robe, G, rigid }, body, o) : null, fd = o.full && !her ? fullDefs(o, C) : null;
-  if (her && her.bare) legCut = [0.6, 1.034];
+  const her = isDress(o.full) || isShopwear(o.full) ? sew({ cloth, robe, G, rigid, color: col(o.fullC ?? 0) }, body, o) : null, fd = o.full && !her ? fullDefs(o, C) : null;
+  if (her && her.cut) legCut = her.cut; else if (her && her.bare) legCut = [0.6, 1.034];
   if (her) out.push(...her.layers);
   else if (fd) addDefs(fd, { pat: o.fullP, c2: col(o.full2 ?? 6), only: o.full === 'vetti' ? null : C[o.fullC % C.length], det: o.full === 'vetti' ? 1 : 0 });
   else {
@@ -298,6 +299,7 @@ export function buildOutfit(body, o) {
   const dh = topology(body.geometry, body.skeleton.bones).dh, headFrom = out.length, fitted = []; let hideHair = false; const hc = col(o.headC);
   if (o.head === 'cap') { hideHair = 'short';
     fitted.push(...cap(body, hc));
+  } else if (o.head === 'western') { hideHair = 'short'; fitted.push(...cowHat(body, hc));
   } else if (o.head === 'topi') { hideHair = 'short'; // crocheted prayer cap
     const g = T(new THREE.LatheGeometry([[0.092, 1.716], [0.0945, 1.722], [0.0935, 1.758], [0.084, 1.774], [0.045, 1.782], [0.0, 1.784]].map(([r, y]) => new THREE.Vector2(r, y)), 28), 0, 0, -0.012, 0, 0, 0, 1, 1, 1.1); const m = rigid(body, g, 'Head', hc, { rough: 0.95 }); m.userData.fab = { fold: 0 }; out.push(decorate(m, 4, '#d9d2c2', 0));
   } else if (o.head === 'turban') { // a cotton towel tied round the head, as fishermen and porters wear it
@@ -319,7 +321,7 @@ export function buildOutfit(body, o) {
   if (Math.abs(dh) > 0.002) for (let i = headFrom; i < out.length; i++) { out[i].geometry.translate(0, dh, 0); if (out[i].userData.shift) out[i].userData.shift.value = dh; }
   out.push(...fitted);
   // the bag is taken off at home, so it is a part of its own that can be hidden
-  let bag = []; if (o.bag && o.bag !== 'none') { bag = bagOn(body, o.bag, col(o.bagC ?? 3), col((o.bagC ?? 3) + 9), o.bagL || 0, /^(abaya|abayae|kandura|suit|c\d\d)$/.test(o.full) || o.top === 'blazer' ? 0.014 : o.head === 'khimar' || (o.shawl && o.shawl !== 'none') ? 0.03 : 0); }
+  let bag = []; if (o.bag && o.bag !== 'none') { bag = bagOn(body, o.bag, col(o.bagC ?? 3), col((o.bagC ?? 3) + 9), o.bagL || 0, /^(abaya|abayae|kandura|suit|[cn]\d\d)$/.test(o.full) || o.top === 'blazer' ? 0.014 : o.head === 'khimar' || (o.shawl && o.shawl !== 'none') ? 0.03 : 0); }
   return { layers: out, bag, hideHair, legCut, bare: her && her.bare, brim: 1.712 + dh, footCut: /^(shoes|runner|canvas|loafer|formal|boot)$/.test(o.shoes) ? 0.082 : /^(jutti|flat)$/.test(o.shoes) ? 0.014 : -9 };
 }
 

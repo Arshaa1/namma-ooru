@@ -1,9 +1,9 @@
 // The prayer hall of Masjid Rahman, after the real one: mint walls, green beams, white ceiling, fans and tube lights,
 // marble floor with dark lines, tan prayer mats, book shelves beside the niche and the green prayer-time display.
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=284';
-import { viewMat, viewTime } from './homeshell.js?v=284';
-import { PRAYER_TIMES, clock12 } from './rahman.js?v=284';
+import { HouseKit } from './houses.js?v=285';
+import { viewMat, viewTime } from './homeshell.js?v=285';
+import { PRAYER_TIMES, clock12 } from './rahman.js?v=285';
 
 const X = 5.6, D = 7.4, H = 3.95;
 // the other masjids of the village share the plan but have their own colours, carpets and size

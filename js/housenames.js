@@ -1,8 +1,8 @@
 // Every house and small shop has its own name: a family name with its own ending, never used twice, and the same family name is kept far apart.
 // All words live once on one sheet; a board is put together from them, so hundreds of different boards cost one picture and one draw call.
 import * as THREE from 'three';
-import { TRADE_WARE } from './wares.js?v=284';
-import { paint, fitText, tr, addTamil } from './boards.js?v=284';
+import { TRADE_WARE } from './wares.js?v=285';
+import { paint, fitText, tr, addTamil } from './boards.js?v=285';
 const F = { Noor: 'நூர்', Rahmath: 'ரஹ்மத்', 'Al-Amin': 'அல்-அமீன்', Mubarak: 'முபாரக்', Ameena: 'ஆமினா', Fathima: 'பாத்திமா', Rafiq: 'ரஃபீக்', Sahina: 'சஹீனா', Haneefa: 'ஹனீபா', Kareem: 'கரீம்', Rasheed: 'ரஷீத்', Jameela: 'ஜமீலா', Sulaiman: 'சுலைமான்', Ibrahim: 'இப்ராஹிம்', Ismail: 'இஸ்மாயில்', Ishaq: 'இஸ்ஹாக்', Yakoob: 'யாகூப்', Dawood: 'தாவூத்', Haroon: 'ஹாரூன்', Idris: 'இத்ரீஸ்',
   Zakariya: 'ஜக்கரியா', Khadeeja: 'கதீஜா', Safiya: 'சஃபிய்யா', Zainab: 'ஜைனப்', Ruqaiya: 'ருகையா', Hafsa: 'ஹஃப்ஸா', Halima: 'ஹலீமா', Sumaiya: 'சுமையா', Asiya: 'ஆசியா', Sajida: 'சாஜிதா', Nafeesa: 'நஃபீஸா', Raziya: 'ரஜியா', Shakila: 'ஷகீலா', Shameema: 'ஷமீமா', Nasreen: 'நஸ்ரீன்', Yasmin: 'யாஸ்மின்', Parveen: 'பர்வீன்', Farida: 'ஃபரீதா', Jannath: 'ஜன்னத்', Barakath: 'பரக்கத்', Niamath: 'நிஃமத்', Hidayath: 'ஹிதாயத்',
   Salamath: 'சலாமத்', Kausar: 'கவ்ஸர்', Madina: 'மதீனா', Safa: 'ஸஃபா', Marwa: 'மர்வா', Hira: 'ஹிரா', Arafath: 'அரஃபாத்', Badr: 'பத்ர்', Hilal: 'ஹிலால்', Najma: 'நஜ்மா', Qamar: 'கமர்', Shams: 'ஷம்ஸ்', Rayyan: 'ரய்யான்', Zamzam: 'ஜம்ஜம்', Iqbal: 'இக்பால்', Jamal: 'ஜமால்', Kamal: 'கமால்', Nizam: 'நிஜாம்', Sharif: 'ஷரீஃப்', Siddique: 'சித்தீக்', Farook: 'ஃபாரூக்', Usman: 'உஸ்மான்',

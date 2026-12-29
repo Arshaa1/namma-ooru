@@ -1,11 +1,11 @@
 // Inside our new home: one big bright hall with an open kitchen, a bedroom, a bathroom with a rain shower, and a cosy room upstairs
 // that opens onto the terrace. It gives the same answers as the family home (home.js), so cooking, sleeping and bathing work alike.
 import * as THREE from 'three';
-import { HOME_Z, addCollider } from './home.js?v=284';
-import { pbr, solid } from './materials.js?v=284';
-import { Fit, curtains } from './homefit.js?v=284';
-import { buildFridge, FRIDGES } from './fridge.js?v=284';
-import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=284';
+import { HOME_Z, addCollider } from './home.js?v=285';
+import { pbr, solid } from './materials.js?v=285';
+import { Fit, curtains } from './homefit.js?v=285';
+import { buildFridge, FRIDGES } from './fridge.js?v=285';
+import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=285';
 
 export const UPX = 40;   // the upstairs room stands 40 m to the side
 export function buildHome2(scene) {
