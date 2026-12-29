@@ -1,8 +1,8 @@
 // The people of the temples: in the morning and in the evening the lamp is moved in circles before the shrine, visitors stand with
 // folded hands, and somebody walks slowly round it. They exist only while the player is near one of them.
 import * as THREE from 'three';
-import { elderName, elderLabel } from './elders.js?v=298';
-const AT = ['kaliamman', 'sakthiN', 'sriSakthi', 'sandana'], OPEN = (h) => (h >= 6 && h < 12) || (h >= 16 && h < 21);
+import { elderName, elderLabel } from './elders.js?v=299';
+const AT = ['kaliamman', 'sakthiN', 'sriSakthi', 'sandana'], OPEN = (h) => (h >= 5 && h < 12.5) || (h >= 16 && h < 24);
 export function createWorship(c) {
   const { scene, state } = c; let on = null, G = null, folk = [], lamp = null, T = 0, bell = 3, poo = null; const flame = new THREE.MeshBasicMaterial({ color: 0xffd070 }), brass = new THREE.MeshStandardMaterial({ color: 0xc79a3c, roughness: 0.3, metalness: 0.7 });
   const add = (kind, sex, seed, look, x, y, z, ry, pose) => { const d = c.person(c.rng(7100 + seed * 61), kind, sex); if (look) d.outfit = { ...d.outfit, ...look }; d.outfit.shoes = 'none'; if (/hijab|khimar|topi/.test(d.outfit.head)) d.outfit.head = 'none'; if (/abaya/.test(d.outfit.full)) d.outfit.full = 'saree'; const av = c.makeAvatar(d, null, '', true); av.group.position.set(x, y, z); av.group.rotation.y = ry; if (pose) av.setPose(pose); av.poseT = seed * 2.3; G.add(av.group); const n = { av, sp: 0 }; folk.push(n); return n; };
@@ -23,7 +23,9 @@ export function createWorship(c) {
     const P = lamp.userData.who.av, H = P.bones; lamp.visible = lamp.userData.bell.visible = !!H && P.group.visible; if (H) { H.middle_01_r.getWorldPosition(W); lamp.position.copy(G.worldToLocal(W)); lamp.position.y += 0.03; lamp.rotation.y = P.group.rotation.y; H.middle_01_l.getWorldPosition(W); lamp.userData.bell.position.copy(G.worldToLocal(W)); lamp.userData.bell.rotation.z = 0.5 * Math.sin(P.poseT * 13); lamp.userData.f.scale.y = 2 + 0.35 * Math.sin(P.poseT * 17); }
     const L = c.lm[on], d = Math.hypot(L.x - state.x, L.z - state.z); if ((bell -= dt) < 0) { bell = 1.1 + Math.random() * 0.5; if (d < 16) c.bell(0.5 * (1 - d / 16)); }
   }
+  // where a visitor stands: in the middle, looking at the shrine
+  const stand = (id) => { const L = c.lm[id]; if (!L) return null; const k = { sakthiN: 0.94, kaliamman: 0.98, sandana: 0.8 }[id], s = Math.sin(L.ry || 0), q = Math.cos(L.ry || 0), z = k ? 2.05 * k : 3.55; return { x: L.x + z * s, z: L.z + z * q, y: k ? 0.05 : 0, ry: (L.ry || 0) + Math.PI, look: [L.x - s * (k ? 1 : -1), 1.4, L.z - q * (k ? 1 : -1)] }; };
   // close to the Poosari we can talk to him
   const near = () => { if (!G || !poo) return null; poo.group.getWorldPosition(W); return Math.hypot(W.x - state.x, W.z - state.z) < 2.3 ? { id: 'elder', key: on, av: poo, label: elderLabel(on) } : null; };
-  return { near, update, close, get on() { return on; }, folk: () => folk };
+  return { near, stand, ids: AT, update, close, get on() { return on; }, folk: () => folk };
 }

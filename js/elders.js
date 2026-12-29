@@ -1,6 +1,6 @@
 // The people who look after the places of prayer: the Hazrath of each masjid, the Father of the church and the Poosari of each temple.
 // Their names and words follow the language of the boards (Settings).
-import { boardLang } from './boards.js?v=298';
+import { boardLang } from './boards.js?v=299';
 const N = {
   rahman: ['Ismail Hazrath', 'இஸ்மாயில் ஹஜ்ரத்'], jaami: ['Abdul Kareem Hazrath', 'அப்துல் கரீம் ஹஜ்ரத்'], midMasjid: ['Yahya Hazrath', 'யஹ்யா ஹஜ்ரத்'], noorMasjid: ['Idris Hazrath', 'இத்ரீஸ் ஹஜ்ரத்'], masjidp: ['Haroon Hazrath', 'ஹாரூன் ஹஜ்ரத்'],
   church: ['Father Arul', 'ஃபாதர் அருள்'],
@@ -26,7 +26,7 @@ export function createElders(c) {
     const T = W[kind(id)], name = elderName(id), g = av && av.group, wasP = av && av.pose, t0 = av && av.poseT; if (g && kind(id) !== 'church' && !/aarti|pray/.test(wasP || '')) g.rotation.y = Math.atan2(c.state.x - g.position.x, c.state.z - g.position.z);
     const say = (p) => { c.dialog(name + '\n\n"' + L(p) + '"', [{ label: L(B.bye), cls: 'primary' }]); }, gift = () => { if (c.life.elderDay !== c.day() + id) { c.life.elderDay = c.day() + id; c.gain('fun', 4); c.gain('love', 3); c.save(); } };
     c.dialog(name + '\n\n"' + L(T.hi) + '"', [
-      { label: L(T.pray), cls: 'primary', fn() { const du = kind(id) === 'masjid'; if (du && av && !/pray/.test(wasP || '')) av.setPose('offer'); c.busy(L(T.doing), 8, { pose: du ? 'offer' : kind(id) === 'church' ? 'sitpray' : 'attend', cleanup() { if (du && av && av.pose === 'offer') { av.setPose(wasP); av.poseT = t0; } }, onEnd() { gift(); c.gain('energy', 4); c.draw(); c.say(name + ': "' + L(T.end) + '"', 4200); } }); } },
+      { label: L(T.pray), cls: 'primary', fn() { const du = kind(id) === 'masjid'; if (du && av && !/pray/.test(wasP || '')) av.setPose('offer'); c.busy(L(T.doing), kind(id) === 'temple' ? 15 : 8, { pose: du ? 'offer' : kind(id) === 'church' ? 'sitpray' : 'darshan', cleanup() { if (du && av && av.pose === 'offer') { av.setPose(wasP); av.poseT = t0; } }, onEnd() { gift(); c.gain('energy', 4); c.draw(); c.say(name + ': "' + L(T.end) + '"', 4200); } }); } },
       { label: L(B.word), fn() { gift(); c.draw(); say(T.word[c.dayN() % T.word.length]); } }, { label: L(B.about), fn: () => say(T.about) }, { label: L(B.bye) }]);
   };
 }

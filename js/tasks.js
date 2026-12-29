@@ -1,9 +1,9 @@
 // What there is to do each day: step-by-step jobs, one task for the two of us, neighbours who need help over several days, and our family goals.
 // Everything happens at its real place: walk there, do the step, carry the thing to the next place. Nothing is lost if you stop in the middle.
-import { mysteryBook, clueProp } from './mysteries.js?v=298';
-import { hourNow, dayKey, dayNo, openInfo, clockText } from './clock.js?v=298';
-import { createExplore } from './explore.js?v=298';
-import { createWeekPlan } from './weekplan.js?v=298';
+import { mysteryBook, clueProp } from './mysteries.js?v=299';
+import { hourNow, dayKey, dayNo, openInfo, clockText } from './clock.js?v=299';
+import { createExplore } from './explore.js?v=299';
+import { createWeekPlan } from './weekplan.js?v=299';
 
 const SEA = ['sardine', 'mackerel', 'prawn', 'crab', 'seer', 'snapper', 'tuna'];
 const FISH_NAME = { sardine: 'sardines', mackerel: 'mackerel', prawn: 'prawns', crab: 'crabs', seer: 'seer fish', snapper: 'red snapper', tuna: 'tuna' };
@@ -40,7 +40,7 @@ export function createTasks(c) {
       end(d) { pay(d.sum); c.gain('energy', -10); c.gain('fun', 4); return 'Poohari pays you ₹' + d.sum + (d.right === 3 ? '. "Every order right! Come again."' : '. "Good work."'); } },
     parcel: { name: 'Deliver the post', icon: '📦', max: 2,
       steps: [{ t: (d) => 'Deliver the parcel for ' + d.to[d.k].n, at: (d) => d.to[d.k], r: 2.8, btn: (d) => 'Hand over the parcel to ' + d.to[d.k].n, hold: 'parcel', run(d, next) {
-        const T = d.to[d.k]; c.startBusy('Knocking at the door', 2.5, { onEnd() { d.sum += T.c; c.deed(T.n, 'post'); if (L.rel[T.n] !== undefined) L.rel[T.n] = Math.min(100, L.rel[T.n] + 2); d.k++; c.say(T.n + ': "' + ['Thank you! I was waiting for this.', 'So quick! God bless you.', 'Ah, from my son abroad. Thank you!'][d.k % 3] + '"', 4000); if (d.k < d.to.length) { c.saveLife(); refresh(); } else { d.k = d.to.length - 1; next(); } } }); } }],
+        const T = d.to[d.k]; c.knock(T, { onEnd() { d.sum += T.c; c.deed(T.n, 'post'); if (L.rel[T.n] !== undefined) L.rel[T.n] = Math.min(100, L.rel[T.n] + 2); d.k++; c.say(T.n + ': "' + ['Thank you! I was waiting for this.', 'So quick! God bless you.', 'Ah, from my son abroad. Thank you!'][d.k % 3] + '"', 4000); if (d.k < d.to.length) { c.saveLife(); refresh(); } else { d.k = d.to.length - 1; next(); } } }); } }],
       start() {
         const P = lm('post'), all = [...c.NEIGHBORS.map((n) => ({ n: n.name, x: n.door.x, z: n.door.z })), ...['library', 'hotel', 'bank', 'rifa', 'sabari', 'azar', 'nanban', 'arRahman', 'staar'].map((id) => ({ n: c.LANDMARKS[id].name, ...lm(id) }))].filter((q) => q.x !== undefined);
         const near = all.map((q) => ({ n: q.n, x: q.x, z: q.z, d: Math.hypot(q.x - P.x, q.z - P.z) })).filter((q) => q.d < 160 && q.d > 14), to = []; while (to.length < 3 && near.length) to.push(near.splice(rnd(near.length), 1)[0]);
