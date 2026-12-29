@@ -1,8 +1,8 @@
 // Furniture comes by van. You pay in the shop, a few minutes later the shop's van stops at our gate, a worker carries the boxes
 // to the door, and they wait inside until you open them. If nobody was home (or the game was closed) the boxes are inside already.
 import * as THREE from 'three';
-import { makeMini } from './autos.js?v=294';
-import { setCarry } from './carry.js?v=294';
+import { makeMini } from './autos.js?v=295';
+import { setCarry } from './carry.js?v=295';
 export function createDelivery(c) {
   const L = c.life; if (!Array.isArray(L.orders)) L.orders = []; let run = null, tk = 0; const name = (id) => (c.catalog[id] || {}).name || 'parcel';
   const list = (ids) => { const n = {}; ids.forEach((i) => { n[i] = (n[i] || 0) + 1; }); return Object.entries(n).map(([i, k]) => (k > 1 ? k + ' × ' : '') + name(i)).join(', '); };

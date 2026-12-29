@@ -1,7 +1,7 @@
 // The plants of our own home, each one a thing of its own: it can be picked, watered, carried to another place, or sold.
 // What stands there from the first day comes from js/newhome.js (seed). Only changes are kept in life.greens and sent to the other phone: the newest change of each plant counts.
 import * as THREE from 'three';
-import { plantKind, plantMesh, dropFlowers } from './plants.js?v=294';
+import { plantKind, plantMesh, dropFlowers } from './plants.js?v=295';
 export const F1 = 3.3;
 // key: [name, plant, size, height, pot (0 = in the ground), price, words]
 export const SORTS = {

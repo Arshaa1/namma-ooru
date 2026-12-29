@@ -1,6 +1,6 @@
 // Sadaqah: a few poor people by the roadside. Give a coin or a meal quietly; they make du'a. Nobody is told and nothing is earned.
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=294';
+import { HouseKit } from './houses.js?v=295';
 const WHO = [{ n: 'Karim Appa', g: 'm', near: 'masjid' }, { n: 'Nachiya Paatti', g: 'f', near: 'chowk' }, { n: 'Yusuf Thatha', g: 'm', near: 'jaami' }, { n: 'Beevi Amma', g: 'f', near: 'postOffice' }];
 const DUA = ['May Allah accept it from you and bless your home.', 'Jazakallahu khairan. May Allah give you more than you gave.', 'May Allah keep the two of you together, in health and in love.', 'Alhamdulillah. Today I will eat. May Allah never leave you in need.', 'May Allah make your path easy, my child.'];
 export function createSadaqah(c) {

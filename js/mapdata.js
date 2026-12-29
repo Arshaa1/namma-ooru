@@ -4,7 +4,7 @@
 // Pixel->metre transform, fitted on the original 1100px-wide screenshot: its scale bar says 200 m = about 212 px (0.94 m/px),
 // we play at K = 0.30 game metres per pixel (about 1.5x the old compressed village, not the real 4x).
 // Anchor: the bridge road meets the village at px (690,790) = game (172,-58), so the old bridge at x=172 stays put.
-import { ROADS_DATA } from './roads.js?v=294';
+import { ROADS_DATA } from './roads.js?v=295';
 export const K = 0.30;
 export const px2m = (px, py) => [172 + (px - 690) * K, -58 + (py - 790) * K];
 const T = (pts) => pts.map(([a, b]) => px2m(a, b));
@@ -67,8 +67,9 @@ export const POOL = spline([[294, 200], [297, 193.6], [306, 191.6], [317, 189.6]
 const isPool = (x, z) => x > 292 && x < 327 && z > 188 && z < 211 && inPoly(x, z, POOL);
 const EDGE_N = -86;   // north of this line, east of the village, there is only water
 const onBridgeDeck = (x, z) => Math.abs(x - BACKWATER.bridgeX) < BACKWATER.bridgeHalf && z > BACKWATER.z0 - 2 && z < BACKWATER.z1 + 2;
-const onJetty = (x, z) => Math.abs(x - SHORE.jettyX) < SHORE.jettyHalf && z < SHORE.jettyEndZ + 1;
+export const onJetty = (x, z) => Math.abs(x - SHORE.jettyX) < SHORE.jettyHalf && z < SHORE.jettyEndZ + 1;
 export const isSea = (x, z) => z > coastZ(x) && z < 420 && inPoly(x, z, SEA) && !onJetty(x, z);
+export const isLagoon = (x, z) => z < -70 && inPoly(x, z, LAGOON);
 export const isBackwater = (x, z) => z < -70 && inPoly(x, z, LAGOON) && !onBridgeDeck(x, z) && !onOldBridge(x, z);
 export const isWater = (x, z) => isSea(x, z) || isBackwater(x, z) || isPool(x, z);
 // is there open water within r metres (for casting a line)?

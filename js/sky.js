@@ -28,39 +28,6 @@ function softTex(inner, outer) {
 }
 // ---- the sea: colour by depth, moving waves, the sky and the sun or moon glittering on it, foam at the shore ----
 export const SEAU = { t: { value: 0 }, top: { value: C(0x3d8be0) }, hor: { value: C(0xbfe0f7) }, dir: { value: new THREE.Vector3(0, 1, 0) }, glit: { value: C(0xffffff) }, lit: { value: 1 }, bio: { value: 0 } };
-export function makeSea(coast) {
-  const off = [0, 1.5, 4, 9, 18, 35, 70, 200], pts = [[-500, coast[0][1]], ...coast, [700, coast[coast.length - 1][1]]], pos = [], dep = [], idx = [], n = off.length; pts.forEach(([x, z], k) => { off.forEach((o, i) => { pos.push(x, 0.02, i === n - 1 ? 440 : z + o); dep.push(o); }); if (k) for (let i = 0; i < n - 1; i++) { const a = (k - 1) * n + i, b = k * n + i; idx.push(a, a + 1, b, b, a + 1, b + 1); } });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('dep', new THREE.Float32BufferAttribute(dep, 1)); g.setIndex(idx); g.computeBoundingSphere();
-  return new THREE.Mesh(g, waterMat());
-}
-export function waterMat(calm) {
-  return new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...SEAU, calm: { value: calm ? 1 : 0 }, lay: { value: 0 } },
-    vertexShader: `uniform float lay; attribute float dep; varying float vD; varying vec3 vW;
-#include <fog_pars_vertex>
-void main(){ vD = dep; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition; gl_Position.z += lay * gl_Position.w;
-#include <fog_vertex>
-}`,
-    fragmentShader: `uniform float t, lit, bio, calm; uniform vec3 top, hor, dir, glit; varying float vD; varying vec3 vW;
-#include <common>
-#include <fog_pars_fragment>
-float h2(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
-void main(){
-  vec3 V = cameraPosition - vW; float dist = length(V); V /= dist; vec2 p = vW.xz; float far = clamp(dist / 130.0, 0.0, 1.0), k = mix(1.0, 0.35, calm), pix = length(fwidth(p)), fine = 1.0 - smoothstep(0.12, 0.6, pix), wide = 1.0 - smoothstep(0.5, 2.2, pix);   // ripples smaller than a pixel melt away, or they would sparkle
-  vec2 g = vec2(0.0); g += vec2(0.25, 0.97) * cos(dot(p, vec2(0.25, 0.97)) * 0.9 + t * 1.3) * 0.055; g += vec2(-0.55, 0.83) * cos(dot(p, vec2(-0.55, 0.83)) * 1.7 + t * 1.9) * 0.045; g += vec2(0.9, 0.43) * cos(dot(p, vec2(0.9, 0.43)) * 2.9 - t * 2.3) * 0.03;
-  float a = ns(p * 1.6 + t * vec2(0.5, 0.35)), b = ns(p * 1.6 + vec2(0.35, 0.0) + t * vec2(0.5, 0.35)), c = ns(p * 1.6 + vec2(0.0, 0.35) + t * vec2(0.5, 0.35)); g = g * wide + vec2(b - a, c - a) * 0.42 * fine; g *= k;
-  vec3 N = normalize(vec3(-g.x, 1.0, -g.y)); float nv = max(dot(N, V), 0.0), fr = 0.03 + 0.97 * pow(1.0 - nv, 4.0); fr = min(fr, 0.62);
-  float d = calm > 0.5 ? 14.0 : vD; vec3 deep = calm > 0.5 ? vec3(0.03, 0.11, 0.11) : vec3(0.006, 0.075, 0.15), mid = calm > 0.5 ? deep : vec3(0.02, 0.24, 0.29), sand = vec3(0.42, 0.44, 0.33); vec3 w = mix(sand, mid, smoothstep(0.0, 9.0, d)); w = mix(w, deep, smoothstep(8.0, 48.0, d)); w *= lit;
-  vec3 R = reflect(-V, N); vec3 sky = mix(hor, top, pow(clamp(R.y * 1.5, 0.0, 1.0), 0.7)); vec3 col = mix(w, sky, fr);
-  vec3 H = normalize(V + dir); float s = pow(max(dot(N, H), 0.0), 260.0) * 2.2 + pow(max(dot(N, H), 0.0), 40.0) * 0.18; col += glit * s;
-  if (calm < 0.5) { float q = ns(vec2(p.x * 0.12, t * 0.12)) * 3.0, line = sin(vD * 0.85 + t * 0.75 + q * 2.0), br = smoothstep(0.86, 1.0, line) * smoothstep(15.0, 3.0, vD), tex = ns(p * 3.2 + t * 0.4) * 0.6 + mix(0.5, ns(p * 8.0), 1.0 - smoothstep(0.04, 0.2, pix)) * 0.4; float fo = br * smoothstep(0.35, 0.7, tex) + smoothstep(1.6 + sin(t * 0.7 + p.x * 0.15) * 0.8, 0.0, vD) * smoothstep(0.2, 0.55, tex);
-    col = mix(col, vec3(0.86, 0.91, 0.92) * (0.12 + lit * 0.88), clamp(fo, 0.0, 0.85)); col += vec3(0.02, 0.5, 0.9) * bio * br * tex * 1.3; }
-  gl_FragColor = vec4(col, 1.0);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-#include <fog_fragment>
-}` });
-}
 // the real moon: how far it is in its month (0 new, 0.5 full)
 export const moonPhase = (ms) => { const p = ((ms - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853) % 1; return p < 0 ? p + 1 : p; };
 function moonCanvas() {

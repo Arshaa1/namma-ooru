@@ -2,8 +2,8 @@
 // tea stall light their lamps, and the boats come home one after the other and carry their fish up the sand.
 // Everything exists only while the evening lasts and somebody is there to see it.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=294';
-import { boardMesh } from './boards.js?v=294';
+import { Fit } from './homefit.js?v=295';
+import { boardMesh } from './boards.js?v=295';
 const HOLD = { x: 0.21, y: 1.0, z: 0.35 };   // both hands under the fish basket
 const PI = Math.PI, FROM = 16.4, TO = 23, CX = 208;
 const TALK = { sundal: ['Sundal! Hot sundal! With mango and coconut!', 'One plate for the little one, one for you!', 'Fresh from the pot, only five rupees!'], tea: ['Tea, tea! Ginger tea!', 'The wind is cold, the tea is hot.', 'Sit, sit. The sunset is free.'], kid: ['Higher! Let it go higher!', 'Mine is touching the clouds!', 'Hold the string, do not let go!', 'Look, it is dancing!'], fam: ['Do not go too deep, only the feet!', 'Look how red the sky is today.', 'We should come here every Friday.', 'Amma, one more sundal please!'], crew: ['Good catch today. The sea was kind.', 'Careful, that basket is heavy!', 'Pull, all together!', 'Home before dark, thank God.'] };

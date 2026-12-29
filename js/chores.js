@@ -1,8 +1,8 @@
 // Small daily work around the streets: people come out of their door, do one thing (sweep, water the plants, read, clean rice, sit in the air,
 // talk with the neighbour), finish it and go in again. Never two sweepers in the same street. Others carry water home from the well.
-import { randomPerson } from './people.js?v=294';
-import { setCarry, makeCarry } from './carry.js?v=294';
-import { NOOKS } from './nooks.js?v=294';
+import { randomPerson } from './people.js?v=295';
+import { setCarry, makeCarry } from './carry.js?v=295';
+import { NOOKS } from './nooks.js?v=295';
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 // what: hours, pose, thing in the hands, on a stool?, how long (seconds), how many spots one after the other

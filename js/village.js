@@ -1,35 +1,35 @@
 // A coastal Tamil-style village, laid out from a hand-traced street plan, mirrored and renamed
 // so that it feels familiar but is not the real address. Sits east of the main world, reached by a road.
-import { makeFishingBoat } from './vehicles.js?v=294';
-import { buildForestEnd } from './forestend.js?v=294';
-import { parkBikes } from './parked.js?v=294';
-import { makeBus, makeAmbulance } from './autos.js?v=294';
-import { bakeStatic, compact } from './bake.js?v=294';
-import { earth, grit, paver } from './surface.js?v=294';
-import { hangFlag, flagTime, flagWet } from './flag.js?v=294';
-import { buildRahman, rahmanY } from './rahman.js?v=294';
-import { buildFountain } from './fountain.js?v=294';
-import { makeSea, waterMat } from './sky.js?v=294';
-import { houseBoards, shopTrades } from './housenames.js?v=294';
-import { buildChathiram, buildChurch, dressStage } from './oldhalls.js?v=294';
-import { buildNagar } from './nagar.js?v=294';
-import { buildNooks } from './nooks.js?v=294';
-import { buildDargah, buildSaukai, buildSlab } from './saukai.js?v=294';
-import { buildGallery } from './gallery.js?v=294';
-import { buildMarine } from './marine.js?v=294';
-import { EAST, coastSown, LANDMARKS, landmarkPlots, ROAD_NET, COAST, LAGOON, LAGOON_BANK, coastZ, SHORE, FAC, isWater, OLD, oldAt, oldBridgeY } from './mapdata.js?v=294';
-import { courtThings } from './court.js?v=294';
-import { buildOldBridge } from './oldbridge.js?v=294';
-import { HOMES, MORE_HOMES, PALMS, AFTER_HOMES, AFTER_PALMS, NEIGH } from './layout.js?v=294';
-import { createPlaces } from './places.js?v=294';
-import { buildKovil } from './kovil.js?v=294';
-import { buildPlantStall } from './plantstall.js?v=294';
-import { finishBoards, wallBoard, boardMesh } from './boards.js?v=294';
+import { makeFishingBoat } from './vehicles.js?v=295';
+import { buildForestEnd } from './forestend.js?v=295';
+import { parkBikes } from './parked.js?v=295';
+import { makeBus, makeAmbulance } from './autos.js?v=295';
+import { bakeStatic, compact, joinCopies } from './bake.js?v=295';
+import { earth, grit, paver } from './surface.js?v=295';
+import { hangFlag, flagTime, flagWet } from './flag.js?v=295';
+import { buildRahman, rahmanY } from './rahman.js?v=295';
+import { buildFountain } from './fountain.js?v=295';
+import { makeSea, waterMat, heightAt } from './waves.js?v=295';
+import { houseBoards, shopTrades } from './housenames.js?v=295';
+import { buildChathiram, buildChurch, dressStage } from './oldhalls.js?v=295';
+import { buildNagar } from './nagar.js?v=295';
+import { buildNooks } from './nooks.js?v=295';
+import { buildDargah, buildSaukai, buildSlab } from './saukai.js?v=295';
+import { buildGallery } from './gallery.js?v=295';
+import { buildMarine } from './marine.js?v=295';
+import { EAST, coastSown, LANDMARKS, landmarkPlots, ROAD_NET, COAST, LAGOON, LAGOON_BANK, coastZ, SHORE, FAC, isWater, OLD, oldAt, oldBridgeY } from './mapdata.js?v=295';
+import { courtThings } from './court.js?v=295';
+import { buildOldBridge } from './oldbridge.js?v=295';
+import { HOMES, MORE_HOMES, PALMS, AFTER_HOMES, AFTER_PALMS, NEIGH } from './layout.js?v=295';
+import { createPlaces } from './places.js?v=295';
+import { buildKovil } from './kovil.js?v=295';
+import { buildPlantStall } from './plantstall.js?v=295';
+import { finishBoards, wallBoard, boardMesh } from './boards.js?v=295';
 import * as THREE from 'three';
-import { BUILDINGS, DRESS, NEIGHBORS, inBuilding } from './world.js?v=294';
-import { HouseKit, homeGlow } from './houses.js?v=294';
-import { palmGeos, leafMat, barkMat, plantMany, plantKind, plantTime } from './plants.js?v=294';
-import { buildPark } from './people.js?v=294';
+import { BUILDINGS, DRESS, NEIGHBORS, inBuilding } from './world.js?v=295';
+import { HouseKit, homeGlow } from './houses.js?v=295';
+import { palmGeos, leafMat, barkMat, plantMany, plantKind, plantTime } from './plants.js?v=295';
+import { buildPark } from './people.js?v=295';
 
 export const VX = 200;                      // village centre x
 export const BRIDGE = { x: 172, z0: -198, z1: -124, w: 7, h: 1.5 };
@@ -105,8 +105,7 @@ export function buildVillage(scene, addCollidingBox) {
   const SHOREW = [[-365, COAST[0][1]], ...COAST]; band(SHOREW, -14, 0, 0xefe0b0, 0.01, earth(new THREE.MeshLambertMaterial({ color: 0xefe0b0, side: THREE.DoubleSide }), 'beach')).userData.live = true;
   for (const [o0, o1, col, y] of [[-21, -14, 0xefe0b0, 0.0095], [-6.4, -2.2, 0xb39f70, 0.0115]]) { // the sand fades softly into the dry earth, and dry sand into wet
     const m = band(SHOREW, o0, o1, 0, y, earth(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'beach')), n = m.geometry.attributes.position.count, c = new Float32Array(n * 4), k = new THREE.Color(col); for (let i = 0; i < n; i++) c.set([k.r, k.g, k.b, i % 2], i * 4); m.geometry.setAttribute('color', new THREE.BufferAttribute(c, 4)); } band(SHOREW, -2.2, 0, 0xb39f70, 0.012, earth(new THREE.MeshLambertMaterial({ color: 0xb39f70, side: THREE.DoubleSide }), 'beach')).userData.live = true;
-  { const sea = makeSea(COAST); sea.userData.live = true; g.add(sea); }
-  const foam = band(COAST, -0.2, 1.4, 0xffffff, 0.04, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+  g.add(makeSea());
   // pond (blocks walking)
   const pond = new THREE.Mesh(new THREE.CircleGeometry(17, 28), mat(0x66b27a)); pond.rotation.x = -Math.PI / 2; pond.position.set(POND[0], 0.03, POND[1]); g.add(pond);
   BUILDINGS.push({ x0: pond.position.x - 14, x1: pond.position.x + 14, z0: pond.position.z - 14, z1: pond.position.z + 14, h: 1 });
@@ -341,8 +340,8 @@ export function buildVillage(scene, addCollidingBox) {
     box(2.4, 0.1, 0.7, 0x9a7a52, 0.2, 0.55, 5.4, 0, h); box(2.4, 0.6, 0.08, 0x9a7a52, 0.2, 0.9, 5.0, 0, h); [-1, 1].forEach((s) => box(0.1, 0.5, 0.6, 0x333333, 0.2 + s, 0.25, 5.4, 0, h));
     cyl(0.18, 0.25, 0.9, 0xcfc6b0, 3.6, 0.45, 5.2, 10); cyl(0.7, 0.4, 0.2, 0xcfc6b0, 3.6, 1.0, 5.2, 14); cyl(0.56, 0.56, 0.04, 0x6fb8e0, 3.6, 1.1, 5.2, 14);
     // lanterns and fairy lights along the front
-    [-8, 8].forEach((lx) => { box(0.1, 2.4, 0.1, 0x3a3a3a, lx, 1.2, 7.8, 0, h); box(0.42, 0.42, 0.42, 0xffe3a0, lx, 2.5, 7.8, 0, h); }); const fl = new THREE.MeshBasicMaterial({ color: 0xffe9a8 });
-    for (let k = 0; k < 28; k++) { const x = -8 + k * (16 / 27), y = 2.45 - Math.sin(k / 27 * Math.PI) * 0.0 - Math.sin((k / 27) * Math.PI * 4) * 0.12; const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), fl); b.position.set(x, y, 7.8); h.add(b); }
+    [-8, 8].forEach((lx) => { box(0.1, 2.4, 0.1, 0x3a3a3a, lx, 1.2, 7.8, 0, h); box(0.42, 0.42, 0.42, 0xffe3a0, lx, 2.5, 7.8, 0, h); }); const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffe9a8 }), 28), fm = new THREE.Matrix4(); h.add(fl);
+    for (let k = 0; k < 28; k++) { const x = -8 + k * (16 / 27), y = 2.45 - Math.sin(k / 27 * Math.PI) * 0.0 - Math.sin((k / 27) * Math.PI * 4) * 0.12; fl.setMatrixAt(k, fm.makeTranslation(x, y, 7.8)); }
     (VILLAGE.tickers = VILLAGE.tickers || []).push((t) => { swing.rotation.x = Math.sin(t * 1.5) * 0.42; });
     // collision: cottage, swing posts, well, tree trunk, bird bath
     cb(-6.6, 0.6, -6.2, -0.7, 5); cb(3.6, 4.0, -3.2, -2.8, 3); cb(7.2, 7.6, -3.2, -2.8, 3); cb(-7.5, -5.3, 3.7, 5.5, 2); cb(2.1, 2.7, -6.7, -6.1, 3); cb(3.2, 4.0, 4.8, 5.6, 1); [[-8.8, -8.6, -8, 8], [8.6, 8.8, -8, 8], [-9, 9, -8.1, -7.9]].forEach(([a, b, c, d]) => cb(a, b, c, d, 1)); cb(-9, -1.6, 7.6, 7.9, 1); cb(1.6, 9, 7.6, 7.9, 1);
@@ -384,7 +383,7 @@ export function buildVillage(scene, addCollidingBox) {
   // the high school: two floors of classrooms round a sandy yard
   B.school({ x: SPOTS.school[0], z: SPOTS.school[1], ry: 0 }, 'schoolX', 'Government High School', { w: 25.6, d: 6.4, floors: 2, wall: '#f4e3a4', trim: '#2d5fa8', front: 11.6, hw: 14.9, bz: -5, bays: 6 }); VILLAGE.spots.school = VILLAGE.lm.schoolX.spot; delete VILLAGE.lm.schoolX;
   VILLAGE.spots.hall = B.hall(M.hall, 'hall', 'Games Hall');
-  VILLAGE.park = buildPark(scene, SPOTS.play[0], SPOTS.play[1]); VILLAGE.colliders.push(...VILLAGE.park.colliders); label('Play area', SPOTS.play[0] + 5, SPOTS.play[1] + 11, 0, 2.6, '#2f6a45');
+  VILLAGE.park = buildPark(scene, SPOTS.play[0], SPOTS.play[1]); compact(VILLAGE.park.group); VILLAGE.colliders.push(...VILLAGE.park.colliders); label('Play area', SPOTS.play[0] + 5, SPOTS.play[1] + 11, 0, 2.6, '#2f6a45');
   VILLAGE.spots.play = [SPOTS.play[0] + 6, SPOTS.play[1] + 10];
 
   // seaside: a snack shed, benches and fishing boats on the sand
@@ -408,7 +407,7 @@ export function buildVillage(scene, addCollidingBox) {
   { const jx = SHORE.jettyX, j0 = Math.round(SHORE.z) - 3; for (let z = j0; z < j0 + 15; z += 1) box(2.6, 0.12, 0.92, 0x9a7a52, jx, 0.2, z + 0.5, 0, g); [0.5, 5, 9.5, 14].forEach((o) => { const pz = j0 + o; box(0.18, 1.3, 0.18, 0x5b3a24, jx - 1.25, 0.2, pz, 0, g); box(0.18, 1.3, 0.18, 0x5b3a24, jx + 1.25, 0.2, pz, 0, g); }); VILLAGE.jetty = { x: jx, z: j0 + 14 }; VILLAGE.spots.jetty = [jx, j0 - 1]; }
   // ---- the backwater and the bridge on the north road, with the far bank beyond ----
   { const BX = BRIDGE.x, hw = BRIDGE.w / 2;
-    flat(LAGOON, 0x3f8fb0, 0.05, waterMat(true)); band(LAGOON_BANK, 0, 4, 0xd8c89a, 0.04);
+    flat(LAGOON, 0x3f8fb0, 0.05, waterMat(2)); band(LAGOON_BANK, 0, 4, 0xd8c89a, 0.04);
     const bank = new THREE.Mesh(new THREE.PlaneGeometry(640, 330, 48, 26), turf(0x7fa05a, 'lawn')); bank.rotation.x = -Math.PI / 2; bank.position.set(60, 0.01, -362); bank.userData.live = true; bank.receiveShadow = true; g.add(bank);
     const eastW = new THREE.Mesh(new THREE.PlaneGeometry(330, 156), new THREE.MeshStandardMaterial({ color: 0x4a96b8, roughness: 0.25, metalness: 0.1 })); eastW.rotation.x = -Math.PI / 2; eastW.position.set(458, 0.05, -167); g.add(eastW);
     // bridge deck: a strip that follows the arch profile
@@ -489,7 +488,7 @@ export function buildVillage(scene, addCollidingBox) {
 
 
   (VILLAGE.flags || []).forEach((f) => hangFlag(g, ...f)); VILLAGE.flagWet = flagWet;
-  VILLAGE.update = (t) => { plantTime(t); flagTime(t); (VILLAGE.tickers || []).forEach((f) => f(t));  foam.position.z = Math.sin(t * 0.7) * 1.1; VILLAGE.boats.forEach((o) => { o.b.position.y = 0.05 + Math.sin(t * 1.1 + o.ph) * 0.09; o.b.rotation.z = Math.sin(t * 0.9 + o.ph) * 0.05; o.b.rotation.x = Math.sin(t * 0.7 + o.ph * 2) * 0.03; if (o.drift) { o.b.position.x = o.x0 + Math.sin(t * 0.04 + o.ph) * o.drift; o.b.rotation.y = o.ry + Math.cos(t * 0.04 + o.ph) * 0.12; } }); foam.material.opacity = 0.35 + 0.25 * Math.sin(t * 0.7 + 1); if (VILLAGE.park) VILLAGE.park.update(t); };
+  VILLAGE.update = (t) => { plantTime(t); flagTime(t); (VILLAGE.tickers || []).forEach((f) => f(t)); VILLAGE.boats.forEach((o) => { o.b.position.y = 0.05 + Math.sin(t * 1.1 + o.ph) * 0.05 + (o.b.position.z > coastZ(o.b.position.x) ? heightAt(o.b.position.x, o.b.position.z) * 0.85 : 0); o.b.rotation.z = Math.sin(t * 0.9 + o.ph) * 0.05; o.b.rotation.x = Math.sin(t * 0.7 + o.ph * 2) * 0.03; if (o.drift) { o.b.position.x = o.x0 + Math.sin(t * 0.04 + o.ph) * o.drift; o.b.rotation.y = o.ry + Math.cos(t * 0.04 + o.ph) * 0.12; } }); if (VILLAGE.park) VILLAGE.park.update(t); };
   // ---- street name boards: North St, Middle St, East St, Thowheeth St, Beach Road ----
   { const byName = {}; ROADS.forEach((r) => { if (!r.name) return; let L = 0; for (let i = 0; i < r.pts.length - 1; i++) L += Math.hypot(r.pts[i + 1][0] - r.pts[i][0], r.pts[i + 1][1] - r.pts[i][1]); (byName[r.name] = byName[r.name] || []).push({ r, L }); });
     Object.entries(byName).forEach(([nm, arr]) => arr.sort((a, b) => b.L - a.L).flatMap((o) => (o.L > 60 ? [[o, 0.08], [o, 0.5], [o, 0.92]] : [[o, 0.3]])).slice(0, 5).forEach(([{ r, L }, u]) => { let acc = 0, tgt = L * u, p = null;
@@ -519,9 +518,9 @@ export function buildVillage(scene, addCollidingBox) {
   VILLAGE.roads = ROADS; VILLAGE.spots.homeSpawn = [230, 101]; VILLAGE.spots.sea = [SPOTS.seaside[0], SPOTS.seaside[1] + 6];
   VILLAGE.near = near; VILLAGE.houses = houses.length; VILLAGE.palms = palms.length;
   // merge all still scenery; only these few things move, change colour or come and go
-  const live = [...VILLAGE.boats.map((o) => o.b), VILLAGE.garden.swing, foam, VILLAGE.market.group, VILLAGE.castle];
+  const live = [...VILLAGE.boats.map((o) => o.b), VILLAGE.garden.swing, VILLAGE.market.group, VILLAGE.castle];
   [VILLAGE.garden.swing, VILLAGE.market.group, VILLAGE.castle].forEach((o) => { const was = o.visible; o.visible = true; compact(o); o.visible = was; });
   kit.finish(g); finishBoards(g, SIGN_MATS); live.push(VILLAGE.market.sign);
-  VILLAGE.baked = bakeStatic(g, live);
+  VILLAGE.baked = bakeStatic(g, live); VILLAGE.joined = joinCopies(g, live);
   return VILLAGE;
 }

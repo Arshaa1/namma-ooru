@@ -75,7 +75,7 @@ let noise = null; function puff(freq, dur, vol, o = {}) {
 const DO = {
   bite: () => { for (let i = 0; i < 3; i++) puff(1500 + Math.random() * 700, 0.07, 0.16, { at: i * 0.24, q: 1.4 }); }, sip: () => { puff(1900, 0.3, 0.16, { to: 1.5, q: 2 }); puff(700, 0.1, 0.45, { at: 0.42, q: 3 }); },
   cloth: () => puff(1300, 0.32, 0.18, { to: 0.6 }), page: () => { puff(3600, 0.2, 0.13, { to: 0.55 }); puff(2400, 0.08, 0.1, { at: 0.2 }); }, brush: () => puff(3000, 0.3, 0.15, { to: 1.3, q: 1.2 }), broom: () => puff(2100, 0.45, 0.2, { to: 0.6 }),
-  soil: () => { puff(800, 0.16, 0.34, { q: 0.7 }); puff(1500, 0.12, 0.13, { at: 0.16 }); }, leaf: () => puff(2600, 0.2, 0.16, { to: 1.4 }), milk: () => puff(3400, 0.24, 0.13, { to: 0.7, q: 1.6 }), splash: () => puff(1100, 0.4, 0.26, { to: 0.5, rise: 0.1 }),
+  soil: () => { puff(800, 0.16, 0.34, { q: 0.7 }); puff(1500, 0.12, 0.13, { at: 0.16 }); }, leaf: () => puff(2600, 0.2, 0.16, { to: 1.4 }), milk: () => puff(3400, 0.24, 0.13, { to: 0.7, q: 1.6 }), splash: () => puff(1100, 0.4, 0.26, { to: 0.5, rise: 0.1 }), paddle: () => puff(700 + Math.random() * 300, 0.34, 0.09, { to: 0.6, rise: 0.12 }),
   creak: () => { chirp(300, 380, 0.24, 0.07, 'sawtooth'); setTimeout(() => chirp(360, 270, 0.3, 0.06, 'sawtooth'), 800); }, clap: () => { for (let i = 0; i < 4; i++) puff(1500 + Math.random() * 500, 0.06, 0.34, { at: i * 0.21 + Math.random() * 0.03, rise: 0.05 }); }, knock: () => play('impacts/door_knock_approx.mp3', 0.6),
   box: () => { puff(2800, 0.26, 0.24, { to: 1.6, q: 1.6 }); play('impacts/wood_light.mp3', 0.2, 0.8); }, chop: () => play('impacts/wood_light.mp3', 0.3, 1.1), clink: () => { chirp(2300, 2200, 0.12, 0.05, 'sine'); }, bubble: () => { for (let i = 0; i < 4; i++) setTimeout(() => chirp(380 + Math.random() * 240, 820 + Math.random() * 260, 0.07, 0.08, 'sine'), i * 110); },
   whistle: () => { chirp(1500, 2100, 0.22, 0.09, 'sine'); setTimeout(() => chirp(2100, 1600, 0.3, 0.08, 'sine'), 280); }, love: () => lovebird(0.09), step: () => playRand(STEPF.carpet, 0.42, 0.7), wind: () => puff(900, 0.9, 0.12, { to: 1.6 }),
@@ -152,7 +152,7 @@ export function thunder(vol = 0.5) {
   let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(d[i])); for (let i = 0; i < n; i++) d[i] /= m || 1;
   const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 620; g.gain.value = vol * 1.1;   // a phone speaker cannot play the very deep part src.connect(f); f.connect(g); g.connect(sfxBus || master); src.start();
 }
-export const sfx = {
+export const sfx = { water: (k) => DO[k](),
   lovebird, handbell: (v = 0.3) => { [1980, 2970, 4180].forEach((f, i) => chirp(f, f * 0.997, 0.5 - i * 0.12, 0.05 * v / (i + 1), 'sine')); }, bell: () => { for (const t of [0, 0.17]) [2350, 3520].forEach((f) => setTimeout(() => chirp(f, f * 0.995, 0.4, 0.1, 'sine'), t * 1000)); }, gull: (v = 0.06) => { [0, 420, 760].forEach((t, i) => setTimeout(() => chirp(1250 - i * 60, 820, 0.3, v, 'sawtooth'), t)); }, error: () => play('ui/error.mp3', 0.25),
   ball: (k = 0.6) => { chirp(210, 90, 0.09, 0.2 * k, 'triangle', 1); chirp(900, 300, 0.03, 0.05 * k, 'square', 1); },
   bow: () => { chirp(190, 80, 0.16, 0.22, 'triangle', 1); setTimeout(() => chirp(900, 300, 0.12, 0.05, 'sine', 1), 20); }, sling: () => chirp(420, 120, 0.12, 0.2, 'square', 1), thud: () => chirp(130, 55, 0.12, 0.3, 'sine', 1), pot: () => { chirp(1400, 500, 0.08, 0.16, 'square', 1); setTimeout(() => chirp(900, 260, 0.14, 0.12, 'sawtooth', 1), 40); },
