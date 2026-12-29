@@ -51,9 +51,14 @@ export function villagerBody(geo, bones, woman, build = 1, child = false, strong
     if (!woman && !child && R.neck[v] > 0 && R.head[v] < 0.5) x *= 1 + 0.09 * R.neck[v];   // a sturdy neck
     if (pe + tg > 0) { const k = Math.min(1, pe + tg * 0.6); x *= 1 - k * (1 - hip); z = -0.02 + (z + 0.02) * (1 - k * (1 - hip)); }
     if (tg + ca > 0.3) { const s = Math.sign(q[i]) || 1, cx = s * (0.1 + (0.9 - y) * 0.03), k = tg * th + ca * (th + 0.06) + Math.max(0, 1 - tg - ca), kk = Math.min(1, k); x = cx + (x - cx) * kk; z = -0.02 + (z + 0.02) * kk; }
-    if (!child && to + pe > 0.2 && ua < 0.4) { const c = woman ? 1.13 : 1.1 + up * 0.5, w = between(woman ? [0.1, 0.085, 0.03, 0] : [0.05, 0.05, 0.01, 0], build), k = w * gauss(y, c, 0.075) * (1 - ua); x *= 1 - k; z = -0.03 + (z + 0.03) * (1 - k * 0.5); }   // a natural waist
+    if (!child && to + pe > 0.2 && ua < 0.4) { const c = woman ? 1.13 : 1.1 + up * 0.5, w = between(woman ? [0.15, 0.14, 0.08, 0.02] : [0.05, 0.05, 0.01, 0], build), k = w * gauss(y, c, 0.075) * (1 - ua); x *= 1 - k; z = -0.03 + (z + 0.03) * (1 - k * 0.5); }   // a natural waist
     if (belly && y > 0.85 && y < 1.35) { const b = gauss(y, 1.06, 0.09); if (z > -0.03) z += belly * b * Math.max(0, 1 - Math.abs(x) / 0.2); x *= 1 + belly * b * 1.3; }
     q[i] = x; q[i + 1] = y; q[i + 2] = z; }
+  if (woman && !child) { // a grown woman's natural figure: soft bust, waist, hips and seat, all flowing into each other
+    const B = between([0.044, 0.054, 0.062, 0.07], build) * (1 - 0.2 * st), S = between([0.036, 0.043, 0.048, 0.054], build), W = between([0.13, 0.14, 0.12, 0.09], build), yb = 1.255 + up;
+    for (let v = 0; v < t.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2], arm = Math.min(1, R.uarm[v] * 1.6), pe = Math.min(1, R.pelvis[v] + R.thigh[v] + R.torso[v]);
+      if (R.torso[v] > 0.2 && z > -0.02) q[i + 2] += B * (1 - arm) * Math.min(1, (z + 0.02) / 0.06) * Math.exp(-(((y - yb) / (y > yb ? 0.085 : 0.058)) ** 2) / 2) * (0.25 + 0.75 * gauss(ax, 0.075, 0.045));
+      if (pe > 0.3 && y > 0.6) { const h = gauss(y, 0.9, 0.085) * (1 - arm); q[i] *= 1 + W * h; if (z < -0.02) q[i + 2] -= S * (1 - arm) * Math.min(1, (-0.02 - z) / 0.06) * gauss(y, 0.905, 0.066) * (0.45 + 0.55 * gauss(ax, 0.075, 0.05)); } } }
   smooth(t, q, mask, 2);
   const N = weldNormals(t, q), pos = new Float32Array(t.n * 3), nor = new Float32Array(t.n * 3);
   for (let i = 0; i < t.n; i++) { const v = t.id[i] * 3, k = Math.min(1, mask[t.id[i]] * 2.4); for (let c = 0; c < 3; c++) { pos[i * 3 + c] = q[v + c]; nor[i * 3 + c] = N0.getComponent(i, c) * (1 - k) + N[v + c] * k; } }

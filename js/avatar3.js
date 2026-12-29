@@ -3,12 +3,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=281';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=282';
 
-import { villagerBody, softBrows, relaxClips } from './bodyfit.js?v=281';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=281';
-import { farPerson } from './lod.js?v=281';
-import { MOVES, move, rest } from './moves.js?v=281';
+import { villagerBody, softBrows, relaxClips } from './bodyfit.js?v=282';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=282';
+import { farPerson } from './lod.js?v=282';
+import { MOVES, move, rest } from './moves.js?v=282';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;

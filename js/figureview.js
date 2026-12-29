@@ -14,7 +14,7 @@ export function createFigureView(cv, bar) {
   cv.onpointerup = off; cv.onpointercancel = off; cv.onlostpointercapture = off;
   cv.onwheel = (e) => { e.preventDefault(); zoom(V.zoom * Math.exp(-e.deltaY * 0.0015), up(e.clientY)); };
   const act = { in: () => zoom(V.zoom * 1.45, 0), out: () => zoom(V.zoom / 1.45, 0), turn: () => { V.yaw = (Math.round(V.yaw / Math.PI) + 1) * Math.PI; }, reset: () => home(true) };
-  bar.querySelectorAll('button').forEach((b) => { b.onclick = () => { spin = 0; act[b.dataset.a](); }; });
+  bar.querySelectorAll('button[data-a]').forEach((b) => { b.onclick = () => { spin = 0; act[b.dataset.a](); }; });
   return {
     // a good first view for this kind of clothing; the turn we chose is kept
     focus(z, y, fresh) { base = { zoom: z, y }; if (fresh) { P.clear(); V.yaw = 0; } home(false); if (fresh) Object.assign(C, V); },

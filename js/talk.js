@@ -1,4 +1,4 @@
-import { dayKey } from './clock.js?v=281';
+import { dayKey } from './clock.js?v=282';
 // Neighbour conversations: each neighbour has a personality, topics that unlock as the friendship grows, and replies you choose.
 // Friendly and respectful: neighbours are neighbours, no flirting, no money.
 const T = {
@@ -88,7 +88,7 @@ export function createTalk(c) {
     close(); let t = topicFor(name, L.rel[name] || 0); const f = L.rel[name] || 0, d = L.talkD[name] = (L.talkD[name] && L.talkD[name].d === today()) ? L.talkD[name] : { d: today(), gain: 0 };
     if (c.birthday && c.birthday(name)) { cur = name; if (c.hold) c.hold(name, true); watch = setInterval(() => { if (c.dist && c.dist(name) > 7) close(); }, 500);
       const has = c.snacks() >= 1; show(name, name + ' · birthday!', 'Today is my birthday! My family is coming later, but it is lovely to see a friendly face.', [
-        { label: has ? 'Happy birthday! Here is a snack' : 'Happy birthday! (no snack to give)', cls: 'main', fn() { if (has) { c.giveSnack(); const add = 10; L.rel[name] = Math.min(100, (L.rel[name] || 0) + add); c.gain('fun', 6); c.saveLife(); show(name, name, 'You remembered! Thank you, this made my day. Come for tea soon.', [{ label: 'Bye for now', cls: 'main', fn: close }]); } else show(name, name, 'Your kind wishes are enough. Thank you!', [{ label: 'Close chat', cls: 'main', fn: close }]); clearTimeout(closeT); closeT = setTimeout(close, 6000); } },
+        { label: has ? 'Happy birthday! Here is a snack' : 'Happy birthday! (no snack to give)', cls: 'main', fn() { if (has) { c.giveSnack(); if (c.deed) c.deed(name, 'birthday'); const add = 10; L.rel[name] = Math.min(100, (L.rel[name] || 0) + add); c.gain('fun', 6); c.saveLife(); show(name, name, 'You remembered! Thank you, this made my day. Come for tea soon.', [{ label: 'Bye for now', cls: 'main', fn: close }]); } else show(name, name, 'Your kind wishes are enough. Thank you!', [{ label: 'Close chat', cls: 'main', fn: close }]); clearTimeout(closeT); closeT = setTimeout(close, 6000); } },
         { label: 'Maybe later', fn: close }]); return; }
     d.last = t.s; t = Object.assign({}, t); cur = name; if (c.hold) c.hold(name, true);
     watch = setInterval(() => { if (c.dist && c.dist(name) > 7) close(); }, 500);
@@ -97,6 +97,7 @@ export function createTalk(c) {
       const was = levelOf(f), now = levelOf(L.rel[name]), up = was !== now && name !== 'Fati' ? '  (You and ' + name + ' are now ' + now.toLowerCase() + 's.)' : '';
       const h2 = c.help && c.help(name); clearTimeout(closeT); show(name, name, r[1] + up, [h2 ? { label: h2.label, cls: 'main', fn: () => askHelp(name, h2) } : { label: 'Talk some more', cls: 'main', fn: () => open(name) }, { label: 'Bye for now', fn: close }]);
     } }));
+    if (c.meals && c.meals() > 0 && !d.fed) opts.push({ label: 'I brought you some food', fn() { if (c.meals() < 1) return; d.fed = 1; c.giveMeal(name); L.rel[name] = Math.min(100, f + 5); c.gain('love', 2); c.gain('fun', 3); c.saveLife(); clearTimeout(closeT); show(name, name, ['For me? And still warm! Come, let me at least give you my dua.', 'You cooked this? The whole street will be jealous.', 'I was just thinking about dinner. How did you know?'][f % 3 | 0], [{ label: 'Enjoy it', cls: 'main', fn: close }]); } });
     const h = c.help && c.help(name); if (h) opts.push({ label: h.label, fn: () => askHelp(name, h) }); if (c.dirty && c.dirty() && !d.bath) { d.bath = 1; t.s = 'You look like you worked hard in the sun today! A cool bath will feel wonderful. ' + t.s; }
     else if (c.remember && !d.rem && d.fatiHi !== 0) { const m = c.remember(name); if (m) { d.rem = 1; t.s = m + ' ' + t.s; } }
     show(name, name === 'Fati' ? name : name + ' · ' + lbl(name, f), name === 'Fati' && !d.fatiHi ? (d.fatiHi = 1, c.female && c.female() ? 'Salaam, my dear sister! Come, sit with me a while. How is your day?' : 'Salaam, my friend! It is always good to see you. How is your day?') : t.s, opts);

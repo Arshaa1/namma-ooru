@@ -1,8 +1,9 @@
 // What there is to do each day: step-by-step jobs, one task for the two of us, neighbours who need help over several days, and our family goals.
 // Everything happens at its real place: walk there, do the step, carry the thing to the next place. Nothing is lost if you stop in the middle.
-import { mysteryBook, clueProp } from './mysteries.js?v=281';
-import { hourNow, dayKey, dayNo, openInfo, clockText } from './clock.js?v=281';
-import { createExplore } from './explore.js?v=281';
+import { mysteryBook, clueProp } from './mysteries.js?v=282';
+import { hourNow, dayKey, dayNo, openInfo, clockText } from './clock.js?v=282';
+import { createExplore } from './explore.js?v=282';
+import { createWeekPlan } from './weekplan.js?v=282';
 
 const SEA = ['sardine', 'mackerel', 'prawn', 'crab', 'seer', 'snapper', 'tuna'];
 const FISH_NAME = { sardine: 'sardines', mackerel: 'mackerel', prawn: 'prawns', crab: 'crabs', seer: 'seer fish', snapper: 'red snapper', tuna: 'tuna' };
@@ -39,7 +40,7 @@ export function createTasks(c) {
       end(d) { pay(d.sum); c.gain('energy', -10); c.gain('fun', 4); return 'Poohari pays you ₹' + d.sum + (d.right === 3 ? '. "Every order right! Come again."' : '. "Good work."'); } },
     parcel: { name: 'Deliver the post', icon: '📦', max: 2,
       steps: [{ t: (d) => 'Deliver the parcel for ' + d.to[d.k].n, at: (d) => d.to[d.k], r: 2.8, btn: (d) => 'Hand over the parcel to ' + d.to[d.k].n, hold: 'parcel', run(d, next) {
-        const T = d.to[d.k]; c.startBusy('Knocking at the door', 2.5, { onEnd() { d.sum += T.c; if (L.rel[T.n] !== undefined) L.rel[T.n] = Math.min(100, L.rel[T.n] + 2); d.k++; c.say(T.n + ': "' + ['Thank you! I was waiting for this.', 'So quick! God bless you.', 'Ah, from my son abroad. Thank you!'][d.k % 3] + '"', 4000); if (d.k < d.to.length) { c.saveLife(); refresh(); } else { d.k = d.to.length - 1; next(); } } }); } }],
+        const T = d.to[d.k]; c.startBusy('Knocking at the door', 2.5, { onEnd() { d.sum += T.c; c.deed(T.n, 'post'); if (L.rel[T.n] !== undefined) L.rel[T.n] = Math.min(100, L.rel[T.n] + 2); d.k++; c.say(T.n + ': "' + ['Thank you! I was waiting for this.', 'So quick! God bless you.', 'Ah, from my son abroad. Thank you!'][d.k % 3] + '"', 4000); if (d.k < d.to.length) { c.saveLife(); refresh(); } else { d.k = d.to.length - 1; next(); } } }); } }],
       start() {
         const P = lm('post'), all = [...c.NEIGHBORS.map((n) => ({ n: n.name, x: n.door.x, z: n.door.z })), ...['library', 'hotel', 'bank', 'rifa', 'sabari', 'azar', 'nanban', 'arRahman', 'staar'].map((id) => ({ n: c.LANDMARKS[id].name, ...lm(id) }))].filter((q) => q.x !== undefined);
         const near = all.map((q) => ({ n: q.n, x: q.x, z: q.z, d: Math.hypot(q.x - P.x, q.z - P.z) })).filter((q) => q.d < 160 && q.d > 14), to = []; while (to.length < 3 && near.length) to.push(near.splice(rnd(near.length), 1)[0]);
@@ -187,7 +188,7 @@ export function createTasks(c) {
   const jobRun = () => L.job && JOBS[L.job.id] ? { kind: 'job', r: L.job, steps: JOBS[L.job.id].steps, title: JOBS[L.job.id].name, icon: JOBS[L.job.id].icon, key: 'job' } : null;
   const storyRun = () => { const s = L.story.cur; return s && STORIES[s.id] ? { kind: 'story', r: s, steps: STORIES[s.id].steps, title: STORIES[s.id].who + ': ' + STORIES[s.id].title, icon: '🤝', key: 'story' } : null; };
   const waiting = (q) => q.r.wait && dayKey() < q.r.wait;
-  const active = () => [jobRun(), coRun(), ex.run(), myRun(), storyRun()].filter(Boolean);
+  const active = () => [jobRun(), coRun(), wk.run(), ex.run(), myRun(), storyRun()].filter(Boolean);
   const stepOf = (q) => q.steps[q.r.i];
   const points = (q, s) => s.many ? s.many(q.r.d).filter((p) => !((q.r.d.got | 0) & (1 << p.k))) : [s.at(q.r.d)].filter(Boolean);
   const label = (s, q, p) => typeof s.btn === 'function' ? s.btn(q.r.d, p) : s.btn;
@@ -201,25 +202,28 @@ export function createTasks(c) {
     const { q, s, p } = o, d = q.r.d; if (s.shop && !openInfo(s.shop).open) return c.showDialog('Closed right now\n\nIt opens ' + openInfo(s.shop).next + '.', [{ label: 'OK', cls: 'primary' }]);
     const why = s.need && s.need(d); if (why) return c.showDialog(q.title + '\n\n' + why, [{ label: 'OK', cls: 'primary' }]);
     if (s.run) return s.run(d, () => finish(q, s));
-    const go = () => { if (s.many) { d.got = (d.got | 0) | (1 << p.k); if (s.one) s.one(d, p); if (points(q, s).length) { c.saveLife(); refresh(); point(q, true); return; } } if (s.feast) c.feast(false); finish(q, s); };
+    const go = () => { if (s.many) { d.got = (d.got | 0) | (1 << p.k); if (s.one) s.one(d, p); if (points(q, s).length) { if (q.kind === 'week') wk.send(); c.saveLife(); refresh(); point(q, true); return; } } if (s.feast) c.feast(false); finish(q, s); };
     if (s.feast) c.feast(true); c.state.ry = Math.atan2(p.x - c.state.x, p.z - c.state.z) || c.state.ry;
     if (s.busy) { const stand = s.home && (s.busy[2] === 'cook' || s.busy[2] === 'wash'), K = s.busy[2] === 'cook' ? KITCHEN : SINK, hob = { x: K.x, z: K.z - 0.98 };
       // at the stove or the sink we stand right in front of it and look at it
       if (stand) c.faceTo(K.x, K.z - 0.42, Math.PI); if (stand && s.busy[2] === 'cook') c.showPot(hob, 1, 6);
-      c.startBusy(s.busy[0], s.busy[1], { keep: !!s.hold, pose: s.busy[2], prop: s.tool, tick: s.busy[2] === 'cook' && c.where() === 'home' ? (dt) => { if (Math.random() < dt * 5) c.steam(hob.x, 1.2, hob.z); } : undefined, cleanup() { if (stand && s.busy[2] === 'cook') c.clearPot(); refresh(); if (s.feast) c.feast(false); }, onEnd: go }); } else go();
+      c.startBusy(s.busy[0], s.busy[1], { keep: !!s.hold, ground: s.ground, pose: s.busy[2], prop: s.tool, tick: s.busy[2] === 'cook' && c.where() === 'home' ? (dt) => { if (Math.random() < dt * 5) c.steam(hob.x, 1.2, hob.z); } : undefined, cleanup() { if (stand && s.busy[2] === 'cook') c.clearPot(); refresh(); if (s.feast) c.feast(false); }, onEnd: go }); } else go();
   }
   function finish(q, s) {
+    if (q.kind === 'week' && (q.r.done || q.steps[q.r.i] !== s)) return refresh(); // the partner was quicker with the same step
     const d = q.r.d; if (s.done) s.done(d); q.r.i++; q.r.d.got = 0; const last = q.r.i >= q.steps.length; if (s.night) q.r.wait = window.__noWait ? null : nextDay();
     const cont = () => { if (last) return end(q); refresh(); if (s.after) c.showDialog(q.title + '\n\n' + s.after, [{ label: 'See you tomorrow', cls: 'primary' }]); else { point(q, true); const n = stepOf(q); if (n && q.kind !== 'job') c.say('Next: ' + n.t(d), 4500); } };
+    if (q.kind === 'week') { q.r.d = { got: 0, url: d.url }; if (!last) wk.send(); }
     c.saveLife(); c.drawNeeds(); const T = typeof s.tell === 'function' ? s.tell(d) : s.tell; if (T) c.tell(T[0], T[1], cont); else cont();
   }
   function end(q) {
     if (q.kind === 'job') { const J = JOBS[L.job.id], txt = J.end(L.job.d); runs()[L.job.id]++; L.job = null; c.track('job'); L.stat = L.stat || {}; L.stat.helped = (L.stat.helped || 0) + 1; c.say(txt, 6500); c.clearGuide(); }
     else if (q.kind === 'myst') { const m = myCur(), p = L.my.part.p, o = p === 'a' ? 'b' : 'a', M = MY[m.id]; m[p] = 1; L.my.part = null; c.clearGuide(); mySend();
       c.showDialog('🔎 Your half of the clues is complete\n\n' + (m[o] ? 'Now meet at ' + M.meet + ' and put everything together.' : 'The other half is still missing: ' + M[o].d + '.\n' + (c.online() ? c.partnerName() + ' can go there now.' : 'Leave it for ' + c.partnerName() + ', or find it yourself.')), m[o] ? [{ label: 'Go there', cls: 'primary', fn: () => point(myRun()) }] : [...(c.online() ? [] : [{ label: 'Send a message about it', cls: 'primary', fn: shareMy }]), { label: 'I will find the other half too', fn: () => myTake(o) }, { label: 'Leave it', cls: c.online() ? 'primary' : '' }]); }
+    else if (q.kind === 'week') wk.end();
     else if (q.kind === 'co') { const { day, p } = L.coPart, o = L.co[day]; o[p] = 1; L.coPart = null; c.clearGuide(); coSend(day); const T = CO[o.id];
       if (o.a && o.b) coCheck(day); else c.showDialog('💞 Your part is done\n\n' + T[p] + ' ✔\nStill to do: ' + T[p === 'a' ? 'b' : 'a'] + '\n\n' + (c.online() ? c.partnerName() + ' can see it now.' : 'Leave it for ' + c.partnerName() + ', or do it yourself.'), [...(c.online() ? [] : [{ label: 'Send a message with my part', cls: 'primary', fn: () => shareCo(day) }]), { label: 'I will do the rest too', fn: () => takePart(day, p === 'a' ? 'b' : 'a') }, { label: 'Leave it', cls: c.online() ? 'primary' : '' }]); }
-    else { const S = STORIES[L.story.cur.id]; L.story.done[L.story.cur.id] = dayKey(); L.story.cur = null; L.perk[S.key] = 1; pay(S.coins); L.rel[S.who] = Math.min(100, (L.rel[S.who] || 0) + 15); if (S.after) S.after(); c.gain('fun', 15); c.gain('love', 6); c.diary('Helped ' + S.who + ': ' + S.title); c.clearGuide(); c.hearts(); showMarks();
+    else { const S = STORIES[L.story.cur.id]; L.story.done[L.story.cur.id] = dayKey(); L.story.cur = null; L.perk[S.key] = 1; pay(S.coins); L.rel[S.who] = Math.min(100, (L.rel[S.who] || 0) + 15); c.deed(S.who, 'help'); if (S.after) S.after(); c.gain('fun', 15); c.gain('love', 6); c.diary('Helped ' + S.who + ': ' + S.title); c.clearGuide(); c.hearts(); showMarks();
       c.tell(S.who, S.end, () => c.showDialog('🤝 ' + S.title + '\n\n' + S.who + ' trusts you more now.\nThank-you gift: ₹' + S.coins + '\nFrom now on: ' + S.perk, [{ label: 'Alhamdulillah', cls: 'primary' }])); }
     c.saveLife(); c.drawNeeds(); refresh();
   }
@@ -248,6 +252,8 @@ export function createTasks(c) {
   }
 
   const ex = createExplore({ ...c, spotOf: { v_beach: { x: 185, z: 251 } }, refresh: () => refresh(), point: (q) => point(q), draw: () => draw(), save: c.saveLife });
+
+  const wk = createWeekPlan(c, { lm, nb, door, beach, carry, buy, work, inKitchen, bits, pay, deed: (n, k) => c.deed(n, k), refresh: () => refresh(), point: (q) => point(q), done: (q, s) => finish(q, s) });
 
   // ================= starting things =================
   function startJob(id) {
@@ -298,6 +304,7 @@ export function createTasks(c) {
     if (tab === 'today') {
       const now = active(); if (now.length) { head('Doing now'); now.forEach((q) => row(q.icon, q.title, waiting(q) ? 'Continues tomorrow' : stepOf(q).t(q.r.d), waiting(q) ? [] : [['Show way', show(q), 1], q.kind === 'job' && ['Leave', () => { quitJob(); draw(); }], q.kind === 'co' && ['Leave', () => { L.coPart = null; c.clearGuide(); c.saveLife(); refresh(); draw(); }], q.kind === 'visit' && ['Leave', () => { ex.stop(); draw(); }]], 'now')); }
       if (!ex.state.run) { head('A place to visit today'); ex.rows(row, close); } row('📖', 'Our places', ex.count() + ' of ' + ex.places.length + ' seen', [['Open', () => { tab = 'places'; draw(); }]], 'part');
+      head('Our week together'); wk.rows(row, close);
       head('For the two of us');
       coList().forEach(([day, o]) => { const T = CO[o.id], who = (v) => v === 1 ? '✔ you' : v === 2 ? '✔ ' + c.partnerName() : ''; if (o.done) return row('💞', T.t, 'Done today. A new one comes tomorrow.', [], 'ok');
         row('💞', T.t + (day === dayKey() ? '' : ' (from yesterday)'), T.d + ' Do one part and leave the other, or do both.');
@@ -328,7 +335,7 @@ export function createTasks(c) {
     B.scrollTop = 0;
   }
   let tk = 0;
-  function update(dt) { ex.update(dt); cust.forEach((q) => { q.av.update(dt, 0); }); tk -= dt; if (tk > 0) return; tk = 1; syncCust(); checkGoals(); const q = active().find((x) => !waiting(x)), n = document.getElementById('dayBtn'); if (n) n.classList.toggle('dot', !!q || !coOf(dayKey()).done); }
+  function update(dt) { ex.update(dt); wk.update(dt); cust.forEach((q) => { q.av.update(dt, 0); }); tk -= dt; if (tk > 0) return; tk = 1; syncCust(); checkGoals(); const q = active().find((x) => !waiting(x)), n = document.getElementById('dayBtn'); if (n) n.classList.toggle('dot', !!q || !coOf(dayKey()).done); }
   readLink(); readMy(); showMarks(); setTimeout(refresh, 1500);
-  return { near, act, refresh, update, open, close, startJob, chatHelp, fishRate, order, giveOrder, FISH_NAME, coMerge, myMerge, visit: ex,  my: { data: MY, start: myStart, take: myTake, table: myTable, answer: myAnswer, run: myRun, next: myNext }, hello() { coList().forEach(([d]) => coSend(d)); mySend(); ex.hello(); }, feastOpen, feastMenu, freeTea: () => L.perk.tea && L.teaDay !== dayKey(), takeTea() { L.teaDay = dayKey(); }, runs, jobs: JOBS, stories: STORIES, co: CO, point, takePart, active, stepOf, state: () => ({ job: L.job, co: L.co, part: L.coPart, story: L.story }) };
+  return { near, act, refresh, update, open, close, startJob, chatHelp, fishRate, order, giveOrder, FISH_NAME, coMerge, myMerge, visit: ex, week: wk,  my: { data: MY, start: myStart, take: myTake, table: myTable, answer: myAnswer, run: myRun, next: myNext }, hello() { coList().forEach(([d]) => coSend(d)); mySend(); ex.hello(); wk.hello(); }, feastOpen, feastMenu, freeTea: () => L.perk.tea && L.teaDay !== dayKey(), takeTea() { L.teaDay = dayKey(); }, runs, jobs: JOBS, stories: STORIES, co: CO, point, takePart, active, stepOf, state: () => ({ job: L.job, co: L.co, part: L.coPart, story: L.story }) };
 }
