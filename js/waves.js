@@ -1,8 +1,8 @@
 // The water of the village: waves that roll in, break and run up the sand, the lake with its shallow edge, and how deep it is everywhere.
 // The same wave is worked out in the picture (shader) and in the game (heightAt), so boats and swimmers really ride on it.
 import * as THREE from 'three';
-import { SEAU } from './sky.js?v=296';
-import { COAST, coastZ, LAGOON, SHORE, inPoly } from './mapdata.js?v=296';
+import { SEAU } from './sky.js?v=297';
+import { COAST, coastZ, LAGOON, SHORE, inPoly } from './mapdata.js?v=297';
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, J = SHORE.jettyX.toFixed(1);
 const phase = (x, d, t) => d / 15 + t / 7 + Math.sin(x * 0.045) * 0.16 + Math.sin(x * 0.11 + 1.7) * 0.08 + Math.sin(x * 0.021 + 0.6) * 0.2;
 // height of the sea, d metres out from the edge of the sand

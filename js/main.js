@@ -1,26 +1,26 @@
-import { bakeStatic, compact } from './bake.js?v=296';
-import { createSwim, SWIM_Y } from './swim.js?v=296';
-import { heightAt } from './waves.js?v=296';
-import './fastmatrix.js?v=296';
-import { createThin } from './thin.js?v=296';
-import { createKindness } from './kindness.js?v=296';
-import { createWorkDo } from './workdo.js?v=296';
-import { createClothShop } from './clothshop.js?v=296';
-import { createPace } from './pace.js?v=296';
-import { createChores } from './chores.js?v=296';
-import { pane, fan, closeRoom } from './homeshell.js?v=296';
-import { hourNow, dayKey, weekday, yearDay, clockText, openInfo } from './clock.js?v=296';
+import { bakeStatic, compact } from './bake.js?v=297';
+import { createSwim, SWIM_Y } from './swim.js?v=297';
+import { heightAt } from './waves.js?v=297';
+import './fastmatrix.js?v=297';
+import { createThin } from './thin.js?v=297';
+import { createKindness } from './kindness.js?v=297';
+import { createWorkDo } from './workdo.js?v=297';
+import { createClothShop } from './clothshop.js?v=297';
+import { createPace } from './pace.js?v=297';
+import { createChores } from './chores.js?v=297';
+import { pane, fan, closeRoom } from './homeshell.js?v=297';
+import { hourNow, dayKey, weekday, yearDay, clockText, openInfo } from './clock.js?v=297';
 import * as THREE from 'three';
-import { LAND, SOILS, HOME_POS, homeAt, inBuilding, moveHomeTo, NEIGHBORS, BUILDINGS, FARM_PLOTS, buildWorld, ZONES, DRESS } from './world.js?v=296';
-import { Avatar, SKIN_TONES, HAIR_COLORS, SHIRT_COLORS } from './avatar.js?v=296';
-import { Avatar3, loadCharacters, charactersReady, crowdPace } from './avatar3.js?v=296';
-import { FACES, FACE_PARTS, FACE_NAMES, MADE, villager, cleanFace } from './face.js?v=296';
+import { LAND, SOILS, HOME_POS, homeAt, inBuilding, moveHomeTo, NEIGHBORS, BUILDINGS, FARM_PLOTS, buildWorld, ZONES, DRESS } from './world.js?v=297';
+import { Avatar, SKIN_TONES, HAIR_COLORS, SHIRT_COLORS } from './avatar.js?v=297';
+import { Avatar3, loadCharacters, charactersReady, crowdPace } from './avatar3.js?v=297';
+import { FACES, FACE_PARTS, FACE_NAMES, MADE, villager, cleanFace } from './face.js?v=297';
 const boot = window.__boot || { set() {}, done() {} }; boot.set(0.47, 'Waking up the neighbours…');
 await loadCharacters().catch((e) => console.warn('human models unavailable, using simple avatars', e));
 boot.set(0.9, 'Building the houses and roads…', 7000); await new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 30)); setTimeout(r, 250); });   // let the bar be drawn before the long work
-import { Net } from './net.js?v=296';
-import { landStep, WALK, SHORE, LANDMARKS, HOME_LOTS, isSea, isWater, nearWaterAt, OLD, oldAt, onOldBridge, coastZ, COAST, SEA, LAGOON, EAST, POOL } from './mapdata.js?v=296';
-import * as snd from './audio.js?v=296';
+import { Net } from './net.js?v=297';
+import { landStep, WALK, SHORE, LANDMARKS, HOME_LOTS, isSea, isWater, nearWaterAt, OLD, oldAt, onOldBridge, coastZ, COAST, SEA, LAGOON, EAST, POOL } from './mapdata.js?v=297';
+import * as snd from './audio.js?v=297';
 { const S = document.getElementById('settings'), mb = document.getElementById('muteBtn'), vol = snd.getVol();
   mb.onclick = () => { S.classList.remove('hidden'); };
   { const sw = document.getElementById('langSw'), show = () => sw.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.l === boardLang())); sw.querySelectorAll('button').forEach((b) => { b.onclick = () => { setBoardLang(b.dataset.l); show(); }; }); show(); }
@@ -28,98 +28,99 @@ import * as snd from './audio.js?v=296';
   [['vMaster', 'master'], ['vMusic', 'music'], ['vAmb', 'amb'], ['vSfx', 'sfx']].forEach(([id, k]) => { const el = document.getElementById(id); el.value = vol[k]; el.oninput = () => snd.setVol(k, +el.value); });
   const mu = document.getElementById('vMute'); mu.checked = snd.isMuted(); mu.onchange = () => snd.setMuted(mu.checked);
   const gq = localStorage.getItem('namma.gfx') || 'high'; document.querySelectorAll('#gfxSw button').forEach((b) => { b.classList.toggle('on', b.dataset.g === gq); b.onclick = () => { localStorage.setItem('namma.gfx', b.dataset.g); document.querySelectorAll('#gfxSw button').forEach((x) => x.classList.toggle('on', x === b)); window.__setGfx(b.dataset.g); }; }); }
-import { OURHOME } from './ourhome.js?v=296';
-import { boardMesh, setBoardLang, boardLang } from './boards.js?v=296';
-import { createTraffic } from './traffic.js?v=296';
-import { bikeKind } from './parked.js?v=296';
-import { BRANDED } from './brands.js?v=296';
-import { createFigureView } from './figureview.js?v=296';
-import { GOODS, SHELVES, goodsPic, picOf } from './goods.js?v=296';
-import { createReport } from './report.js?v=296';
-import { createMenuCard } from './menucard.js?v=296';
-import { createFlowers } from './flowers.js?v=296';
-import { pushSolid, solidAt } from './solids.js?v=296';
-import { keepsake } from './keepsake.js?v=296';
-import { buildHome, collide, OZ, HOME_Z, useWalls, HOME_DOOR_OUT, walls, addCollider, removeCollider, instantiate } from './home.js?v=296';
-import { buildHome2, START2, UPX } from './newhomein.js?v=296';
-import { createRadio } from './radio.js?v=296';
-import { createDiary } from './diary.js?v=296';
-import { createArtCorner } from './artcorner.js?v=296';
-import { nhAt, buildNewHome, NEWHOME, NH_DOOR, NH_GATE, NH_SIDE, NH_VISIT, NH_PET, nhRects } from './newhome.js?v=296';
-import { createMinis } from './minigames.js?v=296';
-import { makeBus, makeAuto, makeLorry, makeHatch, makeTrafficCar, makeScooter, makeBike, makeCycle } from './autos.js?v=296';
-import { createGames } from './games.js?v=296';
-import { makePet, makeGoat, makeDuck, PETS, WILD } from './pets.js?v=296';
-import { makeTap } from './water.js?v=296';
-import { MEAT, plantMesh as leafy } from './plants.js?v=296';
-import { loadFauna, faunaReady, makeAnimal } from './fauna.js?v=296';
-import { loadProps, dressWorld } from './props.js?v=296';
-import * as W from './outfits.js?v=296';
-import { buildVillage, VILLAGE, northRoadX } from './village.js?v=296';
-import { createCampfire } from './campfire.js?v=296';
-import { sculptBear } from './beasts.js?v=296';
-import { bridgeY, FOREST } from './village.js?v=296';
-import { createShade } from './shade.js?v=296';
-import { FOR_SALE, PLOTS as NG_PLOTS, STAGES, RATE, RENT, UPKEEP, DAY as NG_DAY, bill, worth, drawPlot, plotWalls } from './nagar.js?v=296';
-import { HouseKit } from './houses.js?v=296';
-import { createNightLight } from './nightlight.js?v=296';
-import { createFarCull } from './farcull.js?v=296';
-import { settleGround } from './ground.js?v=296';
-import { roam } from './roam.js?v=296';
-import { ROAD_ON } from './forestend.js?v=296';
-import { createButterflies } from './butterfly.js?v=296';
-import { createBlooms, bloomGeo, bloomMat } from './blooms.js?v=296';
-import { BLOOM_AT } from './plants.js?v=296';
-import { SORTS, sampleOf } from './greens.js?v=296';
-import { CUT, createSeller } from './plantstall.js?v=296';
-import { createSoundscape, azanGain } from './soundscape.js?v=296';
-import { buildPrayerHall, HALL_LOOKS } from './prayerhall.js?v=296';
-import { seats as saukaiSeats } from './saukai.js?v=296';
-import { createSkyView } from './skyview.js?v=296';
-import { PAINTINGS } from './gallery.js?v=296';
-import { STORIES, openBook, openShelf } from './stories.js?v=296';
-import { THREADS, wearThread } from './dargahroom.js?v=296';
-import { createBeachEvening } from './beacheve.js?v=296';
-import { createRiders } from './riders.js?v=296';
-import { createElders } from './elders.js?v=296';
-import { createWarm, drawOrder, evenLamps } from './warm.js?v=296';
-import { createWorship } from './worship.js?v=296';
-import { ROOMS as INSIDES, buildRoom, roomZ } from './shopinside.js?v=296';
-import { createHunt } from './hunt.js?v=296';
-import { createCab } from './cab.js?v=296';
-import { createFair } from './fair.js?v=296';
-import { createSadaqah } from './sadaqah.js?v=296';
-import { createKitchen } from './kitchen.js?v=296';
-import { createDelivery } from './delivery.js?v=296';
-import { growBed, dressGarden, buildPlayPit } from './garden.js?v=296';
-import { createSeaLife, makeEgret, makeDolphin, makeTurtle } from './sealife.js?v=296';
-import { tr as boardTr, paint as boardPaint } from './boards.js?v=296';
-import { sculptHen, sculptPigeon, sculptGull, sculptDuck } from './beasts.js?v=296';
-import { createMemories } from './memories.js?v=296';
-import { createRooftop } from './rooftop.js?v=296';
-import { createPeafowl, makePeafowl } from './peacock.js?v=296';
-import { createWildBook } from './wildbook.js?v=296';
-import { FISH, makeFish, TANK_MAX } from './creatures.js?v=296';
-import { pbr } from './materials.js?v=296';
-import { createTasks } from './tasks.js?v=296';
-import { createGround } from './drops.js?v=296';
-import { createBagUI, EAT, swipe } from './bagui.js?v=296';
-import { FRIDGES, createFridgeView } from './fridge.js?v=296';
-import { createPlacePick } from './placepick.js?v=296';
-import { setCarry, makeCarry } from './carry.js?v=296';
-import { createTalk, levelOf } from './talk.js?v=296';
-import { festivalToday } from './festivals.js?v=296';
-import { createFestivals } from './festivals.js?v=296';
-import { createVolley } from './volley.js?v=296';
-import { createEvents } from './events.js?v=296';
-import { createSportsDay, LEVELS as SLEVELS } from './sportsday.js?v=296';
-import { createCricket, LEVELS as CLEVELS } from './cricket.js?v=296';
-import { createCloud } from './cloud.js?v=296';
-import { randomPerson, createCrowd } from './people.js?v=296';
-import { createSky, weatherAt, weatherLabel, rainMs } from './sky.js?v=296';
+import { OURHOME } from './ourhome.js?v=297';
+import { boardMesh, setBoardLang, boardLang } from './boards.js?v=297';
+import { createTraffic } from './traffic.js?v=297';
+import { bikeKind } from './parked.js?v=297';
+import { createSeaDay } from './seaday.js?v=297';
+import { BRANDED } from './brands.js?v=297';
+import { createFigureView } from './figureview.js?v=297';
+import { GOODS, SHELVES, goodsPic, picOf } from './goods.js?v=297';
+import { createReport } from './report.js?v=297';
+import { createMenuCard } from './menucard.js?v=297';
+import { createFlowers } from './flowers.js?v=297';
+import { pushSolid, solidAt } from './solids.js?v=297';
+import { keepsake } from './keepsake.js?v=297';
+import { buildHome, collide, OZ, HOME_Z, useWalls, HOME_DOOR_OUT, walls, addCollider, removeCollider, instantiate } from './home.js?v=297';
+import { buildHome2, START2, UPX } from './newhomein.js?v=297';
+import { createRadio } from './radio.js?v=297';
+import { createDiary } from './diary.js?v=297';
+import { createArtCorner } from './artcorner.js?v=297';
+import { nhAt, buildNewHome, NEWHOME, NH_DOOR, NH_GATE, NH_SIDE, NH_VISIT, NH_PET, nhRects } from './newhome.js?v=297';
+import { createMinis } from './minigames.js?v=297';
+import { makeBus, makeAuto, makeLorry, makeHatch, makeTrafficCar, makeScooter, makeBike, makeCycle } from './autos.js?v=297';
+import { createGames } from './games.js?v=297';
+import { makePet, makeGoat, makeDuck, PETS, WILD } from './pets.js?v=297';
+import { makeTap } from './water.js?v=297';
+import { MEAT, plantMesh as leafy } from './plants.js?v=297';
+import { loadFauna, faunaReady, makeAnimal } from './fauna.js?v=297';
+import { loadProps, dressWorld } from './props.js?v=297';
+import * as W from './outfits.js?v=297';
+import { buildVillage, VILLAGE, northRoadX } from './village.js?v=297';
+import { createCampfire } from './campfire.js?v=297';
+import { sculptBear } from './beasts.js?v=297';
+import { bridgeY, FOREST } from './village.js?v=297';
+import { createShade } from './shade.js?v=297';
+import { FOR_SALE, PLOTS as NG_PLOTS, STAGES, RATE, RENT, UPKEEP, DAY as NG_DAY, bill, worth, drawPlot, plotWalls } from './nagar.js?v=297';
+import { HouseKit } from './houses.js?v=297';
+import { createNightLight } from './nightlight.js?v=297';
+import { createFarCull } from './farcull.js?v=297';
+import { settleGround } from './ground.js?v=297';
+import { roam } from './roam.js?v=297';
+import { ROAD_ON } from './forestend.js?v=297';
+import { createButterflies } from './butterfly.js?v=297';
+import { createBlooms, bloomGeo, bloomMat } from './blooms.js?v=297';
+import { BLOOM_AT } from './plants.js?v=297';
+import { SORTS, sampleOf } from './greens.js?v=297';
+import { CUT, createSeller } from './plantstall.js?v=297';
+import { createSoundscape, azanGain } from './soundscape.js?v=297';
+import { buildPrayerHall, HALL_LOOKS } from './prayerhall.js?v=297';
+import { seats as saukaiSeats } from './saukai.js?v=297';
+import { createSkyView } from './skyview.js?v=297';
+import { PAINTINGS } from './gallery.js?v=297';
+import { STORIES, openBook, openShelf } from './stories.js?v=297';
+import { THREADS, wearThread } from './dargahroom.js?v=297';
+import { createBeachEvening } from './beacheve.js?v=297';
+import { createRiders } from './riders.js?v=297';
+import { createElders } from './elders.js?v=297';
+import { createWarm, drawOrder, evenLamps } from './warm.js?v=297';
+import { createWorship } from './worship.js?v=297';
+import { ROOMS as INSIDES, buildRoom, roomZ } from './shopinside.js?v=297';
+import { createHunt } from './hunt.js?v=297';
+import { createCab } from './cab.js?v=297';
+import { createFair } from './fair.js?v=297';
+import { createSadaqah } from './sadaqah.js?v=297';
+import { createKitchen } from './kitchen.js?v=297';
+import { createDelivery } from './delivery.js?v=297';
+import { growBed, dressGarden, buildPlayPit } from './garden.js?v=297';
+import { createSeaLife, makeEgret, makeDolphin, makeTurtle } from './sealife.js?v=297';
+import { tr as boardTr, paint as boardPaint } from './boards.js?v=297';
+import { sculptHen, sculptPigeon, sculptGull, sculptDuck } from './beasts.js?v=297';
+import { createMemories } from './memories.js?v=297';
+import { createRooftop } from './rooftop.js?v=297';
+import { createPeafowl, makePeafowl } from './peacock.js?v=297';
+import { createWildBook } from './wildbook.js?v=297';
+import { FISH, makeFish, TANK_MAX } from './creatures.js?v=297';
+import { pbr } from './materials.js?v=297';
+import { createTasks } from './tasks.js?v=297';
+import { createGround } from './drops.js?v=297';
+import { createBagUI, EAT, swipe } from './bagui.js?v=297';
+import { FRIDGES, createFridgeView } from './fridge.js?v=297';
+import { createPlacePick } from './placepick.js?v=297';
+import { setCarry, makeCarry } from './carry.js?v=297';
+import { createTalk, levelOf } from './talk.js?v=297';
+import { festivalToday } from './festivals.js?v=297';
+import { createFestivals } from './festivals.js?v=297';
+import { createVolley } from './volley.js?v=297';
+import { createEvents } from './events.js?v=297';
+import { createSportsDay, LEVELS as SLEVELS } from './sportsday.js?v=297';
+import { createCricket, LEVELS as CLEVELS } from './cricket.js?v=297';
+import { createCloud } from './cloud.js?v=297';
+import { randomPerson, createCrowd } from './people.js?v=297';
+import { createSky, weatherAt, weatherLabel, rainMs } from './sky.js?v=297';
 await loadProps().catch((e) => console.warn('house and tree models unavailable', e));
 await loadFauna().catch((e) => console.warn('animal and car models unavailable', e));
-import { VEHICLES, KMH, COOP, EGG_SELL, STALL_GOODS, WILD_ITEMS, CROPS, CATALOG, SELL, WORK_PAY } from './catalog.js?v=296';
+import { VEHICLES, KMH, COOP, EGG_SELL, STALL_GOODS, WILD_ITEMS, CROPS, CATALOG, SELL, WORK_PAY } from './catalog.js?v=297';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -530,9 +531,9 @@ const VEH_ICO = Object.fromEntries(Object.entries(VEHICLES).map(([k, v]) => [k, 
 function parkedVeh() { const out = [], add = (k, x, z, rent) => { const V = VEHICLES[k]; if (V) out.push({ k, x, z, ico: VEH_ICO[k] || '🚗', label: rent ? 'Rented ' + V.word : 'My ' + V.name }); };
   if (life.veh && !driving) { const p = myVeh ? myVeh.position : life.vehPark; add(life.veh, p.x, p.z, life.rent); }
   if (life.rent && life.rent.own && life.rent.park) add(life.rent.own, life.rent.park.x, life.rent.park.z, false); return out; }
-const mapVehs = () => (driving ? [] : parkedVeh());
-const guideVeh = (v) => setGuide({ name: v.label, dynamic: () => { const q = parkedVeh().find((o) => o.label === v.label); return q ? { x: q.x, z: q.z } : null; } });
-const vehBtn = () => { const v = mapVehs()[0]; $('mapVeh').classList.toggle('hidden', !v); if (v) $('mapVeh').textContent = v.ico + ' My ride'; };
+const mapVehs = () => [...(driving ? [] : parkedVeh()), ...petMark()];
+const guideVeh = (v) => setGuide({ name: v.label, dynamic: () => { const q = [...parkedVeh(), ...petMark()].find((o) => o.label === v.label); return q ? { x: q.x, z: q.z } : null; } });
+const vehBtn = () => { const v = mapVehs().find((o) => !o.pet); $('mapVeh').classList.toggle('hidden', !v); if (v) $('mapVeh').textContent = v.ico + ' My ride'; };
 $('mapVeh').onclick = () => { const v = parkedVeh()[0]; if (!v) return vehBtn(); mapSize(); mv.s = Math.max(mv.s, mapCv.clientWidth / 120); mv.cx = v.x; mv.cz = v.z; mv.follow = false; mapClamp(); drawMap(); say(v.label + ' is parked here, ' + Math.round(Math.hypot(v.x - state.x, v.z - state.z)) + ' m away. Tap it for a guide.', 3500); };
 function openMap() { tripText = '-'; vehBtn(); $('map').classList.remove('hidden'); mapOn = true; mapToMe(); }
 $('mapBtn').onclick = () => { if (inside) return say('Go outside to use the map'); openMap(); };
@@ -885,7 +886,7 @@ const BOX = { get x() { return home.box.x; }, get z() { return home.box.z; } };
 function openBox() { const ids = [...new Set(life.delivery)].slice(0, 7), go = (id) => startBusy('Opening the box', 2.2, { pose: 'bend', onEnd() { const i = life.delivery.indexOf(id); if (i < 0) return; life.delivery.splice(i, 1); saveLife(); beginPlace(id, { x: clamp(state.x + 1.4, home.bounds.x0 + 1.6, home.bounds.x1 - 1.6), z: clamp(state.z, OZ - 4, OZ + 4), box: true }); say('Choose a spot with the joystick, then tap to place it', 3500); } }); if (ids.length === 1) return go(ids[0]); showDialog('Which box shall we open?', [...ids.map((id, i) => ({ label: CATALOG[id].name, cls: i ? '' : 'primary', fn: () => go(id) })), { label: 'Later' }]); }
 function exitHall() { if (!hall) return; if (lookEnd) { lookEnd(); $('dlg').classList.add('hidden'); } pitch = 0.42; endBusy(true); snd.sfx.door(); scene.remove(hall.g); hall.free(); hall = null; if (me.tag) me.tag.visible = true; menuCard.close(); roomSun(); const R = hallBack; state.x = R.x; state.z = R.z; state.ry = R.ry + Math.PI; yaw = R.yaw; setInside(false); camera.position.set(state.x + Math.sin(yaw) * 5, 4.4, state.z + Math.cos(yaw) * 5); if (tasks) tasks.refresh(); }
 function findNear() {
-  nearObj = null; if (swim.in || (nh && nh.greens.holding)) return;
+  nearObj = null; if (swim.in || seaday.hop) { if (!busy) nearObj = seaday.near(); return; } if (nh && nh.greens.holding) return;
   if (nh && nh.zone && !inside) { nearObj = busy ? null : nh.near(); return; }
   if (hall) { nearObj = busy ? null : hall.near(state); return; }
   if (inside && guest) { nearObj = guestNear(); }
@@ -1020,7 +1021,7 @@ function handleAct(d) {
   else if (d.k === 'wild') { if (wildBook) wildBook.on(d); }
   else if (d.k === 'hold') { if (partner && hall && hall.waiter && partnerTarget && /dish|cup/.test(d.p) && zoneOf(partnerTarget.z) === zoneOf(state.z)) setCarry(partner, null); else if (partner) setCarry(partner, typeof d.p === 'string' && HOLDABLE.test(d.p) ? d.p : null); }
   else if (d.k === 'lovebump') { gain('love', d.n || 6); gain('fun', 6); saveLife(); say('That was a lovely moment together', 3000); }
-  else if (d.k === 'boat') { if (!partnerBoat) { partnerBoat = VILLAGE.makeBoat(0xe8a02a, 0xf6f0e0, 0); scene.add(partnerBoat); } partnerBoat.visible = !!d.on; partnerBoatOn = !!d.on; }
+  else if (d.k === 'boat') { if (!partnerBoat) { partnerBoat = VILLAGE.makeBoat(0xe8a02a, 0xf6f0e0, 0); scene.add(partnerBoat); } partnerBoat.visible = !!d.on; partnerBoatOn = !!d.on; partnerBoat.at = d.on && Array.isArray(d.at) && d.at.length === 3 && d.at.every(Number.isFinite) ? d.at : null; }
   else if (poo && poo.onAct(d)) { /* flowers for the hair */ }
   else if (d.k === 'pet') { if (d.go && partnerPet && !inside) { if (petGone) scene.remove(petGone); petGone = partnerPet; petGone.trip = null; petGone.visible = true; petGone.perched = petGone.wantPerch = false; partnerPet = null; partnerPetKind = null; } syncPartnerPet(d.kind, d.p); }
   else if (d.k === 'no') say('Not now');
@@ -1331,7 +1332,7 @@ function propertyMenu() {
     { label: 'Take 50 from the fund', fn() { if (life.fund < 50) return say('The fund has less than 50'); life.fund -= 50; life.coins += 50; saveLife(); drawNeeds(); say('Household fund: ' + Math.round(life.fund), 3500); propertyMenu(); } },
     { label: 'Close' }]);
 }
-function dropDeed(d) { if (d.id === 'boat' && boating) ACTIONS.dock(); life.deeds = life.deeds.filter((x) => x.id !== d.id); if (d.id === 'shop2') renderShop2(); if (d.id.startsWith('land')) life.plots = (life.plots || []).map((p, i) => (i >= 6 + parseInt(d.id.slice(4)) * 2 && i <= 7 + parseInt(d.id.slice(4)) * 2 ? null : p)); renderLand(); saveLife(); drawNeeds(); }
+function dropDeed(d) { if (d.id === 'boat') seaday.home(1); if (d.id === 'boat' && boating) ACTIONS.dock(); life.deeds = life.deeds.filter((x) => x.id !== d.id); if (d.id === 'shop2') renderShop2(); if (d.id.startsWith('land')) life.plots = (life.plots || []).map((p, i) => (i >= 6 + parseInt(d.id.slice(4)) * 2 && i <= 7 + parseInt(d.id.slice(4)) * 2 ? null : p)); renderLand(); saveLife(); drawNeeds(); }
 function sellMenu() { const sellable = life.deeds.filter((d) => /^(land\d+|boat|shop2)$/.test(d.id)); if (!sellable.length) return showDialog('Nothing here can be sold. Homes and the tent stay with you.', [{ label: 'Back', fn: propertyMenu }]);
   showDialog('Sell a property\n\nThe office pays 70% of what you paid. Coins go to the owner (your pocket, or the household fund if it is owned by both).', [...sellable.map((d) => ({ label: d.name + ' · get ' + Math.round(d.price * 0.7), fn() { showDialog('Sell ' + d.name + ' for ' + Math.round(d.price * 0.7) + ' coins?', [{ label: 'Yes, sell it', cls: 'primary', fn() { if (d.id === 'boat' && boating) return say('Dock the boat first'); const v = Math.round(d.price * 0.7); if (d.owner === 'both') life.fund += v; else life.coins += v; dropDeed(d); if (d.owner === 'both') net.sendAct({ k: 'undeed', id: d.id }); say('Sold for ' + v + ' coins', 4000); } }, { label: 'Keep it' }]); } })), { label: 'Back', fn: propertyMenu }]); }
 let shop2G = null;
@@ -1553,18 +1554,22 @@ function perchPet(pet, av, dt, t, kind) {
   const d = pet.position.distanceTo(_sh); if (d > 14) return false; pet.fl = Math.min(1, (pet.fl || 0) + dt * 0.8); pet.position.lerp(_sh, Math.min(1, dt * (1.6 + pet.fl * 5))); if (d < 0.7) pet.rotation.y += dr * Math.min(1, dt * 7); else pet.rotation.y = Math.atan2(_sh.x - pet.position.x, _sh.z - pet.position.z); if (d < 0.07) { pet.perched = true; pet.fl = 0; } pet.update(dt, 1, t); return true;
 }
 let petHintT = 120; function petHint(dt) { petHintT -= dt; if (petHintT > 0) return; if (life.petHappy >= 18 || busy || (life.petMode || 'follow') !== 'follow') { petHintT = 60; return; } petHintT = 1800; say(PETS[life.pet].name + ' is a little hungry. More, then Pet, when you have time.', 4000); }
+// the nearest dry place beside the water
+function dryBy(q) { const x0 = q.x, z0 = q.z, z1 = coastZ(x0) - 1.6; if (z0 > 100 && !isWater(x0, z1) && !BUILDINGS.some((b) => inBuilding(b, x0, z1, 0.3))) { q.z = z1; return; }
+  for (let r = 1; r < 70; r += r < 12 ? 1 : 3) for (let k = 0; k < 16; k++) { const x = x0 + Math.sin(k * 0.3927) * r, z = z0 + Math.cos(k * 0.3927) * r; if (!isWater(x, z) && !BUILDINGS.some((b) => inBuilding(b, x, z, 0.3))) { q.x = x; q.z = z; return; } } }
 function followPet(pet, owner, dt, t, isMe) {
+  { const kind = isMe ? life.pet : partnerPetKind, ship = isMe ? (boating || seaday.out ? myBoat : null) : partnerBoatOn ? partnerBoat : null; if (kind && !(isMe && inside) && !(pet.perched && !(isMe ? swim.on : swim.m)) && seaday.pet(pet, isMe ? me : partner, owner, dt, t, PETS[kind].s, SHOULDER(kind), { on: isMe ? swim.on : !!swim.m, still: isMe ? moveMag < 0.05 : !partnerTarget || partnerTarget.sp < 0.05, sail: isMe ? !!boating : !!ship && !ship.at, ship })) return; }
   if (perchPet(pet, isMe ? me : partner, dt, t, isMe ? life.pet : partnerPetKind)) return;
-  let ox = owner.x, oz = owner.z; if (!pet.fly && !(isMe ? inside : owner.z > 1900) && isWater(ox, oz)) { const q = pet.dry || (pet.dry = { a: 1e9, b: 0, x: 0, z: 0 }); if (Math.hypot(q.a - ox, q.b - oz) > 1.2) { q.a = q.x = ox; q.b = q.z = oz; clampWalk(q); } ox = q.x; oz = q.z; }   // dogs and cats wait on the shore while we swim
+  let ox = owner.x, oz = owner.z; if (!pet.fly && !(isMe ? inside : owner.z > 1900) && isWater(ox, oz)) { const q = pet.dry || (pet.dry = { a: 1e9, b: 0, x: 0, z: 0 }); if (Math.hypot(q.a - ox, q.b - oz) > 1.2) { q.a = q.x = ox; q.b = q.z = oz; dryBy(q); } ox = q.x; oz = q.z; }   // dogs and cats wait on the shore while we swim
   const dx = ox - pet.position.x, dz = oz - pet.position.z, d = Math.hypot(dx, dz);
   const gy = isMe ? (nh && nh.zone && !inside ? state.y : inside ? 0 : bridgeY(pet.position.x, pet.position.z)) : partnerTarget && partnerTarget.z < 1900 && Math.hypot(partnerTarget.x - NEWHOME.x, partnerTarget.z - NEWHOME.z) < 9 ? partnerTarget.y || 0 : inside ? 0 : bridgeY(pet.position.x, pet.position.z);   // up on the terrace the pet comes along
-  if (d > 14) { pet.position.set(ox - 0.8, gy, oz - 0.8); return; }
+  if (d > 14) { const q = { x: ox - 0.8, z: oz - 0.8 }; if (isMe && !inside && !(nh && nh.zone)) { const X = ox + Math.sin(yaw) * 8.5, Z = oz + Math.cos(yaw) * 8.5; if ((pet.fly || !isWater(X, Z)) && !BUILDINGS.some((b) => inBuilding(b, X, Z, 0.4))) { q.x = X; q.z = Z; } } pet.position.set(q.x, pet.fly ? gy + pet.cruise : gy, q.z); return; }   // too far behind: it comes running from behind us, never out of nothing
   let sp = 0; const keep = 1.5;
   pet.going = pet.going ? d > keep - 0.15 : d > keep + 0.45;   // it sits until we are really leaving, then comes all the way
-  { const go = pet.going ? Math.min(1.4, Math.max(0, d - keep + 0.15) * 0.8 + 0.12) : 0; pet.fv = (pet.fv || 0) + (go - (pet.fv || 0)) * (1 - Math.exp(-dt * 5)); if (!pet.going && pet.fv < 0.03) pet.fv = 0; sp = pet.fv; const v = Math.min(sp * (pet.fly ? 4.6 : 3.2) * dt, Math.max(0, d - 0.6)); pet.position.x += dx / d * v; pet.position.z += dz / d * v; }
+  { const go = pet.going ? Math.min(d > 5 ? 2.3 : 1.4, Math.max(0, d - keep + 0.15) * 0.8 + 0.12) : 0; pet.fv = (pet.fv || 0) + (go - (pet.fv || 0)) * (1 - Math.exp(-dt * 5)); if (!pet.going && pet.fv < 0.03) pet.fv = 0; sp = pet.fv; const v = Math.min(sp * (pet.fly ? 4.6 : 3.2) * dt, Math.max(0, d - 0.6)); pet.position.x += dx / d * v; pet.position.z += dz / d * v; }
   if (d > 0.9 && (sp > 0 || d > keep)) { let dr = Math.atan2(dx, dz) - pet.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); pet.rotation.y += dr * Math.min(1, dt * 8); }
   if (isMe && inside) { const p = { x: pet.position.x, z: pet.position.z }; if (guest) collide(p, 0.25, guest.bounds, guest.walls); else collide(p, 0.25, home.bounds); pet.position.x = p.x; pet.position.z = p.z; }
-  if (pet.fly) { const want = (d > keep + 0.5 || (isMe && moveMag > 0.1)) ? (isMe && inside ? 0.9 : pet.cruise) + Math.sin(t * 1.7) * 0.25 + gy : gy; pet.position.y += (want - pet.position.y) * Math.min(1, dt * (want > pet.position.y ? 1.8 : 2.4)); if (want === gy && pet.position.y < gy + 0.04) pet.position.y = gy; }
+  if (pet.fly) { const want = (!(isMe && inside) && pet.position.z < 1900 && isWater(pet.position.x, pet.position.z) || d > keep + 0.5 || (isMe && moveMag > 0.1)) ? (isMe && inside ? 0.9 : pet.cruise) + Math.sin(t * 1.7) * 0.25 + gy : gy; pet.position.y += (want - pet.position.y) * Math.min(1, dt * (want > pet.position.y ? 1.8 : 2.4)); if (want === gy && pet.position.y < gy + 0.04) pet.position.y = gy; }
   else pet.position.y += (gy - pet.position.y) * Math.min(1, dt * 8);
   pet.update(dt, pet.fly ? (sp > 0.45 ? 1 : 0) : sp > 0.04 ? 1 : 0, t);
 }
@@ -1585,11 +1590,19 @@ function petTrip(pet, dt, t) {
   const top = pet.fly ? 6.6 : 5.6, want = pet.fly ? (T.t < 0.5 ? 0.6 : Math.max(0, Math.min(top, home * 0.7))) : Math.min(top, home * 1.6 + 0.5); T.v += (want - T.v) * Math.min(1, dt * 2.2); const s = Math.min(d, T.v * dt); if (d > 0.01) { p.x += dx / d * s; p.z += dz / d * s; let r = Math.atan2(dx, dz) - pet.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); pet.rotation.y += r * Math.min(1, dt * (pet.fly ? 2.6 : 7)); }
   if (pet.fly) { const h = Math.min(9.5, home * 0.75); p.y += Math.max(-3.2 * dt, Math.min(2.6 * dt, h - p.y)); } else { collide(p, 0.2, BIG, BUILDINGS); p.y += (bridgeY(p.x, p.z) - p.y) * Math.min(1, dt * 8); }
   pet.update(dt, T.v > 0.3 || p.y > 0.2 ? 1 : 0, t); return false; }
+// the pet waits where we told it to. It is never lost: the map shows it, one tap calls it, and after a long time alone it goes home by itself
+const petSpot = () => { life.petMode = 'stay'; life.petSpot = { x: myPet.position.x, z: myPet.position.z, in: inside && curHome !== undefined && !guest && !hall ? curHome + 1 : 0, l: Date.now() }; saveLife(); };
+function petWait(dt, t) { if (!life.petSpot || !Number.isFinite(life.petSpot.x)) petSpot(); const S = life.petSpot, name = PETS[life.pet].name, far = S.in ? inside !== true || S.in !== curHome + 1 : inside || Math.hypot(S.x - state.x, S.z - state.z) > 35;
+  myPet.position.x = S.x; myPet.position.z = S.z; const gy = S.in ? 0 : bridgeY(S.x, S.z); myPet.position.y = myPet.position.y > gy ? Math.max(gy, myPet.position.y - dt * 1.5) : gy; myPet.visible = S.in ? inside && !guest && !hall && S.in === curHome + 1 : !inside; if (myPet.visible) myPet.update(dt, 0, t);
+  if (!far) { S.l = Date.now(); return; } if (S.in) { life.petMode = 'home'; life.petAtHome = true; saveLife(); return; }
+  if (!S.told && !inside) { S.told = 1; saveLife(); say(name + ' waits here for you. To call: More, then Pet.', 4500); }
+  if (Date.now() - S.l > 20 * 60000) { life.petMode = 'home'; life.petAtHome = true; myPet.visible = false; saveLife(); say(name + ' waited a long time and went home. You will find it there.', 5000); } }
+const petMark = () => { const S = life.petSpot; return life.pet && life.petMode === 'stay' && S && !S.in ? [{ k: 'pet', pet: 1, x: S.x, z: S.z, ico: '🐾', label: 'My ' + PETS[life.pet].name.toLowerCase() }] : []; };
 function updateMyPet(dt, t) {
   if (!myPet) return; const mode = life.petMode || 'follow';
   if (hall) { myPet.visible = false; return; } if (mode === 'follow' && ((driving && !SEAT[driving]) || (cab && cab.riding()) || (passenger && partnerVehKind && !SEAT[partnerVehKind]))) { myPet.visible = false; myPet.position.set(state.x, 0, state.z); return; }   // in a car the pet sits inside with us
   if (mode === 'follow') { myPet.visible = true; petTimer(dt); petHint(dt); followPet(myPet, state, dt, t, true); return; }
-  if (myPet.perched || myPet.wantPerch) { myPet.perched = myPet.wantPerch = false; } if (mode === 'stay') { if (myPet.position.y > 0) myPet.position.y = Math.max(0, myPet.position.y - dt * 1.5); myPet.visible = !inside; myPet.update(dt, 0, t); return; }
+  if (myPet.perched || myPet.wantPerch) { myPet.perched = myPet.wantPerch = false; } if (mode === 'stay') return petWait(dt, t);
   const D = PET_DOOR();
   if (!life.petAtHome) { myPet.visible = !inside; if (inside || petTrip(myPet, dt, t)) { life.petAtHome = true; myPet.trip = null; saveLife(); } return; }
   if (hall) { myPet.visible = false; return; }
@@ -1602,12 +1615,12 @@ function petMenu() {
   const name = PETS[life.pet].name, near = myPet.visible && Math.hypot(myPet.position.x - state.x, myPet.position.z - state.z) < 3.5, mode = life.petMode || 'follow';
   const btns = []; if (near) btns.push({ label: 'Pat', cls: 'primary', fn: () => ACTIONS.petpat() }, { label: 'Feed (' + life.petFood + ')', fn: () => ACTIONS.petfeed() });
   if (mode === 'follow' && SHOULDER(life.pet)) btns.push(myPet.wantPerch ? { label: 'Fly for a while', fn: () => setPerch(false, 90) } : { label: 'Sit on my shoulder', fn: () => setPerch(true, 240) });
-  if (mode !== 'follow') btns.push({ label: near ? 'Take along with me' : 'Call to follow me', fn() { callPet(); } }); if (mode !== 'home') btns.push({ label: 'Go home', fn: petGoHome }); if (mode === 'follow' && near) btns.push({ label: 'Stay here', fn() { life.petMode = 'stay'; saveLife(); say(name + ' will wait here'); } });
+  if (mode !== 'follow') btns.push({ label: near ? 'Take along with me' : 'Call to follow me', fn() { callPet(); } }); if (mode !== 'home') btns.push({ label: 'Go home', fn: petGoHome }); if (mode === 'follow' && near) btns.push({ label: 'Stay here', fn() { if (swim.in || boating) return say('Not on the water. Take it to the shore first.', 3000); petSpot(); say(name + ' will wait here', 3000); } });
   btns.push({ label: 'Close' });
-  showDialog('Your ' + name + ' · happiness ' + Math.round(life.petHappy) + '%\n' + (mode === 'home' ? (life.petAtHome ? 'Waiting at home.' : 'On its way home.') : mode === 'stay' ? 'Waiting where you left it.' : 'Following you.') + (near ? '' : '\nWalk close to pat or feed.'), btns);
+  showDialog('Your ' + name + ' · happiness ' + Math.round(life.petHappy) + '%\n' + (mode === 'home' ? (life.petAtHome ? 'Waiting at home.' : 'On its way home.') : mode === 'stay' ? 'Waiting where you left it' + (inside || near ? '.' : ', ' + farText(Math.hypot(myPet.position.x - state.x, myPet.position.z - state.z)) + ' from here. It comes when you call.') : 'Following you.') + (near ? '' : '\nWalk close to pat or feed.'), btns);
 }
 function callPet() { if (!life.pet || !myPet) return say('You do not have a pet yet. Buy one at the Pet shop.', 3500); const D = PET_DOOR(); if ((life.petMode || 'follow') === 'home' && life.petAtHome && !inside && Math.hypot(state.x - D.x, state.z - D.z) > 40) return say('Your pet is at home. Go home to take it along.', 3500);
-  if (life.petMode === 'home' && life.petAtHome && inside) myPet.position.set(state.x - 0.8, 0, state.z - 0.8); life.petMode = 'follow'; life.petAtHome = false; myPet.visible = true; saveLife(); say(PETS[life.pet].name + ' follows you again', 3000); }
+  if (life.petMode === 'home' && life.petAtHome && inside) myPet.position.set(state.x - 0.8, 0, state.z - 0.8); const far = life.petMode === 'stay' && Math.hypot(myPet.position.x - state.x, myPet.position.z - state.z) > 14; life.petMode = 'follow'; life.petSpot = null; life.petAtHome = false; myPet.visible = true; saveLife(); say(PETS[life.pet].name + (far ? (myPet.fly ? ' heard you and is flying to you' : ' heard you and comes running') : ' follows you again'), 3000); }
 ACTIONS.petcall = () => { if (!life.pet || !myPet) return say('You do not have a pet yet. Buy one at the Pet shop.', 3500); callPet(); };
 ACTIONS.petpat = () => { const name = PETS[life.pet].name; snd.sfx.pet(life.pet); life.petHappy = clamp(life.petHappy + 6, 0, 100); gain('fun', 6); gain('love', 1); spawn('heart', myPet.position.x, 0.9, myPet.position.z, 0.2, 1.4, 0.4); say(name + ' loves it'); saveLife(); };
 ACTIONS.petfeed = () => { if (life.petFood < 1) return say('No pet food. Buy it in the shop'); life.petFood--; life.petHappy = clamp(life.petHappy + 25, 0, 100); spawn('heart', myPet.position.x, 0.9, myPet.position.z, 0.2, 1.4, 0.4); say('Yum!'); saveLife(); };
@@ -1781,7 +1794,8 @@ function walkCam(dt) {
     if (near.length) { let best = -9, pick = 0; for (const u of [0, 0.2, 0.4, 0.6, 0.8]) { tilt(u); const f = open(), v = Math.min(f, 5) - u * 4 - (f < 2.2 ? 1.6 : 0) + (u === WC.want ? 0.35 : 0); if (v > best) { best = v; pick = u; } if (!u && f >= Math.min(full, 5)) break; } if (pick !== WC.want && ((WC.wt = (WC.wt || 0) + dt) > (pick > WC.want ? 0.18 : 0.7))) { WC.want = pick; WC.wt = 0; } else if (pick === WC.want) WC.wt = 0; } else WC.want = 0;
     WC.up += (WC.want - WC.up) * (1 - Math.exp(-3.2 * dt)); if (WC.up < 0.002 && !WC.want) WC.up = 0; tilt(WC.up); if (near.length) free = open(); }
   if (free < WC.d - 0.01) { WC.hold = 0.5; WC.d += (free - WC.d) * (1 - Math.exp(-9 * dt)); } else if ((WC.hold -= dt) <= 0 || full < WC.d) WC.d += (free - WC.d) * (1 - Math.exp(-2.6 * dt));
-  at(WC.d); cp.x -= state.x; cp.z -= state.z; WC.off.lerp(cp, 1 - Math.exp(-11 * dt)); camera.position.set(state.x + WC.off.x, WC.off.y, state.z + WC.off.z); (WC.last || (WC.last = new THREE.Vector3())).copy(camera.position); camera.lookAt(state.x, 1.4 + upY, state.z); camTarget.set(state.x, 1.4 + upY, state.z);
+  at(WC.d); cp.x -= state.x; cp.z -= state.z; WC.off.lerp(cp, 1 - Math.exp(-11 * dt)); if (!upY && isWater(state.x + WC.off.x, state.z + WC.off.z)) { const h = heightAt(state.x + WC.off.x, state.z + WC.off.z) + 0.75; if (WC.off.y < h) WC.off.y = h; }   // never so low that a wave is cut open
+  camera.position.set(state.x + WC.off.x, WC.off.y, state.z + WC.off.z); (WC.last || (WC.last = new THREE.Vector3())).copy(camera.position); camera.lookAt(state.x, 1.4 + upY, state.z); camTarget.set(state.x, 1.4 + upY, state.z);
 }
 // the nearest thing the camera draws: further off in the open, so that water, sand and road far away stay apart and do not flicker
 function camNear() { if (PIC.on) return; const n = window.__near || (skyView.on ? 1.5 : inside || busy || petEye || (hunt && hunt.on) ? 0.1 : 0.32); if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } }
@@ -2521,9 +2535,14 @@ function edgeNotice(dt) { edgeT -= dt; if (edgeT > 0 || inside || boating) retur
 const MOOR = { x: LANDMARKS.moor.x, z: LANDMARKS.moor.z, ry: Math.PI };
 let partnerBoatOn = false, boating = null, myBoat = null, partnerBoat = null, boatT = 0, boatMsgT = 0;
 { myBoat = VILLAGE.makeBoat(0x2a7fb8, 0xffffff, 0); myBoat.position.set(MOOR.x, 0.1, MOOR.z); myBoat.rotation.y = MOOR.ry + Math.PI / 2; scene.add(myBoat); VILLAGE.colliders.push({ x: MOOR.x, z: MOOR.z, r: 0.01 }); }
-ACTIONS.board = () => { if (boating || busy) return; if (!ownsBoat()) return say('You need to own a boat. Buy one at the Property Office.', 4500); boating = { v: 0 }; yaw = Math.PI; state.x = myBoat.position.x; state.z = myBoat.position.z; state.ry = MOOR.ry; state.y = 0.55; me.setPose('sit'); net.sendAct({ k: 'boat', on: true }); net.sendAct({ k: 'pose', p: 'sit' }); say('Sailing! Push the stick to steer. Dock back at the jetty.', 4200); };
+ACTIONS.board = () => { if (boating || busy || seaday.hop) return; seaday.home(1); if (!ownsBoat()) return say('You need to own a boat. Buy one at the Property Office.', 4500); boating = { v: 0 }; yaw = Math.PI; state.x = myBoat.position.x; state.z = myBoat.position.z; state.ry = MOOR.ry; state.y = 0.55; me.setPose('sit'); net.sendAct({ k: 'boat', on: true }); net.sendAct({ k: 'pose', p: 'sit' }); say('Sailing! Push the stick to steer. Dock back at the jetty.', 4200); };
 ACTIONS.dock = () => { if (!boating) return; boating = null; myBoat.position.set(MOOR.x, 0.1, MOOR.z); myBoat.rotation.set(0, MOOR.ry + Math.PI / 2, 0); me.setPose(null); state.x = SHORE.jettyX; state.z = SHORE.z + 7; state.y = 0; state.ry = 0; net.sendAct({ k: 'boat', on: false }); net.sendAct({ k: 'pose', p: null }); say('Docked'); saveLife(); };
 setInterval(() => { if (boating) net.sendAct({ k: 'boat', on: true }); }, 3000);
+const mooring = () => { myBoat.position.set(MOOR.x, 0.1, MOOR.z); myBoat.rotation.set(0, MOOR.ry + Math.PI / 2, 0); };
+const seaday = createSeaDay({ state, me: () => me, boat: myBoat, swim, say, spawn, gain, home: mooring, send: (d) => net && net.sendAct(d), unlock: () => { if (LOCK.on) setLock(false); }, sfx: { splash: () => snd.sfx.water('splash') }, sit: () => { boating = { v: 0 }; me.setPose('sit'); net.sendAct({ k: 'boat', on: true }); net.sendAct({ k: 'pose', p: 'sit' }); } }); window.__seaday = seaday;
+ACTIONS.aboard = () => seaday.climb();
+$('diveBtn').onclick = () => { if (!boating || busy) return; if (seaday.dive(yaw)) { boating = null; $('diveBtn').classList.add('hidden'); } };
+let diveT = 0; function diveLook(dt) { if ((diveT -= dt) > 0) return; diveT = 0.25; $('diveBtn').classList.toggle('hidden', !(boating && !busy && boating.v < 0.8 && seaday.can())); }
 function updateBoat(dt, jx, jy, mag) {
   boatT += dt; boatMsgT -= dt; const sea = { x0: -60, x1: 330, z1: 400 }, px0 = state.x, pz0 = state.z;
   if (mag > 0.05 && !busy) { const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx; let dx = fx * jy + rx * jx, dz = fz * jy + rz * jx; const l = Math.hypot(dx, dz); dx /= l; dz /= l; let da = Math.atan2(dx, dz) - state.ry; da = Math.atan2(Math.sin(da), Math.cos(da)); state.ry += da * Math.min(1, dt * 2.6); boating.v += (KMH.boat / 3.6 * mag - boating.v) * Math.min(1, dt * 1.2); }
@@ -2707,7 +2726,7 @@ function frame(now) {
       if (mag > 0.35 && busy.name !== 'Cooking' && busy.name !== 'Snacking') { endBusy(true); }
       else { mag = 0; busy.t += dt * (window.__speed || 1); if (busy.tick) busy.tick(dt); if (busy.t >= busy.dur) endBusy(false); }
     }
-    if (boating && !driving && !passenger) { updateBoat(dt, jx, jy, mag); mag = 0; }
+    if (boating && !driving && !passenger) { updateBoat(dt, jx, jy, mag); mag = 0; } if (seaday.hop) mag = 0; diveLook(dt);
     if (mag > 0.05 && !busy && !placing) {
       const my = inside && !hall ? look.y : yaw; const fx = -Math.sin(my), fz = -Math.cos(my), rx = -fz, rz = fx;
       let dx = fx * jy + rx * jx, dz = fz * jy + rz * jx; const l = Math.hypot(dx, dz); dx /= l; dz /= l;
@@ -2729,7 +2748,8 @@ function frame(now) {
     if (inside && !guest && !hall) for (const q of placedItems) if (q.node.userData.tick) q.node.userData.tick(dt, t, life);
     needHint(dt); tasks.update(dt); roof.update(dt, t); if (!inside) playPit.update(dt, t, state); updateNooks(dt); chores.update(dt, inside); if (!inside) seaLife.update(dt, t, hourNow(), state, partnerNear()); state.sp = mag;
     if (!roof.zone && !nh.zone && !inside && !busy && !placing && !cricket.active && !sportsday.active && !boating && !passenger) state.y = Math.max(bridgeY(state.x, state.z), VILLAGE.groundY(state.x, state.z));
-    { const y = swim.tick(dt, state, me, mag, !inside && !roof.zone && !nh.zone && !driving && !passenger && !boating && !(cab && cab.riding()) && !cricket.active && !sportsday.active, !!busy); if (y !== null) state.y = y; }
+    seaday.tick(dt, camera, inside || driving || passenger);
+    { const y = swim.tick(dt, state, me, mag, !seaday.hop && !inside && !roof.zone && !nh.zone && !driving && !passenger && !boating && !(cab && cab.riding()) && !cricket.active && !sportsday.active, !!busy); if (y !== null) state.y = y; }
     me.group.position.set(state.x, state.y, state.z); syncSeats();
     let dr = state.ry - me.group.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); if (!me.seat) me.group.rotation.y += dr * Math.min(1, dt * 12);
     swingTick(me); me.setBag && me.setBag(packOn() && !swim.on && bagWorn(state.z, driving || passenger));
@@ -2799,7 +2819,8 @@ function frame(now) {
   if (partnerPet && partner) { partnerPet.visible = partner.group.visible && !(partnerVeh && partnerVeh.visible && !SEAT[partnerVehKind]); followPet(partnerPet, partner.group.position, dt, t, false); }
   if (myPet) life.petHappy = Math.max(0, life.petHappy - dt * 0.003);
   syncMyVeh(); if (!moved.cab) updateTraffic(dt); updateNeighbours(dt);
-  if (partnerBoat && partnerBoatOn && partner && partnerTarget) { partnerBoat.position.set(partner.group.position.x, 0.1 + Math.sin(performance.now() / 600) * 0.05, partner.group.position.z); partnerBoat.rotation.y = partnerTarget.ry + Math.PI / 2; }
+  if (partnerBoat && partnerBoatOn && partnerBoat.at) { const A = partnerBoat.at; partnerBoat.position.set(A[0], 0.1 + heightAt(A[0], A[1]) + Math.sin(performance.now() / 600) * 0.04, A[1]); partnerBoat.rotation.y = A[2] + Math.PI / 2; }
+  else if (partnerBoat && partnerBoatOn && partner && partnerTarget) { partnerBoat.position.set(partner.group.position.x, 0.1 + Math.sin(performance.now() / 600) * 0.05, partner.group.position.z); partnerBoat.rotation.y = partnerTarget.ry + Math.PI / 2; }
   if (!moved.mate) movePartnerVeh(dt);
   if (driving || passenger || (partner && partner.seat)) syncSeats();
   if (peafowl) peafowl.update(Math.min(dt, 0.05), t, state, hourNow(), !inside); if (!inside && !driving) wildBook.update(dt); minis.update(dt); updateHens(dt, t); updateNPCs(dt); updateAnimals(dt, t); updateFire(dt, t);
@@ -2868,7 +2889,8 @@ function spawnFlock() { const R = VILLAGE.roads; if (!R || !R.length) return; fo
     for (let j = 0; j < n; j++) { const pg = makePigeon(crow); pg.px = x + (Math.random() - 0.5) * 2.4; pg.pz = z + (Math.random() - 0.5) * 2.4; pg.g.position.set(pg.px, 0, pg.pz); pg.g.rotation.y = Math.random() * 6.28; pg.state = 'ground'; pg.ph = Math.random() * 6; pg.dl = Math.random() * 0.35; scene.add(pg.g); flock.birds.push(pg); }
     pigeons.push(flock); return; } }
 let pigT = 0;
-function updatePigeons(dt, t) { const hr = hourNow(), nightF = hr >= 19 || hr < 5 ? 1 : hr >= 17.5 ? (hr - 17.5) / 1.5 : hr < 6.5 ? (6.5 - hr) / 1.5 : 0; if (VILLAGE.lampGlow) { VILLAGE.lampGlow(nightF); VILLAGE.floodGlow(hr > 5 || hr < 1.6 ? nightF : 0); } nightLight.set(inside ? 0 : nightF * nightF * (3 - 2 * nightF), hr > 5 || hr < 1.6, driving && !inside ? state : null); { const m = inside ? 0 : nightF; lights.hemi.color.setHex(0xffffff).lerp(MOONUP, m); lights.hemi.groundColor.setHex(0xb8a07a).lerp(MOONLOW, m); if (!inside) lights.hemi.intensity *= 1 + 0.8 * m; } const day = hr > 6.5 && hr < 18.5 && !isRain && !inside; pigT -= dt;
+let SEALIT = 0;   // out on the water the moon is brighter: no roofs, no trees
+function updatePigeons(dt, t) { const hr = hourNow(), nightF = hr >= 19 || hr < 5 ? 1 : hr >= 17.5 ? (hr - 17.5) / 1.5 : hr < 6.5 ? (6.5 - hr) / 1.5 : 0; if (VILLAGE.lampGlow) { VILLAGE.lampGlow(nightF); VILLAGE.floodGlow(hr > 5 || hr < 1.6 ? nightF : 0); } nightLight.set(inside ? 0 : nightF * nightF * (3 - 2 * nightF), hr > 5 || hr < 1.6, driving && !inside ? state : null); { const m = inside ? 0 : nightF; lights.hemi.color.setHex(0xffffff).lerp(MOONUP, m); lights.hemi.groundColor.setHex(0xb8a07a).lerp(MOONLOW, m); SEALIT += ((swim.in || boating || seaday.hop ? 1 : 0) - SEALIT) * Math.min(1, dt * 1.5); if (!inside) lights.hemi.intensity *= 1 + (0.8 + 3.6 * SEALIT) * m; } const day = hr > 6.5 && hr < 18.5 && !isRain && !inside; pigT -= dt;
   if (pigT <= 0) { pigT = 2.5; if (day && pigeons.filter((f) => !f.fly).length < 4) spawnFlock(); }
   for (let i = pigeons.length - 1; i >= 0; i--) { const f = pigeons[i], d = Math.hypot(f.x - state.x, f.z - state.z);
     if (!f.fly && (d < (f.crow ? 6.5 : 5) || !day)) { f.fly = 1; f.t = 0; if (d < 24) (f.crow ? snd.sfx.crow : snd.sfx.pigeon)(); }

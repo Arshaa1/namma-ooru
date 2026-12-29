@@ -1,20 +1,20 @@
 // Rooms you can walk into: shops, eating places, offices, the library, the clinic and class rooms.
 // Every room is built when you step in and thrown away when you leave. Goods stand on shelves, a person waits at the counter,
 // and the things for sale can be looked at from close by.
-import { elderName, elderLabel } from './elders.js?v=296';
-import { WORK, workRoom } from './workrooms.js?v=296';
-import { boardLines, FULL } from './menus.js?v=296';
-import { photoOf } from './menucard.js?v=296';
+import { elderName, elderLabel } from './elders.js?v=297';
+import { WORK, workRoom } from './workrooms.js?v=297';
+import { boardLines, FULL } from './menus.js?v=297';
+import { photoOf } from './menucard.js?v=297';
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=296';
-import { boardMesh } from './boards.js?v=296';
-import { createWaiter } from './waiter.js?v=296';
-import { galleryRoom } from './gallery.js?v=296';
-import { libraryRoom } from './libroom.js?v=296';
-import { dargahRoom } from './dargahroom.js?v=296';
-import { studentProjects } from './projects.js?v=296';
-import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=296';
-import { pane as viewPane, viewTime } from './homeshell.js?v=296';
+import { HouseKit } from './houses.js?v=297';
+import { boardMesh } from './boards.js?v=297';
+import { createWaiter } from './waiter.js?v=297';
+import { galleryRoom } from './gallery.js?v=297';
+import { libraryRoom } from './libroom.js?v=297';
+import { dargahRoom } from './dargahroom.js?v=297';
+import { studentProjects } from './projects.js?v=297';
+import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=297';
+import { pane as viewPane, viewTime } from './homeshell.js?v=297';
 
 export const ROOMS = {
   x_store: { t: 'market', name: 'Village store', wall: '#f0dfb4', bg: '#8a3b12', w: 11, d: 9, produce: 1 },

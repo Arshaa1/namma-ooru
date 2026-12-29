@@ -1,4 +1,4 @@
-import { addFurn } from './furn.js?v=296';
+import { addFurn } from './furn.js?v=297';
 // Things you can buy. model = folder in models/ (Poly Haven CC0). Sell price is half.
 export const CATALOG = {
   sofa:      { name: 'Sofa',         price: 220, model: 'sofa_02',               scale: 1.35, use: 'sit' },

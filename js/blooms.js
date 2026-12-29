@@ -1,7 +1,7 @@
 // Real flowers with petals. The same flower grows on the plant, lies in the hand and sits in the hair.
 // Far off a plant shows its painted flowers; close to the eye the paint turns into leaves (BLOOM_AT in plants.js) and these take their place.
 import * as THREE from 'three';
-import { FLOWERS, BLOOM_AT } from './plants.js?v=296';
+import { FLOWERS, BLOOM_AT } from './plants.js?v=297';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 function sheet(out, n, m, at, col) { const b = out.p.length / 3; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const p = at(i / n * 2 - 1, j / m), c = col(i / n * 2 - 1, j / m); out.p.push(p.x, p.y, p.z); out.c.push(c.r, c.g, c.b); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = b + j * (n + 1) + i, d = a + n + 1; out.i.push(a, a + 1, d, a + 1, d + 1, d); } }
 // a ring of petals round +z: r length, w width, lift 0 = flat 1 = upright, cup = hollow, curl = tip bends back, wave = frilly rim
