@@ -1,33 +1,33 @@
 // A coastal Tamil-style village, laid out from a hand-traced street plan, mirrored and renamed
 // so that it feels familiar but is not the real address. Sits east of the main world, reached by a road.
-import { makeFishingBoat } from './vehicles.js?v=289';
-import { buildForestEnd } from './forestend.js?v=289';
-import { parkBikes } from './parked.js?v=289';
-import { makeBus, makeAmbulance } from './autos.js?v=289';
-import { bakeStatic, compact } from './bake.js?v=289';
-import { earth, grit, paver } from './surface.js?v=289';
-import { hangFlag, flagTime, flagWet } from './flag.js?v=289';
-import { buildRahman, rahmanY } from './rahman.js?v=289';
-import { buildFountain } from './fountain.js?v=289';
-import { makeSea, waterMat } from './sky.js?v=289';
-import { houseBoards, shopTrades } from './housenames.js?v=289';
-import { buildChathiram, buildChurch, dressStage } from './oldhalls.js?v=289';
-import { buildNagar } from './nagar.js?v=289';
-import { buildNooks } from './nooks.js?v=289';
-import { buildDargah, buildSaukai, buildSlab } from './saukai.js?v=289';
-import { buildGallery } from './gallery.js?v=289';
-import { buildMarine } from './marine.js?v=289';
-import { EAST, coastSown, LANDMARKS, landmarkPlots, ROAD_NET, COAST, LAGOON, LAGOON_BANK, coastZ, SHORE, FAC, isWater, OLD, oldAt, oldBridgeY } from './mapdata.js?v=289';
-import { courtThings } from './court.js?v=289';
-import { buildOldBridge } from './oldbridge.js?v=289';
-import { HOMES, MORE_HOMES, PALMS, AFTER_HOMES, AFTER_PALMS, NEIGH } from './layout.js?v=289';
-import { createPlaces } from './places.js?v=289';
-import { finishBoards, wallBoard, boardMesh } from './boards.js?v=289';
+import { makeFishingBoat } from './vehicles.js?v=290';
+import { buildForestEnd } from './forestend.js?v=290';
+import { parkBikes } from './parked.js?v=290';
+import { makeBus, makeAmbulance } from './autos.js?v=290';
+import { bakeStatic, compact } from './bake.js?v=290';
+import { earth, grit, paver } from './surface.js?v=290';
+import { hangFlag, flagTime, flagWet } from './flag.js?v=290';
+import { buildRahman, rahmanY } from './rahman.js?v=290';
+import { buildFountain } from './fountain.js?v=290';
+import { makeSea, waterMat } from './sky.js?v=290';
+import { houseBoards, shopTrades } from './housenames.js?v=290';
+import { buildChathiram, buildChurch, dressStage } from './oldhalls.js?v=290';
+import { buildNagar } from './nagar.js?v=290';
+import { buildNooks } from './nooks.js?v=290';
+import { buildDargah, buildSaukai, buildSlab } from './saukai.js?v=290';
+import { buildGallery } from './gallery.js?v=290';
+import { buildMarine } from './marine.js?v=290';
+import { EAST, coastSown, LANDMARKS, landmarkPlots, ROAD_NET, COAST, LAGOON, LAGOON_BANK, coastZ, SHORE, FAC, isWater, OLD, oldAt, oldBridgeY } from './mapdata.js?v=290';
+import { courtThings } from './court.js?v=290';
+import { buildOldBridge } from './oldbridge.js?v=290';
+import { HOMES, MORE_HOMES, PALMS, AFTER_HOMES, AFTER_PALMS, NEIGH } from './layout.js?v=290';
+import { createPlaces } from './places.js?v=290';
+import { finishBoards, wallBoard, boardMesh } from './boards.js?v=290';
 import * as THREE from 'three';
-import { BUILDINGS, DRESS, NEIGHBORS, inBuilding } from './world.js?v=289';
-import { HouseKit, homeGlow } from './houses.js?v=289';
-import { palmGeos, leafMat, barkMat, plantMany, plantKind, plantTime } from './plants.js?v=289';
-import { buildPark } from './people.js?v=289';
+import { BUILDINGS, DRESS, NEIGHBORS, inBuilding } from './world.js?v=290';
+import { HouseKit, homeGlow } from './houses.js?v=290';
+import { palmGeos, leafMat, barkMat, plantMany, plantKind, plantTime } from './plants.js?v=290';
+import { buildPark } from './people.js?v=290';
 
 export const VX = 200;                      // village centre x
 export const BRIDGE = { x: 172, z0: -198, z1: -124, w: 7, h: 1.5 };
@@ -295,7 +295,7 @@ export function buildVillage(scene, addCollidingBox) {
   B.office(M.sangam, 'sangam', M.sangam.name, { w: 10, d: 6, wall: '#dbe7ee', trim: '#2a6a9a', bg: '#1f5a8a', porch: 3, pd: 1 });
   { const L = M.busStation; lmBuild(L, 'busStation', 12, 12, 3.6, (h) => {
       kit.box(-1, 0.1, -3.6, 8.4, 0.2, 2.8, '#b9b2a4'); for (const px of [-4.9, -2.3, 0.3, 2.9]) for (const pz of [-4.7, -2.5]) kit.turn(px, pz, [[0.2, 0.08], [3, 0.08]], '#7a8088', 8); kit.plane([[-5.4, 3.1, -2.1], [3.4, 3.1, -2.1], [3.4, 3.5, -5.1], [-5.4, 3.5, -5.1]], 1, '#3b6f9a', 0.4); kit.box(-1, 1.3, -4.85, 8, 2.2, 0.1, '#dfe6ea'); kit.pic('white', 0, 0, 0, -3.2, 1.7, 1.6, 1.0, -4.78, 0, '#3f7a5a'); B.bench(-1, -4.2, 3.4); B.bench(-1, -3.4, 3.4); B.board(L.name, -1, 3.75, -2.05, 7.4, 0.95, '#b3261e', '#fff6dc'); B.solid(-1, -4.85, 8, 0.3, 3); kit.plane([[-6.6, 0.04, 6], [6.6, 0.04, 6], [6.6, 0.04, -6], [-6.6, 0.04, -6]], 2, '#8f8d86', 0.3);
-      const bus = makeBus('NAMMA OORU', 'TN 65 N 1208'); bus.position.set(0.6, 0, 2.2); bus.rotation.y = Math.PI / 2; h.add(bus); B.solid(0.6, 2.2, 8.6, 2.7, 3.4); shelter(-1, -3.6, 8.8, 3, 3.1); }, true); B.spot('busStation', -1.4, -3.2); }
+      const bus = makeBus('NAMMA OORU', 'TN 65 N 1208'); bus.position.set(0.6, 0, 2.2); bus.rotation.y = Math.PI / 2; h.add(bus); VILLAGE.standBus = bus; B.solid(0.6, 2.2, 8.6, 2.7, 3.4); shelter(-1, -3.6, 8.8, 3, 3.1); }, true); B.spot('busStation', -1.4, -3.2); }
   B.office(M.panchayat, 'panchayat', M.panchayat.name, { w: 11.4, d: 6.6, wall: '#efe6cc', trim: '#2a6a9a', bg: '#1f5a8a', porch: 5, pd: 1.5 }); B.flagpole(4.9, 5.0);
   B.school({ ...M.primary, z: M.primary.z }, 'primary', M.primary.name, { w: 19.6, d: 6, wall: '#f2e2a8', trim: '#3b7dd8', front: 9.4, hw: 10.8, bz: -0.4 });
   B.school(M.girls, 'girls', M.girls.name, { w: 11.7, d: 5.6, floors: 2, wall: '#f4e4ea', trim: '#8a3a6a', front: 7.4, hw: 6.9, bz: -3.4, bays: 3, bg: '#8a2f63' });

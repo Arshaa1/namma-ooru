@@ -1,8 +1,8 @@
 // Five working rooms of the village: the Panchayat office, the youth club, the fishermen's sangam,
 // the marine police station and the store of the wholesale agency.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=289';
-import * as M from './mapdata.js?v=289';
+import { Fit } from './homefit.js?v=290';
+import * as M from './mapdata.js?v=290';
 const PI = Math.PI, W1 = 0x7a4c2a, W2 = 0x5c3820, W3 = 0x94663a, ST = 0xb9c1c6;
 export const WORK = {
   panchayat: { t: 'work', name: 'Grama Nirvaga Office', wall: '#efe6cc', bg: '#1f5a8a', w: 11, d: 9, floor: 'cement', buy: 'Speak to the clerk' },

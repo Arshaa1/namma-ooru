@@ -2,7 +2,7 @@
 // a bullock cart with straw, the coconut yard and a boat being repaired. Everything is built here; people come at their own hours.
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
-import { plantKind } from './plants.js?v=289';
+import { plantKind } from './plants.js?v=290';
 const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), rnd = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 export const NOOKS = {
   well: { name: 'the village well', x: 70, z: -80, ry: 0.2 }, tree: { name: 'the shady tree', x: 99.5, z: -43, ry: 0 }, fish: { name: 'the fish yard', x: 8, z: -76, ry: 0.1 },

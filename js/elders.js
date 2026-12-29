@@ -1,6 +1,6 @@
 // The people who look after the places of prayer: the Hazrath of each masjid, the Father of the church and the Poosari of each temple.
 // Their names and words follow the language of the boards (Settings).
-import { boardLang } from './boards.js?v=289';
+import { boardLang } from './boards.js?v=290';
 const N = {
   rahman: ['Ismail Hazrath', 'இஸ்மாயில் ஹஜ்ரத்'], jaami: ['Abdul Kareem Hazrath', 'அப்துல் கரீம் ஹஜ்ரத்'], midMasjid: ['Yahya Hazrath', 'யஹ்யா ஹஜ்ரத்'], noorMasjid: ['Idris Hazrath', 'இத்ரீஸ் ஹஜ்ரத்'], masjidp: ['Haroon Hazrath', 'ஹாரூன் ஹஜ்ரத்'],
   church: ['Father Arul', 'ஃபாதர் அருள்'],

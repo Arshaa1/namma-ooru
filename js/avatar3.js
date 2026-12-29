@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=289';
-import { HairSwing } from './hairswing.js?v=289';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=289';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=290';
+import { HairSwing } from './hairswing.js?v=290';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=290';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=289';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=289';
-import { farPerson } from './lod.js?v=289';
-import { MOVES, move, rest, trunk } from './moves.js?v=289';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=290';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=290';
+import { farPerson } from './lod.js?v=290';
+import { MOVES, move, rest, trunk } from './moves.js?v=290';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
