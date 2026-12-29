@@ -1,7 +1,7 @@
 // The art corner in our upstairs room: an easel to paint at, and six frames on the wall for what we painted.
 // Every picture is painted stroke by stroke while you stand there. Both of us see the same wall.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=299';
+import { Fit } from './homefit.js?v=300';
 
 const W = 480, H = 360;
 export const R = (s) => () => { s = (s * 16807 + 11) % 2147483647; return s / 2147483647; };

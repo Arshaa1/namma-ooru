@@ -1,6 +1,6 @@
 // What we can do inside the working rooms: Panchayat office, youth club, fishermen's sangam, marine police station and the wholesale store.
-import { GOODS } from './goods.js?v=299';
-import { dayKey, dayNo, hourNow } from './clock.js?v=299';
+import { GOODS } from './goods.js?v=300';
+import { dayKey, dayNo, hourNow } from './clock.js?v=300';
 export function createWorkDo(c) {
   const L = () => c.life(), at = (u, v, ry) => { const h = c.hall(); if (h) c.faceTo(u, h.Z + v, ry); };
   const act = (name, secs, pose, end, prop) => c.startBusy(name, secs, { pose, prop, onEnd() { end(); c.saveLife(); c.drawNeeds(); } });
