@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { FURN } from './furn.js?v=293';
-import { makeTank, makeCage, makePerch } from './creatures.js?v=293';
+import { FURN } from './furn.js?v=294';
+import { makeTank, makeCage, makePerch } from './creatures.js?v=294';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
-import { pbr, solid } from './materials.js?v=293';
-import { makeShower } from './water.js?v=293';
-import { kitchen, bathroom, bed, wardrobe, curtains } from './homefit.js?v=293';
-import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=293';
+import { pbr, solid } from './materials.js?v=294';
+import { makeShower } from './water.js?v=294';
+import { kitchen, bathroom, bed, wardrobe, curtains } from './homefit.js?v=294';
+import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=294';
 
 // Two homes: 0 = the family home, 1 = our new home. Each interior is built far from the outside world, at z = OZ of that home.
 export const HOME_Z = [2000, 1945]; export let OZ = HOME_Z[0];
@@ -44,7 +44,7 @@ const PROCS = {
 export function instantiate(name, scale = 1) {
   if (name.startsWith('proc:')) { const node = (PROCS[name.slice(5)] || FURN[name.slice(5)])(); const bb = new THREE.Box3().setFromObject(node); const sz = bb.getSize(new THREE.Vector3()); node.scale.setScalar(scale); const p = new THREE.Group(); p.add(node); p.userData.tick = node.userData.tick; p.userData.feed = node.userData.feed; p.userData.say = node.userData.say; for (const k of ['sway', 'watch', 'toggle']) p.userData[k] = node.userData[k];
     p.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); p.userData.half = node.userData.half || { x: sz.x * scale / 2, z: sz.z * scale / 2 }; return Promise.resolve(p); }
-  if (!_tpl[name]) _tpl[name] = new Promise(res => _gl.load(`models/${name}/${name}.gltf`, (g) => {
+  if (!_tpl[name]) _tpl[name] = new Promise(res => _gl.load(`models/${name}/${name}.gltf?m=2`, (g) => {
     const o = g.scene; const bb = new THREE.Box3().setFromObject(o); const c = bb.getCenter(new THREE.Vector3());
     o.position.set(-c.x, -bb.min.y, -c.z); const p = new THREE.Group(); p.add(o); res({ p, size: bb.getSize(new THREE.Vector3()) });
   }, undefined, () => res(null)));
@@ -134,7 +134,7 @@ curtains(x < 0 ? g : wing, pbr('fabric', 0.6, 2, 0xf3d9c4), x, x < 0 ? 1.84 : 1.
 
   // ---------- furniture models (Poly Haven, CC0) ----------
   const gl = new GLTFLoader();
-  const place = (name, x, z, ry = 0, scale = 1, y = 0) => new Promise(res => gl.load(`models/${name}/${name}.gltf`, (gltf) => {
+  const place = (name, x, z, ry = 0, scale = 1, y = 0) => new Promise(res => gl.load(`models/${name}/${name}.gltf?m=2`, (gltf) => {
     const o = gltf.scene; const bb = new THREE.Box3().setFromObject(o); const c = bb.getCenter(new THREE.Vector3());
     const pivot = new THREE.Group(); o.position.set(-c.x, -bb.min.y, -c.z); pivot.add(o); pivot.scale.setScalar(scale);
     pivot.position.set(x, y, OZ + z); pivot.rotation.y = ry; o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); room.add(pivot); res(pivot);

@@ -1,8 +1,8 @@
 // A varied population: adults of different looks and dress, elders, children, pedestrians, and a play area.
 import * as THREE from 'three';
-import { earth } from './surface.js?v=293';
-import { MOVES } from './moves.js?v=293';
-import { defaultOutfit } from './outfits.js?v=293';
+import { earth } from './surface.js?v=294';
+import { MOVES } from './moves.js?v=294';
+import { defaultOutfit } from './outfits.js?v=294';
 
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const O = (x) => Object.assign(defaultOutfit(0), x);
@@ -88,7 +88,7 @@ export function buildPark(scene, cx, cz) {
   // merry-go-round at (5, 4)
   const mr = new THREE.Group(); mr.position.set(5, 0.35, 4); g.add(mr); const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.12, 20), M(0x2f9e6b)); mr.add(disc); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; box(0.08, 0.7, 1.3, 0xdddddd, Math.cos(a) * 0.9, 0.4, Math.sin(a) * 0.9, mr).rotation.y = -a; }
   // sandbox + benches
-  const sb = box(3, 0.3, 3, 0x8a6a45, 0, 0.15, 0); box(2.7, 0.32, 2.7, 0xe8d28a, 0, 0.16, 0);
+  box(3, 0.3, 3, 0x8a6a45, 0, 0.15, 0); box(2.7, 0.32, 2.7, 0xe8d28a, 0, 0.16, 0);
   [[-9, 0, Math.PI / 2], [9, 0, -Math.PI / 2], [0, 9.2, Math.PI]].forEach(([x, z, ry]) => { const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = ry; g.add(b); box(2, 0.1, 0.5, 0x9a7a52, 0, 0.5, 0, b); box(2, 0.5, 0.08, 0x9a7a52, 0, 0.8, -0.25, b); [-0.8, 0.8].forEach((lx) => box(0.1, 0.5, 0.45, 0x333333, lx, 0.25, 0, b)); });
   const benches = [{ x: cx - 9, z: cz, ry: Math.PI / 2 }, { x: cx + 9, z: cz, ry: -Math.PI / 2 }, { x: cx, z: cz + 9.2, ry: Math.PI }];
   const world = (lx, lz) => ({ x: cx + lx, z: cz + lz });

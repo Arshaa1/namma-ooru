@@ -1,7 +1,7 @@
 // Real flowers with petals. The same flower grows on the plant, lies in the hand and sits in the hair.
 // Far off a plant shows its painted flowers; close to the eye the paint turns into leaves (BLOOM_AT in plants.js) and these take their place.
 import * as THREE from 'three';
-import { FLOWERS, BLOOM_AT } from './plants.js?v=293';
+import { FLOWERS, BLOOM_AT } from './plants.js?v=294';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 function sheet(out, n, m, at, col) { const b = out.p.length / 3; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const p = at(i / n * 2 - 1, j / m), c = col(i / n * 2 - 1, j / m); out.p.push(p.x, p.y, p.z); out.c.push(c.r, c.g, c.b); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = b + j * (n + 1) + i, d = a + n + 1; out.i.push(a, a + 1, d, a + 1, d + 1, d); } }
 // a ring of petals round +z: r length, w width, lift 0 = flat 1 = upright, cup = hollow, curl = tip bends back, wave = frilly rim
@@ -21,7 +21,6 @@ let BM = null; export const bloomMat = () => BM || (BM = new THREE.MeshLambertMa
 // how the flowers sit on a plant of size 1: [how many, size, where(i, n) -> place and the way it looks]
 const G = 2.39996, dome = (rx, y0, y1, lean) => (i, n) => { const t = (i + 0.5) / n, a = i * G, r = Math.sqrt(t) * rx, y = y1 - (y1 - y0) * t * t; return [V(Math.cos(a) * r, y, Math.sin(a) * r), V(Math.cos(a) * (0.35 + t), lean, Math.sin(a) * (0.35 + t))]; };
 const ON = { hibiscus: [6, 1.15, dome(0.24, 0.3, 0.56, 0.45)], marigold: [9, 1.05, dome(0.25, 0.32, 0.52, 1.5)], jasmine: [15, 1.15, dome(0.27, 0.2, 0.52, 0.8)], bougain: [46, 1.55, dome(0.78, 0.22, 0.98, 0.7)], rose: [6, 1.25, dome(0.3, 0.38, 0.72, 1.1)] };
-const FLAT = { jasmine: 1, marigold: 1, hibiscus: 1 };
 export const siteKey = (s) => 'f' + Math.round(s.x * 2) + '_' + Math.round(s.z * 2) + '_' + Math.round(s.y);
 export function createBlooms(c) {
   const MAX = 44, meshes = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Z = V(0, 0, 1), W = new THREE.Vector3(); let sites = [], seen = -1, seenV = -1, wakeT = 0, t = 0, near = [];

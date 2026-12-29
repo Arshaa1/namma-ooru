@@ -1,6 +1,6 @@
 // The shape of the face: one smooth change of the space round the head. Skin, eyes, eyebrows, beard and hair all go through the same change, so they stay together.
 import * as THREE from 'three';
-import { topology, weldPoints, weldNormals } from './bodyfit.js?v=293';
+import { topology, weldPoints, weldNormals } from './bodyfit.js?v=294';
 
 // every part from -1 to 1, 0 is the face as it was made
 export const FACE_PARTS = [['w', 'Face', 'Narrow', 'Wide'], ['fw', 'Forehead', 'Narrow', 'Wide'], ['l', 'Length', 'Short', 'Long'], ['c', 'Cheeks', 'Thin', 'Full'], ['j', 'Jaw', 'Narrow', 'Wide'], ['h', 'Chin', 'Small', 'Long'], ['cw', 'Chin width', 'Pointed', 'Broad'], ['n', 'Nose', 'Small', 'Big'], ['nb', 'Nose bridge', 'Thin', 'Broad'], ['nw', 'Nose width', 'Narrow', 'Wide'], ['nt', 'Nose tip', 'Fine', 'Round'], ['li', 'Lips', 'Thin', 'Full'], ['mw', 'Mouth', 'Small', 'Wide'], ['s', 'Smile', 'None', 'More'], ['e', 'Eyes', 'Small', 'Big'], ['eh', 'Eye opening', 'Soft', 'Open'], ['es', 'Eye distance', 'Close', 'Apart'], ['b', 'Eyebrows', 'Thin', 'Thick'], ['bt', 'Brow shape', 'Straight', 'Curved'], ['by', 'Brow height', 'Low', 'High']];
@@ -68,7 +68,7 @@ function patch(geo, f, dh, kind) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.pos, 3)); g.setIndex(d.idx); warpGeo(g, f, dh, true); g.computeVertexNormals(); return g;
 }
 // beard and hairline are drawn hair by hair in small pictures that lie on the skin like the skin picture does
-const TX = {}; export const loadHairPics = () => Promise.all(['beard', 'stubble', 'hairline_m', 'hairline_w', 'brow_m', 'brow_w', 'smile', 'smile_w'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=293').then((t) => { t.flipY = false; if (n.startsWith('brow')) { t.repeat.set(1 / 0.1875, 1 / 0.1875); t.offset.set(-0.0933 / 0.1875, -0.0667 / 0.1875); } else t.repeat.set(1 / 0.375, 1 / 0.375); t.anisotropy = 4; TX[n] = t; }).catch(() => {})));
+const TX = {}; export const loadHairPics = () => Promise.all(['beard', 'stubble', 'hairline_m', 'hairline_w', 'brow_m', 'brow_w', 'smile', 'smile_w'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=294').then((t) => { t.flipY = false; if (n.startsWith('brow')) { t.repeat.set(1 / 0.1875, 1 / 0.1875); t.offset.set(-0.0933 / 0.1875, -0.0667 / 0.1875); } else t.repeat.set(1 / 0.375, 1 / 0.375); t.anisotropy = 4; TX[n] = t; }).catch(() => {})));
 const overlays = new Map();
 function overlay(body, plain, pic, color, dh, lift) {
   if (!TX[pic]) return null; const top = pic.startsWith('hairline'), brow = pic.startsWith('brow'), key = plain.uuid + (top ? 't' : brow ? 'e' : 'b'); let o = overlays.get(key), P = plain.attributes.position; const G = body.geometry;

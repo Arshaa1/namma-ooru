@@ -1,6 +1,6 @@
 // The fishing boat of the village. Road vehicles are in autos.js.
 import * as THREE from 'three';
-import { compact } from './bake.js?v=293';
+import { compact } from './bake.js?v=294';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.15 }, o));
 const add = (g, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; g.add(m); return m; };
 // A Gulf of Mannar country boat (vallam): lofted planked hull with a raised bow, painted sheer band, thwarts, nets, floats and oars.
@@ -35,7 +35,7 @@ export function makeFishingBoat(col = 0x2d5fa8, sail = 0, motor = 0) {
   const netM = M(0x3d5a3a, { roughness: 1 }); for (let i = 0; i < 6; i++) add(b, new THREE.SphereGeometry(0.28 + (i % 3) * 0.05, 7, 5), netM, -1.0 + (i % 3) * 0.32, 0.55 + (i > 2 ? 0.2 : 0), (i % 2 ? 0.2 : -0.2));
   for (let i = 0; i < 5; i++) add(b, new THREE.SphereGeometry(0.09, 7, 6), M(i % 2 ? 0xe8742a : 0xf2f2f2), -1.3 + i * 0.22, 0.88, 0.32 * (i % 2 ? 1 : -1));
   add(b, new THREE.TorusGeometry(0.2, 0.05, 6, 14), M(0xc9ae78, { roughness: 1 }), 1.5, 0.42, -0.2, Math.PI / 2);
-  [1, -1].forEach((sd) => { const oar = add(b, new THREE.CylinderGeometry(0.03, 0.03, 3.4, 6), M(0xb08a55), 0.0, 0.9, sd * 0.46, 0, 0, Math.PI / 2 - 0.03); add(b, new THREE.BoxGeometry(0.5, 0.025, 0.14), M(0xb08a55), 1.75, 0.86, sd * 0.46); });
+  [1, -1].forEach((sd) => { add(b, new THREE.CylinderGeometry(0.03, 0.03, 3.4, 6), M(0xb08a55), 0.0, 0.9, sd * 0.46, 0, 0, Math.PI / 2 - 0.03); add(b, new THREE.BoxGeometry(0.5, 0.025, 0.14), M(0xb08a55), 1.75, 0.86, sd * 0.46); });
   add(b, new THREE.CylinderGeometry(0.08, 0.1, 0.18, 8), M(0xc9a227, { metalness: 0.5 }), -2.7, 0.55, 0.15);
   // mast and sail
   const mx = -0.6; add(b, new THREE.CylinderGeometry(0.05, 0.075, 4.4, 8), M(0x6a4328, { roughness: 0.9 }), mx, 2.7, 0);

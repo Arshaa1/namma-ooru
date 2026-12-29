@@ -13,7 +13,7 @@ export function createShade({ sun, scene, renderer }) {
   return {
     get level() { return level; }, set(l) { localStorage.setItem(key, l); seen = slow = 0; set(l); },
     update(dt, { x, z, yaw, inside, sky, off }) {
-      const L = LEVEL[level]; if (inside) { renderer.shadowMap.autoUpdate = true; first = 0; return; } renderer.shadowMap.autoUpdate = false; if (!L) return;
+      const L = LEVEL[level]; if (inside) { renderer.shadowMap.autoUpdate = false; if (first || n++ % 2 === 0) renderer.shadowMap.needsUpdate = true; first = 0; return; } renderer.shadowMap.autoUpdate = false; if (!L) return;
       dir.copy(sun.position).sub(sun.target.position).normalize(); const high = dir.y; if (dir.y < 0.3) { dir.y = 0.3; dir.normalize(); }   // near sunset the shadows stay within reach
       if (dir.angleTo(D) > 0.006) D.copy(dir);
       const h = Math.max(0, Math.min(1, high / 0.12)); P.intensity = off ? 0 : h * (1 - Math.min(1, sky.cloud * 0.45 + sky.rain * 0.7 + sky.fog * 0.75)) * 0.92;

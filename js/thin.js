@@ -2,7 +2,7 @@
 // screen: not those behind us, not those lost in the haze, not specks smaller than a dot. Nothing is removed: the full groups stay
 // untouched for every other part of the game, the short lists are put in only while the picture is drawn.
 import * as THREE from 'three';
-import { still } from './fastmatrix.js?v=293';
+import { still } from './fastmatrix.js?v=294';
 const CELL = 16, SHADE = 46;
 export function createThin(scene, camera) {
   const cells = new Map(), all = new Map(), M = new THREE.Matrix4(), S = new THREE.Sphere(), F = new THREE.Frustum(), PM = new THREE.Matrix4(), dir = new THREE.Vector3(), oldD = new THREE.Vector3(9, 0, 0), oldP = new THREE.Vector3(1e9, 0, 0); let age = 1e9, list = [], fogWas = 0, beings = [], lodT = 0, kept = 0, total = 0;
@@ -56,7 +56,7 @@ export function createThin(scene, camera) {
   return { get info() { return { groups: list.length, total, kept }; },
     // draw the picture with the short lists in place
     draw(dt, render, open) {
-      age += dt; camera.updateMatrixWorld(); const f = scene.fog ? scene.fog.far : 0, jump = oldP.distanceToSquared(camera.position) > 900; if (open) { if (!this.was) { this.was = true; for (const [o, r] of fine) { r.at = -2; o.geometry.setDrawRange(0, Infinity); } } return render(); } if (this.was) { this.was = false; oldP.x = 1e9; }
+      age += dt; camera.updateMatrixWorld(); const f = scene.fog ? scene.fog.far : 0, jump = oldP.distanceToSquared(camera.position) > 900; if (open) { if (!this.was) { this.was = true; for (const [o, r] of fine) { r.at = -2; o.geometry.setDrawRange(0, Infinity); } } const tiny = beings.filter((o) => { if (!o.visible) return false; const e = o.matrixWorld.elements, P = camera.position; return Math.hypot(e[12] - P.x, e[13] - P.y, e[14] - P.z) > 230; }); tiny.forEach((o) => { o.visible = false; }); try { return render(); } finally { tiny.forEach((o) => { o.visible = true; }); } } if (this.was) { this.was = false; oldP.x = 1e9; }
       if (age > 4 || jump) { age = 0; scene.updateMatrixWorld(); collect(); oldP.x = 1e9; }
       if (todo.length && age > 0.3 && age % 0.3 < dt) { sortParts(todo.shift()); oldP.x = 1e9; }
       let stale = false; for (const r of list) { const o = r.o; if (o.instanceMatrix.version !== r.v || o.count !== r.n || o.instanceMatrix.array !== r.src || (o.instanceColor ? o.instanceColor.version : -1) !== r.cv || moved(r)) { if (++r.edits > 12) { r.alive = true; stale = true; continue; } prep(o, r); oldP.x = 1e9; } }   // something that keeps changing is left alone

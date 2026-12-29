@@ -1,6 +1,6 @@
 // What makes the health centre and the eating places look used: equipment, curtains, charts, food on the counters and tables, steam.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=293';
+import { Fit } from './homefit.js?v=294';
 const BRASS = 0xd0a048, ST = 0xd3d8db, W = 0xf6f8f8;
 const ball = (f, k, r, c, x, y, z, sx = 1, sy = 1, sz = 1, n = 12) => { const g = new THREE.SphereGeometry(r, n, Math.max(6, n - 4)); g.scale(sx, sy, sz); return f.put(k, g, c, x, y, z); };
 // cloth hanging in folds along x (or z when turned)

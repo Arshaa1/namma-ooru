@@ -1,10 +1,10 @@
 // Party, beach and holiday clothes for the shops, for her and for him. Every one is our own cut, in the colour chosen in the shop.
 import * as THREE from 'three';
-import { fabric, trims, yoke, piece, BORDER as B } from './fabrics.js?v=293';
-import { necktie } from './royal.js?v=293';
-import { tone, poppySkirt } from './prints.js?v=293';
-import { fringe, ribbon } from './boutique.js?v=293';
-const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+import { fabric, trims, yoke, piece, BORDER as B } from './fabrics.js?v=294';
+import { necktie } from './royal.js?v=294';
+import { tone, poppySkirt } from './prints.js?v=294';
+import { fringe, ribbon } from './boutique.js?v=294';
+const mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // neck: [half width at the shoulder, outer edge of the strap (0: it has sleeves), front height, back height, roundness]
 const N = { scoop: [0.115, 0.168, 1.402, 1.26, 2.6], heart: [0.12, 0.17, 1.395, 1.3, 1.7], square: [0.108, 0.158, 1.4, 1.3, 7], milk: [0.105, 0, 1.418, 1.43, 4], vee: [0.112, 0, 1.362, 1.465, 1.35] };
 export const FASHION = [

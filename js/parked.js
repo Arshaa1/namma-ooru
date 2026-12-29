@@ -1,7 +1,7 @@
 // Scooters and motorbikes the neighbours have parked beside their homes. They are the same full models as on the road,
 // each melted into one coloured mesh, and only those near the player are drawn.
 import * as THREE from 'three';
-import { makeScooter, makeBike } from './autos.js?v=293';
+import { makeScooter, makeBike } from './autos.js?v=294';
 const KINDS = [['s', 0xb8322a, 'TN 65 AK 4127'], ['s', 0x2f6fbf, 'TN 65 BD 7360'], ['s', 0xe6e4dc, 'TN 65 AZ 1985'], ['s', 0x2f9d8a, 'TN 65 BM 5402'], ['s', 0x6d7278, 'TN 65 AR 8816'], ['b', 0x1f2226, 'TN 65 BC 2973'], ['b', 0x8e1f24, 'TN 65 AW 6048'], ['b', 0x24466e, 'TN 65 BK 3519']];
 const SEE = 60;
 function melt(g) {

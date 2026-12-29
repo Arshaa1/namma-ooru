@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Mold } from './fair.js?v=293';
+import { Mold } from './fair.js?v=294';
 // The old rest house (chathiram), the village church, and the dressing of the open-air stage.
 export function buildChathiram(B, K, L) {
   const w = 14.4, d = 4.8, h = 3.7, y0 = 0.6, CR = '#efdcae', RD = '#a8432f', WH = '#f6efdc', f = 0.55; B.at(L.x, L.z, L.ry);   // the hall behind, a pillared veranda in front; the whole house is 14.4 by 9
@@ -17,7 +17,7 @@ export function buildChathiram(B, K, L) {
 }
 export function buildChurch(B, K, L, g) {
   // blue walls, a wide front with three open crosses, an open bell tower with loudspeakers, a maroon wall with white arches at the road
-  B.at(L.x, L.z, L.ry); const BL = '#5f97c9', BD = '#4a82b6', WT = '#e9eef2', MA = '#8f1f4d', G = new THREE.Group(), m = new Mold(), MAR = 0x8f1f4d, BLU = 0x5f97c9; G.position.set(L.x, 0, L.z); G.rotation.y = L.ry; g.add(G);
+  B.at(L.x, L.z, L.ry); const BL = '#5f97c9', BD = '#4a82b6', WT = '#e9eef2', MA = '#8f1f4d', G = new THREE.Group(), m = new Mold(), MAR = 0x8f1f4d; G.position.set(L.x, 0, L.z); G.rotation.y = L.ry; g.add(G);
   const w = 8.6, H = 4.7, z0 = -6.6, z1 = 3.4, zc = (z0 + z1) / 2, D = z1 - z0, b = (x, y, z, a, c, d, col, k = '') => K.box(x, y, z, a, c, d, col, k);
   b(0, 0.22, zc + 0.6, w + 0.3, 0.44, D + 1.5, '#9a938a'); K.at(...((q) => [L.x + q * Math.sin(L.ry), L.z + q * Math.cos(L.ry)])(zc), L.ry); K.walls(w, H, D, 0, BL, 0.55, 0.2); K.at(L.x, L.z, L.ry); b(0, H + 0.08, zc, w + 0.1, 0.16, D + 0.1, '#b9bfc4'); for (const e of [-1, 1]) { b(e * (w / 2 - 0.05), H + 0.35, zc, 0.14, 0.42, D, BL); b(e * (w / 2 - 0.05), H + 0.58, zc, 0.24, 0.06, D, WT); }
   // sides: flat pilasters, dark louvre windows, white sun shades
