@@ -1,7 +1,7 @@
 // The brands at the vehicle dealer. All names and shapes are our own. Front is +z, x is to the left of the rider.
 import * as THREE from 'three';
-import { KIT } from './autos.js?v=297';
-import { compact } from './bake.js?v=297';
+import { KIT } from './autos.js?v=298';
+import { compact } from './bake.js?v=298';
 const { put, box, cyl, ball, rod, slab, poly, paintM, matte, mk, chrome, dark, lampM, redM, amberM, steerJoint, mark, axle1, plate, words, finish, carBody, cabin } = KIT;
 const Q = Math.PI / 2, O = [1, -1], black = matte(0x1b1c1f), grey = matte(0x5a5f64), alu = mk(0xa9afb4, 'c', { roughness: 0.4, metalness: 0.6 }), gold = mk(0xc8a14a, 'c', { roughness: 0.3, metalness: 0.7 }), leather = matte(0x211e1d), tanSeat = matte(0x6b4024), ledM = mk(0xeaf4ff, 'l', { emissive: 0xd8ecff, emissiveIntensity: 0.8, roughness: 0.15 }), screenM = mk(0x26323a, 'g', { roughness: 0.08, metalness: 0.3 });
 const curve = (pts) => { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach((p) => (p.length > 2 ? s.quadraticCurveTo(p[0], p[1], p[2], p[3]) : s.lineTo(p[0], p[1]))); return s; };

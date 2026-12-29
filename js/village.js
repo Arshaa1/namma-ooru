@@ -1,35 +1,36 @@
 // A coastal Tamil-style village, laid out from a hand-traced street plan, mirrored and renamed
 // so that it feels familiar but is not the real address. Sits east of the main world, reached by a road.
-import { makeFishingBoat } from './vehicles.js?v=297';
-import { buildForestEnd } from './forestend.js?v=297';
-import { parkBikes } from './parked.js?v=297';
-import { makeBus, makeAmbulance } from './autos.js?v=297';
-import { bakeStatic, compact, joinCopies } from './bake.js?v=297';
-import { earth, grit, paver } from './surface.js?v=297';
-import { hangFlag, flagTime, flagWet } from './flag.js?v=297';
-import { buildRahman, rahmanY } from './rahman.js?v=297';
-import { buildFountain } from './fountain.js?v=297';
-import { makeSea, waterMat, heightAt } from './waves.js?v=297';
-import { houseBoards, shopTrades } from './housenames.js?v=297';
-import { buildChathiram, buildChurch, dressStage } from './oldhalls.js?v=297';
-import { buildNagar } from './nagar.js?v=297';
-import { buildNooks } from './nooks.js?v=297';
-import { buildDargah, buildSaukai, buildSlab } from './saukai.js?v=297';
-import { buildGallery } from './gallery.js?v=297';
-import { buildMarine } from './marine.js?v=297';
-import { EAST, coastSown, LANDMARKS, landmarkPlots, ROAD_NET, COAST, LAGOON, LAGOON_BANK, coastZ, SHORE, FAC, isWater, OLD, oldAt, oldBridgeY } from './mapdata.js?v=297';
-import { courtThings } from './court.js?v=297';
-import { buildOldBridge } from './oldbridge.js?v=297';
-import { HOMES, MORE_HOMES, PALMS, AFTER_HOMES, AFTER_PALMS, NEIGH } from './layout.js?v=297';
-import { createPlaces } from './places.js?v=297';
-import { buildKovil } from './kovil.js?v=297';
-import { buildPlantStall } from './plantstall.js?v=297';
-import { finishBoards, wallBoard, boardMesh } from './boards.js?v=297';
+import { makeFishingBoat } from './vehicles.js?v=298';
+import { buildForestEnd } from './forestend.js?v=298';
+import { parkBikes } from './parked.js?v=298';
+import { makeBus, makeAmbulance } from './autos.js?v=298';
+import { bakeStatic, compact, joinCopies } from './bake.js?v=298';
+import { earth, grit, paver } from './surface.js?v=298';
+import { hangFlag, flagTime, flagWet } from './flag.js?v=298';
+import { buildRahman, rahmanY } from './rahman.js?v=298';
+import { buildFountain } from './fountain.js?v=298';
+import { makeSea, waterMat, heightAt } from './waves.js?v=298';
+import { makeSandcastle } from './sandcastle.js?v=298';
+import { houseBoards, shopTrades } from './housenames.js?v=298';
+import { buildChathiram, buildChurch, dressStage } from './oldhalls.js?v=298';
+import { buildNagar } from './nagar.js?v=298';
+import { buildNooks } from './nooks.js?v=298';
+import { buildDargah, buildSaukai, buildSlab } from './saukai.js?v=298';
+import { buildGallery } from './gallery.js?v=298';
+import { buildMarine } from './marine.js?v=298';
+import { EAST, coastSown, LANDMARKS, landmarkPlots, ROAD_NET, COAST, LAGOON, LAGOON_BANK, coastZ, SHORE, FAC, isWater, OLD, oldAt, oldBridgeY } from './mapdata.js?v=298';
+import { courtThings } from './court.js?v=298';
+import { buildOldBridge } from './oldbridge.js?v=298';
+import { HOMES, MORE_HOMES, PALMS, AFTER_HOMES, AFTER_PALMS, NEIGH } from './layout.js?v=298';
+import { createPlaces } from './places.js?v=298';
+import { buildKovil } from './kovil.js?v=298';
+import { buildPlantStall } from './plantstall.js?v=298';
+import { finishBoards, wallBoard, boardMesh } from './boards.js?v=298';
 import * as THREE from 'three';
-import { BUILDINGS, DRESS, NEIGHBORS, inBuilding } from './world.js?v=297';
-import { HouseKit, homeGlow } from './houses.js?v=297';
-import { palmGeos, leafMat, barkMat, plantMany, plantKind, plantTime } from './plants.js?v=297';
-import { buildPark } from './people.js?v=297';
+import { BUILDINGS, DRESS, NEIGHBORS, inBuilding } from './world.js?v=298';
+import { HouseKit, homeGlow } from './houses.js?v=298';
+import { palmGeos, leafMat, barkMat, plantMany, plantKind, plantTime } from './plants.js?v=298';
+import { buildPark } from './people.js?v=298';
 
 export const VX = 200;                      // village centre x
 export const BRIDGE = { x: 172, z0: -198, z1: -124, w: 7, h: 1.5 };
@@ -371,7 +372,7 @@ export function buildVillage(scene, addCollidingBox) {
     [-6, -2, 2, 6].forEach((sx, k) => { const sz = k % 2 ? -3.2 : k ? 3.2 : 1.7; box(0.12, 2.2, 0.12, 0x7a4a2a, sx - 1.2, 1.1, sz - 0.8, 0, mk); box(0.12, 2.2, 0.12, 0x7a4a2a, sx + 1.2, 1.1, sz - 0.8, 0, mk); box(0.12, 1.8, 0.12, 0x7a4a2a, sx - 1.2, 0.9, sz + 0.8, 0, mk); box(0.12, 1.8, 0.12, 0x7a4a2a, sx + 1.2, 0.9, sz + 0.8, 0, mk);
       const ca = box(3, 0.1, 2.1, cols[k], sx, 2.25, sz, 0, mk); ca.rotation.x = 0.18; box(2.6, 0.8, 1.2, 0x9a7a52, sx, 0.4, sz, 0, mk); for (let i = 0; i < 12; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.17, 7, 6), mat(goods[k][i % 2])); b.position.set(sx - 1.1 + (i % 6) * 0.44, 0.95, sz - 0.3 + Math.floor(i / 6) * 0.5); mk.add(b); } });
     const sg = boardMesh('Friday Market', 4.2, 0.9, { bg: '#b3521e' }); sg.position.set(L.x, 3.3, L.z + 0.4); g.add(sg); mk.visible = false; sg.visible = false; VILLAGE.market = { group: mk, sign: sg }; }
-  { const L = LANDMARKS.sandcastle, cs = new THREE.Group(); cs.position.set(L.x, 0, L.z); g.add(cs); const sand = 0xe6cf98; box(3.2, 0.6, 3.2, sand, 0, 0.3, 0, 0, cs); [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]].forEach(([x, z]) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 1.5, 10), mat(sand)); t.position.set(x, 0.85, z); cs.add(t); const c = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.6, 10), mat(0xd9b873)); c.position.set(x, 1.9, z); cs.add(c); }); box(1.6, 1.2, 1.6, sand, 0, 1.2, 0, 0, cs); box(0.05, 0.9, 0.05, 0x7a4a2a, 0, 2.2, 0, 0, cs); box(0.5, 0.3, 0.02, 0xd8433a, 0.28, 2.5, 0, 0, cs); cs.visible = false; VILLAGE.castle = cs; VILLAGE.lm.sandcastle = { spot: [L.x, L.z - 3.2] }; label('Sandcastle Spot', L.x + 3, L.z - 2.4, 0, 1.9, '#b8842a', 1.7, 0.46); }
+  { const L = LANDMARKS.sandcastle, cs = makeSandcastle(); cs.position.set(L.x, 0, L.z - 2.4); cs.rotation.y = Math.PI; g.add(cs); cs.visible = false; VILLAGE.castle = cs; VILLAGE.lm.sandcastle = { spot: [L.x, L.z - 4.2] }; label('Sandcastle Spot', L.x + 3, L.z - 2.4, 0, 1.9, '#b8842a', 1.7, 0.46); }
   const gazebo = (L, id, col) => { lmBuild(L, id, 7, 7, 4, (h) => {
       const fl = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.5, 0.2, 18), mat(0xd8c9a6)); fl.position.y = 0.1; h.add(fl);
       [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]].forEach(([px, pz]) => box(0.2, 3, 0.2, 0xf4f0e8, px, 1.7, pz, 0, h));
@@ -519,7 +520,7 @@ export function buildVillage(scene, addCollidingBox) {
   VILLAGE.near = near; VILLAGE.houses = houses.length; VILLAGE.palms = palms.length;
   // merge all still scenery; only these few things move, change colour or come and go
   const live = [...VILLAGE.boats.map((o) => o.b), VILLAGE.garden.swing, VILLAGE.market.group, VILLAGE.castle];
-  [VILLAGE.garden.swing, VILLAGE.market.group, VILLAGE.castle].forEach((o) => { const was = o.visible; o.visible = true; compact(o); o.visible = was; });
+  [VILLAGE.garden.swing, VILLAGE.market.group].forEach((o) => { const was = o.visible; o.visible = true; compact(o); o.visible = was; });
   kit.finish(g); finishBoards(g, SIGN_MATS); live.push(VILLAGE.market.sign);
   VILLAGE.baked = bakeStatic(g, live); VILLAGE.joined = joinCopies(g, live);
   return VILLAGE;

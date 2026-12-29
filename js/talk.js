@@ -1,4 +1,4 @@
-import { dayKey } from './clock.js?v=297';
+import { dayKey } from './clock.js?v=298';
 // Neighbour conversations: each neighbour has a personality, topics that unlock as the friendship grows, and replies you choose.
 // Friendly and respectful: neighbours are neighbours, no flirting, no money.
 const T = {
