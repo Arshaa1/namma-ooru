@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
 import { clone } from '../lib/jsm/utils/SkeletonUtils.js';
-import { DRESS, HOUSE_HOOK } from './world.js?v=291';
-import { plantMesh } from './plants.js?v=291';
+import { DRESS, HOUSE_HOOK } from './world.js?v=292';
+import { plantMesh } from './plants.js?v=292';
 
 const MODELS = ['path_stone', 'log_stack', 'fence_simple', 'fence_gate', 'log_large', 'sign'].map((n) => 'nature/' + n);
 const store = {}; let ready = false, loading = null;

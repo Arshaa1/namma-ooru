@@ -1,23 +1,23 @@
-import './fastmatrix.js?v=291';
-import { createThin } from './thin.js?v=291';
-import { createKindness } from './kindness.js?v=291';
-import { createWorkDo } from './workdo.js?v=291';
-import { createClothShop } from './clothshop.js?v=291';
-import { createPace } from './pace.js?v=291';
-import { createChores } from './chores.js?v=291';
-import { pane, fan, closeRoom } from './homeshell.js?v=291';
-import { hourNow, dayKey, weekday, yearDay, clockText, openInfo } from './clock.js?v=291';
+import './fastmatrix.js?v=292';
+import { createThin } from './thin.js?v=292';
+import { createKindness } from './kindness.js?v=292';
+import { createWorkDo } from './workdo.js?v=292';
+import { createClothShop } from './clothshop.js?v=292';
+import { createPace } from './pace.js?v=292';
+import { createChores } from './chores.js?v=292';
+import { pane, fan, closeRoom } from './homeshell.js?v=292';
+import { hourNow, dayKey, weekday, yearDay, clockText, openInfo } from './clock.js?v=292';
 import * as THREE from 'three';
-import { LAND, SOILS, HOME_POS, homeAt, inBuilding, moveHomeTo, NEIGHBORS, BUILDINGS, FARM_PLOTS, buildWorld, ZONES, DRESS } from './world.js?v=291';
-import { Avatar, SKIN_TONES, HAIR_COLORS, SHIRT_COLORS } from './avatar.js?v=291';
-import { Avatar3, loadCharacters, charactersReady, crowdPace } from './avatar3.js?v=291';
-import { FACES, FACE_PARTS, FACE_NAMES, MADE, villager, cleanFace } from './face.js?v=291';
+import { LAND, SOILS, HOME_POS, homeAt, inBuilding, moveHomeTo, NEIGHBORS, BUILDINGS, FARM_PLOTS, buildWorld, ZONES, DRESS } from './world.js?v=292';
+import { Avatar, SKIN_TONES, HAIR_COLORS, SHIRT_COLORS } from './avatar.js?v=292';
+import { Avatar3, loadCharacters, charactersReady, crowdPace } from './avatar3.js?v=292';
+import { FACES, FACE_PARTS, FACE_NAMES, MADE, villager, cleanFace } from './face.js?v=292';
 const boot = window.__boot || { set() {}, done() {} }; boot.set(0.47, 'Waking up the neighbours…');
 await loadCharacters().catch((e) => console.warn('human models unavailable, using simple avatars', e));
 boot.set(0.9, 'Building the houses and roads…', 7000); await new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 30)); setTimeout(r, 250); });   // let the bar be drawn before the long work
-import { Net } from './net.js?v=291';
-import { landStep, WALK, SHORE, LANDMARKS, HOME_LOTS, isSea, isWater, nearWaterAt, OLD, oldAt, onOldBridge, coastZ, COAST, SEA, LAGOON, EAST, POOL } from './mapdata.js?v=291';
-import * as snd from './audio.js?v=291';
+import { Net } from './net.js?v=292';
+import { landStep, WALK, SHORE, LANDMARKS, HOME_LOTS, isSea, isWater, nearWaterAt, OLD, oldAt, onOldBridge, coastZ, COAST, SEA, LAGOON, EAST, POOL } from './mapdata.js?v=292';
+import * as snd from './audio.js?v=292';
 { const S = document.getElementById('settings'), mb = document.getElementById('muteBtn'), vol = snd.getVol();
   mb.onclick = () => { S.classList.remove('hidden'); };
   { const sw = document.getElementById('langSw'), show = () => sw.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.l === boardLang())); sw.querySelectorAll('button').forEach((b) => { b.onclick = () => { setBoardLang(b.dataset.l); show(); }; }); show(); }
@@ -25,94 +25,94 @@ import * as snd from './audio.js?v=291';
   [['vMaster', 'master'], ['vMusic', 'music'], ['vAmb', 'amb'], ['vSfx', 'sfx']].forEach(([id, k]) => { const el = document.getElementById(id); el.value = vol[k]; el.oninput = () => snd.setVol(k, +el.value); });
   const mu = document.getElementById('vMute'); mu.checked = snd.isMuted(); mu.onchange = () => snd.setMuted(mu.checked);
   const gq = localStorage.getItem('namma.gfx') || 'high'; document.querySelectorAll('#gfxSw button').forEach((b) => { b.classList.toggle('on', b.dataset.g === gq); b.onclick = () => { localStorage.setItem('namma.gfx', b.dataset.g); document.querySelectorAll('#gfxSw button').forEach((x) => x.classList.toggle('on', x === b)); window.__setGfx(b.dataset.g); }; }); }
-import { OURHOME } from './ourhome.js?v=291';
-import { boardMesh, setBoardLang, boardLang } from './boards.js?v=291';
-import { createTraffic } from './traffic.js?v=291';
-import { bikeKind } from './parked.js?v=291';
-import { BRANDED } from './brands.js?v=291';
-import { createFigureView } from './figureview.js?v=291';
-import { GOODS, SHELVES, goodsPic, picOf } from './goods.js?v=291';
-import { createReport } from './report.js?v=291';
-import { createMenuCard } from './menucard.js?v=291';
-import { createFlowers } from './flowers.js?v=291';
-import { pushSolid, solidAt } from './solids.js?v=291';
-import { keepsake } from './keepsake.js?v=291';
-import { buildHome, collide, OZ, HOME_Z, useWalls, HOME_DOOR_OUT, walls, addCollider, removeCollider, instantiate } from './home.js?v=291';
-import { buildHome2, START2, UPX } from './newhomein.js?v=291';
-import { createRadio } from './radio.js?v=291';
-import { createDiary } from './diary.js?v=291';
-import { createArtCorner } from './artcorner.js?v=291';
-import { nhAt, buildNewHome, NEWHOME, NH_DOOR, NH_GATE, NH_SIDE, NH_VISIT, NH_PET, nhRects } from './newhome.js?v=291';
-import { createMinis } from './minigames.js?v=291';
-import { makeBus, makeAuto, makeLorry, makeHatch, makeTrafficCar, makeScooter, makeBike, makeCycle } from './autos.js?v=291';
-import { createGames } from './games.js?v=291';
-import { makePet, makeGoat, makeDuck, PETS, WILD } from './pets.js?v=291';
-import { makeTap } from './water.js?v=291';
-import { MEAT, plantMesh as leafy } from './plants.js?v=291';
-import { loadFauna, faunaReady, makeAnimal } from './fauna.js?v=291';
-import { loadProps, dressWorld } from './props.js?v=291';
-import * as W from './outfits.js?v=291';
-import { buildVillage, VILLAGE, northRoadX } from './village.js?v=291';
-import { createCampfire } from './campfire.js?v=291';
-import { sculptBear } from './beasts.js?v=291';
-import { bridgeY, FOREST } from './village.js?v=291';
-import { createShade } from './shade.js?v=291';
-import { FOR_SALE, PLOTS as NG_PLOTS, STAGES, RATE, RENT, UPKEEP, DAY as NG_DAY, bill, worth, drawPlot, plotWalls } from './nagar.js?v=291';
-import { HouseKit } from './houses.js?v=291';
-import { createNightLight } from './nightlight.js?v=291';
-import { createFarCull } from './farcull.js?v=291';
-import { settleGround } from './ground.js?v=291';
-import { roam } from './roam.js?v=291';
-import { ROAD_ON } from './forestend.js?v=291';
-import { createButterflies } from './butterfly.js?v=291';
-import { createSoundscape, azanGain } from './soundscape.js?v=291';
-import { buildPrayerHall, HALL_LOOKS } from './prayerhall.js?v=291';
-import { seats as saukaiSeats } from './saukai.js?v=291';
-import { createSkyView } from './skyview.js?v=291';
-import { PAINTINGS } from './gallery.js?v=291';
-import { STORIES, openBook, openShelf } from './stories.js?v=291';
-import { THREADS, wearThread } from './dargahroom.js?v=291';
-import { createBeachEvening } from './beacheve.js?v=291';
-import { createRiders } from './riders.js?v=291';
-import { createElders } from './elders.js?v=291';
-import { createWarm } from './warm.js?v=291';
-import { createWorship } from './worship.js?v=291';
-import { ROOMS as INSIDES, buildRoom, roomZ } from './shopinside.js?v=291';
-import { createHunt } from './hunt.js?v=291';
-import { createCab } from './cab.js?v=291';
-import { createFair } from './fair.js?v=291';
-import { createSadaqah } from './sadaqah.js?v=291';
-import { createKitchen } from './kitchen.js?v=291';
-import { createDelivery } from './delivery.js?v=291';
-import { growBed, dressGarden, buildPlayPit } from './garden.js?v=291';
-import { createSeaLife, makeEgret, makeDolphin, makeTurtle } from './sealife.js?v=291';
-import { tr as boardTr, paint as boardPaint } from './boards.js?v=291';
-import { sculptHen, sculptPigeon, sculptGull, sculptDuck } from './beasts.js?v=291';
-import { createMemories } from './memories.js?v=291';
-import { createRooftop } from './rooftop.js?v=291';
-import { createPeafowl, makePeafowl } from './peacock.js?v=291';
-import { createWildBook } from './wildbook.js?v=291';
-import { FISH, makeFish, TANK_MAX } from './creatures.js?v=291';
-import { pbr } from './materials.js?v=291';
-import { createTasks } from './tasks.js?v=291';
-import { createGround } from './drops.js?v=291';
-import { createBagUI, EAT, swipe } from './bagui.js?v=291';
-import { FRIDGES, createFridgeView } from './fridge.js?v=291';
-import { createPlacePick } from './placepick.js?v=291';
-import { setCarry, makeCarry } from './carry.js?v=291';
-import { createTalk, levelOf } from './talk.js?v=291';
-import { festivalToday } from './festivals.js?v=291';
-import { createFestivals } from './festivals.js?v=291';
-import { createVolley } from './volley.js?v=291';
-import { createEvents } from './events.js?v=291';
-import { createSportsDay, LEVELS as SLEVELS } from './sportsday.js?v=291';
-import { createCricket, LEVELS as CLEVELS } from './cricket.js?v=291';
-import { createCloud } from './cloud.js?v=291';
-import { randomPerson, createCrowd } from './people.js?v=291';
-import { createSky, weatherAt, weatherLabel, rainMs } from './sky.js?v=291';
+import { OURHOME } from './ourhome.js?v=292';
+import { boardMesh, setBoardLang, boardLang } from './boards.js?v=292';
+import { createTraffic } from './traffic.js?v=292';
+import { bikeKind } from './parked.js?v=292';
+import { BRANDED } from './brands.js?v=292';
+import { createFigureView } from './figureview.js?v=292';
+import { GOODS, SHELVES, goodsPic, picOf } from './goods.js?v=292';
+import { createReport } from './report.js?v=292';
+import { createMenuCard } from './menucard.js?v=292';
+import { createFlowers } from './flowers.js?v=292';
+import { pushSolid, solidAt } from './solids.js?v=292';
+import { keepsake } from './keepsake.js?v=292';
+import { buildHome, collide, OZ, HOME_Z, useWalls, HOME_DOOR_OUT, walls, addCollider, removeCollider, instantiate } from './home.js?v=292';
+import { buildHome2, START2, UPX } from './newhomein.js?v=292';
+import { createRadio } from './radio.js?v=292';
+import { createDiary } from './diary.js?v=292';
+import { createArtCorner } from './artcorner.js?v=292';
+import { nhAt, buildNewHome, NEWHOME, NH_DOOR, NH_GATE, NH_SIDE, NH_VISIT, NH_PET, nhRects } from './newhome.js?v=292';
+import { createMinis } from './minigames.js?v=292';
+import { makeBus, makeAuto, makeLorry, makeHatch, makeTrafficCar, makeScooter, makeBike, makeCycle } from './autos.js?v=292';
+import { createGames } from './games.js?v=292';
+import { makePet, makeGoat, makeDuck, PETS, WILD } from './pets.js?v=292';
+import { makeTap } from './water.js?v=292';
+import { MEAT, plantMesh as leafy } from './plants.js?v=292';
+import { loadFauna, faunaReady, makeAnimal } from './fauna.js?v=292';
+import { loadProps, dressWorld } from './props.js?v=292';
+import * as W from './outfits.js?v=292';
+import { buildVillage, VILLAGE, northRoadX } from './village.js?v=292';
+import { createCampfire } from './campfire.js?v=292';
+import { sculptBear } from './beasts.js?v=292';
+import { bridgeY, FOREST } from './village.js?v=292';
+import { createShade } from './shade.js?v=292';
+import { FOR_SALE, PLOTS as NG_PLOTS, STAGES, RATE, RENT, UPKEEP, DAY as NG_DAY, bill, worth, drawPlot, plotWalls } from './nagar.js?v=292';
+import { HouseKit } from './houses.js?v=292';
+import { createNightLight } from './nightlight.js?v=292';
+import { createFarCull } from './farcull.js?v=292';
+import { settleGround } from './ground.js?v=292';
+import { roam } from './roam.js?v=292';
+import { ROAD_ON } from './forestend.js?v=292';
+import { createButterflies } from './butterfly.js?v=292';
+import { createSoundscape, azanGain } from './soundscape.js?v=292';
+import { buildPrayerHall, HALL_LOOKS } from './prayerhall.js?v=292';
+import { seats as saukaiSeats } from './saukai.js?v=292';
+import { createSkyView } from './skyview.js?v=292';
+import { PAINTINGS } from './gallery.js?v=292';
+import { STORIES, openBook, openShelf } from './stories.js?v=292';
+import { THREADS, wearThread } from './dargahroom.js?v=292';
+import { createBeachEvening } from './beacheve.js?v=292';
+import { createRiders } from './riders.js?v=292';
+import { createElders } from './elders.js?v=292';
+import { createWarm } from './warm.js?v=292';
+import { createWorship } from './worship.js?v=292';
+import { ROOMS as INSIDES, buildRoom, roomZ } from './shopinside.js?v=292';
+import { createHunt } from './hunt.js?v=292';
+import { createCab } from './cab.js?v=292';
+import { createFair } from './fair.js?v=292';
+import { createSadaqah } from './sadaqah.js?v=292';
+import { createKitchen } from './kitchen.js?v=292';
+import { createDelivery } from './delivery.js?v=292';
+import { growBed, dressGarden, buildPlayPit } from './garden.js?v=292';
+import { createSeaLife, makeEgret, makeDolphin, makeTurtle } from './sealife.js?v=292';
+import { tr as boardTr, paint as boardPaint } from './boards.js?v=292';
+import { sculptHen, sculptPigeon, sculptGull, sculptDuck } from './beasts.js?v=292';
+import { createMemories } from './memories.js?v=292';
+import { createRooftop } from './rooftop.js?v=292';
+import { createPeafowl, makePeafowl } from './peacock.js?v=292';
+import { createWildBook } from './wildbook.js?v=292';
+import { FISH, makeFish, TANK_MAX } from './creatures.js?v=292';
+import { pbr } from './materials.js?v=292';
+import { createTasks } from './tasks.js?v=292';
+import { createGround } from './drops.js?v=292';
+import { createBagUI, EAT, swipe } from './bagui.js?v=292';
+import { FRIDGES, createFridgeView } from './fridge.js?v=292';
+import { createPlacePick } from './placepick.js?v=292';
+import { setCarry, makeCarry } from './carry.js?v=292';
+import { createTalk, levelOf } from './talk.js?v=292';
+import { festivalToday } from './festivals.js?v=292';
+import { createFestivals } from './festivals.js?v=292';
+import { createVolley } from './volley.js?v=292';
+import { createEvents } from './events.js?v=292';
+import { createSportsDay, LEVELS as SLEVELS } from './sportsday.js?v=292';
+import { createCricket, LEVELS as CLEVELS } from './cricket.js?v=292';
+import { createCloud } from './cloud.js?v=292';
+import { randomPerson, createCrowd } from './people.js?v=292';
+import { createSky, weatherAt, weatherLabel, rainMs } from './sky.js?v=292';
 await loadProps().catch((e) => console.warn('house and tree models unavailable', e));
 await loadFauna().catch((e) => console.warn('animal and car models unavailable', e));
-import { VEHICLES, KMH, COOP, EGG_SELL, STALL_GOODS, WILD_ITEMS, CROPS, CATALOG, FOOD, SELL, WORK_PAY } from './catalog.js?v=291';
+import { VEHICLES, KMH, COOP, EGG_SELL, STALL_GOODS, WILD_ITEMS, CROPS, CATALOG, FOOD, SELL, WORK_PAY } from './catalog.js?v=292';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -642,13 +642,15 @@ const tapW = [null, null], nearTap = (h) => { let b = -1, bd = 2.2; (h.taps || [
 const swingOf = (id, av) => { if (id === 'nh') return nh && nh.swingSeat; if (id === 'in') return homes[1].swingSeat; if (id === 'gd') return VILLAGE.garden && { o: VILLAGE.garden.swing, y: -2.04, z: -0.12, xs: [-0.36, 0.36], rope: 0.65, amp: 0.42 }; if (id === 'pk' || id === 'p0') return park && { o: park.seats[id === 'pk' ? 1 : 0], y: -2.365, z: 0, xs: [0], rope: 0.2, amp: 0.5 };
   let b = null, bd = 3; for (const q of placedItems) if (q.node.userData.seat) { const d = Math.hypot(q.rec.x - av.group.position.x, q.rec.z - av.group.position.z); if (d < bd) { bd = d; b = q; } } return b && b.node.userData.seat; };
 const swingSide = (id) => { const xs = (swingOf(id, me) || { xs: [0] }).xs; return xs.length > 1 && partner && partner.onSw && partner.onSw.id === id && partner.onSw.x === xs[0] ? xs[1] : xs[0]; };
+// in the shower a plain cotton bathing cloth is worn; afterwards the same clothes as before
+function bathing(av, on) { if (on && !av.dry) { av.dry = av.outfit; const c = av.woman ? 20 : 9; av.setOutfit({ ...av.outfit, full: '', top: 'sleeveless', topC: c, topP: 0, bottom: av.woman ? 'longskirt' : 'dhoti', bottomC: c, bottomP: 0, shoes: 'none', head: 'none', glasses: 'none', shawl: 'none', jewel: 'none', bag: 'none' }); } else if (!on && av.dry) { const o = av.dry; av.dry = null; av.setOutfit(o); } }
 function poseExtra(av, sw, sx, at, tp, h, who) {
   if (av.onSw && !sw) { av.group.rotation.set(0, av === me ? state.ry : av.group.rotation.y, 0); } av.onSw = sw && swingOf(sw, av) ? { id: sw, x: sx, k: 0, ropes: null } : null; av.pourAt = at ? new THREE.Vector3(...at) : null;
   const T = h && tp >= 0 && h.taps && h.taps[tp]; av.tapAt = T ? new THREE.Vector3(T[0], T[1], T[2]) : null; if (T) { (tapW[who] = tapW[who] || makeTap(scene)).put(T[0], T[1], T[2], T[3]); } else if (tapW[who]) tapW[who].off(); }
 const SITH = 0.455, swP = new THREE.Vector3(), swQ = new THREE.Quaternion();
 // whoever sits on a swing moves with it: the same place on the plank, the same tilt
 function swingTick(av) { const S = av.onSw; if (!S) return; const q = swingOf(S.id, av); if (!q || av.pose !== 'sit') return; if (q.go) q.go(); q.o.updateWorldMatrix(true, false); const g = av.group.scale.y, sit = av.fit ? SITH : SITH * g; av.group.position.copy(swP.set(S.x, q.y - sit, q.z).applyMatrix4(q.o.matrixWorld)); av.group.quaternion.copy(q.o.getWorldQuaternion(swQ)); av.group.updateMatrixWorld(true);
-  S.k = Math.max(-1, Math.min(1, -q.o.rotation.x / q.amp)); const one = q.xs.length < 2, y = sit / g + (av.fit ? 0.56 / g : 0.56), z = (-q.z - 0.075) / g; S.ropes = one ? [[1, q.rope / g, y - 0.05, z], [-1, -q.rope / g, y - 0.05, z]] : [[S.x > 0 ? 1 : -1, (Math.sign(S.x) * q.rope - S.x) / g, y, z]]; }
+  S.k = Math.max(-1, Math.min(1, -q.o.rotation.x / q.amp)); const one = q.xs.length < 2, y = sit / g + (av.fit ? 0.47 / g : 0.47), z = (-q.z - 0.075) / g; S.ropes = one ? [[1, q.rope / g, y - 0.05, z], [-1, -q.rope / g, y - 0.05, z]] : [[S.x > 0 ? 1 : -1, (Math.sign(S.x) * q.rope - S.x) / g, y, z]]; }
 function endBusy(cancel) {
   if (!busy) return; const b = busy; busy = null;
   me.setPose(null); poseExtra(me, null, 0, null, -1, null, 0); state.y = 0; me.group.visible = true; partnerHome().curtain.visible = remoteBathing; home.curtain.visible = remoteBathing && home === partnerHome(); net.sendAct({ k: 'pose', p: null });
@@ -713,8 +715,8 @@ const ACTIONS = {
     startBusy('Sleeping', 6, { pose: 'sleep', y: 0.62, onEnd() { gain('energy', curHome || life.houseTier === 2 ? 100 : 70); gain('food', -8); say('Good morning!'); state.x = curHome ? -5.6 : 3.4; state.z = OZ - 2.6; } });
   },
   tub(o) {
-    const B = home.bath; faceTo(B.x, B.z, 0);
-    say(curHome ? 'The warm rain shower runs...' : 'Filling the bucket with warm water...', 2500); startBusy('Bathing', 9, { pose: 'bath', cleanup() { me.group.visible = true; }, tick(dt) { if (Math.random() < dt * 3) spawn('steam', B.x, 2.15, B.z - 0.05, 0.35, 1.8, 0.7); }, onEnd() { gain('clean', curHome || life.houseTier === 2 ? 100 : 70); say('Fresh and clean'); state.x = B.out[0]; state.z = B.out[1]; } }); home.curtain.visible = true; me.group.visible = false;
+    const B = home.bath; faceTo(B.x, B.z, 0.45);
+    say(curHome ? 'The warm rain shower runs...' : 'Filling the bucket with warm water...', 2500); startBusy('Bathing', 9, { pose: 'bath', cleanup() { bathing(me, false); }, tick(dt) { if (Math.random() < dt * 1.2) spawn('steam', B.x, 2.15, B.z - 0.05, 0.35, 1.8, 0.7); }, onEnd() { gain('clean', curHome || life.houseTier === 2 ? 100 : 70); say('Fresh and clean'); state.x = B.out[0]; state.z = B.out[1]; } }); home.curtain.visible = true; bathing(me, true);
   },
   wardrobe() {
     openWard();
@@ -932,8 +934,8 @@ function startPair(type, x, z, ry) {
 }
 function handleAct(d) {
   if (d.k === 'pose') {
-    if (!partner) return; partner.setPose(d.p === 'bath' ? null : d.p, d.side === 1 ? -1 : 1); partner.yOver = d.y || 0; { const n3 = Array.isArray(d.at) && d.at.length === 3 && d.at.every(Number.isFinite) && d.at; poseExtra(partner, d.p === 'sit' && /^(nh|in|gd|pk|it)$/.test(d.sw) ? d.sw : null, Number.isFinite(d.sx) ? Math.max(-0.5, Math.min(0.5, d.sx)) : 0, d.p === 'water' ? n3 : null, d.p === 'wash' && Number.isInteger(d.tp) ? d.tp : -1, partnerHome(), 1); }
-    remoteBathing = d.p === 'bath'; partner.group.visible = !remoteBathing; if (!busy || busy.name !== 'Bathing') homes.forEach((h) => { h.curtain.visible = remoteBathing && h === partnerHome(); });
+    if (!partner) return; partner.setPose(d.p, d.side === 1 ? -1 : 1); partner.yOver = d.y || 0; { const n3 = Array.isArray(d.at) && d.at.length === 3 && d.at.every(Number.isFinite) && d.at; poseExtra(partner, d.p === 'sit' && /^(nh|in|gd|pk|it)$/.test(d.sw) ? d.sw : null, Number.isFinite(d.sx) ? Math.max(-0.5, Math.min(0.5, d.sx)) : 0, d.p === 'water' ? n3 : null, d.p === 'wash' && Number.isInteger(d.tp) ? d.tp : -1, partnerHome(), 1); }
+    remoteBathing = d.p === 'bath'; partner.group.visible = true; bathing(partner, remoteBathing); if (!busy || busy.name !== 'Bathing') homes.forEach((h) => { h.curtain.visible = remoteBathing && h === partnerHome(); });
   } else if (d.k === 'req') {
     if (busy) return net.sendAct({ k: 'no' });
     pendingAsk = d; $('askText').textContent = (partnerInfo ? partnerInfo.name : 'Your partner') + ({ hug: ' wants to hug you', kiss: ' wants to kiss you', dance: ' wants to dance with you', five: ' wants a high five', playfight: ' wants a pretend fight, just for fun', jump: ' wants to jump together' }[d.type]); $('ask').classList.remove('hidden');
@@ -2718,7 +2720,7 @@ function frame(now) {
     if (partner.waveT > 0) { partner.waveT -= dt; partner.wave(t); if (partner.waveT <= 0) partner.endWave(); }
     if (me) { const d = Math.hypot(partner.group.position.x - state.x, partner.group.position.z - state.z); { const here = zoneOf(state.z) === zoneOf(partner.group.position.z) && zoneOf(state.z) !== 4; if (!here && zoneOf(partner.group.position.z)) { partner.group.visible = false; partner._vh = true; } else if (partner._vh) { partner.group.visible = true; partner._vh = false; } }
     const hot = minis.hot && minis.hot(); partnerEl.textContent = hot ? (partnerInfo ? partnerInfo.name : 'Partner') + ' · ' + hot : (partnerInfo ? partnerInfo.name : 'Partner') + whereText(partner.group.position.z) + ' · ' + Math.round(d) + ' m'; }
-    if (remoteBathing && Math.random() < dt * 3) { const B = partnerHome().bath; spawn('steam', B.x, 2.15, B.z - 0.05, 0.35, 1.8, 0.7); }
+    if (remoteBathing && Math.random() < dt * 1.2) { const B = partnerHome().bath; spawn('steam', B.x, 2.15, B.z - 0.05, 0.35, 1.8, 0.7); }
   }
   syncMyPet();
   updateMyPet(dt, t);

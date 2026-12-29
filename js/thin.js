@@ -2,7 +2,7 @@
 // screen: not those behind us, not those lost in the haze, not specks smaller than a dot. Nothing is removed: the full groups stay
 // untouched for every other part of the game, the short lists are put in only while the picture is drawn.
 import * as THREE from 'three';
-import { still } from './fastmatrix.js?v=291';
+import { still } from './fastmatrix.js?v=292';
 const CELL = 16, SHADE = 46;
 export function createThin(scene, camera) {
   const cells = new Map(), all = new Map(), M = new THREE.Matrix4(), S = new THREE.Sphere(), F = new THREE.Frustum(), PM = new THREE.Matrix4(), dir = new THREE.Vector3(), oldD = new THREE.Vector3(9, 0, 0), oldP = new THREE.Vector3(1e9, 0, 0); let age = 1e9, list = [], fogWas = 0, beings = [], lodT = 0, kept = 0, total = 0;

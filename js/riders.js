@@ -1,8 +1,8 @@
 // Drivers, riders and passengers are all people of the village. The first time we come near a vehicle its people are made once, seated properly,
 // and kept as light still figures with the same face and clothes (lod.js); the few that are really close move. Passengers share VAR looks of men and of women.
 import * as THREE from 'three';
-import { seatShape, seatMesh, seatMat } from './lod.js?v=291';
-import { COLORS } from './outfits.js?v=291';
+import { seatShape, seatMesh, seatMat } from './lod.js?v=292';
+import { COLORS } from './outfits.js?v=292';
 const RGB = COLORS.map((c) => new THREE.Color(c)), T = new THREE.Color(), nearest = (hex) => { T.set(hex); let b = 0, bd = 9; RGB.forEach((c, i) => { const d = (c.r - T.r) ** 2 + (c.g - T.g) ** 2 + (c.b - T.b) ** 2; if (d < bd) { bd = d; b = i; } }); return b; };
 function helmet(hex) { const g = new THREE.Group(), s = new THREE.SphereGeometry(0.142, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.68), p = s.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (z > 0.03 && y < 0.045) p.setXYZ(i, x * (x > 0 ? 1 : 1), 0.045, z); p.setZ(i, p.getZ(i) * 1.1); } s.computeVertexNormals(); const shell = new THREE.Mesh(s, new THREE.MeshStandardMaterial({ color: hex, roughness: 0.25, metalness: 0.1, side: THREE.DoubleSide })), v = new THREE.Mesh(new THREE.SphereGeometry(0.149, 20, 8, Math.PI * 0.18, Math.PI * 0.64, Math.PI * 0.42, Math.PI * 0.2), new THREE.MeshStandardMaterial({ color: 0x1a2228, roughness: 0.08, transparent: true, opacity: 0.42, side: THREE.DoubleSide })); v.scale.z = 1.1; g.add(shell, v); shell.castShadow = true; return g; }
 const SHIRT = [0x4a7ab0, 0xe9e4d6, 0x2f6a5a, 0x8a3a34, 0x5a6470, 0xd2b26a, 0x3a4a78, 0x9ab4c8], LOWER = [0x2d3440, 0x4a4238, 0x23262c, 0x5a6470], DRESS = [0x1c1c22, 0x5a2a4a, 0x1f5a5a, 0x2a3a6a, 0x6a1f2a, 0x3a3a40, 0x2f5a3a, 0x7a5a3a], VEIL = [0x1c1c22, 0xe8dcd0, 0x1f3a3a, 0xb8a0b0, 0xd8c4a0, 0x6a2a3a, 0xe4e0d8, 0x2a2a30];

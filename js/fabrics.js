@@ -2,7 +2,7 @@
 // Every painter runs twice with the same random numbers: once for the colours, once for what is thread, zari or stone work
 // (0 = nothing, half = cloth, 1 = metal). Both are kept in one picture: colour in rgb, the work in the alpha channel.
 import * as THREE from 'three';
-import { PRINTS } from './prints.js?v=291';
+import { PRINTS } from './prints.js?v=292';
 
 const TAU = Math.PI * 2;
 const rng = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };

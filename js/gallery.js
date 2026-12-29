@@ -1,6 +1,6 @@
 // The village art gallery: the house outside, and inside the framed drawings, the people who look at them and talk, and an easel to paint at.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=291';
+import { Fit } from './homefit.js?v=292';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
 const PI = Math.PI;
 // To hang a new drawing: put the file in img/art and add a line here. [file, title, made with, width / height, wall, two things visitors say]

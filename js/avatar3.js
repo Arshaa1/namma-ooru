@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=291';
-import { HairSwing } from './hairswing.js?v=291';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=291';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=292';
+import { HairSwing } from './hairswing.js?v=292';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=292';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=291';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=291';
-import { farPerson } from './lod.js?v=291';
-import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=291';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=292';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=292';
+import { farPerson } from './lod.js?v=292';
+import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=292';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -118,7 +118,7 @@ export class Avatar3 {
     this.opts.outfit = o; if (!this.mixer || this.half === 1) return; if (this.far) { this.dropFar(); this.isFar = false; this.model.traverse((m) => { if (m.isMesh) m.visible = true; }); }
     this.layers.forEach((m) => { this.host.remove(m); m.geometry.dispose(); }); this.layers = [];
     const r = buildOutfit(this.bodyMesh, o); this.setLegCut(r.legCut || 0); this.bodyMesh.material.userData.bare.value.set(BASE_SKIN.r, BASE_SKIN.g, BASE_SKIN.b, r.bare || 0);   // an open back shows plain skin
-    r.layers.forEach((m) => { this.host.add(m); this.layers.push(m); }); this.skirtOn = false; this.footCut = r.footCut; this.unshod = undefined; this.shoesOff(this.shoeless); this.bodyMesh.material.userData.foot.value = this.unshod ? -9 : r.footCut; this.bagMeshes = r.bag; r.bag.forEach((m) => { m.visible = !this.bagOff; this.host.add(m); this.layers.push(m); }); this.outfit = o; this.brim = r.brim; this.hideHair = r.hideHair; if (this.half !== 2) this.buildHair(o, r.hideHair);
+    r.layers.forEach((m) => { this.host.add(m); this.layers.push(m); }); this.skirtOn = false; this.footCut = r.footCut; this.unshod = undefined; this.shoesOff(this.shoeless); this.bodyMesh.material.userData.foot.value = this.unshod ? -9 : r.footCut; this.bagMeshes = r.bag; r.bag.forEach((m) => { m.visible = !this.bagOff; this.host.add(m); this.layers.push(m); }); this.outfit = o; this.armOut = this.roomFor(r.layers); this.brim = r.brim; this.hideHair = r.hideHair; if (this.half !== 2) this.buildHair(o, r.hideHair);
   }
 
   // the bag comes off at home, in the masjid and in the car
@@ -165,6 +165,7 @@ export class Avatar3 {
   }
   // rotate a bone about an axis of the avatar frame
   twist(bone, ax, ay, az, ang) {
+    if (!this.kept) this.kept = new Map(); if (!this.kept.has(bone)) this.kept.set(bone, bone.quaternion.clone());   // put back before the next frame: a still clip does not write its bones again, so turns would add up
     this.group.updateWorldMatrix(true, false); bone.updateWorldMatrix(true, false);
     _m.extractRotation(this.group.matrixWorld); _d.set(ax, ay, az).applyMatrix4(_m); _q.setFromAxisAngle(_d, ang);
     bone.parent.getWorldQuaternion(_pq); _t.copy(bone.quaternion).premultiply(_pq).premultiply(_q).premultiply(_pq.invert()); bone.quaternion.copy(_t); bone.updateMatrixWorld(true);
@@ -180,7 +181,7 @@ export class Avatar3 {
   // empty hands hang with the palm to the leg and the thumb in front
   restHands(dt, on) {
     this.handK = (this.handK || 0) + ((on ? 1 : 0) - (this.handK || 0)) * Math.min(1, dt * 7); if (this.handK < 0.02) return; const B = this.bones, Q = this.handQ = [];
-    for (const [s, sg] of [['l', 1], ['r', -1]]) { const b = B['upperarm_' + s]; if (b) { Q.push([b, b.quaternion.clone()]); this.twist(b, 0, 0, 1, sg * (this.woman ? 0.075 : 0.095) * this.handK); } }
+    for (const [s, sg] of [['l', 1], ['r', -1]]) { const b = B['upperarm_' + s]; if (b) { Q.push([b, b.quaternion.clone()]); this.twist(b, 0, 0, 1, sg * ((this.woman ? 0.075 : 0.095) + (this.armOut || 0)) * this.handK); } }
     for (const [s, sg] of [['l', -1], ['r', 1]]) for (const [n, c, a] of [['lowerarm_', 'hand_', 0.3], ['hand_', 'index_01_', 0.2]]) { const b = B[n + s], ch = B[c + s]; if (!b || !ch) continue; Q.push([b, b.quaternion.clone()]); _d.copy(ch.position); if (n === 'hand_' && B['ring_01_' + s]) _d.add(B['ring_01_' + s].position); b.quaternion.multiply(_q.setFromAxisAngle(_d.normalize(), sg * a * this.handK)); }
     for (const s of ['l', 'r']) { const b = B['thumb_01_' + s], c = B['thumb_02_' + s], i = B['index_01_' + s], j = B['index_02_' + s]; if (!b || !c || !i || !j) continue; Q.push([b, b.quaternion.clone()]); _a.copy(c.position).normalize().applyQuaternion(b.quaternion); _b.copy(j.position).normalize().applyQuaternion(i.quaternion); _pq.identity().slerp(_q.setFromUnitVectors(_a, _b), 0.5 * this.handK); b.quaternion.premultiply(_pq); }
   }
@@ -206,7 +207,7 @@ export class Avatar3 {
     if (this.act.Idle_Talking_Loop) this.act.Idle_Talking_Loop.timeScale = p === 'angry' ? 2.1 : 1;
     for (const n in STEP) { const a = this.act[n]; if (a) { a.timeScale = 0; a.time = ((this.step + STEP[n]) % 1) * a.getClip().duration; } }
     this.act.Idle_Loop.timeScale = p === 'sleep' ? 0.25 : 1;
-    this.hands.back(); if (this.handQ) for (const [b, q] of this.handQ) b.quaternion.copy(q); this.handQ = null;
+    this.hands.back(); if (this.handQ) for (const [b, q] of this.handQ) b.quaternion.copy(q); this.handQ = null; if (this.kept) { for (const [b, q] of this.kept) b.quaternion.copy(q); this.kept.clear(); }
     this.mixer.update(dt);
     const b = this.body; b.rotation.set(this.stoop || 0, 0, 0); b.position.set(0, 0, 0); { const q = p && SEATED.has(p) ? 1 : 0; this.sitK = p || this.sitK === undefined ? q : this.sitK * Math.max(0, 1 - dt * 7); if (this.sitK > 0.01) b.position.z = 0.27 * this.sitK; const C = this.bodyMesh && this.bodyMesh.material.userData.cut, L = this.outfit && !this.isFar && C && C.value; if (L && L.y > 0.5 && L.x < 0.45) { const up = q || p === 'ride'; if (up && L.x < 0.4) { this.cut0 = L.x; L.x = 0.42; } else if (!up && L.x === 0.42 && this.cut0 !== undefined) L.x = this.cut0; } }   // the clip sits a little behind the spot: bring the hips over the middle of the seat
     if (!this.isFar) this.shoesOff(this.shoeless || p === 'pray' || p === 'kneel' || p === 'dua' || p === 'sleep');
@@ -263,6 +264,11 @@ export class Avatar3 {
   spread(on) { if (!on && !this.spreadOn) return; this.spreadOn = on; if (on) { this.group.getWorldPosition(_a); this.bones.pelvis.getWorldPosition(_b); } const k = on && this.pose !== 'pray' && this.pose !== 'kneel' ? Math.min(1, Math.max(0, (0.52 - (_b.y - _a.y)) / 0.14)) : 0, x = this.pose === 'ground' ? 1 : 0, ry = this.group.rotation.y, long = this.layers.some((m) => m.userData.long);
     for (const m of this.layers) if (m.userData.pool) { m.userData.pool.value.set(_b.x, _a.y + 0.012, _b.z, on ? 1 : 0); m.userData.lap.value.set(Math.sin(ry), Math.cos(ry), long && m.userData.robe ? k : 0, x); } }
   // in a long dress one sits sideways behind the rider
+  // how much further out the arms hang so that the hands stay outside a wide skirt (measured beside the hips, at hand height)
+  roomFor(layers) {
+    let w = 0; for (const m of layers) { const p = m.geometry && m.geometry.attributes.position; if (!p || !m.isSkinnedMesh) continue; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > 0.66 && y < 0.86 && Math.abs(p.getZ(i)) < 0.09) w = Math.max(w, Math.abs(p.getX(i))); } }
+    this.skirtW = w; return Math.max(0, Math.min(0.2, (w - 0.2) / 0.55));
+  }
   sideways() { const o = this.outfit || {}; return this.woman && (/^(saree|silk|abaya|abayae|anarkali|c(?!06|09|16|24)\d\d)$/.test(o.full) || (!o.full && o.bottom === 'longskirt')); }
   aimAt(bone, child, w, k = 1) { bone.updateWorldMatrix(true, true); bone.getWorldPosition(_a); child.getWorldPosition(_b); _b.sub(_a).normalize(); _d.copy(w).sub(_a).normalize(); _q.setFromUnitVectors(_b, _d); bone.parent.getWorldQuaternion(_pq); _t.copy(bone.quaternion).premultiply(_pq).premultiply(_q).premultiply(_pq.invert()); bone.quaternion.slerp(_t, k); bone.updateMatrixWorld(true); }
   // two-bone reach: a-b-c so that c arrives at the point w, bending towards the direction (px, py, pz) of the avatar
