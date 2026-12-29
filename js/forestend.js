@@ -1,8 +1,8 @@
 // The far side of the forest: a fence where our walk ends, a raised barrier on the road, the road bending away between the trees,
 // more trees behind the fence, soft hills far off, and grass, ferns, stones and a footpath on the forest floor.
 import * as THREE from 'three';
-import { plantKind } from './plants.js?v=286';
-import { grit, earth } from './surface.js?v=286';
+import { plantKind } from './plants.js?v=287';
+import { grit, earth } from './surface.js?v=287';
 export const FENCE_Z = -305.6, ROAD_ON = [[187.1, -313.5], [188.6, -325], [191.4, -336], [198.5, -348], [210.5, -358], [228, -364.5], [250, -367.5], [268, -368]];
 const rnd = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const segD = (pts, x, z) => { let m = 1e9; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); m = Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return m; };

@@ -1,10 +1,10 @@
 // Wardrobe: every garment is cut from the body mesh (so it bends with the animations) or built rigidly on the head and feet.
 import * as THREE from 'three';
-import { topology, weldPoints, smooth, weldNormals } from './bodyfit.js?v=286';
-import { glasses, ghutra, cap, footwear, bagOn } from './wearables.js?v=286';
-export { hairExtra, flowerHair } from './wearables.js?v=286';
-import { sew, scarfFor, reliefOf, jewels, cowHat, crownOn, FASHION, isShopwear, isDress, isScarf, dressOf } from './collection.js?v=286';
-export { FASHION, isShopwear, DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, dressPic, dressColor } from './collection.js?v=286';
+import { topology, weldPoints, smooth, weldNormals } from './bodyfit.js?v=287';
+import { glasses, ghutra, cap, footwear, bagOn } from './wearables.js?v=287';
+export { hairExtra, flowerHair } from './wearables.js?v=287';
+import { sew, scarfFor, reliefOf, jewels, cowHat, crownOn, FASHION, isShopwear, isDress, isScarf, dressOf } from './collection.js?v=287';
+export { FASHION, isShopwear, DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, dressPic, dressColor } from './collection.js?v=287';
 
 export const COLORS = ['#3b7dd8', '#e56b9a', '#2f9e6b', '#e9a23b', '#8a5ad6', '#d94f4f', '#f5f0e6', '#1c1c1f', '#7a5a3a', '#1f3b6b', '#c9a227', '#6b1f2a', '#8a9aa8', '#f08a4b', '#2e3b54', '#1f7a7a', '#d8c9a0', '#3f3a58', '#8e2f5c', '#7c8f3c', '#c4705a', '#a7c4b5', '#f2c4c9', '#b7a6cf', '#5e1f3f', '#0f4c4a', '#e2b04a', '#94624a'];
 export const ITEMS = {
@@ -118,7 +118,7 @@ export function robe(body, p) {
       if (p.ring) { const r0 = Math.hypot(x, z + 0.03), f = (Math.atan2(z + 0.03, x) / 6.2832 + 1) * 48 - 0.5, b0 = Math.floor(f), u = f - b0, rr = p.ring[(b0 + 48) % 48] * (1 - u) + p.ring[(b0 + 49) % 48] * u, d = yTop - y, k = sm(0.03, 0.12, d), r1 = Math.max(rr + 0.001, r0 * k + rr * (1 - k)) + (p.over || 0) * k - (p.tuck ? p.tuck * (1 - sm(0.012, 0.05, d)) : 0.008 * (1 - sm(0, 0.03, d))); x *= r1 / r0; z = -0.03 + (z + 0.03) * r1 / r0; }
       if (reach && y > 0.74) { const r0 = Math.hypot(x, z + 0.03) || 0.01, r1 = Math.max(r0, reach(Math.atan2(z + 0.03, x), y) + 0.006 + 0.007 * sm(1.06, 0.98, y) + 0.008 * sm(0.96, 0.89, y)); x *= r1 / r0; z = -0.03 + (z + 0.03) * r1 / r0; }
       pos.push(x, y, z);
-      const wl = sm(0.0, 0.9, t) * (p.legFollow ?? 0.85), left = sm(-0.07, 0.07, x * leftSign), cf = sm(0.5, 0.36, y) * 0.55 * wl, th = wl - cf;
+      const wl = sm(0.0, 0.9, t) * (p.legFollow ?? 0.85) * (1 + 0.12 * sm(0.45, 0.2, y)), left = sm(-0.13, 0.13, x * leftSign), cf = sm(0.52, 0.28, y) * 0.8 * wl, th = wl - cf;
       if (cf > 0.01) { const major = left > 0.5; si.push(bp, major ? bl : br, major ? cl : cr, major ? br : bl); const lm = major ? left : 1 - left; sw.push(1 - wl, th * lm, cf * lm, wl * (1 - lm)); } else { si.push(bp, bl, br, 0); sw.push(1 - wl, wl * left, wl * (1 - left), 0); } } }
   for (let j = 0; j < J; j++) for (let i = 0; i < S; i++) { const a = j * (S + 1) + i, b = a + 1, c = a + S + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); geo.setIndex(idx); geo.computeVertexNormals();
@@ -131,7 +131,7 @@ export function robe(body, p) {
 }
 const gaussA = (a) => Math.exp(-Math.pow((a - Math.PI / 2) / 0.35, 2));   // the bunch of pleats at the front of a saree
 // printed patterns, borders, buttons, belts, folds and weave, drawn in the shader from the bind-pose position (crisp at any size)
-export { patPic, seenOn } from './patpic.js?v=286';
+export { patPic, seenOn } from './patpic.js?v=287';
 export const PATS = ['Plain', 'Stripes', 'Bands', 'Checks', 'Dots', 'Pinstripe', 'Lungi checks', 'Flowers', 'Leaf print', 'Woven mangoes', 'Madras checks', 'Ikat', 'Block print', 'Roses', 'Tie and dye'];
 function decorate(m, pat, c2, det) {
   const F = m.userData.fab = Object.assign({ lo: -9, hi: 9, clip: 0, hemY: -9, hemC: '#000', fold: 1 }, m.userData.fab); m.userData.look = { pat, c2 };
@@ -147,7 +147,7 @@ function decorate(m, pat, c2, det) {
         float sd = smoothstep(0.55 - 0.4 * bk, 0.9, s), tw = -cos(ph) * 0.55 * smoothstep(0.1, 0.7, s); vec2 n2 = vec2(ca - sa * tw, sa + ca * tw) + vec2(sign(X) * kx, kz) * knee * 0.5;
         vNormal = normalize(mix(vNormal, (viewMatrix * vec4(normalize(vec3(fw.y * n2.x + fw.x * n2.y, 1.7 - 1.3 * sd, -fw.x * n2.x + fw.y * n2.y)), 0.0)).xyz, w)); }
       if (uPool.w > 0.5 && wq.y < uPool.y) { float dp = uPool.y - wq.y; vec2 r = wq.xz - uPool.xz; float l = max(length(r), 0.02), a = atan(r.y, r.x); wq.xz += r / l * dp * 0.55; wq.y = uPool.y + 0.012 * min(1.0, dp * 8.0) * (1.0 + sin(a * 13.0 + dp * 9.0)); vNormal = normalize(mix(vNormal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, min(1.0, dp * 6.0) * 0.8)); }
-      vec4 mvPosition = viewMatrix * wq; gl_Position = projectionMatrix * mvPosition;`);
+      vec4 mvPosition = viewMatrix * wq; gl_Position = projectionMatrix * mvPosition;${F.near ? ' { vec4 nq = projectionMatrix * vec4(mvPosition.xyz * (1.0 - 0.035 * smoothstep(1.52, 1.46, vB.y) / max(0.3, length(mvPosition.xyz))), 1.0); gl_Position.z = nq.z / nq.w * gl_Position.w; }' : ''}`);
     sh.fragmentShader = `varying vec3 vB; uniform vec3 uC2; uniform float uCutX, uPat, uDet, uClip, uFold, uSilk; uniform vec2 uCutY; uniform vec4 uHem; uniform float uDy;
       float ch(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
       float cn(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(ch(i), ch(i + vec2(1, 0)), f.x), mix(ch(i + vec2(0, 1)), ch(i + vec2(1, 1)), f.x), f.y); }
@@ -205,7 +205,7 @@ function decorate(m, pat, c2, det) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.5, uSilk), 0.34, zari * 0.8);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float amp = 0.013 * uFold * (vB.y > 1.13 ? smoothstep(0.0, 0.02, abs(abs(vB.x) - 0.21)) : 1.0) / (1.0 + 0.12 * length(vViewPosition)); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec2 dh = vec2(dFdx(fh), dFdy(fh)) * amp; vec3 gr = sign(dt) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(dt) * normal - gr); }`);
   };
-  m.material.customProgramCacheKey = () => 'cloth9';
+  m.material.customProgramCacheKey = () => F.near ? 'cloth10n' : 'cloth10';
   return m;
 }
 // geometry fixed to one bone (head, feet): all vertices weighted 100% to it
@@ -295,7 +295,7 @@ export function buildOutfit(body, o) {
   }
   const worn = out.slice(); if (o.jewel === 'heart') out.push(...jewels(body, her ? her.rel : reliefOf(body, worn), dressOf(o.full) && dressOf(o.full).jewel === 2, her && dressOf(o.full).wrap));
   // footwear
-  if (o.shoes === 'slippers') out.push(...footwear(body, 'slippers', col(o.shoeC), col(o.shoeC + 3))); else if (o.shoes === 'shoes') out.push(...footwear(body, 'shoes', col(o.shoeC), '#ece8de')); else if (o.shoes && o.shoes !== 'none') out.push(...footwear(body, o.shoes, col(o.shoeC), col(o.shoeC + 3)));
+  const nf = out.length; if (o.shoes === 'slippers') out.push(...footwear(body, 'slippers', col(o.shoeC), col(o.shoeC + 3))); else if (o.shoes === 'shoes') out.push(...footwear(body, 'shoes', col(o.shoeC), '#ece8de')); else if (o.shoes && o.shoes !== 'none') out.push(...footwear(body, o.shoes, col(o.shoeC), col(o.shoeC + 3))); for (const m of out.slice(nf)) m.userData.shoe = 1;
   // head: hats, scarves and glasses follow the height of the head
   const dh = topology(body.geometry, body.skeleton.bones).dh, headFrom = out.length, fitted = []; let hideHair = false; const hc = col(o.headC);
   if (o.head === 'cap') { hideHair = 'short';
@@ -315,7 +315,7 @@ export function buildOutfit(body, o) {
     for (let j = 0; j < prof.length; j++) for (let i = 0; i <= S; i++) { const a = i / S * Math.PI * 2, low = j > (o.head === 'khimar' ? 6 : prof.length - 5), r = prof[j][0] * (low ? 1 + (body.geometry.userData.wide || 0) : 1) * (1 + (low ? 0.035 * Math.sin(a * 9 + j) : 0)), fr = Math.max(0, Math.sin(a)), sh = low ? Math.cos(a) ** 2 : 0; pos.push(Math.cos(a) * r * (1 + (topology(body.geometry, body.skeleton.bones).dh < 0.01 ? 0.12 : 0.06) * sh), prof[j][1] + 0.016 * sh - (j === prof.length - 1 ? 0.05 * fr : 0), -0.014 + Math.sin(a) * r * (low ? 0.92 : 1.06) - (low ? 0.012 - 0.022 * fr : 0)); }
     for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < S; i++) { const a = j * (S + 1) + i, b = a + 1, c = a + S + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); hideHair = veil ? 'veil' : true;
-    const m = rigid(body, g, 'Head', veil && o.full ? col(o.fullC) : hc, { rough: 0.92 }); m.userData.fab = { clip: veil ? 4 : 3, fold: 0.8 }; out.push(decorate(m, veil && o.full ? o.fullP : 0, col(o.full2 ?? 6), 0));
+    const m = rigid(body, g, 'Head', veil && o.full ? col(o.fullC) : hc, { rough: 0.92 }); m.userData.fab = { clip: veil ? 4 : 3, fold: 0.8, near: 1 }; out.push(decorate(m, veil && o.full ? o.fullP : 0, col(o.full2 ?? 6), 0));
   }
   if (isScarf(o.head)) { hideHair = true; fitted.push(...scarfFor(body, o.head, worn)); }
   // glasses
@@ -324,6 +324,7 @@ export function buildOutfit(body, o) {
   out.push(...fitted);
   // the bag is taken off at home, so it is a part of its own that can be hidden
   let bag = []; if (o.bag && o.bag !== 'none') { bag = bagOn(body, o.bag, col(o.bagC ?? 3), col((o.bagC ?? 3) + 9), o.bagL || 0, /^(abaya|abayae|kandura|suit|[cn]\d\d)$/.test(o.full) || o.top === 'blazer' ? 0.014 : o.head === 'khimar' || (o.shawl && o.shawl !== 'none') ? 0.03 : 0); }
+  if (legCut[0] === 0.1 && out.some((m) => m.userData.robe && m.userData.long)) legCut = [0.18, legCut[1]];   // under a long skirt the ankle shows when the heel comes up
   return { layers: out, bag, hideHair, legCut, bare: her && her.bare, brim: 1.712 + dh, footCut: /^(shoes|runner|canvas|loafer|formal|boot)$/.test(o.shoes) ? 0.082 : /^(jutti|flat)$/.test(o.shoes) ? 0.014 : -9 };
 }
 

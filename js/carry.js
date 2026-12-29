@@ -1,6 +1,6 @@
 // Things people carry in their hands: a tea tray, a parcel, a bundle of net... Built in the avatar's own frame (z forward, y up).
 import * as THREE from 'three';
-import { bowMesh, slingMesh } from './hunt.js?v=286';
+import { bowMesh, slingMesh } from './hunt.js?v=287';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
 const cache = {};
 const mat = (c, o) => cache[c + JSON.stringify(o || 0)] || (cache[c + JSON.stringify(o || 0)] = M(c, o));
@@ -34,17 +34,25 @@ export function makeCarry(type) {
   else if (type === 'bench') { box(1.35, 0.05, 0.32, 0x9a6a3c, 0, 0.05, 0.1); [-0.52, 0.52].forEach((x) => box(0.07, 0.34, 0.28, 0x7c5430, x, -0.13, 0.1)); }
   else if (type === 'sack') { const s = add(new THREE.SphereGeometry(0.2, 14, 10), mat(0x33506b, { roughness: 0.5 }), 0, 0.02, 0.05); s.scale.set(1, 1.15, 0.9); cyl(0.05, 0.08, 0x2a4359, 0, 0.27, 0.05, 0.03); }
   else if (type === 'flowers') { cyl(0.13, 0.1, 0xb88a4c, 0, 0.05, 0, 0.17); for (let k = 0; k < 26; k++) add(new THREE.SphereGeometry(0.021, 6, 5), mat(k % 6 ? 0xfdfbf2 : 0x5a9a4a), Math.cos(k * 2.4) * 0.028 * Math.sqrt(k), 0.115 + (k % 3) * 0.012, Math.sin(k * 2.4) * 0.028 * Math.sqrt(k)); }
-  else if (type === 'broom') { cyl(0.012, 0.62, 0xa8793f, -0.02, 0, 0, 0.012); add(new THREE.ConeGeometry(0.085, 0.42, 9), mat(0xd1ac5c, { roughness: 1 }), -0.02, -0.46, 0); cyl(0.022, 0.06, 0xb03a34, -0.02, -0.25, 0); }
+  else if (type === 'broom') { // a bundle of coconut leaf ribs, tied at the top; it is held near the upper end, which is the origin
+    const P = [], C = [], c0 = new THREE.Color(); for (let k = 0; k < 64; k++) { const a = k * 2.4, r = Math.sqrt((k + 0.5) / 64), L = 0.72 - 0.07 * ((k * 0.618) % 1), w = 0.0021, pt = (y, q) => { const R = (y > -0.06 ? 0.017 : 0.017 + 0.062 * Math.pow((-0.06 - y) / 0.66, 1.25)) * r; return [Math.cos(a + (y < -0.3 ? 0.06 * Math.sin(k * 3) : 0)) * R + Math.cos(a + q) * w, y, Math.sin(a) * R + Math.sin(a + q) * w]; }, Y = [0.13 - 0.02 * ((k * 0.37) % 1), -0.06, -0.38, -L]; c0.set(['#b98a4e', '#a5753c', '#c79c60', '#8f6433'][k % 4]);
+      for (let j = 0; j < 3; j++) for (let e = 0; e < 3; e++) { const q = [e * 2.094, (e + 1) * 2.094], v = [pt(Y[j], q[0]), pt(Y[j + 1], q[0]), pt(Y[j], q[1]), pt(Y[j], q[1]), pt(Y[j + 1], q[0]), pt(Y[j + 1], q[1])]; v.forEach((u, n) => { P.push(u[0], u[1] * 1.08, u[2]); const d = [0, 1, 0, 0, 1, 1][n] + j === 3 ? 0.62 : 1; C.push(c0.r * d, c0.g * d, c0.b * d); }); } }
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); q.computeVertexNormals(); add(q, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), 0, 0, 0); for (const y of [-0.06, -0.08, 0.08]) add(new THREE.TorusGeometry(0.0185, 0.0035, 5, 16), mat(0x8c2f2a, { roughness: 1 }), 0, y, 0, Math.PI / 2); }
   else if (type === 'kudam') { const c = 0xd8722a, o = { roughness: 0.35 }; const p = add(new THREE.LatheGeometry([[0, 0], [0.09, 0.005], [0.155, 0.07], [0.17, 0.14], [0.145, 0.21], [0.07, 0.26], [0.055, 0.29], [0.085, 0.33], [0.078, 0.332], [0.045, 0.29]].map(([x, y]) => new THREE.Vector2(x, y)), 18), mat(c, { ...o, side: THREE.DoubleSide }), 0, 0, 0); p.rotation.z = -0.16; add(new THREE.TorusGeometry(0.168, 0.006, 5, 22), mat(0xb4561c, o), 0.022, 0.14, 0, Math.PI / 2, 0.16, 0); }
   else if (type === 'load') { const m = mat(0xb98a4c, { roughness: 1 }); add(new THREE.TorusGeometry(0.08, 0.028, 7, 16), mat(0xc94f6a, { roughness: 1 }), 0, 0, 0, Math.PI / 2); cyl(0.15, 0.13, 0xb98a4c, 0, 0.09, 0, 0.23, { roughness: 1 }); add(new THREE.TorusGeometry(0.23, 0.016, 6, 24), m, 0, 0.155, 0, Math.PI / 2); for (let k = 0; k < 12; k++) add(new THREE.SphereGeometry(0.055, 8, 6), mat([0x5a9a3a, 0xd8433a, 0x7a3f8a, 0xe0a030][k % 4]), Math.cos(k * 2.4) * 0.045 * Math.sqrt(k), 0.17 + (k % 3) * 0.012 - k * 0.002, Math.sin(k * 2.4) * 0.045 * Math.sqrt(k)); }
   else if (type === 'shopbag') { const q = box(0.09, 0.32, 0.3, 0xe8c04a, 0, -0.1, 0); q.rotation.y = 0.05; box(0.094, 0.05, 0.304, 0xc8452e, 0, -0.16, 0); for (const x of [-0.04, 0.04]) add(new THREE.TorusGeometry(0.075, 0.007, 5, 14, Math.PI), mat(0xc8452e), x, 0.06, 0, 0, Math.PI / 2, 0); }
+  else if (type === 'can') { // a green watering can; the origin is the middle of its top handle, the spout looks forward
+    const G = mat(0x2f7d5b, { roughness: 0.42, metalness: 0.15 }), D = mat(0x24624a, { roughness: 0.5 }), C = mat(0xc9a24a, { roughness: 0.35, metalness: 0.6 }); G.side = THREE.DoubleSide; add(new THREE.LatheGeometry([[0, -0.31], [0.083, -0.31], [0.09, -0.3], [0.092, -0.13], [0.086, -0.115], [0.045, -0.1]].map(([x, y]) => new THREE.Vector2(x, y)), 26), G, 0, 0, 0); for (const y of [-0.295, -0.2, -0.135]) add(new THREE.TorusGeometry(0.0915, 0.0035, 6, 28), D, 0, y, 0, Math.PI / 2);
+    const tube = (P, r, m, r2 = r) => { const c = new THREE.CatmullRomCurve3(P.map((p) => new THREE.Vector3(...p))), g2 = new THREE.TubeGeometry(c, 14, r, 9); if (r2 !== r) { const p = g2.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { const u = Math.floor(i / 10) / 14, q = c.getPointAt(Math.min(1, u)); v.fromBufferAttribute(p, i).sub(q).multiplyScalar(1 + (r2 / r - 1) * u).add(q); p.setXYZ(i, v.x, v.y, v.z); } g2.computeVertexNormals(); } add(g2, m, 0, 0, 0); };
+    tube([[0, -0.27, 0.08], [0, -0.2, 0.17], [0, -0.1, 0.27], [0, -0.055, 0.335]], 0.019, G, 0.011); add(new THREE.CylinderGeometry(0.036, 0.012, 0.04, 18), C, 0, -0.045, 0.352, 0.98); tube([[0, -0.115, -0.07], [0, -0.03, -0.055], [0, 0, 0], [0, -0.03, 0.055], [0, -0.115, 0.07]], 0.0085, D); tube([[0, -0.14, -0.088], [0, -0.13, -0.15], [0, -0.21, -0.155], [0, -0.27, -0.088]], 0.0075, D); add(new THREE.CircleGeometry(0.08, 22), mat(0x7fb6cc, { roughness: 0.08 }), 0, -0.14, 0, -Math.PI / 2);
+    // the water: fine drops that fall in a bow, and the earth getting dark where they land
+    const N = 54, W = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0042, 6, 5), new THREE.MeshStandardMaterial({ color: 0xcfeaf5, roughness: 0.05, transparent: true, opacity: 0.82, emissive: 0x6f98a8, emissiveIntensity: 0.35 }), N); W.frustumCulled = false; W.visible = false; const wet = new THREE.Mesh(new THREE.CircleGeometry(0.24, 26), new THREE.MeshBasicMaterial({ color: 0x20150a, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); wet.rotation.x = -Math.PI / 2; wet.visible = false; g.userData.water = W; g.userData.wet = wet; }
   else if (type === 'bucket') { cyl(0.1, 0.22, 0x2f7fc0, 0, 0, 0, 0.135, { roughness: 0.4 }); cyl(0.12, 0.01, 0x8fc6dd, 0, 0.095, 0, 0.12, { roughness: 0.1 }); add(new THREE.TorusGeometry(0.13, 0.006, 5, 18, Math.PI), mat(0xd0d4d8, steel), 0, 0.1, 0); }
   else if (type === 'paper') { const a = box(0.3, 0.42, 0.004, 0xf3efe2, -0.144, 0.1, 0.02), b = box(0.3, 0.42, 0.004, 0xeeeadc, 0.144, 0.1, 0.02); a.rotation.y = 0.3; b.rotation.y = -0.3; for (let k = 0; k < 5; k++) [-0.15, 0.15].forEach((x) => { const l = box(0.22, 0.012, 0.002, 0x777777, x, 0.24 - k * 0.07, 0.014); l.rotation.y = x < 0 ? 0.3 : -0.3; }); }
   else box(0.3, 0.2, 0.25, 0xb98a58, 0, 0.1, 0);
-  const one = { broom: [-0.2, 0.86, 0.34], bucket: [-0.3, 0.56, 0.05], tiffin: [-0.3, 0.42, 0.08], kudam: [0.27, 0.94, 0.03], load: [0, 1.74, 0.0], shopbag: [-0.3, 0.62, 0.05], balloon: [0, 0, 0] }[type];
+  const one = { broom: [-0.3, 0.78, 0.08], can: [-0.3, 0.78, 0.05], bucket: [-0.3, 0.56, 0.05], tiffin: [-0.3, 0.42, 0.08], kudam: [0.27, 0.94, 0.03], load: [0, 1.74, 0.0], shopbag: [-0.3, 0.62, 0.05], balloon: [0, 0, 0] }[type];
   if (type === 'stool') g.position.set(0, 0, -0.06); else if (type.startsWith('dish')) g.position.set(-0.02, 0.775, 0.44); else if (type === 'skewer') g.position.set(0, 1.0, 0.36); else if (type === 'plate') g.position.set(0.02, 0.66, 0.42); else if (one) g.position.set(...one); else g.position.set(0, 1.0, 0.4);
-  if (type === 'broom') g.rotation.set(-0.55, 0, 0.18);
-  g.userData.arms = type === 'plate' || type.startsWith('dish') || type === 'stool' ? null : one ? ({ broom: 'sweep', kudam: 'hip', load: 'head', shopbag: 'down', bucket: 'down', tiffin: 'down', balloon: 'down' }[type] || null) : 'two';
+  g.userData.arms = type === 'plate' || type.startsWith('dish') || type === 'stool' ? null : one ? ({ broom: 'down', can: 'down', kudam: 'hip', load: 'head', shopbag: 'down', bucket: 'down', tiffin: 'down', balloon: 'down' }[type] || null) : 'two';
   if (type === 'paper') g.position.z = 0.36;
   return g;
 }
@@ -57,6 +65,7 @@ function leafPlate(fish) { const g = new THREE.Group(), M = (c, r = 0.6) => new 
 // put something in the hands of an avatar, or take it away
 export function setCarry(av, type) {
   if (!av || av.carryType === (type || null)) return; if (av.carryObj) { av.carryObj.removeFromParent(); av.carryObj.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); av.carryObj = null; }
+  if (av.wetSpot) { av.wetSpot.forEach((o) => { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); }); av.wetSpot = null; }
   av.carryType = type || null; av.carryArms = null; if (!type) return;
   if (type === 'lroast' || type === 'lfish') { av.carryObj = leafPlate(type === 'lfish'); av.carryObj.position.set(0.02, 0.66, 0.42); av.group.add(av.carryObj); return; }
   const dm = /^([tm])dish(\d)$/.exec(type); if (dm) { const d = makeCarry('dish' + dm[2]); if (dm[1] === 'm') d.position.set(0.02, 0.66, 0.42); av.carryObj = new THREE.Group(); av.carryObj.add(d, makeCarry('stool')); av.group.add(av.carryObj); return; }
@@ -69,4 +78,5 @@ export function setCarry(av, type) {
   if (type === 'meal') { av.carryObj = new THREE.Group(); av.carryObj.add(makeCarry('plate'), makeCarry('stool')); } else { av.carryObj = makeCarry(type); av.carryArms = av.carryObj.userData.arms;
     // where the two hands go under it
     if (av.carryArms === 'two') { const o = av.carryObj, b = new THREE.Box3().setFromObject(o); av.carryHold = { x: Math.min(0.26, Math.max(0.07, (b.max.x - b.min.x) * 0.33)), y: b.min.y, z: type === 'skewer' ? 0.38 : (b.max.z + b.min.z) / 2 }; } } av.group.add(av.carryObj);
+  if (type === 'can') { const { water, wet } = av.carryObj.userData; av.group.add(water, wet); av.wetSpot = [water, wet]; }
 }

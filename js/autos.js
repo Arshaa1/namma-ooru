@@ -1,8 +1,8 @@
 // Vehicles of a Tamil Nadu village road: cars, taxi, van, small truck, lorry, ambulance, auto-rickshaw, bus, scooter, motorbike, cycle.
 // Bodies are cut from a side profile with real wheel arches and rounded edges. Front is +z, people drive on the left, so the driver sits on -x.
 import * as THREE from 'three';
-import { compact } from './bake.js?v=286';
-import { tr, paint, addTamil, FACE } from './boards.js?v=286';
+import { compact } from './bake.js?v=287';
+import { tr, paint, addTamil, FACE } from './boards.js?v=287';
 addTamil({ 'Namma Ooru Transport': 'நம்ம ஊர் போக்குவரத்து', TAXI: 'டாக்ஸி', AMBULANCE: 'ஆம்புலன்ஸ்', SCHOOL: 'பள்ளி' });
 const cache = new Map(), mk = (c, k, o) => { const id = k + c; if (!cache.has(id)) cache.set(id, new THREE.MeshStandardMaterial(Object.assign({ color: c }, o))); return cache.get(id); };
 const paintM = (c) => mk(c, 'p', { roughness: 0.28, metalness: 0.12 }), matte = (c) => mk(c, 'm', { roughness: 0.85, metalness: 0 }), chrome = mk(0xc6cbd0, 'c', { roughness: 0.25, metalness: 0.75 }), glassM = mk(0x18222a, 'g', { roughness: 0.06, metalness: 0.35 }), dark = matte(0x1a1b1e), lampM = mk(0xfff6dc, 'l', { emissive: 0xfff0c0, emissiveIntensity: 0.45, roughness: 0.2 }), redM = mk(0xc21a1a, 'r', { emissive: 0x9a1010, emissiveIntensity: 0.5, roughness: 0.3 }), amberM = mk(0xf09020, 'r', { emissive: 0x9a5010, emissiveIntensity: 0.3, roughness: 0.3 });
@@ -143,8 +143,13 @@ export function sitter(g, x, y, z, { shirt = 0x4a7ab0, skin = 0x8a5a3a, hair = 0
   for (const s of [-1, 1]) { const w = H[s < 0 ? 0 : 1], sh = [s * 0.185, 0.41, nz * 0.8], el = [s * (ride || hands ? 0.255 : 0.215), 0.2 + (ride ? 0.05 : 0), ride || hands ? w[2] * 0.5 : 0.07], m = [0, 1, 2].map((i) => sh[i] + (el[i] - sh[i]) * 0.8); cap(sh, m, 0.056, S, 0.05); cap(m, el, 0.041, scarf ? S : K, 0.038); cap(el, w, 0.037, scarf ? S : K, 0.025); hand(w, near);
     if (ride) { cap([s * 0.095, 0.05, 0.02], [s * 0.16, 0, 0.38], 0.082, L, 0.062); cap([s * 0.16, 0, 0.38], [s * 0.15, -0.4, 0.24], 0.06, L, 0.05); cap([s * 0.15, -0.4, 0.24], [s * 0.15, -0.46, 0.24], 0.032, K); ball(q, 0.038, 0.026, 0.1, K, s * 0.15, -0.465, 0.29, 8); box(q, 0.08, 0.016, 0.23, dark, s * 0.15, -0.49, 0.285); box(q, 0.082, 0.02, 0.03, dark, s * 0.15, -0.452, 0.31); }
     else { cap([s * 0.09, 0.05, 0.03], [s * 0.1, 0.05, 0.4], 0.08, L, 0.062); cap([s * 0.1, 0.05, 0.4], [s * 0.1, -0.3, 0.42], 0.06, L, 0.048); } }
+  { // one light mesh of its own, so that close by a real person can take the seat (riders.js)
+    const list = [], I = new THREE.Matrix4(), C = new THREE.Color(), v = new THREE.Vector3(), nm = new THREE.Matrix3(); q.updateWorldMatrix(true, true); I.copy(q.matrixWorld).invert(); q.traverse((o) => { if (o.isMesh) list.push(o); }); const pos = [], nor = [], col = [];
+    for (const o of list) { const G = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, M = I.clone().multiply(o.matrixWorld), a = G.attributes.position, b = G.attributes.normal; nm.getNormalMatrix(M); C.copy(o.material.color); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(M); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(b, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); col.push(C.r, C.g, C.b); } }
+    q.clear(); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const m = new THREE.Mesh(G, sitM); m.castShadow = true; q.add(m); q.userData.flat = 0; q.userData.live = true; q.userData.sit = { shirt, lower, scarf, ride, helmet, elder, hands, seed: sitN++ }; }
   return q;
 }
+let sitN = 1; const sitM = new THREE.MeshLambertMaterial({ vertexColors: true });
 // ---------------- the town bus: open windows with bars, seats and people inside, door steps on the left ----------------
 export function makeBus(dest = 'RAMNAD', number = 'TN 65 N 4821') {
   const g = new THREE.Group(), spin = [], W = 2.42, F = 4.7, green = paintM(0x1d7a4c), cream = paintM(0xf3edd8), silver = paintM(0xb9bfc4), red = paintM(0xc0392b), zf = 2.75, zr = -2.55, R = 0.5, a = 0.62;

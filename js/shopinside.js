@@ -1,19 +1,20 @@
 // Rooms you can walk into: shops, eating places, offices, the library, the clinic and class rooms.
 // Every room is built when you step in and thrown away when you leave. Goods stand on shelves, a person waits at the counter,
 // and the things for sale can be looked at from close by.
-import { WORK, workRoom } from './workrooms.js?v=286';
-import { boardLines, FULL } from './menus.js?v=286';
-import { photoOf } from './menucard.js?v=286';
+import { elderName, elderLabel } from './elders.js?v=287';
+import { WORK, workRoom } from './workrooms.js?v=287';
+import { boardLines, FULL } from './menus.js?v=287';
+import { photoOf } from './menucard.js?v=287';
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=286';
-import { boardMesh } from './boards.js?v=286';
-import { createWaiter } from './waiter.js?v=286';
-import { galleryRoom } from './gallery.js?v=286';
-import { libraryRoom } from './libroom.js?v=286';
-import { dargahRoom } from './dargahroom.js?v=286';
-import { studentProjects } from './projects.js?v=286';
-import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=286';
-import { pane as viewPane, viewTime } from './homeshell.js?v=286';
+import { HouseKit } from './houses.js?v=287';
+import { boardMesh } from './boards.js?v=287';
+import { createWaiter } from './waiter.js?v=287';
+import { galleryRoom } from './gallery.js?v=287';
+import { libraryRoom } from './libroom.js?v=287';
+import { dargahRoom } from './dargahroom.js?v=287';
+import { studentProjects } from './projects.js?v=287';
+import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=287';
+import { pane as viewPane, viewTime } from './homeshell.js?v=287';
 
 export const ROOMS = {
   x_store: { t: 'market', name: 'Village store', wall: '#f0dfb4', bg: '#8a3b12', w: 11, d: 9, produce: 1 },
@@ -202,7 +203,10 @@ export function buildRoom(id, { makeAvatar, randomPerson, mulberry, hour, instan
   } else if (T === 'dargah') {
     buy = 'Speak to the attendant'; cx = 1.75; cz = -2.0; seats.length = 0; show = null; const R = dargahRoom({ g, Z, X, D, H, own, at, solid, spot, board, person, rand: r, hour }); extra = R; puff = R.tick;
   } else if (T === 'church') {
-    buy = 'Sit quietly'; cz = -D + 2.6; for (let k = 0; k < 2; k++) { at(0, -D + 1.3 - k * 0.0, 0); B(0, 0.08 + k * 0.14, 0, O.w - 1 - k * 0.8, 0.16, 2.6 - k * 0.7, '#cfc8b8'); } solid(O.w - 1, 2.6); at(0, -D + 1.3, 0); B(0, 0.7, 0, 1.9, 0.9, 0.7, '#f4f1e8'); B(0, 1.17, 0, 2.1, 0.05, 0.8, '#ffffff'); B(0, 0.95, 0.36, 0.5, 0.45, 0.01, '#8a6a2a'); for (const s of [-0.75, 0.75]) { K.turn(s, 0, [[1.2, 0.06], [1.25, 0.02], [1.4, 0.02], [1.42, 0.04], [1.6, 0.022], [1.62, 0]], '#e8d08a', 10); } B(0, 3.0, -1.22, 0.14, 1.7, 0.08, '#6a4426'); B(0, 3.3, -1.22, 0.95, 0.14, 0.08, '#6a4426'); for (const x of [-X * 0.47, X * 0.47]) for (let k = 0; k < 5; k++) { const z = -1.6 + k * 1.35; at(x, z, 0); solid(2.7, 0.5); B(0, 0.43, 0, 2.7, 0.05, 0.42, '#8a5a33'); B(0, 0.75, 0.22, 2.7, 0.6, 0.04, '#7a4a26'); for (const s of [-1, 1]) B(s * 1.33, 0.45, 0, 0.05, 0.9, 0.5, '#6a4426'); for (const q of [-0.7, 0.7]) seats.push({ x: x + q, z: Z + z + 0.02, ry: Math.PI }); }
+    buy = 'Sit quietly'; cz = -D + 4.6; for (let k = 0; k < 2; k++) { at(0, -D + 1.3 - k * 0.0, 0); B(0, 0.08 + k * 0.14, 0, O.w - 1 - k * 0.8, 0.16, 2.6 - k * 0.7, '#cfc8b8'); } solid(O.w - 1, 2.6); at(0, -D + 1.3, 0); B(0, 0.7, 0, 1.9, 0.9, 0.7, '#f4f1e8'); B(0, 1.17, 0, 2.1, 0.05, 0.8, '#ffffff'); B(0, 0.95, 0.36, 0.5, 0.45, 0.01, '#8a6a2a'); for (const s of [-0.75, 0.75]) { K.turn(s, 0, [[1.2, 0.06], [1.25, 0.02], [1.4, 0.02], [1.42, 0.04], [1.6, 0.022], [1.62, 0]], '#e8d08a', 10); } B(0, 3.0, -1.22, 0.14, 1.7, 0.08, '#6a4426'); B(0, 3.3, -1.22, 0.95, 0.14, 0.08, '#6a4426'); for (const x of [-X * 0.47, X * 0.47]) for (let k = 0; k < 5; k++) { const z = -1.6 + k * 1.35; at(x, z, 0); solid(2.7, 0.5); B(0, 0.43, 0, 2.7, 0.05, 0.42, '#8a5a33'); B(0, 0.75, 0.22, 2.7, 0.6, 0.04, '#7a4a26'); for (const s of [-1, 1]) B(s * 1.33, 0.45, 0, 0.05, 0.9, 0.5, '#6a4426'); for (const q of [-0.7, 0.7]) seats.push({ x: x + q, z: Z + z + 0.02, ry: Math.PI }); }
+    // morning and evening service: the priest speaks from the step and the benches are fuller; at other hours a few people sit in silence
+    { const h = hour(), full = (h >= 7 && h < 9.5) || (h >= 17 && h < 19), pick = full ? [0, 1, 3, 4, 6, 9, 10, 12, 13, 15, 18] : [2, 9, 16], plain = { head: 'none', shawl: 'none' }; const fa = person(full ? 0 : -1.3, full ? -D + 2.05 : -D + 3.0, 0, { g: 'm', seed: 1, y: full ? 0.3 : 0, pose: full ? 'preach' : 'attend', look: { full: 'kandura', fullC: 6, head: 'none', shoes: 'shoes', shoeC: 7, shawl: 'none', beard: 'full', beardC: 6 } }); fa.setName(elderName('church')); spot(full ? 0 : -1.3, -D + (full ? 3.2 : 3.8), 1.25, elderLabel('church'), null, 'elder', fa); if (!full) person(1.35, -D + 3.1, Math.PI, { g: 'f', seed: 2, pose: 'attend', look: { full: 'saree', fullC: 24, full2: 10, head: 'none' } });
+      pick.forEach((n, i) => { const s = seats[n]; if (!s) return; s.used = 1; const f = i % 2 === 0; person(s.x, s.z - Z, s.ry, { g: f ? 'f' : 'm', seed: 5 + n, pose: 'sitpray', look: f ? { full: ['saree', 'salwar', 'saree'][i % 3], fullC: [2, 15, 1, 24, 11, 5][i % 6], full2: 10, ...plain } : { full: '', top: i % 3 ? 'shirt' : 'halfshirt', topC: [6, 12, 16][i % 3], bottom: 'jeans', bottomC: 14, ...plain } }); }); }
   }
   if (['market', 'cloth', 'medical', 'phones', 'fancy', 'kirana', 'pets'].includes(T)) board(O.name, 0, H - 0.36, -D + 0.05, Math.min(5.2, O.w * 0.62), 0.5, 0);
   else if (T === 'eat') board(O.name, X * 0.5, H - 0.42, -D + 0.05, O.w * 0.4, 0.48, 0);

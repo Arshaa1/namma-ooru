@@ -1,8 +1,8 @@
 // The look of the village homes: plastered walls with rain marks, framed windows with grilles and sunshades, panelled doors,
 // clay tile, tin and flat roofs, balconies, verandas and shopfronts. Where the homes stand, their size and colour come from layout.js.
 import * as THREE from 'three';
-import { wareMaterial, wareNo, stall } from './wares.js?v=286';
-import { tr, paint, fitText } from './boards.js?v=286';
+import { wareMaterial, wareNo, stall } from './wares.js?v=287';
+import { tr, paint, fitText } from './boards.js?v=287';
 
 const rng = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const W = 2048, H = 1024, CELL = { win1: [0, 0, 256, 256], win2: [256, 0, 256, 256], win3: [512, 0, 256, 256], win4: [768, 0, 256, 256], door1: [0, 256, 256, 512], door2: [256, 256, 256, 512], door3: [512, 256, 256, 512], gate: [768, 256, 256, 512], shutter: [0, 768, 384, 256], shelves: [384, 768, 384, 256], jali: [768, 768, 192, 128], meter: [768, 896, 128, 128], white: [960, 960, 64, 64],

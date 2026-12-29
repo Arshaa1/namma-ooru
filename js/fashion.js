@@ -1,18 +1,18 @@
 // Party, beach and holiday clothes for the shops, for her and for him. Every one is our own cut, in the colour chosen in the shop.
 import * as THREE from 'three';
-import { fabric, trims, yoke, piece, BORDER as B } from './fabrics.js?v=286';
-import { necktie } from './royal.js?v=286';
-import { tone, poppySkirt } from './prints.js?v=286';
-import { fringe, ribbon } from './boutique.js?v=286';
+import { fabric, trims, yoke, piece, BORDER as B } from './fabrics.js?v=287';
+import { necktie } from './royal.js?v=287';
+import { tone, poppySkirt } from './prints.js?v=287';
+import { fringe, ribbon } from './boutique.js?v=287';
 const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // neck: [half width at the shoulder, outer edge of the strap (0: it has sleeves), front height, back height, roundness]
-const N = { scoop: [0.115, 0.168, 1.385, 1.26, 2.6], heart: [0.12, 0.17, 1.375, 1.3, 1.7], square: [0.108, 0.158, 1.375, 1.3, 7], milk: [0.105, 0, 1.385, 1.43, 4], vee: [0.112, 0, 1.34, 1.465, 1.35] };
+const N = { scoop: [0.115, 0.168, 1.402, 1.26, 2.6], heart: [0.12, 0.17, 1.395, 1.3, 1.7], square: [0.108, 0.158, 1.4, 1.3, 7], milk: [0.105, 0, 1.418, 1.43, 4], vee: [0.112, 0, 1.362, 1.465, 1.35] };
 export const FASHION = [
   { id: 'n10', name: 'Emerald blouse with draped skirt', price: 95, hang: 25, say: 'A blouse of folded satin petals and a skirt gathered to one side.', cloth: 'sculpt', neck: N.scoop, skirt: ['plain', 0.09, 0.24], drape: 1, sat: 0.3 },
   { id: 'n11', name: 'Velvet blouse with brocade skirt', price: 105, hang: 25, say: 'Silver leaves on velvet, with a wide pink brocade skirt.', cloth: 'zigvel', neck: N.heart, skirt: ['brocade', 0.06, 0.42], own: '#e3a3a2', gather: 0.02 },
   { id: 'n12', name: 'Mirror party dress', price: 90, hang: 12, say: 'Hundreds of small mirrors that catch the light. Knee length.', cloth: 'mirror', neck: N.square, skirt: ['mirror', 0.5, 0.24], laced: 1 },
   { id: 'n13', name: 'Crossed halter party dress', price: 80, hang: 13, say: 'Soft satin crossed at the neck, gathered to the side. Knee length.', cut: 'halter', print: 'plain', solid: 1, hem: 0.5, flare: 0.21, sat: 0.6, drape: 1 },
-  { id: 'n14', name: 'Evening dress with lace sides', price: 80, hang: 7, say: 'Square neck, small sleeves and lace panels at the sides. Knee length.', cloth: 'plain', neck: [0.115, 0, 1.38, 1.46, 8], sleeve: 0.27, skirt: ['plain', 0.49, 0.22], lace: 1 },
+  { id: 'n14', name: 'Evening dress with lace sides', price: 80, hang: 7, say: 'Square neck, small sleeves and lace panels at the sides. Knee length.', cloth: 'plain', neck: [0.115, 0, 1.405, 1.46, 8], sleeve: 0.27, skirt: ['plain', 0.49, 0.22], lace: 1 },
   { id: 'n15', name: 'Cross-back beach dress', price: 60, hang: 7, say: 'Broad straps that cross on the back and a wide skirt for the sea wind.', cloth: 'plain', strap: 'cross', skirt: ['plain', 0.09, 0.44], gather: 0.03 },
   { id: 'n16', name: 'Little flower midi dress', price: 58, hang: 19, say: 'Short puffed sleeves, a small bow and a frill at the hem.', cloth: 'ditsy', neck: N.milk, sleeve: 0.36, puffy: 1, skirt: ['ditsy', 0.24, 0.38], gather: 0.024, frill: 0.4, bow: 1 },
   { id: 'n17', name: 'Crochet resort dress', price: 85, hang: 6, say: 'Crochet work over a soft lining, tied at the neck.', cut: 'halter', print: 'crochetwork', solid: 1, hem: 0.1, flare: 0.26 },
@@ -49,7 +49,7 @@ function dress({ c, body, d, add, fab, top, skirt, gathers, relief, cling, out, 
   let rel = relief(); const f = (x, y, o = 0.004) => (rel.front(x, y + up) ?? 0.06) + o, b = (x, y, o = 0.004) => (rel.back(x, y + up) ?? -0.1) - o, tape = (pts, w, W) => { const m = cling(body, rel, ribbon(pts, w, W), c); add(m, { fab: cl, map: 0, fold: 0.2 }); };
   if (d.strap === 'cross' || d.strap === 'thin') for (const s of [-1, 1]) { const x = 0.1 * s, w = d.strap === 'cross' ? 0.03 : 0.009; const T = (z) => (rel.top(x, z) ?? 1.44 + up) - 0.007; tape([[x, 1.355 + up, f(x, 1.355)], [x, 1.4 + up, f(x, 1.4)], [x, T(0.005), 0.005], [x, T(-0.03), -0.03], [x, T(-0.055), -0.055]], w); tape(d.strap === 'cross' ? [[x, T(-0.055), -0.055], [x * 0.94, T(-0.08) - 0.002, -0.082], [x * 0.55, 1.42 + up, b(x * 0.55, 1.42)], [0, 1.365 + up, b(0, 1.365, s > 0 ? 0.004 : 0.008)], [-x * 0.7, 1.28 + up, b(-x * 0.7, 1.28)]] : [[x, T(-0.055), -0.055], [x, T(-0.08), -0.082], [x, 1.38 + up, b(x, 1.38)], [x, 1.29 + up, b(x, 1.29)]], w); }
   if (d.waist || d.neck === N.heart || d.neck === N.scoop) { const m = skirt(t.userData.ring, { yHem: 1.045, rHem: 0.23, yTop: 1.1, pad: 0.012, over: 0.012, J: 6 }, t); m.userData.fab.lo = 1.062; m.userData.fab.hi = 1.09; add(m, { fab: d.id === 'n23' ? fab('white') : d.waist ? cl : F, map: 0, fold: d.waist ? 1.6 : 0.4 }); }
-  if (d.bow || d.waist) { const x = d.bow ? 0 : 0.1, y = d.bow ? 1.372 : 1.075, z = f(x, y, d.bow ? 0.005 : 0.016), L = (w) => 0.5 + 0.7 * Math.sin(w * Math.PI), k = d.bow ? 0.8 : 1.2; for (const s of [-1, 1]) { tape([[x, y + up, z], [x + s * 0.02 * k, y + up + 0.013 * k, z + 0.006], [x + s * 0.042 * k, y + up + 0.002, z + 0.002], [x + s * 0.03 * k, y + up - 0.009 * k, z + 0.004], [x, y + up, z]], 0.01 * k, L); tape([[x, y + up, z], [x + s * 0.01 * k, y + up - 0.03 * k, z + 0.006], [x + s * 0.016 * k, y + up - 0.075 * k, f(x + s * 0.016 * k, y - 0.075 * k, d.bow ? 0.006 : 0.02)]], 0.007 * k); } }
+  if (d.bow || d.waist) { const x = d.bow ? 0 : 0.1, y = d.bow ? 1.402 : 1.075, z = f(x, y, d.bow ? 0.005 : 0.016), L = (w) => 0.5 + 0.7 * Math.sin(w * Math.PI), k = d.bow ? 0.8 : 1.2; for (const s of [-1, 1]) { tape([[x, y + up, z], [x + s * 0.02 * k, y + up + 0.013 * k, z + 0.006], [x + s * 0.042 * k, y + up + 0.002, z + 0.002], [x + s * 0.03 * k, y + up - 0.009 * k, z + 0.004], [x, y + up, z]], 0.01 * k, L); tape([[x, y + up, z], [x + s * 0.01 * k, y + up - 0.03 * k, z + 0.006], [x + s * 0.016 * k, y + up - 0.075 * k, f(x + s * 0.016 * k, y - 0.075 * k, d.bow ? 0.006 : 0.02)]], 0.007 * k); } }
   // the lacing on the back of the party dress
   if (d.laced) { const L = []; for (let i = 0; i < 7; i++) { const y = 1.275 - i * 0.026, w = 0.017; for (const s of [-1, 1]) L.push([[-s * w, y + up, b(-s * w, y, 0.004)], [0, y - 0.013 + up, b(0, y - 0.013, s > 0 ? 0.004 : 0.006)], [s * w, y - 0.026 + up, b(s * w, y - 0.026, 0.004)]]); } for (const l of L) out.push(cling(body, rel, ribbon(l, 0.004), '#55585e')); }
   return { layers: out, rel: relief(), long: hem < 0.2, bare: sleeves ? 2 : 2, cut: [hem > 0.45 ? 0.6 : hem > 0.2 ? 0.38 : 0.12, 1.034] };

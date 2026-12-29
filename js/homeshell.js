@@ -1,7 +1,7 @@
 // What closes a room when you look around inside it: ceiling, front wall and side wall that can only be seen from the inside
 // (from above the room stays open like a dolls' house), ceiling fans, a real front door, and the view through the windows by day and by night.
 import * as THREE from 'three';
-import { solid } from './materials.js?v=286';
+import { solid } from './materials.js?v=287';
 
 // ---- the garden behind the glass: one picture, painted again when the light outside changes ----
 const W = 768, H = 384, VIEW = {};

@@ -153,7 +153,7 @@ export function thunder(vol = 0.5) {
   const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 620; g.gain.value = vol * 1.1;   // a phone speaker cannot play the very deep part src.connect(f); f.connect(g); g.connect(sfxBus || master); src.start();
 }
 export const sfx = {
-  lovebird, bell: () => { for (const t of [0, 0.17]) [2350, 3520].forEach((f) => setTimeout(() => chirp(f, f * 0.995, 0.4, 0.1, 'sine'), t * 1000)); }, gull: (v = 0.06) => { [0, 420, 760].forEach((t, i) => setTimeout(() => chirp(1250 - i * 60, 820, 0.3, v, 'sawtooth'), t)); }, error: () => play('ui/error.mp3', 0.25),
+  lovebird, handbell: (v = 0.3) => { [1980, 2970, 4180].forEach((f, i) => chirp(f, f * 0.997, 0.5 - i * 0.12, 0.05 * v / (i + 1), 'sine')); }, bell: () => { for (const t of [0, 0.17]) [2350, 3520].forEach((f) => setTimeout(() => chirp(f, f * 0.995, 0.4, 0.1, 'sine'), t * 1000)); }, gull: (v = 0.06) => { [0, 420, 760].forEach((t, i) => setTimeout(() => chirp(1250 - i * 60, 820, 0.3, v, 'sawtooth'), t)); }, error: () => play('ui/error.mp3', 0.25),
   ball: (k = 0.6) => { chirp(210, 90, 0.09, 0.2 * k, 'triangle', 1); chirp(900, 300, 0.03, 0.05 * k, 'square', 1); },
   bow: () => { chirp(190, 80, 0.16, 0.22, 'triangle', 1); setTimeout(() => chirp(900, 300, 0.12, 0.05, 'sine', 1), 20); }, sling: () => chirp(420, 120, 0.12, 0.2, 'square', 1), thud: () => chirp(130, 55, 0.12, 0.3, 'sine', 1), pot: () => { chirp(1400, 500, 0.08, 0.16, 'square', 1); setTimeout(() => chirp(900, 260, 0.14, 0.12, 'sawtooth', 1), 40); },
   // the seal lets go, bottles clink; closing is a soft thump

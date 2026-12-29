@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=286';
-import { HairSwing } from './hairswing.js?v=286';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=286';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=287';
+import { HairSwing } from './hairswing.js?v=287';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=287';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=286';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=286';
-import { farPerson } from './lod.js?v=286';
-import { MOVES, move, rest } from './moves.js?v=286';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=287';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=287';
+import { farPerson } from './lod.js?v=287';
+import { MOVES, move, rest, trunk } from './moves.js?v=287';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -49,7 +49,8 @@ const jaws = new WeakMap(); function jawOf(g, her) { const b = g.userData.base |
   a = new THREE.BufferAttribute(A, 2); jaws.set(b, a); return a; }
 const partFit = new Map(), hairFit = new WeakMap(); function fitHair(g, move) { if (!move) return g; let c = hairFit.get(g); if (!c) { c = g.clone(); const k = move > 0 ? 1.05 : 0.985, y0 = move > 0 ? 1.65 : 1.69; c.translate(0, -y0, 0.012); c.scale(k, k, k); c.translate(0, y0 + move * 0.043, -0.012 + (move > 0 ? 0.004 : -0.004)); hairFit.set(g, c); } return c; }
 const HANG = { bucket: [0, -0.325, 0.015], tiffin: [0, -0.45, 0.015], balloon: [0.32, -0.87, -0.04] };   // how far below the wrist a thing hangs
-const SEATED = new Set(['sit', 'eat', 'read', 'sew', 'talk2']);
+const PLANTED = new Set(['pray', 'kneel', 'cook', 'chop', 'net', 'kite']);
+const SEATED = new Set(['sit', 'eat', 'read', 'sew', 'talk2', 'sitpray']);
 const STEP = { Walk_Loop: 0, Jog_Fwd_Loop: 0.95, Sprint_Loop: 0.85 };   // where the left foot is furthest in front, so the clips mix in step
 export class Avatar3 {
   constructor({ skin = '#e0ac82', hair = '#3b2a20', outfit = null, longHair = false, build = 0, name = '', scale = 1, kid = false, girth = 1, strong = false, face = null, ready = false, fit = false, lazy = false } = {}) {
@@ -114,7 +115,7 @@ export class Avatar3 {
     this.opts.outfit = o; if (!this.mixer) return; if (this.far) { this.dropFar(); this.isFar = false; this.model.traverse((m) => { if (m.isMesh) m.visible = true; }); }
     this.layers.forEach((m) => { this.host.remove(m); m.geometry.dispose(); }); this.layers = [];
     const r = buildOutfit(this.bodyMesh, o); this.setLegCut(r.legCut || 0); this.bodyMesh.material.userData.bare.value.set(BASE_SKIN.r, BASE_SKIN.g, BASE_SKIN.b, r.bare || 0);   // an open back shows plain skin
-    r.layers.forEach((m) => { this.host.add(m); this.layers.push(m); }); this.skirtOn = false; this.bodyMesh.material.userData.foot.value = r.footCut; this.bagMeshes = r.bag; r.bag.forEach((m) => { m.visible = !this.bagOff; this.host.add(m); this.layers.push(m); }); this.outfit = o; this.brim = r.brim; this.hideHair = r.hideHair; this.buildHair(o, r.hideHair);
+    r.layers.forEach((m) => { this.host.add(m); this.layers.push(m); }); this.skirtOn = false; this.footCut = r.footCut; this.unshod = undefined; this.shoesOff(this.shoeless); this.bodyMesh.material.userData.foot.value = this.unshod ? -9 : r.footCut; this.bagMeshes = r.bag; r.bag.forEach((m) => { m.visible = !this.bagOff; this.host.add(m); this.layers.push(m); }); this.outfit = o; this.brim = r.brim; this.hideHair = r.hideHair; this.buildHair(o, r.hideHair);
   }
 
   // the bag comes off at home, in the masjid and in the car
@@ -141,12 +142,11 @@ export class Avatar3 {
   setName(name, sc = 1) {
     if (this.tag) this.group.remove(this.tag);
     if (!name) return;
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-    const x = c.getContext('2d'); x.fillStyle = 'rgba(20,30,40,.7)';
-    x.beginPath(); x.roundRect(8, 10, 240, 44, 22); x.fill();
-    x.fillStyle = '#fff'; x.font = 'bold 26px system-ui'; x.textAlign = 'center'; x.fillText(name.slice(0, 14), 128, 42);
+    name = name.slice(0, 26); const c = document.createElement('canvas'), x = c.getContext('2d'); x.font = 'bold 26px system-ui'; const wd = Math.max(256, Math.ceil(x.measureText(name).width) + 56); c.width = wd; c.height = 64; x.fillStyle = 'rgba(20,30,40,.7)';
+    x.beginPath(); x.roundRect(8, 10, wd - 16, 44, 22); x.fill();
+    x.fillStyle = '#fff'; x.font = 'bold 26px system-ui'; x.textAlign = 'center'; x.fillText(name, wd / 2, 42);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false }));
-    sp.scale.set(1.2, 0.3, 1); sp.position.y = 2.15 * sc / (this.group.scale.y || 1); sp.renderOrder = 10; this.tag = sp; this.group.add(sp);
+    sp.scale.set(1.2 * wd / 256, 0.3, 1); sp.position.y = 2.15 * sc / (this.group.scale.y || 1); sp.renderOrder = 10; this.tag = sp; this.group.add(sp);
   }
 
   setPose(p, side = 1) { if (this.pose === p && this.kissSide === side) return; this.pose = p; this.poseT = 0; this.kissSide = side; }
@@ -191,9 +191,11 @@ export class Avatar3 {
   update(dt, speed) {
     if (!this.mixer) { if (!this.lazy || !mayBuild(70)) return; this.build(); built(); }
     if (this.isFar) { this.acc += dt; if (this.acc < 0.045) return; dt = this.acc; this.acc = 0; }   // far people move in slightly bigger steps
-    this.speed += (speed - this.speed) * Math.min(1, dt * 10); const s = this.speed, p = this.pose;
+    this.speed += (speed - this.speed) * Math.min(1, dt * 10); const p = this.pose; let s = this.speed;
+    // nobody glides: whoever is moved over the ground without a pose takes steps
+    { const g = this.group.position, G = this.seen || (this.seen = { x: g.x, z: g.z, v: 0 }), v = Math.hypot(g.x - G.x, g.z - G.z) / Math.max(dt, 0.001); G.x = g.x; G.z = g.z; G.v += ((v < 4 ? v : 0) - G.v) * Math.min(1, dt * 6); if (!p && s < 0.08 && G.v > 0.16) s = Math.min(0.5, G.v * 0.4); }
     const tg = {}; for (const n of CLIPS) tg[n] = 0;
-    const PC = { ride: 'Sitting_Idle_Loop', sit: 'Sitting_Idle_Loop', eat: 'Sitting_Idle_Loop', read: 'Sitting_Idle_Loop', sew: 'Sitting_Idle_Loop', dance: 'Dance_Loop', talk: 'Idle_Talking_Loop', talk2: 'Sitting_Talking_Loop', angry: 'Idle_Talking_Loop' };
+    const PC = { ride: 'Sitting_Idle_Loop', sit: 'Sitting_Idle_Loop', eat: 'Sitting_Idle_Loop', read: 'Sitting_Idle_Loop', sew: 'Sitting_Idle_Loop', sitpray: 'Sitting_Idle_Loop', dance: 'Dance_Loop', talk: 'Idle_Talking_Loop', talk2: 'Sitting_Talking_Loop', angry: 'Idle_Talking_Loop' };
     if (p && PC[p] && this.act[PC[p]]) tg[PC[p]] = 1; else if (p) tg.Idle_Loop = 1;
     else if (s < 0.08) tg.Idle_Loop = 1; else this.gait(tg, dt, s);
     const k = Math.min(1, dt * 9);
@@ -204,7 +206,8 @@ export class Avatar3 {
     this.hands.back(); if (this.handQ) for (const [b, q] of this.handQ) b.quaternion.copy(q); this.handQ = null;
     this.mixer.update(dt);
     const b = this.body; b.rotation.set(this.stoop || 0, 0, 0); b.position.set(0, 0, 0); { const q = p && SEATED.has(p) ? 1 : 0; this.sitK = p || this.sitK === undefined ? q : this.sitK * Math.max(0, 1 - dt * 7); if (this.sitK > 0.01) b.position.z = 0.27 * this.sitK; const C = this.bodyMesh && this.bodyMesh.material.userData.cut, L = this.outfit && !this.isFar && C && C.value; if (L && L.y > 0.5 && L.x < 0.45) { const up = q || p === 'ride'; if (up && L.x < 0.4) { this.cut0 = L.x; L.x = 0.42; } else if (!up && L.x === 0.42 && this.cut0 !== undefined) L.x = this.cut0; } }   // the clip sits a little behind the spot: bring the hips over the middle of the seat
-    if (!this.isFar) this.skirts(!!p && (SEATED.has(p) || p === 'ride'));
+    if (!this.isFar) this.shoesOff(this.shoeless || p === 'pray' || p === 'kneel' || p === 'dua' || p === 'sleep');
+    if (!this.isFar) this.skirts(p && (SEATED.has(p) || p === 'ride') ? 2 : p && (MOVES.has(p) || PLANTED.has(p)) ? 1 : 0);
     if (this.fit && this.sitK > 0.01) this.chairFit(this.sitK);
     if (!p && !this.isFar && this.w.Idle_Loop < 0.9) this.manner(dt); if (!this.isFar) this.restHands(dt, !p && this.arm < 0.02 && !this.carryArms && !this.rainArm);
     if (p) { this.poseT += dt; this.applyPose(dt); } else this.poseT = 0;
@@ -217,28 +220,43 @@ export class Avatar3 {
     if (p === 'drink') this.drinkPose(this.poseT);
     if (p === 'net') this.netPose(this.poseT);
     if (p === 'fish') this.fishPose(this.poseT);
-    if (p === 'pray' || p === 'kneel') this.prayPose(p === 'kneel' ? 9.9 : this.poseT);
+    if (p === 'pray' || p === 'kneel') this.prayPose(this.poseT, p === 'kneel');
+    if (p === 'sitpray') this.sitPray(this.poseT);
     this.spread(p === 'ground' || p === 'pray' || p === 'kneel' || p === 'squat' || p === 'turnspit');
     if (p === 'eat' || p === 'read' || p === 'sew') this.lapPose(p, this.poseT);
     if (p === 'ride') this.ridePose(dt);
-    if (!p && this.carryArms === 'two') this.carryPose(); else if (!p && (this.carryArms === 'hip' || this.carryArms === 'down' || this.carryArms === 'head' || this.carryArms === 'sweep')) this.holdPose(this.carryArms); else if (!p && this.rainArm) this.rainPose(this.rainArm);
+    if (!p && this.carryArms === 'two') this.carryPose(); else if (!p && (this.carryArms === 'hip' || this.carryArms === 'down' || this.carryArms === 'head')) this.holdPose(this.carryArms); else if (!p && this.rainArm) this.rainPose(this.rainArm);
     if (!this.isFar) this.holding(p);
+    if (this.carryType === 'broom' && this.carryObj) this.broomHold(p); else if (this.carryType === 'can' && this.carryObj) this.canHold(p, dt);
     if (this.swing && !this.isFar) this.swing.step(dt, this.bones.Head, this.group.rotation.y, p === 'sleep', this.seat && !(this.seat.veh.userData.rig || {}).two ? 0.08 : 1);
     if (p === 'fall') { const k = Math.min(1, this.poseT * 4), up = Math.max(0, Math.min(1, (this.poseT - 2.2) * 2.5)); b.rotation.x = -1.45 * k * (1 - up); b.position.y = 0.1 * k * (1 - up); }
   }
+  // the watering can hangs from the hand; while watering it tips forward and the water runs out of the rose
+  canHold(p, dt) { const B = this.bones, o = this.carryObj, on = p === 'water', { water: W, wet } = o.userData; if (!this.isFar) this.hands.orient('r', this.hands.turn('r', on ? [0.25, -0.9, 0.35] : [0.05, -1, 0.12], [1, 0.2, 0])); this.group.updateWorldMatrix(true, false); B.hand_r.updateWorldMatrix(true, true); o.position.copy(this.group.worldToLocal(B.middle_01_r.getWorldPosition(_a))).add(_b.set(0.012, -0.022, 0));
+    const k = on ? Math.min(1, Math.max(0, (this.poseT - 0.45) / 0.5)) : 0, a = 0.62 * k * k * (3 - 2 * k); o.rotation.set(a, on ? 0.18 : 0, 0); W.visible = wet.visible = k > 0.95 && !this.isFar; if (!W.visible) { this.wetT = 0; return; }
+    this.wetT = (this.wetT || 0) + dt; const Y = new THREE.Vector3(0, -0.03, 0.378).applyEuler(o.rotation).add(o.position), D = new THREE.Vector3(0, 0.12, 1).normalize().applyEuler(o.rotation), v = 0.85, fall = (Math.sqrt((D.y * v) ** 2 + 19.6 * Math.max(0.05, Y.y - 0.02)) + D.y * v) / 9.8, S = this.poseT;
+    for (let i = 0; i < W.count; i++) { const r1 = Math.sin(i * 12.99) * 0.5, r2 = Math.sin(i * 78.23) * 0.5, u = ((S / fall) + i * 0.618) % 1, e = u * fall, w = 1 + r2 * 0.25; _a.set(Y.x + (D.x * v * w + r1 * 0.2) * e + r1 * 0.045, Math.max(0.015, Y.y + D.y * v * e - 4.9 * e * e + r2 * 0.03), Y.z + D.z * v * w * e); _d.set(D.x * v, D.y * v - 9.8 * e, D.z * v); const L = _d.length(); _q.setFromUnitVectors(_b.set(0, 1, 0), _d.multiplyScalar(1 / L)); W.setMatrixAt(i, _m.compose(_a, _q, _b.set(1, 1.4 + L * 1.1, 1))); } W.instanceMatrix.needsUpdate = true;
+    const z = Y.z + D.z * v * fall, x = Y.x + D.x * v * fall; if (this.wetT < 0.05 + dt) wet.position.set(x, 0.014, z); else wet.position.lerp(_a.set(x, 0.014, z), Math.min(1, dt * 1.5)); const g = Math.min(1, this.wetT / 3.5); wet.scale.set(0.5 + 0.7 * g, 0.4 + 0.5 * g, 1); wet.material.opacity = 0.36 * g; }
+  // the broom stays in the fist; while sweeping its tips brush over the ground from side to side, a little behind the hand
+  broomHold(p) { const B = this.bones, o = this.carryObj, on = p === 'sweep'; if (on && !this.isFar) this.hands.orient('r', this.hands.turn('r', [0.25, -0.35, 1], [1, 0.1, -0.2])); this.group.updateWorldMatrix(true, false); B.hand_r.updateWorldMatrix(true, true); const w = this.group.worldToLocal(B.middle_01_r.getWorldPosition(_a)); o.position.copy(w).add(_b.set(0.012, -0.012, 0));
+    if (on) { const s = this.poseT * 3.4 - 0.55, f = 0.62 * Math.sin(s) - 0.12, L = 0.76, h = Math.min(L, Math.max(0.1, o.position.y - 0.012 - 0.05 * Math.max(0, -Math.cos(s)))), r = Math.sqrt(L * L - h * h); _b.set(Math.sin(f) * r, -h, Math.cos(f) * r).normalize(); } else _b.set(-0.06, -1, 0.3).normalize();
+    o.quaternion.setFromUnitVectors(_d.set(0, -1, 0), _b); }
   // the fingers close round what we hold; the hair follows the head
-  holding(p) { const H = this.hands, h = p && HOLDS[p], c = !p && this.carryArms; if (h) { if (p === 'sit') for (const [n, a] of [['lowerarm_l', -0.13], ['lowerarm_r', -0.06]]) { H.keep(this.bones[n]); this.twist(this.bones[n], 1, 0, 0, a); } if (h[0]) H.set('l', h[0]); if (h[1]) H.set('r', h[1]); if (p === 'sweep' && this.carryType === 'bucket' && this.carryObj) { const B = this.bones; B.hand_r.updateWorldMatrix(true, true); this.carryObj.position.copy(this.group.worldToLocal(B.middle_01_r.getWorldPosition(_a))).add(_b.set(0, -0.245, 0)); } }
-    else if (c === 'two') for (const [s, q] of [['l', 1], ['r', -1]]) { H.orient(s, H.turn(s, [-0.2 * q, 0.02, 1], [-0.05 * q, 1, 0])); H.set(s, 'palm'); } else if (c === 'down' || c === 'sweep') H.set('r', 'grip'); else if (c === 'hip') H.set('l', 'scoop'); else if (c === 'head') H.set('r', 'cup'); else if (!p && (this.carryType === 'pbag' || this.carryType === 'balloon')) H.set('r', 'grip');
+  holding(p) { const H = this.hands, h = p && HOLDS[p], c = !p && this.carryArms; if (h) { if (p === 'sit') for (const [n, a] of [['lowerarm_l', -0.13], ['lowerarm_r', -0.06]]) { H.keep(this.bones[n]); this.twist(this.bones[n], 1, 0, 0, a); } if (h[0]) H.set('l', h[0]); if (h[1]) H.set('r', h[1]); if (p === 'pray') { const t = this.poseT % 50, u = Math.max(0, Math.min(1, (t - 37.2) / 0.6)) - Math.max(0, Math.min(1, (t - 44.6) / 0.8)); if (u > 0) H.set('r', 'point', u); /* one finger raised in the last sitting */ } if (p === 'sweep' && this.carryType === 'bucket' && this.carryObj) { const B = this.bones; B.hand_r.updateWorldMatrix(true, true); this.carryObj.position.copy(this.group.worldToLocal(B.middle_01_r.getWorldPosition(_a))).add(_b.set(0, -0.245, 0)); } }
+    else if (c === 'two') for (const [s, q] of [['l', 1], ['r', -1]]) { H.orient(s, H.turn(s, [-0.2 * q, 0.02, 1], [-0.05 * q, 1, 0])); H.set(s, 'palm'); } else if (c === 'down') H.set('r', 'grip'); else if (c === 'hip') H.set('l', 'scoop'); else if (c === 'head') H.set('r', 'cup'); else if (!p && (this.carryType === 'pbag' || this.carryType === 'balloon')) H.set('r', 'grip');
     let j = 0; if (p === 'eat') { const c = (this.poseT % 2.6) / 2.6; j = c < 0.42 ? Math.sin(Math.min(1, Math.max(0, (c - 0.18) / 0.24)) * Math.PI) : c < 0.92 ? 0.17 * (0.5 - 0.5 * Math.cos(this.poseT * 11)) : 0; } else if (p === 'drink') { const c = (this.poseT % 2.8) / 2.8; j = c > 0.18 && c < 0.7 ? 0.3 : 0; } else if (p === 'talk' || p === 'talk2' || p === 'angry') { const t = this.poseT; j = Math.max(0, Math.sin(t * 9.1) * 0.5 + Math.sin(t * 14.7 + 1) * 0.35) * (Math.sin(t * 1.3) > -0.5 ? 0.5 : 0); } else if (p === 'laugh') j = 0.55 + 0.2 * Math.sin(this.poseT * 13); this.jawV = (this.jawV || 0) + (j - (this.jawV || 0)) * 0.5; this.jaw(this.jawV < 0.01 ? 0 : this.jawV);
     if (this.bite && p !== 'eat') this.bite.visible = false; }
   // long cloth bends at the knees when we sit
-  skirts(on) { if (this.skirtOn === on) return; this.skirtOn = on; for (const m of this.layers) if (m.userData.skins) { const a = m.userData.skins[on ? 1 : 0]; m.geometry.setAttribute('skinIndex', a[0]); m.geometry.setAttribute('skinWeight', a[1]); } }
+  // in a masjid, and for every prayer, the shoes are off
+  shoesOff(on) { on = !!on; if (this.unshod === on) return; this.unshod = on; for (const m of this.layers) if (m.userData.shoe) m.visible = !on; const f = this.bodyMesh && this.bodyMesh.material.userData.foot; if (f && this.footCut !== undefined) f.value = on ? -9 : this.footCut; }
+  skirts(on) { // 0 walking, 1 bowing, kneeling or bending: a skirt follows the legs, 2 on a seat: the shirt lies in the lap too
+     if (this.skirtOn === on) return; this.skirtOn = on; for (const m of this.layers) if (m.userData.skins) { const a = m.userData.skins[on === 2 || on && m.userData.robe ? 1 : 0]; m.geometry.setAttribute('skinIndex', a[0]); m.geometry.setAttribute('skinWeight', a[1]); } }
   // chairs are made for one height: a shorter or taller person still sits on the seat, with the feet on the floor
   chairFit(k) { const B = this.bones, g = this.group, sc = g.scale.y, up = 0.46 * (1 - sc) / sc * k, F = []; g.updateWorldMatrix(true, true); for (const s of ['l', 'r']) F.push(B['foot_' + s].getWorldPosition(new THREE.Vector3())); this.body.position.y += up; g.updateWorldMatrix(false, true); ['l', 'r'].forEach((s, i) => this.reach(B['thigh_' + s], B['calf_' + s], B['foot_' + s], F[i], 0, 0.5, 1, k)); }
   // riding: this person sits on veh as 'driver' or 'pillion'. Hips go to the seat, hands to the grips, feet to the pedals or foot rests
   setSeat(veh, role = 'driver') { if (!veh) { if (this.seat) { this.seat = null; this.group.rotation.z = 0; } return; } if (this.seat && this.seat.veh === veh && this.seat.role === role) return; this.seat = { veh, role, t: 0, stand: 1, px: veh.position.x, pz: veh.position.z }; }
   // sitting on the floor or praying: long cloth lies down on the ground around us, it never goes into it
-  spread(on) { if (!on && !this.spreadOn) return; this.spreadOn = on; if (on) { this.group.getWorldPosition(_a); this.bones.pelvis.getWorldPosition(_b); } const k = on ? Math.min(1, Math.max(0, (0.52 - (_b.y - _a.y)) / 0.14)) : 0, x = this.pose === 'ground' ? 1 : 0, ry = this.group.rotation.y, long = this.layers.some((m) => m.userData.long);
+  spread(on) { if (!on && !this.spreadOn) return; this.spreadOn = on; if (on) { this.group.getWorldPosition(_a); this.bones.pelvis.getWorldPosition(_b); } const k = on && this.pose !== 'pray' && this.pose !== 'kneel' ? Math.min(1, Math.max(0, (0.52 - (_b.y - _a.y)) / 0.14)) : 0, x = this.pose === 'ground' ? 1 : 0, ry = this.group.rotation.y, long = this.layers.some((m) => m.userData.long);
     for (const m of this.layers) if (m.userData.pool) { m.userData.pool.value.set(_b.x, _a.y + 0.012, _b.z, on ? 1 : 0); m.userData.lap.value.set(Math.sin(ry), Math.cos(ry), long && m.userData.robe ? k : 0, x); } }
   // in a long dress one sits sideways behind the rider
   sideways() { const o = this.outfit || {}; return this.woman && (/^(saree|silk|abaya|abayae|anarkali|c(?!06|09|16|24)\d\d)$/.test(o.full) || (!o.full && o.bottom === 'longskirt')); }
@@ -247,7 +265,7 @@ export class Avatar3 {
   reach(a, b, c, w, px, py, pz, k = 1) { a.updateWorldMatrix(true, true); const A = a.getWorldPosition(new THREE.Vector3()), Bp = b.getWorldPosition(new THREE.Vector3()), Cp = c.getWorldPosition(new THREE.Vector3()), l1 = A.distanceTo(Bp), l2 = Bp.distanceTo(Cp), n = w.clone().sub(A), D = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(n.length(), (l1 + l2) * 0.997)); n.normalize(); const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); this.group.updateWorldMatrix(true, false); _m.extractRotation(this.group.matrixWorld); const p = new THREE.Vector3(px, py, pz).applyMatrix4(_m); p.addScaledVector(n, -p.dot(n)).normalize(); this.aimAt(a, b, A.clone().addScaledVector(n, x).addScaledVector(p, h), k); this.aimAt(b, c, A.clone().addScaledVector(n, D), k); }
   // closes the fingers round a grip (worked out once, then kept)
 fist(s, amt) { this.hands.set(s, 'grip', Math.min(1, amt)); }
-  ridePose(dt) { const R = this.seat, cabs = R && R.veh.userData.cab, rig = R && (cabs && /^back/.test(R.role) ? cabs[+R.role[4]] : R.veh.userData.rig); if (!rig) return; const B = this.bones, veh = R.veh, back = R.role !== 'driver', side = back && rig.two && this.sideways(), V = (o, dx = 0, dy = 0, dz = 0) => { const v = new THREE.Vector3(dx, dy, dz); return o.isObject3D ? o.localToWorld(v) : veh.localToWorld(v.set(o[0] + dx, o[1] + dy, o[2] + dz)); };
+  ridePose(dt) { const R = this.seat, cabs = R && R.veh.userData.cab, rig = R && (R.rig || (cabs && /^back/.test(R.role) ? cabs[+R.role[4]] : R.veh.userData.rig)); if (!rig) return; const B = this.bones, veh = R.veh, back = R.role !== 'driver', side = back && rig.two && this.sideways(), V = (o, dx = 0, dy = 0, dz = 0) => { const v = new THREE.Vector3(dx, dy, dz); return o.isObject3D ? o.localToWorld(v) : veh.localToWorld(v.set(o[0] + dx, o[1] + dy, o[2] + dz)); };
     veh.updateWorldMatrix(true, true); R.t += dt; const u = Math.min(1, R.t / 0.8), e = u * u * (3 - 2 * u), v = Math.hypot(veh.position.x - R.px, veh.position.z - R.pz) / Math.max(dt, 0.001); R.px = veh.position.x; R.pz = veh.position.z; R.stand += ((v < 0.35 ? 1 : 0) - R.stand) * Math.min(1, dt * 7);
     this.body.rotation.x = back ? (rig.two ? 0.04 : rig.tilt) : rig.tilt * (1 - 0.6 * R.stand * (rig.two || 0)); const sc = this.group.scale.y, sp = back ? rig.pillion : rig.seat, T = V(sp, 0, 0.075 * sc, 0);
     if (e < 1) { const g0 = V(sp, 0.62, 0, 0.05); g0.y = veh.position.y + 0.93 * sc; T.lerp(g0, 1 - e); T.y += Math.sin(e * Math.PI) * 0.1; }
@@ -257,7 +275,7 @@ fist(s, amt) { this.hands.set(s, 'grip', Math.min(1, amt)); }
       // legs
       const foot = back ? (side ? rig.sideFeet[i] : rig.pegs[i]) : rig.feet[i], F = V(foot, 0, 0.085 * sc, side ? 0 : -0.1 * sc); if (side) F.add(V(foot, -0.08, 0, 0)).sub(V(foot));
       const down = !back && rig.two && i === 0 ? R.stand : 0; if (down > 0.01) { const G = V(rig.seat, 0.3 + 0.03, 0, 0.12); G.y = veh.position.y + 0.1 * sc; F.lerp(G, down); }
-      this.reach(B['thigh_' + s], B['calf_' + s], B['foot_' + s], F, (down > 0.5 ? 0.5 : back ? 0.55 : 0.22) * k, 0.45, 1, e); if (B['ball_' + s]) { const q = B['foot_' + s].getWorldPosition(new THREE.Vector3()), f = new THREE.Vector3((side ? 0 : 0.12) * k, -0.42, 1).transformDirection(this.group.matrixWorld); this.aimAt(B['foot_' + s], B['ball_' + s], q.add(f), e); }
+      this.reach(B['thigh_' + s], B['calf_' + s], B['foot_' + s], F, (R.rig && back ? 0.02 : down > 0.5 ? 0.5 : back ? 0.55 : 0.22) * k, 0.45, 1, e); if (B['ball_' + s]) { const q = B['foot_' + s].getWorldPosition(new THREE.Vector3()), f = new THREE.Vector3((side ? 0 : 0.12) * k, -0.42, 1).transformDirection(this.group.matrixWorld); this.aimAt(B['foot_' + s], B['ball_' + s], q.add(f), e); }
       // arms
       let H, lap = 0; if (!back) H = V(rig.grips[i], 0, rig.two ? 0.045 : 0.0, rig.two ? -0.075 : -0.075); else if (!rig.two) { H = V(rig.lap[i]); lap = 1; } else if (side) H = i ? V(rig.seat, 0.12, 0.4 * sc, -0.13) : V(rig.rail, 0, 0.06, 0); else H = V(rig.seat, k * 0.2, 0.2 * sc, -0.1);
       this.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], H, 0.75 * k, -1, -0.25, e);
@@ -266,25 +284,33 @@ fist(s, amt) { this.hands.set(s, 'grip', Math.min(1, amt)); }
     if (k === 'head') { this.aim(B.upperarm_r, B.lowerarm_r, -0.55, 0.75, 0.25, 0.95); this.aim(B.lowerarm_r, B.hand_r, 0.35, 0.8, 0.35, 0.95); }
     else if (k === 'umb') { this.aim(B.upperarm_l, B.lowerarm_l, 0.5, 0.05, 0.55, 0.9); this.aim(B.lowerarm_l, B.hand_l, 0.15, 0.85, 0.2, 0.9); }
     else if (k === 'carry') { this.aim(B.upperarm_r, B.lowerarm_r, -0.15, -0.85, 0.25, 0.9); this.aim(B.lowerarm_r, B.hand_r, -0.1, 0.1, 0.95, 0.9); } }
-  // prayer: standing with folded hands, bowing, prostrating, sitting on the heels. One round takes 16 seconds.
-  prayPose(t) {
+  // prayer, two rak'ahs in the right order: hands raised for the takbir, standing with folded hands, bowing, standing straight, sujood, sitting, sujood;
+  // the same again; then the last sitting with the finger raised, and the salam: the head to the right, then to the left. still: only sitting on the heels
+  prayPose(t, still = false) {
     const B = this.bones, b = this.body, g = this.group; g.updateWorldMatrix(true, true); const loc = (o) => g.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
     if (!this.prH) { const p = loc(B.pelvis), h = loc(B.thigh_l), k = loc(B.calf_l); this.prH = p.y; this.prL = h.distanceTo(k); this.prD = p.y - h.y; } const H = this.prH, L = this.prL;
-    const S = [0, H, 0, -1, 0.02, -1, -0.02, 0.2, -0.95, 0.16, -0.8, 0.12, 0.6], R = [1.5, H * 0.98, -0.16, -1, 0.06, -1, -0.04, 0.16, -0.62, -0.62, -0.12, -0.62, -0.6], J = [2.1, L * 1.12 + this.prD, 0.24, -1, 0.12, 0.1, -1, 0.6, -0.42, 0.6, -0.12, -0.42, 0.85], Q = [0.08, L * 0.62 + this.prD, -0.1, -0.42, 1, 0.12, -1, 0.2, -0.97, 0.1, -0.1, -0.72, 0.62];
-    const T = [[0, S], [2.6, S], [3.4, R], [4.8, R], [5.5, S], [6.1, S], [7.3, J], [8.8, J], [9.6, Q], [10.4, Q], [11.1, J], [12.5, J], [13.3, Q], [14.8, Q], [16, S]]; t %= 16; let i = 0; while (i < T.length - 2 && T[i + 1][0] <= t) i++;
-    let f = (t - T[i][0]) / (T[i + 1][0] - T[i][0]); f = f * f * (3 - 2 * f); const v = T[i][1].map((a, k) => a + (T[i + 1][1][k] - a) * f);
+    if (!this.prK) { const S = [0, H, 0, -1, 0.02, -1, -0.02, 0.2, -0.95, 0.16, -0.8, 0.12, 0.6], R = [1.5, H * 0.98, -0.16, -1, 0.06, -1, -0.04, 0.16, -0.62, -0.62, -0.12, -0.62, -0.6], J = [2.1, L * 1.12 + this.prD, 0.24, -1, 0.12, 0.1, -1, 0.6, -0.42, 0.6, -0.12, -0.42, 0.85], Q = [0.08, L * 0.62 + this.prD, -0.1, -0.42, 1, 0.12, -1, 0.2, -0.97, 0.1, -0.1, -0.72, 0.62], A = [...S.slice(0, 7), 0.14, -0.99, 0.02, 0.03, -0.99, 0.12], U = [...S.slice(0, 7), 0.5, -0.8, 0.15, 0.1, 0.95, 0.25];
+      this.prK = { S, R, J, Q, A, U, T: [[0, A], [0.9, A], [1.8, U], [2.5, U], [3.4, S], [7, S], [7.9, R], [9.8, R], [10.7, A], [11.6, A], [12.9, J], [14.8, J], [15.7, Q], [16.8, Q], [17.6, J], [19.5, J], [21.2, S], [23.6, S], [24.5, R], [26.4, R], [27.3, A], [28.1, A], [29.4, J], [31.3, J], [32.2, Q], [33.2, Q], [34, J], [35.9, J], [36.8, Q], [46.4, Q], [48, A], [50, A]] }; }
+    const { S, R, J, Q, A, U, T } = this.prK; t = still ? 38 : Math.max(0, t) % 50; let i = 0; while (i < T.length - 2 && T[i + 1][0] <= t) i++; const X = T[i][1], Y = T[i + 1][1];
+    let f = (t - T[i][0]) / (T[i + 1][0] - T[i][0]); f = f * f * (3 - 2 * f); const v = X.map((a, k) => a + (Y[k] - a) * f), W = (K) => (X === K ? 1 - f : 0) + (Y === K ? f : 0), low = W(J) + W(Q);
     b.rotation.x = v[0]; b.position.set(0, v[1] - H * Math.cos(v[0]), v[2] - H * Math.sin(v[0]));
-    for (const [s, q] of [['l', 1], ['r', -1]]) { this.aim(B['thigh_' + s], B['calf_' + s], 0.06 * q, v[3], v[4], 1); this.aim(B['calf_' + s], B['foot_' + s], -0.02 * q, v[5], v[6], 1); this.aim(B['upperarm_' + s], B['lowerarm_' + s], v[7] * q, v[8], v[9], 1); this.aim(B['lowerarm_' + s], B['hand_' + s], v[10] * q, v[11] + (q < 0 ? 0.08 : 0), v[12], 1); }
-    // the hands: the right one over the left on the chest; on the knees; flat on the mat; on the thighs
-    const HD = this.hands, w = T[i][1] === S && T[i + 1][1] === S ? 1 : T[i][1] === S ? 1 - f : T[i + 1][1] === S ? f : 0; if (!HD || !HD.h.l || !HD.h.r) return; const O = (k, q) => k === S ? [[-0.97 * q, 0.1, 0.22 + (q < 0 ? 0.03 : 0)], [0, 0, -1]] : k === R ? [[0.12 * q, -0.98, 0.2], [0, -0.2, -1]] : k === J ? [[-0.1 * q, 0, 1], [0, -1, 0]] : [[-0.12 * q, -0.22, 1], [0, -1, -0.2]];
-    if (w > 0.001) { if (!this.prS) { b.updateWorldMatrix(true, true); const y = loc(B.upperarm_l).y - 0.235, P = this.bodyMesh.geometry.attributes.position; let z = 0; for (let n = 0; n < P.count; n++) if (Math.abs(P.getX(n)) < 0.08 && Math.abs(P.getY(n) - y) < 0.05) z = Math.max(z, P.getZ(n)); this.prS = [y, z]; }
-      const [y, z] = this.prS; for (const [s, q] of [['l', 1], ['r', -1]]) { const p = loc(B['hand_' + s]).lerp(new THREE.Vector3(0.1 * q, y + (q < 0 ? 0.016 : -0.02), z + (q < 0 ? 0.09 : 0.044)), w); this.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], g.localToWorld(p), 0.9 * q, -0.55, -0.35); } }
-    for (const [K, at] of [[Q, (h, k, q) => h.lerp(k, 0.52).add(_a.set(0.02 * q, 0.092, 0))], [R, (h, k) => k.add(_a.set(0, 0.1, 0.075))]]) { const c = (T[i][1] === K ? 1 - f : 0) + (T[i + 1][1] === K ? f : 0); if (c > 0.001) for (const [s, q] of [['l', 1], ['r', -1]]) this.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], g.localToWorld(loc(B['hand_' + s]).lerp(at(loc(B['thigh_' + s]), loc(B['calf_' + s]), q), c)), 0.7 * q, -0.3, -0.7); }
-    for (const [s, q] of [['l', 1], ['r', -1]]) HD.orient(s, HD.turn(s, ...O(T[i][1], q)).slerp(HD.turn(s, ...O(T[i + 1][1], q)), f));
+    for (const [s, q] of [['l', 1], ['r', -1]]) { this.aim(B['thigh_' + s], B['calf_' + s], 0.06 * q, v[3], v[4], 1); this.aim(B['calf_' + s], B['foot_' + s], -0.02 * q, v[5], v[6], 1); if (low > 0.01) this.aim(B['foot_' + s], B['ball_' + s], 0.04 * q, -0.42, 1 - 2 * low, 1); this.aim(B['upperarm_' + s], B['lowerarm_' + s], v[7] * q, v[8], v[9], 1); this.aim(B['lowerarm_' + s], B['hand_' + s], v[10] * q, v[11] + (q < 0 ? 0.08 * (1 - W(A)) : 0), v[12], 1); }
+    // the eyes rest on the place of the sujood; at the end the salam
+    const e = (a, d) => { const u = Math.max(0, Math.min(1, (t - a) / d)); return u * u * (3 - 2 * u); }, yaw = still ? 0 : -1.12 * (e(40, 0.8) - e(42, 0.7)) + 1.12 * (e(42.9, 0.8) - e(44.9, 0.8)), down = 0.24 * (W(S) + W(Q)) * (1 - Math.min(1, Math.abs(yaw)));
+    if (down > 0.01) { this.twist(B.neck_01, 1, 0, 0, down * 0.5); this.twist(B.Head, 1, 0, 0, down * 0.5); } if (Math.abs(yaw) > 0.01) { this.twist(B.neck_01, 0, 1, 0, yaw * 0.4); this.twist(B.Head, 0, 1, 0, yaw * 0.6); }
+    // the hands: up beside the ears; the right one over the left on the chest; on the knees; flat on the mat; on the thighs; hanging
+    const HD = this.hands; if (!HD || !HD.h.l || !HD.h.r) return; const O = (k, q) => k === S ? [[-0.97 * q, 0.1, 0.22 + (q < 0 ? 0.03 : 0)], [0, 0, -1]] : k === R ? [[0.12 * q, -0.98, 0.2], [0, -0.2, -1]] : k === J ? [[-0.1 * q, 0, 1], [0, -1, 0]] : k === U ? [[-0.04 * q, 1, 0.06], [0, -0.05, 1]] : k === A ? [[0, -1, 0.1], [-q, 0, 0.1]] : [[-0.12 * q, -0.22, 1], [0, -1, -0.2]];
+    if (!this.prS) { b.updateWorldMatrix(true, true); const y = 1.413 * this.prH / 0.96 - 0.235, P = this.bodyMesh.geometry.attributes.position; let z = 0; for (let n = 0; n < P.count; n++) if (Math.abs(P.getX(n)) < 0.08 && Math.abs(P.getY(n) - y) < 0.05) z = Math.max(z, P.getZ(n)); this.prS = [y, z]; }
+    const long = this.outfit && /kurta|sherwani/.test((this.outfit.top || '') + (this.outfit.full || '')), robe = this.layers.some((m) => m.userData.robe), [y, z] = this.prS, C = new THREE.Vector3(), at = [[S, (h, k, q) => C.set(0.1 * q, y + (q < 0 ? 0.016 : -0.02), z + (q < 0 ? 0.082 : 0.038)), 0.9, -0.55, -0.35], [U, (h, k, q) => C.copy(loc(B['upperarm_' + (q > 0 ? 'l' : 'r')])).add(_a.set(0.075 * q, 0.03, 0.1)), 0.9, -1, -0.2],
+      [Q, (h, k, q) => C.copy(h).lerp(k, 0.52).add(_a.set(0.02 * q, long ? 0.15 : 0.1, 0)), 0.7, -0.3, -0.7], [R, (h, k) => C.copy(k).add(_a.set(0, 0.1, robe ? 0.135 : 0.085)), 0.7, -0.3, -0.7], [J, (h, k, q) => C.copy(loc(B.Head)).setX(0.17 * q).setY(0.055), 0.7, 0.5, -0.7]];
+    for (const [K, p, px, py, pz] of at) { const c = W(K); if (c > 0.001) for (const [s, q] of [['l', 1], ['r', -1]]) this.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], g.localToWorld(loc(B['hand_' + s]).lerp(p(loc(B['thigh_' + s]), loc(B['calf_' + s]), q), c)), px * q, py, pz); }
+    for (const [s, q] of [['l', 1], ['r', -1]]) { HD.orient(s, HD.turn(s, ...O(X, q)).slerp(HD.turn(s, ...O(Y, q)), f)); if (W(U) > 0.01) HD.set(s, 'palm', W(U)); }
   }
+  // sitting on a bench with folded hands and a lowered head
+  sitPray(t) { const B = this.bones, g = this.group, HD = this.hands; this.twist(B.neck_01, 1, 0, 0, 0.2); this.twist(B.Head, 1, 0, 0, 0.22 + 0.02 * Math.sin(t * 0.7)); g.updateWorldMatrix(true, false); const m = g.worldToLocal(B.upperarm_l.getWorldPosition(new THREE.Vector3())).add(g.worldToLocal(B.upperarm_r.getWorldPosition(new THREE.Vector3()))).multiplyScalar(0.5);
+    for (const [s, q] of [['l', 1], ['r', -1]]) { this.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], g.localToWorld(_d.set(m.x + 0.021 * q, m.y - 0.27, m.z + 0.26)), 0.8 * q, -1, -0.2); if (HD && HD.h[s]) { HD.orient(s, HD.turn(s, [-0.05 * q, 0.9, 0.42], [-1 * q, 0, 0.03])); HD.set(s, 'palm'); } } }
   // both forearms forward, holding something in front of the belly
-  holdPose(k) { const B = this.bones; if (k === 'sweep') { this.group.updateWorldMatrix(true, false); const w = this.group.localToWorld(new THREE.Vector3(-0.27, 1.02, 0.3)); this.reach(B.upperarm_r, B.lowerarm_r, B.hand_r, w, -0.6, -1, -0.4); return; }
-    if (k === 'hip') { this.aim(B.upperarm_l, B.lowerarm_l, 0.78, -0.62, -0.05, 1); this.aim(B.lowerarm_l, B.hand_l, 0.18, -0.35, 0.92, 1); } else if (k === 'down') { this.aim(B.upperarm_r, B.lowerarm_r, -0.3, -0.95, 0.02, 0.85); this.aim(B.lowerarm_r, B.hand_r, -0.08, -0.98, 0.12, 0.85); }
+  holdPose(k) { const B = this.bones; if (k === 'hip') { this.aim(B.upperarm_l, B.lowerarm_l, 0.78, -0.62, -0.05, 1); this.aim(B.lowerarm_l, B.hand_l, 0.18, -0.35, 0.92, 1); } else if (k === 'down') { this.aim(B.upperarm_r, B.lowerarm_r, -0.3, -0.95, 0.02, 0.85); this.aim(B.lowerarm_r, B.hand_r, -0.08, -0.98, 0.12, 0.85); }
     else { this.aim(B.upperarm_r, B.lowerarm_r, -0.72, 0.6, 0.12, 1); this.aim(B.lowerarm_r, B.hand_r, 0.5, 0.86, -0.05, 1); }
     if (this.carryObj) { this.group.updateWorldMatrix(true, false); if (k === 'head') { B.Head.updateWorldMatrix(true, false); this.carryObj.position.copy(this.group.worldToLocal(B.Head.getWorldPosition(new THREE.Vector3()))).add(_a.set(0, 0.235, 0.0)); } else if (k === 'down') { B.hand_r.updateWorldMatrix(true, false); this.carryObj.position.copy(this.group.worldToLocal(B.hand_r.getWorldPosition(new THREE.Vector3()))).add(_a.set(...(HANG[this.carryType] || [-0.01, -0.2, 0.02]))); } } }
   carryPose() { const B = this.bones, h = this.carryHold; if (h && this.hands.h.l) { this.group.updateWorldMatrix(true, false); for (const [s, q] of [['l', 1], ['r', -1]]) this.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], this.group.localToWorld(_d.set(h.x * q, h.y - 0.024, h.z - 0.1)), 0.55 * q, -1, -0.5); return; } for (const [s, q] of [['l', 1], ['r', -1]]) { this.aim(B['upperarm_' + s], B['lowerarm_' + s], 0.2 * q, -0.95, 0.12, 1); this.aim(B['lowerarm_' + s], B['hand_' + s], -0.16 * q, 0.02, 1, 1); } }
@@ -311,20 +337,22 @@ fist(s, amt) { this.hands.set(s, 'grip', Math.min(1, amt)); }
     this.aim(B.upperarm_l, B.lowerarm_l, 0.12, -0.45, 0.8, 1); this.aim(B.lowerarm_l, B.hand_l, -0.05, 0.12, 1, 1);
     this.aim(B.upperarm_r, B.lowerarm_r, -0.15, -0.5 + sw, 0.8, 1); this.aim(B.lowerarm_r, B.hand_r, 0.05, 0.2, 1, 1);
   }
+  // leaning with both feet flat on the ground: the hips go the other way and the back bends
+  plant(lean, yaw = 0, o) { trunk(this, { lean: lean * 0.7, curl: lean * 0.45, yaw, back: lean * 0.1, drop: 0.025, L: [0.13, 0, 0.07], R: [-0.13, 0, -0.05], ...o }); }
   kitePose(t) {
     // holding the kite reel up in front, leaning back to watch it, pulling the line now and then
-    const B = this.bones, pull = Math.sin(t * 1.6) * 0.08; this.body.rotation.x = -0.14;
+    const B = this.bones, pull = Math.sin(t * 1.6) * 0.08; this.plant(-0.14);
     this.aim(B.upperarm_r, B.lowerarm_r, -0.2, 0.1 + pull, 0.8, 1); this.aim(B.lowerarm_r, B.hand_r, -0.1, 0.75 + pull, 0.65, 1);
     this.aim(B.upperarm_l, B.lowerarm_l, 0.25, -0.2, 0.8, 1); this.aim(B.lowerarm_l, B.hand_l, 0.05, 0.4, 0.8, 1);
   }
   cookPose(t) {
     // stirring a pot: right hand circles over it, left hand steadies the rim, leaning over the fire
-    const B = this.bones, s = t * 5.5; this.body.rotation.x = 0.2;
+    const B = this.bones, s = t * 5.5; this.plant(0.2);
     this.aim(B.upperarm_r, B.lowerarm_r, -0.18 + 0.14 * Math.cos(s), -0.55, 0.75 + 0.14 * Math.sin(s), 1); this.aim(B.lowerarm_r, B.hand_r, -0.1 + 0.25 * Math.cos(s), -0.5, 0.9, 1);
     this.aim(B.upperarm_l, B.lowerarm_l, 0.2, -0.6, 0.75, 1); this.aim(B.lowerarm_l, B.hand_l, 0.05, -0.35, 0.95, 1);
   }
   // cutting on a board: the left hand holds, the right hand goes up and down with the knife
-  chopPose(t) { const B = this.bones, k = Math.abs(Math.sin(t * 7)) * 0.16; this.body.rotation.x = 0.16; this.aim(B.upperarm_r, B.lowerarm_r, -0.15, -0.85, 0.45, 1); this.aim(B.lowerarm_r, B.hand_r, 0.18, -0.2 + k, 1, 1); this.aim(B.upperarm_l, B.lowerarm_l, 0.18, -0.85, 0.45, 1); this.aim(B.lowerarm_l, B.hand_l, -0.3, -0.12, 1, 1); this.twist(B.neck_01, 1, 0, 0, 0.25); }
+  chopPose(t) { const B = this.bones, k = Math.abs(Math.sin(t * 7)) * 0.16; this.plant(0.16); this.aim(B.upperarm_r, B.lowerarm_r, -0.15, -0.85, 0.45, 1); this.aim(B.lowerarm_r, B.hand_r, 0.18, -0.2 + k, 1, 1); this.aim(B.upperarm_l, B.lowerarm_l, 0.18, -0.85, 0.45, 1); this.aim(B.lowerarm_l, B.hand_l, -0.3, -0.12, 1, 1); this.twist(B.neck_01, 1, 0, 0, 0.25); }
   // a glass or bottle in the right hand, lifted to the mouth and lowered again
   // the mouth opens to eat, to drink and to speak: 0 shut, 1 wide. The lower lip and the chin go down, the inside is dark
   jaw(v) { const M = this.bodyMesh, u = M && M.material.userData.jaw; if (!u) return; if (v > 0.01 && !M.geometry.attributes.aJaw) M.geometry.setAttribute('aJaw', jawOf(M.geometry, this.woman)); u.value = v; }
@@ -336,7 +364,7 @@ fist(s, amt) { this.hands.set(s, 'grip', Math.min(1, amt)); }
     const q = H.turn('r', [0.45, 0.05, 0.9], [0.9, 0, -0.45]).slerp(H.turn('r', [0.9, 0.26, -0.1], [0.12, -Math.sin(a), -Math.cos(a)]), k), f = new THREE.Vector3(1, 0, 0).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), n = new THREE.Vector3(0, 0, 1).applyQuaternion(q); if (up.y < 0) up.negate();
     const cup = new THREE.Vector3(h.x - 0.13, h.y - 0.36, h.z + 0.34).lerp(D.copy(this.mouth(0.012)).addScaledVector(up, -0.05).clone().add(D.set(0, 0, 0.035 * (1 - tilt * 0.6))), k), w = cup.addScaledVector(f, -0.082).addScaledVector(H.palmSide('r', n), -0.047); this.reach(B.upperarm_r, B.lowerarm_r, B.hand_r, this.group.localToWorld(w), -0.45, -1, 0); H.orient('r', q); H.set('r', 'cup'); }
   // throwing a net: wind up over the shoulder, a wide throw with both arms, then hold the line
-  netPose(t) { const B = this.bones, w = Math.min(1, t / 0.45), f = Math.max(0, Math.min(1, (t - 0.5) / 0.28)), e = f * f * (3 - 2 * f), a = w * (1 - e); this.body.rotation.y = 0.55 * -a + 0.25 * e; this.body.rotation.x = -0.1 * a + 0.22 * e; for (const [q, m] of [['l', 1], ['r', -1]]) { this.aim(B['upperarm_' + q], B['lowerarm_' + q], 0.4 * m - 0.45 * a, 0.35 * a - 0.35 * e - 0.4 * (1 - a - e), 0.9 * e - 0.35 * a + 0.3, 1); this.aim(B['lowerarm_' + q], B['hand_' + q], 0.1 * m - 0.35 * a, 0.55 * a + 0.05, 1 * e - 0.5 * a + 0.35, 1); } }
+  netPose(t) { const B = this.bones, w = Math.min(1, t / 0.45), f = Math.max(0, Math.min(1, (t - 0.5) / 0.28)), e = f * f * (3 - 2 * f), a = w * (1 - e); this.plant(-0.1 * a + 0.22 * e, 0.55 * -a + 0.25 * e, { L: [0.13, 0, 0.16], R: [-0.13, 0, -0.14] }); for (const [q, m] of [['l', 1], ['r', -1]]) { this.aim(B['upperarm_' + q], B['lowerarm_' + q], 0.4 * m - 0.45 * a, 0.35 * a - 0.35 * e - 0.4 * (1 - a - e), 0.9 * e - 0.35 * a + 0.3, 1); this.aim(B['lowerarm_' + q], B['hand_' + q], 0.1 * m - 0.35 * a, 0.55 * a + 0.05, 1 * e - 0.5 * a + 0.35, 1); } }
   applyPose(dt) {
     const b = this.body, p = this.pose;
     if (p === 'sleep') { b.rotation.x = -Math.PI / 2; b.position.set(0, 0.08, 0.85); }
