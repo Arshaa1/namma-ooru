@@ -1,7 +1,7 @@
 // The fire in the forest clearing: a ring of field stones, burning wood with real looking flames and sparks, a spit on two forked sticks
 // to turn the meat on, and thick logs around it that people sit on.
 import * as THREE from 'three';
-import { FIREGLOW } from './nightlight.js?v=303';
+import { FIREGLOW } from './nightlight.js?v=304';
 const PI = Math.PI;
 export function createCampfire({ group, x: FX, z: FZ, solids, spawn }) {
   const G = new THREE.Group(); G.position.set(FX, 0, FZ); group.add(G); let sd = 77; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;

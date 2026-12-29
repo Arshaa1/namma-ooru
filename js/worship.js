@@ -1,7 +1,7 @@
 // The people of the temples: in the morning and in the evening the lamp is moved in circles before the shrine, visitors stand with
 // folded hands, and somebody walks slowly round it. They exist only while the player is near one of them.
 import * as THREE from 'three';
-import { elderName, elderLabel } from './elders.js?v=303';
+import { elderName, elderLabel } from './elders.js?v=304';
 const AT = ['kaliamman', 'sakthiN', 'sriSakthi', 'sandana'], OPEN = (h) => (h >= 5 && h < 12.5) || (h >= 16 && h < 24);
 export function createWorship(c) {
   const { scene, state } = c; let on = null, G = null, folk = [], lamp = null, T = 0, bell = 3, poo = null; const flame = new THREE.MeshBasicMaterial({ color: 0xffd070 }), brass = new THREE.MeshStandardMaterial({ color: 0xc79a3c, roughness: 0.3, metalness: 0.7 });

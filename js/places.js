@@ -1,7 +1,7 @@
 // The public buildings of the village: shops, bank, medicals, schools, offices, temples, the hall, graveyards.
 // All drawn with the same kit as the homes (plaster, tiles, grilles), so they look alike and cost very little to draw.
-import { stall, crateOf } from './wares.js?v=303';
-import { wallBoard } from './boards.js?v=303';
+import { stall, crateOf } from './wares.js?v=304';
+import { wallBoard } from './boards.js?v=304';
 
 const hash = (t) => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 997) / 997; };
 export function createPlaces(K, V, rect) {

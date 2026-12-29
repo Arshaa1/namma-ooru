@@ -1,7 +1,7 @@
 // How people move when they do something: every action has both feet on the ground (or really in the air), knees that bend and a back that bends.
 // Positions are in metres in front of the person: x to their left, y up, z forward.
 import * as THREE from 'three';
-import { laundryPoses } from './laundry.js?v=303';
+import { laundryPoses } from './laundry.js?v=304';
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler();
 const cl = (x) => Math.max(0, Math.min(1, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, k) => a + (b - a) * k, sin = Math.sin, cos = Math.cos, abs = Math.abs;
 const pt = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
@@ -30,7 +30,7 @@ export const OVER = { low: 1.45, high: 2.5, tall: 1.28 };
 // how far along the way we are: b metres to the fence, D metres in all
 export function overPath(u, b, D, tall) { const near = Math.min(b, Math.max(0, b - (tall ? 0.36 : 0.44))), far = Math.min(D, b + 0.5); return tall ? near * ss(0, 0.13, u) + (b - near) * ss(0.38, 0.56, u) + (far - b) * ss(0.62, 0.78, u) + (D - far) * ss(0.84, 1, u) : near * ss(0, 0.2, u) + (far - near) * (0.35 * cl((u - 0.22) / 0.46) + 0.65 * ss(0.22, 0.68, u)) + (D - far) * ss(0.78, 1, u); }
 function overIt(av, t) {
-  const P = av.group.worldToLocal(av.pourAt.clone()), h = P.y, z = Math.max(-0.75, Math.min(0.75, P.z)), tall = h > OVER.tall, u = cl(t / (tall ? OVER.high : OVER.low)), go = (a, b, w) => a.map((v, i) => mix(v, b[i], w));
+  const P = av.group.worldToLocal(av.pourAt.clone()), h = P.y, z = Math.max(-0.75, Math.min(0.75, P.z)), tall = av.pourAt.y > OVER.tall, /* in real metres, like the way in main.js: a short or a tall person must not get the other kind */ u = cl(t / (tall ? OVER.high : OVER.low)), go = (a, b, w) => a.map((v, i) => mix(v, b[i], w));
   if (!tall) { // one hand on the top, both legs swing over to the side, landing with soft knees
     const dip = ss(0.1, 0.2, u) * (1 - ss(0.22, 0.32, u)), f = u > 0.24 && u < 0.72 ? sin(Math.PI * (u - 0.24) / 0.48) : 0, F = Math.pow(f, 0.8), land = ss(0.68, 0.76, u) * (1 - ss(0.8, 0.98, u)), w = ss(0.24, 0.38, u) * (1 - ss(0.56, 0.71, u)), sw = cl((u - 0.3) / 0.36), run = (1 - ss(0.1, 0.2, u)) * sin(u * 34) * ss(0, 0.05, u) + ss(0.84, 0.9, u) * (1 - ss(0.95, 1, u)) * sin(u * 40), top = h + 0.13;
     trunk(av, { drop: 0.15 * dip - (h - 0.58) * F + 0.24 * land, lean: 0.12 + 0.24 * dip + 0.3 * F + 0.3 * land, roll: 0.42 * F, curl: 0.12 * F + 0.14 * land, look: -0.18 * F - 0.1 * land,
