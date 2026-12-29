@@ -1,7 +1,7 @@
 // Things people carry in their hands: a tea tray, a parcel, a bundle of net... Built in the avatar's own frame (z forward, y up).
 import * as THREE from 'three';
-import { plantMesh } from './plants.js?v=301';
-import { bowMesh, slingMesh } from './hunt.js?v=301';
+import { plantMesh } from './plants.js?v=302';
+import { bowMesh, slingMesh } from './hunt.js?v=302';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
 const cache = {};
 const mat = (c, o) => cache[c + JSON.stringify(o || 0)] || (cache[c + JSON.stringify(o || 0)] = M(c, o));
@@ -32,6 +32,7 @@ export function makeCarry(type) {
   else if (type === 'balloon') { add(new THREE.SphereGeometry(0.17, 16, 12), mat(0xd8332a, { roughness: 0.25 }), -0.34, 2.12, 0.05).scale.y = 1.22; add(new THREE.ConeGeometry(0.03, 0.05, 8), mat(0xd8332a), -0.34, 1.9, 0.05); cyl(0.0035, 1.12, 0xffffff, -0.32, 1.34, 0.05); }
   else if (type === 'cup') { cyl(0.032, 0.1, 0xe8792a, 0, 0, 0, 0.036, { roughness: 0.25 }); cyl(0.0365, 0.012, 0xffffff, 0, 0.05, 0, 0.0365); }
   else if (type === 'books') { [[0x2d5fa8, 0], [0xc0402f, 1], [0x2f8a4a, 2], [0xe0a030, 3]].forEach(([c, k]) => { const b = box(0.28 - k * 0.012, 0.042, 0.2, c, 0, 0.02 + k * 0.047, 0); b.rotation.y = (k % 2 ? -1 : 1) * 0.08; box(0.262, 0.03, 0.19, 0xf4eeda, 0.012, 0.02 + k * 0.047, 0).rotation.y = b.rotation.y; }); }
+  else if (type === 'washing') { add(new THREE.LatheGeometry([[0, 0], [0.17, 0], [0.235, 0.14], [0.25, 0.145], [0.24, 0.15], [0.175, 0.012], [0, 0.012]].map((p) => new THREE.Vector2(...p)), 24), mat(0xd8433a, { roughness: 0.45, side: THREE.DoubleSide }), 0, 0, 0.05); [0x2d6fb0, 0xf4f1e8, 0xb02a5a, 0x3a7f6a, 0xe8b13a].forEach((c, k) => { const q = new THREE.SphereGeometry(0.1, 14, 9), a = q.attributes.position; for (let i = 0; i < a.count; i++) { const n = 1 + 0.16 * Math.sin(a.getX(i) * 70 + k) * Math.cos(a.getZ(i) * 60 + k); a.setXYZ(i, a.getX(i) * n * 1.25, a.getY(i) * n * 0.7, a.getZ(i) * n); } q.computeVertexNormals(); add(q, mat(c), Math.cos(k * 1.9) * 0.075, 0.09 + k * 0.024, 0.05 + Math.sin(k * 1.9) * 0.075); }); }
   else if (type === 'cloth') { [[0xc94f6a, 0], [0xe8b13a, 1], [0x2d8a86, 2]].forEach(([c, k]) => box(0.36, 0.05, 0.25, c, 0, 0.02 + k * 0.052, 0)); }
   else if (type === 'net') { const m = mat(0x4f8f9a, { roughness: 1 }); for (let k = 0; k < 6; k++) add(new THREE.TorusGeometry(0.13 + (k % 3) * 0.022, 0.032, 6, 18), m, (k % 2 - 0.5) * 0.05, 0.02 + k * 0.034, 0, Math.PI / 2 + (k % 3 - 1) * 0.14, 0, k); for (let k = 0; k < 7; k++) add(new THREE.SphereGeometry(0.024, 8, 6), mat(0xf2efe2), Math.cos(k) * 0.17, 0.1 + (k % 3) * 0.04, Math.sin(k) * 0.17); }
   else if (type === 'pot') { cyl(0.15, 0.17, 0xb9bdc2, 0, 0.085, 0, 0.16, steel); cyl(0.165, 0.02, 0xd4d8db, 0, 0.18, 0, 0.16, steel); add(new THREE.SphereGeometry(0.02, 8, 6), mat(0x333333), 0, 0.2, 0); }

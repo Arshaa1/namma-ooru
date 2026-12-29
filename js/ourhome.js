@@ -2,14 +2,14 @@
 // a blue bay with an arched window, a blue gate with gold flowers and wave-shaped sunshades.
 // Local directions: +z is the front, +x is on the right when you look at the front from outside.
 import * as THREE from 'three';
-import { HouseKit, rgb } from './houses.js?v=301';
-import { paver } from './surface.js?v=301';
+import { HouseKit, rgb } from './houses.js?v=302';
+import { paver } from './surface.js?v=302';
 
 export const OURHOME = { w: 8, d: 10.4, door: { x: -2.2, z: 7.0 }, top: 7.4 };
 const CREAM = '#f1dcbd', BROWN = '#8d6f56', WHITE = '#f3ede0', RED = '#b5473a', BLUE = '#4d86b2';
 export function buildOurHome(house, tier = 1) {
   while (house.children.length) { const o = house.children[0]; house.remove(o); o.traverse && o.traverse((q) => { if (q.geometry) q.geometry.dispose(); }); }
-  const K = new HouseKit(); K.at(0, 0, 0); const age = 0.1, seed = 0.02, X0 = -4, X1 = 1.35, X2 = 4, Zf = 5, Zb = -5, r = 1.15, F1 = 3.35, F2 = 6.75, TOP = 7.35;
+  const K = new HouseKit(); K.world = { x: house.position.x, z: house.position.z, ry: house.rotation.y }; K.at(0, 0, 0); const age = 0.1, seed = 0.02, X0 = -4, X1 = 1.35, X2 = 4, Zf = 5, Zb = -5, r = 1.15, F1 = 3.35, F2 = 6.75, TOP = 7.35;
   // the outline of the main block, seen from above: along the front, round the corner, down the lane side, along the back
   const arc = []; for (let i = 0; i <= 9; i++) { const a = i / 9 * Math.PI / 2; arc.push([X0 + r - Math.sin(a) * r, Zf - r + Math.cos(a) * r]); }
   const front = [[X1, Zf], ...arc, [X0, Zb]];

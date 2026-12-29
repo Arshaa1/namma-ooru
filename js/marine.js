@@ -1,6 +1,6 @@
 // The marine police station on the beach road: a long two-storey block in maroon and grey stone plaster, a pillared porch on the sea side and a red ramp along the front.
-import { wallBoard } from './boards.js?v=301';
-import { makeBike } from './autos.js?v=301';
+import { wallBoard } from './boards.js?v=302';
+import { makeBike } from './autos.js?v=302';
 export function buildMarine(B, K, L, g) {
   const MA = '#946864', GR = '#96979a', CR = '#ece3c4', YE = '#e6cf86', w = 11, d = 8, y1 = 2.55, y2 = 5.0, h = 7.0, f = d / 2; B.at(L.x, L.z, L.ry);
   K.walls(w, y1, d, 0, MA, 0.21, 0.12); K.walls(w, y2 - y1, d, y1, GR, 0.21, 0.12); K.walls(w, h - y2, d, y2, MA, 0.21, 0.12); K.box(0, 0.16, 0, w + 0.16, 0.32, d + 0.16, '#b9b0a0');

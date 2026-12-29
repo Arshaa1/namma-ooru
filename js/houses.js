@@ -1,8 +1,8 @@
 // The look of the village homes: plastered walls with rain marks, framed windows with grilles and sunshades, panelled doors,
 // clay tile, tin and flat roofs, balconies, verandas and shopfronts. Where the homes stand, their size and colour come from layout.js.
 import * as THREE from 'three';
-import { wareMaterial, wareNo, stall } from './wares.js?v=301';
-import { tr, paint, fitText } from './boards.js?v=301';
+import { wareMaterial, wareNo, stall } from './wares.js?v=302';
+import { tr, paint, fitText } from './boards.js?v=302';
 
 const rng = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const W = 2048, H = 1024, CELL = { win1: [0, 0, 256, 256], win2: [256, 0, 256, 256], win3: [512, 0, 256, 256], win4: [768, 0, 256, 256], door1: [0, 256, 256, 512], door2: [256, 256, 256, 512], door3: [512, 256, 256, 512], gate: [768, 256, 256, 512], shutter: [0, 768, 384, 256], shelves: [384, 768, 384, 256], jali: [768, 768, 192, 128], meter: [768, 896, 128, 128], white: [960, 960, 64, 64],
@@ -80,13 +80,21 @@ class Batch { constructor() { this.p = []; this.n = []; this.u = []; this.c = []
 const _c = new THREE.Color(); export const rgb = (h) => { _c.set(h); return [_c.r, _c.g, _c.b]; };
 const uvCell = (n) => { const [a, b, w, h] = CELL[n], m = 1.5; return [[(a + m) / W, 1 - (b + h - m) / H], [(a + w - m) / W, 1 - (b + h - m) / H], [(a + w - m) / W, 1 - (b + m) / H], [(a + m) / W, 1 - (b + m) / H]]; };
 const WHITE = uvCell('white').map(() => [(992) / W, 1 - 992 / H]);
+// low broad blocks on the ground (steps, porch floors, verandas): what we stand on when we walk there. K.world says where a kit stands in the village: { x, z, ry }
+const TREADS = new Map(); let known = new Set();
+const tread = (K, cx, cy, cz, sx, sy, sz) => {
+  const h = cy + sy / 2; if (h < 0.1 || h > 0.62 || cy - sy / 2 > 0.03 || Math.min(sx, sz) < 0.3 || Math.max(sx, sz) < 0.7) return; const big = Math.max(sx, sz), min = Math.min(sx, sz);
+  if (big < 1 && min > 0.6 || Math.abs(sx - 0.72) < 0.01 && Math.abs(sz - 1.75) < 0.01 || h > 0.46 && h < 0.5 && min < 0.31 || h < 0.46 && h > 0.42 && Math.max(sx, sz) < 1.1) return;   // the foot of a flagpole, a grave, a garden wall, a flower box: nobody stands there
+  const W = K.world, C = Math.cos(W.ry || 0), S = Math.sin(W.ry || 0), p = K.P(cx, h, cz), n = K.N(0, 0, 1), t = { x: (W.x || 0) + p[0] * C + p[2] * S, z: (W.z || 0) - p[0] * S + p[2] * C, h: p[1], s: n[0] * C + n[2] * S, c: n[2] * C - n[0] * S, a: sx / 2 + 0.04, b: sz / 2 + 0.04 }, id = [t.x, t.z, h, t.a].map((v) => v.toFixed(2)).join(); if (known.has(id)) return; known.add(id);
+  const r = Math.hypot(t.a, t.b); for (let i = Math.floor((t.x - r) / 8); i <= Math.floor((t.x + r) / 8); i++) for (let k = Math.floor((t.z - r) / 8); k <= Math.floor((t.z + r) / 8); k++) { const q = i + '_' + k; if (!TREADS.has(q)) TREADS.set(q, []); TREADS.get(q).push(t); } };
+export function stepY(x, z) { const L = TREADS.get(Math.floor(x / 8) + '_' + Math.floor(z / 8)); let y = 0; if (L) for (const t of L) if (t.h > y) { const dx = x - t.x, dz = z - t.z; if (Math.abs(dx * t.c - dz * t.s) < t.a && Math.abs(dx * t.s + dz * t.c) < t.b) y = t.h; } return y; }
 export class HouseKit {
   constructor() { this.cells = new Map(); }
   at(x, z, ry) { this.ox = x; this.oz = z; this.co = Math.cos(ry); this.si = Math.sin(ry); const k = Math.floor(x / 60) + '_' + Math.floor(z / 60); if (!this.cells.has(k)) this.cells.set(k, { face: new Batch(), wall: new Batch(), roof: new Batch(), ware: new Batch() }); this.b = this.cells.get(k); return this; }
   P(x, y, z) { return [this.ox + x * this.co + z * this.si, y, this.oz - x * this.si + z * this.co]; }
   N(x, y, z) { return [x * this.co + z * this.si, y, -x * this.si + z * this.co]; }
   // a plain box; sides that nobody sees can be left out with skip ('b' bottom, 'k' back)
-  box(cx, cy, cz, sx, sy, sz, col, skip = 'b') { const a = sx / 2, b = sy / 2, d = sz / 2, c = rgb(col), f = [0, this.glow || 0, 0], B = this.good || this.b.face, q = (n, p) => B.quad(p.map(([x, y, z]) => this.P(cx + x * a, cy + y * b, cz + z * d)), this.N(...n), WHITE, c, f);
+  box(cx, cy, cz, sx, sy, sz, col, skip = 'b') { if (this.world) tread(this, cx, cy, cz, sx, sy, sz); const a = sx / 2, b = sy / 2, d = sz / 2, c = rgb(col), f = [0, this.glow || 0, 0], B = this.good || this.b.face, q = (n, p) => B.quad(p.map(([x, y, z]) => this.P(cx + x * a, cy + y * b, cz + z * d)), this.N(...n), WHITE, c, f);
     q([0, 0, 1], [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]]); if (!skip.includes('k')) q([0, 0, -1], [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]]); q([1, 0, 0], [[1, -1, 1], [1, -1, -1], [1, 1, -1], [1, 1, 1]]); q([-1, 0, 0], [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]]); q([0, 1, 0], [[-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]]); if (!skip.includes('b')) q([0, -1, 0], [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]]); }
   // a picture from the sheet on side s (0 front, 1 right, 2 back, 3 left) of a w by d block; u runs along that side
   pic(name, s, w, d, u, y, pw, ph, out = 0.012, lit = 0, col = '#ffffff') { const [n, e, o] = this.side(s, w, d), q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => this.P(n[0] * (o + out) + e[0] * (u + a * pw / 2), y + b * ph / 2, n[1] * (o + out) + e[1] * (u + a * pw / 2))); this.b.face.quad(q, this.N(n[0], 0, n[1]), uvCell(name), rgb(col), [0, lit, 0]); }

@@ -4,7 +4,7 @@
 // Pixel->metre transform, fitted on the original 1100px-wide screenshot: its scale bar says 200 m = about 212 px (0.94 m/px),
 // we play at K = 0.30 game metres per pixel (about 1.5x the old compressed village, not the real 4x).
 // Anchor: the bridge road meets the village at px (690,790) = game (172,-58), so the old bridge at x=172 stays put.
-import { ROADS_DATA } from './roads.js?v=301';
+import { ROADS_DATA } from './roads.js?v=302';
 export const K = 0.30;
 export const px2m = (px, py) => [172 + (px - 690) * K, -58 + (py - 790) * K];
 const T = (pts) => pts.map(([a, b]) => px2m(a, b));

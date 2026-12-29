@@ -1,21 +1,21 @@
 // Rooms you can walk into: shops, eating places, offices, the library, the clinic and class rooms.
 // Every room is built when you step in and thrown away when you leave. Goods stand on shelves, a person waits at the counter,
 // and the things for sale can be looked at from close by.
-import { asMirror } from './mirror.js?v=301';
-import { elderName, elderLabel } from './elders.js?v=301';
-import { WORK, workRoom } from './workrooms.js?v=301';
-import { boardLines, FULL } from './menus.js?v=301';
-import { photoOf } from './menucard.js?v=301';
+import { asMirror } from './mirror.js?v=302';
+import { elderName, elderLabel } from './elders.js?v=302';
+import { WORK, workRoom } from './workrooms.js?v=302';
+import { boardLines, FULL } from './menus.js?v=302';
+import { photoOf } from './menucard.js?v=302';
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=301';
-import { boardMesh } from './boards.js?v=301';
-import { createWaiter } from './waiter.js?v=301';
-import { galleryRoom } from './gallery.js?v=301';
-import { libraryRoom } from './libroom.js?v=301';
-import { dargahRoom } from './dargahroom.js?v=301';
-import { studentProjects } from './projects.js?v=301';
-import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=301';
-import { pane as viewPane, viewTime } from './homeshell.js?v=301';
+import { HouseKit } from './houses.js?v=302';
+import { boardMesh } from './boards.js?v=302';
+import { createWaiter } from './waiter.js?v=302';
+import { galleryRoom } from './gallery.js?v=302';
+import { libraryRoom } from './libroom.js?v=302';
+import { dargahRoom } from './dargahroom.js?v=302';
+import { studentProjects } from './projects.js?v=302';
+import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=302';
+import { pane as viewPane, viewTime } from './homeshell.js?v=302';
 
 export const ROOMS = {
   x_store: { t: 'market', name: 'Village store', wall: '#f0dfb4', bg: '#8a3b12', w: 11, d: 9, produce: 1 },
@@ -220,7 +220,7 @@ export function buildRoom(id, { makeAvatar, randomPerson, mulberry, hour, instan
   if (T !== 'dargah') spots.push({ x: T === 'market' || T === 'library' ? cx - 0.95 : cx, z: Z + (T === 'market' || T === 'library' ? cz : cz + 0.95), r: 1.35, label: buy, tag: 'counter' });
   if (waiter) waiter = createWaiter({ g, walls, X, D, Z, ...waiter }); let tt = 0;
   return { id, g, walls, seats, waiter, show, extra, bounds: { x0: -X + 0.05, x1: X - 0.05, z0: Z - D + 0.05, z1: Z + D - 0.05 }, door: [0, Z + D - 1.75], Z, title: O.name, spots,
-    near(p) { if (show) show.at = p; if (Math.hypot(p.x, p.z - Z - D + 0.3) < 1.2) return { id: 'hallOut', label: 'Go outside' }; let b = null, bd = 0; for (const s of spots) { const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < s.r && (!b || d / s.r < bd)) { bd = d / s.r; b = s; } } return b && { id: 'roomUse', s: b, label: b.label }; },
+    near(p, no = () => false) { if (show) show.at = p; const out = { id: 'hallOut', label: 'Go outside' }; if (Math.hypot(p.x, p.z - Z - D + 0.3) < 1.2 && !no(out)) return out; let b = null, bd = 0; for (const s of spots) { const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < s.r && (!b || d / s.r < bd) && !no({ id: 'roomUse', label: s.label })) { bd = d / s.r; b = s; } } return b && { id: 'roomUse', s: b, label: b.label }; },
     // near a wall the view goes over the shoulder and looks into the room, not down at the floor
     camera(cam, st, yaw, pitch, dist, k, tgt) { if (show && show.look()) return show.eye(cam, k, tgt); const d = Math.min(dist, 4.4), sx = Math.sin(yaw), cz2 = Math.cos(yaw), x0 = Math.max(-X + 0.3, Math.min(X - 0.3, st.x + sx * d)), z0 = Math.max(Z - D + 0.3, Math.min(Z + D - 0.3, st.z + cz2 * d)), n = Math.hypot(x0 - st.x, z0 - st.z), c = Math.max(0, Math.min(1, (2.9 - n) / 1.5)), x = Math.max(-X + 0.25, Math.min(X - 0.25, x0 + cz2 * 0.62 * c)), z = Math.max(Z - D + 0.25, Math.min(Z + D - 0.25, z0 - sx * 0.62 * c)), y = Math.min(H - 0.35, 1.72 + Math.sin(pitch) * (1.6 - c * 0.7)); cam.position.lerp(tgt.set(x, y, z), k); const f = 2.2 * c; cam.lookAt(st.x - sx * f + cz2 * 0.35 * c, 1.22 + c * 0.05, st.z - cz2 * f - sx * 0.35 * c); },
     update(dt) { tt += dt; fans.forEach((f) => { f.rotation.y -= dt * 8; }); if (waiter) waiter.update(dt); people.forEach((p) => p.update(dt, p.sp || 0)); day(); if (puff) puff(dt); pets.forEach((p) => { if (p.tick) return p.tick(dt, tt, catalog.__life || {}); p.t -= dt; if (p.t < -2.4) p.t = 1.5 + Math.random() * 4; const go = p.t < 0; if (go) { p.a += dt * 0.8; const X1 = p.x + Math.cos(p.a) * 0.3, Z1 = p.z + Math.sin(p.a) * 0.24; p.m.rotation.y = Math.atan2(X1 - p.m.position.x, Z1 - p.m.position.z); p.m.position.x = X1; p.m.position.z = Z1; } p.m.update(dt, go ? 0.25 : 0, tt); }); },

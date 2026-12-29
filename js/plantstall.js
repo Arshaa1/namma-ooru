@@ -1,8 +1,8 @@
 // The plant stall at the side of the road: a striped awning, steps full of flower pots, hanging baskets, cut flowers on a leaf-covered table and young trees in the open.
 // Everything sold here can be carried home and stands in our own garden afterwards (js/greens.js). It is open day and night.
 import * as THREE from 'three';
-import { plantKind } from './plants.js?v=301';
-import { bloomGeo, bloomMat } from './blooms.js?v=301';
+import { plantKind } from './plants.js?v=302';
+import { bloomGeo, bloomMat } from './blooms.js?v=302';
 export const CUT = { jasmineb: ['Jasmine flowers', 2, 3, '3 handfuls. Enough to tie one string for the hair.'], malli: ['A string of jasmine', 8, 1, 'Tied fresh. It hangs in the hair for two days.'], rose: ['Rose', 5, 1, 'One dark pink rose.'], marigold: ['Marigold', 3, 1, 'Round, orange and cheerful.'], hibiscus: ['Red hibiscus', 3, 1, 'One big red flower.'], bougain: ['Sprig of bougainvillea', 3, 1, 'Bright pink, light as paper.'] };
 export function buildPlantStall(B, K, L, g) {
   B.at(L.x, L.z, L.ry); const G = new THREE.Group(); G.position.set(L.x, 0, L.z); G.rotation.y = L.ry; g.add(G); const P = {}, pots = [], put = (k, x, y, z, s, h = 1, pot = 0, c = 0xb5613a) => { if (pot) pots.push([x, y, z, pot, c]); (P[k] = P[k] || []).push([x, y + pot * 0.24, z, (x * 7 + z * 13) % 6.28, s, h]); };

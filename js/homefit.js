@@ -1,8 +1,8 @@
 // The fixed fittings of our home, made in code: kitchen, bathroom, bed, wardrobe and curtains. Each set is one or two merged meshes.
-import { asMirror } from './mirror.js?v=301';
+import { asMirror } from './mirror.js?v=302';
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
-import { buildFridge, FRIDGES } from './fridge.js?v=301';
+import { buildFridge, FRIDGES } from './fridge.js?v=302';
 const MAT = {}; const mat = (k) => MAT[k] || (MAT[k] = k === 'glass' ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: { matt: 0.85, satin: 0.42, china: 0.12, steel: 0.27 }[k], metalness: k === 'steel' ? 0.82 : 0, side: k === 'matt' ? THREE.DoubleSide : THREE.FrontSide }));
 export class Fit {
   constructor() { this.b = {}; }

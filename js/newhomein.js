@@ -1,13 +1,13 @@
 // Inside our new home: one big bright hall with an open kitchen, a bedroom, a bathroom with a rain shower, and a cosy room upstairs
 // that opens onto the terrace. It gives the same answers as the family home (home.js), so cooking, sleeping and bathing work alike.
-import { asMirror } from './mirror.js?v=301';
+import { asMirror } from './mirror.js?v=302';
 import * as THREE from 'three';
-import { HOME_Z, addCollider } from './home.js?v=301';
-import { pbr, solid } from './materials.js?v=301';
-import { makeShower } from './water.js?v=301';
-import { Fit, curtains } from './homefit.js?v=301';
-import { buildFridge, FRIDGES } from './fridge.js?v=301';
-import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=301';
+import { HOME_Z, addCollider } from './home.js?v=302';
+import { pbr, solid } from './materials.js?v=302';
+import { makeShower } from './water.js?v=302';
+import { Fit, curtains } from './homefit.js?v=302';
+import { buildFridge, FRIDGES } from './fridge.js?v=302';
+import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=302';
 
 export const UPX = 40;   // the upstairs room stands 40 m to the side
 export function buildHome2(scene) {
@@ -109,7 +109,7 @@ export function buildHome2(scene) {
     { id: 'door', label: 'Go outside', x: 2.4, z: OZ + 5.4, r: 1.5 },
     { id: 'nhdown', label: 'Go down', x: UPX - 2.6, z: OZ + 2.2, r: 1.1 }, { id: 'nhterr', label: 'Go out to the terrace', x: UPX + 3.9, z: OZ + 0.9, r: 1.3 }, { id: 'winseat', label: 'Sit at the window and read', x: UPX + 0.6, z: OZ - 2.4, r: 1.2 }, { id: 'daybed', label: 'Rest on the day bed', x: UPX - 3.1, z: OZ - 1.1, r: 1.0 },
   ];
-  const DOWN = { x0: -9.3, x1: 9.3, z0: OZ - 6.3, z1: OZ + 6.3 }, UPB = { x0: U.x0 + 0.2, x1: U.x1 - 0.2, z0: U.z0 + 0.2, z1: U.z1 - 0.2 }, bounds = Object.assign({}, DOWN), VD = { x0: X0, x1: X1, z0: OZ + Z0, z1: OZ + Z1, part: PX, gaps: [[-3.3, -1.7], [2.5, 4.1]] }, VU = { x0: U.x0, x1: U.x1, z0: U.z0, z1: U.z1 };
+  const DOWN = { x0: -9.3, x1: 9.3, z0: OZ - 6.3, z1: OZ + 6.3 }, UPB = { x0: U.x0 + 0.2, x1: U.x1 - 0.2, z0: U.z0 + 0.2, z1: U.z1 - 0.2 }, bounds = Object.assign({}, DOWN), VD = { x0: X0, x1: X1, z0: OZ + Z0, z1: OZ + Z1, inner: [[PX - 0.1, PX + 0.1, Z0, -3.4], [PX - 0.1, PX + 0.1, -1.6, 2.4], [PX - 0.1, PX + 0.1, 4.2, Z1], [X0, PX, 0.42, 0.58]].map(([a, b, c, d]) => [a, b, OZ + c, OZ + d]) }, VU = { x0: U.x0, x1: U.x1, z0: U.z0, z1: U.z1 };
   let sway = 0, swayT = 0, ang = 0; const api = { up3: up, group: g, lights, objects, ready: Promise.resolve(), curtain, taps: [[-9.24, 1.17, OZ + 4.3, 0.9, -8.76, OZ + 4.3, -Math.PI / 2], [6.3, 1.18, OZ - 6.18, 0.945, 6.3, OZ - 5.68, Math.PI]], swingSeat: { o: swing, y: -2.325, z: -0.12, xs: [-0.36, 0.36], rope: 0.74, amp: 0.15, go() { swayT = performance.now(); } }, bounds, tier: 2, room, i: 1, z: OZ, hob: { x: 4.88, y: 0.974, z: OZ - 6.19, sx: 5.03, sz: OZ - 5.55, bx: 5.27, by: 0.93, bz: OZ - 6.02 }, up: false, door: { x: 2.4, z: OZ + 5.4 }, box: { x: 3.9, z: OZ + 5.3 }, bath: { x: -8.62, z: OZ + 1.35, out: [-6.9, OZ + 1.9] }, spots: { kitchen: { x: 4.7, z: OZ - 4.95 }, floor: { x: 1.8, z: OZ + 2.6 }, sink: { x: 6.3, z: OZ - 5.0 } }, view: VD, wide: 1.2, setTier() {}, sway(v) { sway = v; },
     level(v) { api.up = !!v; Object.assign(bounds, v ? UPB : DOWN); api.view = v ? VU : VD; up.visible = !!v; lights.forEach((l, i) => { l.visible = (i === 5) === !!v; }); },
     tick(dt, hour, camY, night = 0) { viewTime(hour); (shell.shaft || []).forEach((m) => { m.visible = camY < H; }); upper.visible = camY < H; shell.lime.emissiveIntensity = sh2.lime.emissiveIntensity = 0.52 - night * 0.24; fans.forEach((f) => { f.visible = camY < H - 0.05; if (f.visible) f.userData.hub.rotation.y -= dt * 7; }); const t = performance.now() / 1000; ang += ((sway || performance.now() - swayT < 400 ? Math.sin(t * 1.6) * 0.15 : 0) - ang) * Math.min(1, dt * 3); swing.rotation.x = ang; } };

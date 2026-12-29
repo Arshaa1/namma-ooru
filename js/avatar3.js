@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=301';
-import { HairSwing } from './hairswing.js?v=301';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=301';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=302';
+import { HairSwing } from './hairswing.js?v=302';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=302';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=301';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=301';
-import { farPerson } from './lod.js?v=301';
-import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=301';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=302';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=302';
+import { farPerson } from './lod.js?v=302';
+import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=302';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -225,7 +225,7 @@ export class Avatar3 {
     if (p) { this.poseT += dt; this.applyPose(dt); } else this.poseT = 0;
     this.arm += ((p === 'hug' || p === 'kiss' ? 1 : 0) - this.arm) * Math.min(1, dt * 6);
     if (this.arm > 0.02) this.armsEmbrace(p, this.arm); else if (this.lidOn) this.lids(0);
-    if (p && MOVES.has(p)) move(this, p, this.poseT);
+    if (p && MOVES.has(p)) move(this, p, this.poseT); if (this.linen && this.linen.g.visible && !/^(launder|hangup|takein|foldup)$/.test(p || '')) this.linen.hide();
     if (p === 'kite') this.kitePose(this.poseT);
     if (p === 'cook') this.cookPose(this.poseT);
     if (p === 'chop') this.chopPose(this.poseT);

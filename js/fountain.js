@@ -1,6 +1,6 @@
 // The fountain in the village square: a tiled basin, a turned stone pillar with a bowl, and water that wells up, runs over the rim and falls.
 import * as THREE from 'three';
-import { grit } from './surface.js?v=301';
+import { grit } from './surface.js?v=302';
 export function buildFountain(x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z); const uT = { value: 0 }, stone = grit(new THREE.MeshLambertMaterial({ color: 0xd9d1bf }), { s: 3.4, k: 0.3 }), dark = grit(new THREE.MeshLambertMaterial({ color: 0xb5ab97 }), { s: 3.4, k: 0.34 });
   const turn = (P, m, n = 48) => { const o = new THREE.Mesh(new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), n), m); o.castShadow = o.receiveShadow = true; g.add(o); return o; };

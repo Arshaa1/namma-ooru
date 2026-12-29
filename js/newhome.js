@@ -3,13 +3,13 @@
 // Local directions: +z is the front (it looks east, to the road), +x is on the right when you look at the front from outside.
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
-import { HouseKit } from './houses.js?v=301';
-import { plantKind } from './plants.js?v=301';
-import { createGreens } from './greens.js?v=301';
-import { boardMesh } from './boards.js?v=301';
-import { makeSmallBird } from './creatures.js?v=301';
-import { clothTex } from './rooftop.js?v=301';
-import { grit } from './surface.js?v=301';
+import { HouseKit } from './houses.js?v=302';
+import { plantKind } from './plants.js?v=302';
+import { createGreens } from './greens.js?v=302';
+import { boardMesh } from './boards.js?v=302';
+import { makeSmallBird } from './creatures.js?v=302';
+import { hungCloth, ripple } from './rooftop.js?v=302'; import { PIECES } from './laundry.js?v=302';
+import { grit } from './surface.js?v=302';
 
 export const NEWHOME = { x: 230.3, z: 173.8, ry: Math.PI / 2 };
 const F1 = 3.3, Zf = 4.2, Zb = -4.8, ZB = -0.9, ST = { x0: 6.2, x1: 7.35, z0: 0.7, z1: -3.75, n: 18 }, SG = 2.0;   // ST: the stairs, SG: where the small side gate stands
@@ -37,7 +37,7 @@ function slate(x, w, h) { x.fillStyle = '#5d5c59'; x.fillRect(0, 0, w, h); let y
 
 export function buildNewHome(c) {
   const { scene, life: L } = c, g = new THREE.Group(); g.userData.live = true; g.position.set(NEWHOME.x, 0, NEWHOME.z); g.rotation.y = NEWHOME.ry; scene.add(g);
-  const K = new HouseKit(); K.at(0, 0, 0); const at = (x, z) => { K.ox = x; K.oz = z; }, home0 = () => at(0, 0);
+  const K = new HouseKit(); K.world = NEWHOME; K.at(0, 0, 0); const at = (x, z) => { K.ox = x; K.oz = z; }, home0 = () => at(0, 0);
   const mats = {}, std = (col, o) => { const k = col + JSON.stringify(o || {}); return mats[k] = mats[k] || new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.8 }, o)); };
   const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, shadow = true) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = shadow; o.receiveShadow = true; g.add(o); return o; };
   // beams between two points, merged per material
@@ -95,7 +95,7 @@ export function buildNewHome(c) {
   const PG = F1 + 2.72; for (const x of [1.0, 3.55, 6.12]) for (const z of [ZB - 0.1, Zb + 0.07]) beam('wood', [x, F1 + 0.1, z], [x, PG, z], 0.13, 0.13); for (const z of [ZB - 0.1, Zb + 0.07, -2.85]) beam('wood', [0.55, PG + 0.07, z], [6.6, PG + 0.07, z], 0.08, 0.15); for (let k = 0; k < 11; k++) { const x = 0.75 + k * 0.565; beam('wood', [x, PG + 0.2, -0.45], [x, PG + 0.2, Zb - 0.4], 0.06, 0.12); }
   add(new THREE.PlaneGeometry(6.2, 4.8), new THREE.MeshStandardMaterial({ color: 0xeaf4f6, transparent: true, opacity: 0.3, roughness: 0.2, side: THREE.DoubleSide, depthWrite: false }), 3.6, PG + 0.29, -2.85, -Math.PI / 2, 0, 0, false);
   // clothes on the line
-  const cloths = []; beam('rope', [1.0, F1 + 2.0, Zb + 0.55], [5.0, F1 + 2.0, Zb + 0.55], 0.012, 0.012); beam('wood', [5.0, F1 + 0.1, Zb + 0.55], [5.0, PG, Zb + 0.55], 0.07, 0.07); [[0.55, 0.85], [0.5, 0.6], [0.8, 1.1], [0.55, 0.7], [0.75, 1.05], [0.5, 0.65], [0.6, 0.8]].forEach(([w, h], k) => { const G = new THREE.PlaneGeometry(w, h, 6, 6); G.translate(0, -h / 2, 0); const m = add(G, new THREE.MeshLambertMaterial({ map: clothTex(k), side: THREE.DoubleSide }), 1.42 + k * 0.535, F1 + 2.0, Zb + 0.55); m.userData.h = h; m.userData.base = G.attributes.position.array.slice(); cloths.push(m); });
+  const cloths = []; beam('rope', [1.0, F1 + 2.0, Zb + 0.55], [5.0, F1 + 2.0, Zb + 0.55], 0.012, 0.012); beam('wood', [5.0, F1 + 0.1, Zb + 0.55], [5.0, PG, Zb + 0.55], 0.07, 0.07); for (let k = 0; k < PIECES; k++) { const m = hungCloth(k); m.position.set(1.42 + k * 0.535, F1 + 2.0, Zb + 0.55); m.receiveShadow = true; g.add(m); cloths.push(m); }
   // washing stone with a tap, by the room wall
   B(0.35, 1.15, F1 + 0.12, F1 + 0.58, Zb + 0.2, Zb + 0.38, '#b9ada0'); B(0.35, 1.15, F1 + 0.12, F1 + 0.52, Zb + 0.75, Zb + 0.93, '#b9ada0'); add(new THREE.BoxGeometry(0.95, 0.08, 0.85), std(0x8c8a86, { roughness: 0.55 }), 0.75, F1 + 0.6, Zb + 0.57, 0.09); add(new THREE.CylinderGeometry(0.15, 0.12, 0.26, 18), std(0x2f7fc0, { roughness: 0.4 }), 0.0, F1 + 0.25, Zb + 0.45); beam('steel', [0.0, F1 + 0.12, Zb + 0.18], [0.0, F1 + 0.95, Zb + 0.18], 0.03, 0.03); beam('steel', [0.0, F1 + 0.93, Zb + 0.18], [0.0, F1 + 0.93, Zb + 0.4], 0.03, 0.03);
   // the swing (oonjal) under the pergola
@@ -166,14 +166,15 @@ export function buildNewHome(c) {
   // a plant within reach: what grows on it, and what we can do with it
   const FL = new Set(['jasmine', 'marigold', 'hibiscus', 'rose', 'bougain']), ripeOf = (q) => { const F = c.poo && c.poo(); if (!F) return null; const k = q.f || (FL.has(q.k) ? q.k : null), key = q.f ? greens.pickKey(q) : 'g-' + q.id; return k && F.ripe(key) ? [k, key] : null; };
   const plantNear = () => { if (greens.waiting()) return { id: 'nh', a: 'bring', label: 'Carry the new plant in · ' + L.gate.length + ' waiting' }; const q = greens.near(); if (!q) return null; const r = ripeOf(q); return { id: 'nh', a: 'plant', q, r, label: greens.nameOf(q) + (r ? ': pick, water, move' : ': water, move') }; };
+  function nearAll() { if (greens.holding) return []; const n = near0(), q = plantNear(); return !n || n.a === 'water' ? [q, n] : [n, q]; }
   function near() { if (greens.holding) return null; const n = near0(), q = plantNear(); return !n || n.a === 'water' ? q || n : n; }
   function near0() { const p = loc(); if (!zone) return p.x > 7.35 && p.x < 9.5 && p.z > -4.7 && p.z < -1.3 ? { id: 'aviary', label: 'Our love birds' } : null; if (s.y < F1 - 0.1) return null;
-    if (d(p, -1.4, -2.5) < 0.8) return { id: 'nh', a: 'room', label: 'Go into the upstairs room' }; if (d(p, 0.75, -3.45) < 0.85) { const w = c.wash.state(); return { id: 'nh', a: w.a === 'wash' ? 'wash' : 'none', label: w.a === 'wash' ? 'Wash the clothes' : w.a === 'hang' ? 'Washed. Now hang them on the line' : 'The stone is free after these clothes dry' }; }
-    if (d(p, 3.55, -2.0) < 1.0 || d(p, 3.55, -3.7) < 0.7) return { id: 'nh', a: 'swing', label: 'Sit on the swing' }; if (p.z < -3.4 && p.x > 1.6 && p.x < 5.1) { const w = c.wash.state(); if (w.a === 'hang') return { id: 'nh', a: 'hang', label: 'Hang the clothes to dry' }; if (w.a === 'dry') return { id: 'nh', a: 'none', label: 'Drying: about ' + w.left + ' min left' }; if (w.a === 'fold') return { id: 'nh', a: 'fold', label: 'Take the dry clothes' }; }
-    if (d(p, -3.5, 1.9) < 0.9) return { id: 'nh', a: 'cot', label: 'Rest on the cot in the shade' }; if (p.x > 6) return null; if ((p.x > 5 && p.z > -3.3) || p.z > 2.9) return { id: 'nh', a: 'water', label: 'Water the plants' }; return null; }
+    if (d(p, -1.4, -2.5) < 0.8) return { id: 'nh', a: 'room', label: 'Go into the upstairs room' }; if (d(p, 0.75, -3.45) < 0.85) { const w = c.wash.state(); return { id: 'nh', a: w.a === 'wash' ? 'wash' : 'none', label: w.a === 'wash' ? 'Wash the clothes' : w.a === 'hang' ? 'Washed. Now hang them on the line' : w.a === 'fold' ? 'First fold the dry clothes' : 'The stone is free after these clothes dry' }; }
+    if (d(p, 3.55, -2.0) < 1.0 || d(p, 3.55, -3.7) < 0.7) return { id: 'nh', a: 'swing', label: 'Sit on the swing' }; if (p.z < -3.4 && p.x > 1.6 && p.x < 5.1) { const w = c.wash.state(); if (w.a === 'hang') return { id: 'nh', a: 'hang', label: 'Hang the clothes to dry' }; if (w.a === 'dry') return { id: 'nh', a: 'none', label: 'Drying: about ' + w.left + ' min left' }; if (w.a === 'take') return { id: 'nh', a: 'take', label: 'Take the dry clothes down' }; if (w.a === 'fold') return { id: 'nh', a: 'none', label: 'Fold the clothes on the cot in the shade' }; }
+    if (d(p, -3.5, 1.9) < 1.2 && c.wash.state().a === 'fold') return { id: 'nh', a: 'fold', label: 'Fold the clothes' }; if (d(p, -3.5, 1.9) < 0.9) return { id: 'nh', a: 'cot', label: 'Rest on the cot in the shade' }; if (p.x > 6) return null; if ((p.x > 5 && p.z > -3.3) || p.z > 2.9) return { id: 'nh', a: 'water', label: 'Water the plants' }; return null; }
   const face = (x, z, lx, lz) => { const q = nhAt(x, z), k = nhAt(lx, lz); s.x = q.x; s.z = q.z; s.ry = Math.atan2(k.x - q.x, k.z - q.z); };
   const Y = F1 + 0.12; function act(o) { if (o.a === 'bring') return greens.bring(); if (o.a === 'plant') { const q = o.q, r = ripeOf(q), w = nhAt(q.x, q.z); s.ry = Math.atan2(w.x - s.x, w.z - s.z); return greens.menu(q, r ? [{ label: c.poo().label(r[0]), cls: 'primary', fn: () => c.poo().pick(r[0], r[1], s.y, w.x, w.z, (q.p ? 0.28 : 0) + 0.45 * q.s) }] : []); } if (o.a === 'room') return c.upstairs(); if (o.a === 'none') return c.say(o.label, 2500);
-    if (o.a === 'wash' || o.a === 'hang' || o.a === 'fold') { if (o.a === 'wash') face(0.75, -3.62, 0.75, -4.6); else face(2.6, -3.7, 2.6, -4.6); const q = nhAt(0.75, -4.2); return c.wash.go(o.a, Y, () => c.foam(q.x + (Math.random() - 0.5) * 0.6, Y + 0.7, q.z)); }
+    if (/^(wash|hang|take|fold)$/.test(o.a)) return c.wash.go(o.a, { y: Y, at: nhAt, stone: [0.75, Zb + 0.57, 0.75, -3.6, 0.52], line: (k) => [1.42 + k * 0.535, Zb + 0.55, 1.42 + k * 0.535, Zb + 1.05, 1.88], table: [-4.28, 1.9, -3.7, 1.9, 0.416] });
     if (o.a === 'swing') { face(3.55, -2.85, 3.55, 3); sway = 1; return c.startBusy('On the swing', 16, { pose: 'sit', sw: 'nh', y: Y, cleanup() { sway = 0; const q = nhAt(3.2, -2.05); s.x = q.x; s.z = q.z; }, onEnd() { c.gain('fun', 12); c.gain('energy', 6); if (c.together()) c.gain('love', 9); c.say(c.together() ? 'Slowly forward, slowly back, the two of you.' : 'A soft swing and the wind from the sea. This is home.', 3500); } }); }
     if (o.a === 'cot') { face(-4.5, 1.9, -4.5, 5); return c.startBusy('Resting in the shade', 9, { pose: 'sleep', y: Y + 0.44, cleanup() { const q = nhAt(-3.6, 1.9); s.x = q.x; s.z = q.z; }, onEnd() { c.gain('energy', 22); c.gain('fun', 6); c.say('A short rest under the sheet roof. The breeze is lovely.', 3000); } }); }
     if (o.a === 'water') { const p = loc(), q = greens.items.filter((q) => q.u && q.p).sort((a, b) => d(p, a.x, a.z) - d(p, b.x, b.z))[0]; return q ? water(q, Y + 0.28 * q.p) : c.say('There is no plant here to water.', 2400); } }
@@ -190,8 +191,8 @@ export function buildNewHome(c) {
   function apply(m) { for (const [k, f] of [['f', 'fed'], ['l', 'leaf']]) if (Number.isFinite(m[k]) && m[k] > (A[f] || 0) && m[k] < Date.now() + 3e5) { if (f === 'fed' && g.visible) { feast = 16; birds.forEach((q) => { q.t = Math.random() * 1.6; }); } A[f] = m[k]; } c.save(); }
   let wt = 0, ct = 9, ang = 0; function update(dt, t) { const far = Math.hypot(s.x - NEWHOME.x, s.z - NEWHOME.z); g.visible = !c.inside() && far < 170; if (!g.visible) return; const n = c.night(); way.emissiveIntensity = n * 0.75; lamp.material.emissiveIntensity = n * 1.6; glowM.opacity = n * 0.75; glows.forEach((o) => { o.visible = n > 0.05; }); fairy.visible = n > 0.25 && !deco; const show = far < 24; greens.update(dt); birds.forEach((q) => { q.b.visible = show; }); if (show) tickBirds(dt, t, n > 0.8);
     if (far < 9 && n < 0.5 && !zone) { ct -= dt; if (ct < 0) { ct = 16 + Math.random() * 18; c.chirp(0.4); } }
-    ang += ((sway || performance.now() - swayT < 400 ? Math.sin(t * 1.5) * 0.17 : Math.sin(t * 0.8) * 0.012) - ang) * Math.min(1, dt * 3); swing.rotation.x = ang; if (far < 45) { wt += dt; if (wt > 0.05) { wt = 0; const w = c.wash.state().a, on = w === 'dry' || w === 'fold', B = c.doing(), n = !B ? on ? 99 : 0 : B[0] === 'Folding the clothes' ? cloths.length * (1 - B[1]) : B[0] === 'Hanging the clothes' ? cloths.length * B[1] : on ? 99 : 0; cloths.forEach((m, i) => { m.visible = i < Math.ceil(n - 0.05); const a = m.geometry.attributes.position, b = m.userData.base; for (let k = 0; k < a.count; k++) { const yy = -b[k * 3 + 1] / m.userData.h; a.array[k * 3 + 2] = Math.sin(t * 1.7 + i + b[k * 3] * 4 + yy * 3) * 0.06 * yy + Math.sin(t * 0.6 + i) * 0.05 * yy; } a.needsUpdate = true; }); } } }
+    ang += ((sway || performance.now() - swayT < 400 ? Math.sin(t * 1.5) * 0.17 : Math.sin(t * 0.8) * 0.012) - ang) * Math.min(1, dt * 3); swing.rotation.x = ang; if (far < 45) { wt += dt; if (wt > 0.05) { wt = 0; ripple(cloths, c.wash.shown(), t); } } }
   // on the terrace the camera stays below the sheet roof and the pergola, so we are never hidden by them
   function under(cp) { if (s.y < F1 - 0.2) return; const p = loc(), q = toLocal(cp.x, cp.z), near0 = p.x < -0.5 && p.z > -1.6, top = near0 ? RY(Math.max(-1.5, Math.min(4.85, q.z))) - 0.32 : p.x < 6.2 ? PG - 0.3 : 99; cp.y = Math.min(cp.y, top); }
-  return { g, under, greens, swingSeat: { o: swing, y: -PG + F1 + 0.585, z: -0.14, xs: [-0.38, 0.38], rope: 0.78, amp: 0.17, go() { swayT = performance.now(); } }, get zone() { return zone; }, leave() { zone = null; }, toTerrace() { zone = 'up'; const q = nhAt(-1.35, -2.4); s.x = q.x; s.z = q.z; s.y = Y; s.ry = NEWHOME.ry + Math.PI / 2; }, step, clamp, near, act, aviary, apply, share, update, party, far: () => Math.hypot(s.x - NEWHOME.x, s.z - NEWHOME.z) };
+  return { g, under, greens, swingSeat: { o: swing, y: -PG + F1 + 0.585, z: -0.14, xs: [-0.38, 0.38], rope: 0.78, amp: 0.17, go() { swayT = performance.now(); } }, get zone() { return zone; }, leave() { zone = null; }, toTerrace() { zone = 'up'; const q = nhAt(-1.35, -2.4); s.x = q.x; s.z = q.z; s.y = Y; s.ry = NEWHOME.ry + Math.PI / 2; }, step, clamp, near, nearAll, act, aviary, apply, share, update, party, far: () => Math.hypot(s.x - NEWHOME.x, s.z - NEWHOME.z) };
 }

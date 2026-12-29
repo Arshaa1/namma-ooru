@@ -1,7 +1,7 @@
 // The public buildings of the village: shops, bank, medicals, schools, offices, temples, the hall, graveyards.
 // All drawn with the same kit as the homes (plaster, tiles, grilles), so they look alike and cost very little to draw.
-import { stall, crateOf } from './wares.js?v=301';
-import { wallBoard } from './boards.js?v=301';
+import { stall, crateOf } from './wares.js?v=302';
+import { wallBoard } from './boards.js?v=302';
 
 const hash = (t) => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 997) / 997; };
 export function createPlaces(K, V, rect) {
@@ -20,7 +20,7 @@ export function createPlaces(K, V, rect) {
   const awning = (w, d, ox, ow, col, y, out) => { slab(ox, d / 2 + out / 2, ow, out, y - 0.45, y + 0.5); const n = Math.max(4, Math.round(ow / 0.62)), az = d / 2; for (let k = 0; k < n; k++) { const x0 = ox - ow / 2 + k * ow / n, x1 = x0 + ow / n, cc = k % 2 ? '#f4efe2' : col; K.plane([[x0, y, az + out], [x1, y, az + out], [x1, y + 0.3, az], [x0, y + 0.3, az]], 2, cc, 0.3); K.box((x0 + x1) / 2, y - 0.1, az + out, x1 - x0, 0.2, 0.02, cc, ''); } };
   const steps = (lx, z0, w, n = 2) => { for (let k = 0; k < n; k++) K.box(lx, (n - k) * 0.075, z0 + 0.18 + k * 0.34, w, (n - k) * 0.15, 0.36, '#c4bcab'); };
   const crate = (lx, lz, cols, y = 0) => crateOf(K, lx, y, lz, cols, 0.06);
-  const bench = (lx, lz, w = 1.8) => { K.box(lx, 0.46, lz, w, 0.07, 0.4, '#9a6a3a', ''); for (const k of [-1, 1]) K.box(lx + k * (w / 2 - 0.15), 0.22, lz, 0.08, 0.44, 0.34, '#4a4f55'); };
+  const bench = (lx, lz, w = 1.8, y = 0) => { K.box(lx, 0.46 + y, lz, w, 0.07, 0.4, '#9a6a3a', ''); for (const k of [-1, 1]) K.box(lx + k * (w / 2 - 0.15), 0.22 + y, lz, 0.08, 0.44, 0.34, '#4a4f55'); const p = W(lx, lz); (V.seats = V.seats || []).push({ x: p[0], z: p[1], ry: RY, w, y }); for (let i = -1; i <= 1; i++) { const q = W(lx + i * (w / 2 - 0.18), lz); V.colliders.push({ x: q[0], z: q[1], r: 0.16 }); } };
   const ac = (w, d, u, y, side = 0) => { K.out(side, w, d, u, y, 0.22, 0.85, 0.56, 0.36, '#e4e4df', ''); K.out(side, w, d, u, y, 0.41, 0.62, 0.42, 0.02, '#6a7076', ''); };
   const tubeLight = (w, d, u, y, l = 1.1) => { K.pic('white', 0, w, d, u, y, l, 0.06, 0.06, 1.7); const p = W(u, d / 2 + 1.1); slab(0, d / 2 + 0.25, w * 0.96, 0.7, 2.9, 4.6); (V.lit = V.lit || []).push({ x: p[0], z: p[1], w: l }); };
 

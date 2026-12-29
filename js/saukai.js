@@ -2,7 +2,7 @@
 // the thatched platform where the young people of the village sit and talk.
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
-import { wallBoard } from './boards.js?v=301';
+import { wallBoard } from './boards.js?v=302';
 const LIME = '#ecffa0', LIMED = '#d9f28a', MINT = '#c6f2a6', rnd = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const paint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), q = new THREE.Color(c); for (let i = 0; i < n; i++) a.set([q.r, q.g, q.b], i * 3); g.setAttribute('color', new THREE.Float32BufferAttribute(a, 3)); if (g.index) g = g.toNonIndexed(); g.deleteAttribute('uv'); return g; };
 const DBL = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });

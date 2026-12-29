@@ -1,6 +1,6 @@
 // Life in and by the water: dolphins that pass the village, turtles on the beach at night, egrets and herons in the shallow backwater.
 import * as THREE from 'three';
-import { coastZ, isWater, LAGOON_BANK } from './mapdata.js?v=301';
+import { coastZ, isWater, LAGOON_BANK } from './mapdata.js?v=302';
 const lam = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o));
 // a body made of rings along z: [z, y, halfWidth, halfHeight], coloured dark above and pale below
 function loft(rings, top, side, belly, n = 12) {

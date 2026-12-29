@@ -1,6 +1,7 @@
 // How people move when they do something: every action has both feet on the ground (or really in the air), knees that bend and a back that bends.
 // Positions are in metres in front of the person: x to their left, y up, z forward.
 import * as THREE from 'three';
+import { laundryPoses } from './laundry.js?v=302';
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler();
 const cl = (x) => Math.max(0, Math.min(1, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, k) => a + (b - a) * k, sin = Math.sin, cos = Math.cos, abs = Math.abs;
 const pt = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
@@ -146,6 +147,7 @@ const M = {
   // sitting on a swing: the legs reach out on the way forward and fold on the way back, one hand holds the rope. S: k -1 back .. 1 in front, rope [side, x, y, z]
 export function onSwing(av, S) { const B = av.bones, k = S.k; for (const q of ['l', 'r']) av.twist(B['calf_' + q], 1, 0, 0, -0.06 - 0.24 * k + (q === 'l' ? 0.04 : 0)); av.twist(B.spine_02, 1, 0, 0, 0.03 + 0.05 * k); for (const R of S.ropes || []) { hand(av, R[0], [R[1], R[2], R[3]], 0.7 * R[0], -0.75, -0.25); if (av.hands && !av.isFar) { face(av, R[0], [0, 0.28, 0.96], [-R[0], 0, 0]); av.hands.set(R[0] > 0 ? 'l' : 'r', 'grip'); } } }
 M.punch = M.jab; M.punch2 = M.cross;
+Object.assign(M, laundryPoses({ trunk, hand, face }));
 export const MOVES = new Set(Object.keys(M));
 export const rest = (bones) => { const r = {}; for (const n in bones) if (FINGER.test(n)) r[n] = bones[n].quaternion.clone(); return r; };
 export const move = (av, p, t) => M[p](av, t);

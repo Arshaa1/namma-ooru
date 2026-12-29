@@ -1,6 +1,6 @@
 // Walking into the sea or the lake, swimming, and coming out again. Nobody can drown: when tired you only swim slower.
-import { isSea, isBackwater, isLagoon, onJetty } from './mapdata.js?v=301';
-import { depthAt, heightAt, seaIn, lakeIn, SWIMMERS } from './waves.js?v=301';
+import { isSea, isBackwater, isLagoon, onJetty } from './mapdata.js?v=302';
+import { depthAt, heightAt, seaIn, lakeIn, SWIMMERS } from './waves.js?v=302';
 export const SWIM_Y = -2, LINE = 0.95;   // sent to the other phone while swimming; the water line on the body
 const edge = (x, z) => (z > 100 ? seaIn(x, z) : lakeIn(x, z)), OUT = 45;
 export function createSwim({ say, gain, sfx, spawn, tired }) {
