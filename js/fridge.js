@@ -1,6 +1,6 @@
 // A fridge that really opens: a hollow cabinet with glass shelves, a crisper, a lamp, doors on hinges, and the food we own standing inside.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=292';
+import { Fit } from './homefit.js?v=293';
 export const FRIDGES = [];   // the ones built into our kitchens
 const lit = new Map();
 // inside, the lamp shines on everything
@@ -9,6 +9,8 @@ const ball = (f, k, r, c, x, y, z, sx = 1, sy = 1, sz = 1) => { const g = new TH
 // one piece of food standing on y; every kind has its own look
 const bowl = (f, c, x, y, z, fill) => { f.turn('china', [[0, 0], [0.04, 0], [0.07, 0.045], [0.066, 0.045], [0.035, 0.008], [0, 0.008]], 0xf6f3ea, x, y, z); for (let i = 0; i < 9; i++) ball(f, 'satin', fill || 0.018, c, x + Math.cos(i * 2.4) * 0.012 * Math.sqrt(i) * 1.3, y + 0.035 + (i < 4 ? 0.014 : 0), z + Math.sin(i * 2.4) * 0.012 * Math.sqrt(i) * 1.3); };
 const fish = (c, belly, s = 1) => (f, x, y, z) => { f.soft('china', 0.2, 0.012, 0.13, 0.005, 0xf4f1e8, x, y + 0.006, z); ball(f, 'satin', 0.05, c, x, y + 0.036, z, 1.45 * s, 0.5, 0.62); ball(f, 'satin', 0.047, belly, x, y + 0.03, z + 0.007, 1.35 * s, 0.42, 0.6); f.put('satin', new THREE.ConeGeometry(0.028, 0.045, 4), c, x - 0.083 * s, y + 0.034, z, 0, 0, -Math.PI / 2); ball(f, 'satin', 0.005, 0x15181a, x + 0.052 * s, y + 0.045, z + 0.018); };
+// a few flowers lying in a green leaf
+const posy = (c) => (f, x, y, z) => { f.soft('satin', 0.13, 0.006, 0.09, 0.003, 0x4f8a3a, x, y + 0.004, z, 0, 0.3); for (const [a, b] of [[-0.028, 0], [0.024, 0.014], [0, -0.02]]) { ball(f, 'satin', 0.019, c, x + a, y + 0.02, z + b, 1, 0.7, 1); ball(f, 'satin', 0.007, 0xffd24a, x + a, y + 0.034, z + b); } };
 const FOOD = {
   milk: (f, x, y, z) => { f.cyl('china', 0.033, 0.13, 0xfbfbf8, x, y + 0.065, z); f.cyl('china', 0.033, 0.045, 0xfbfbf8, x, y + 0.152, z, 0.016); f.cyl('satin', 0.018, 0.02, 0x2f6fb8, x, y + 0.184, z); f.cyl('satin', 0.0336, 0.05, 0x7fb4dc, x, y + 0.07, z); },
   egg: (f, x, y, z) => { f.soft('matt', 0.11, 0.028, 0.11, 0.008, 0xb7a68c, x, y + 0.014, z); for (const a of [-1, 1]) for (const b of [-1, 1]) ball(f, 'satin', 0.02, (a + b) ? 0xf2e2cc : 0xdcb08a, x + a * 0.026, y + 0.04, z + b * 0.026, 1, 1.25, 1); },
@@ -18,6 +20,7 @@ const FOOD = {
   // a steel tiffin carrier
   meals: (f, x, y, z) => { for (let i = 0; i < 3; i++) { f.cyl('steel', 0.052, 0.045, 0xd9dcde, x, y + 0.026 + i * 0.049, z); f.cyl('steel', 0.055, 0.006, 0xbfc5c8, x, y + 0.05 + i * 0.049, z); } for (const e of [-1, 1]) f.box('steel', 0.006, 0.17, 0.014, 0xc9ced1, x + e * 0.057, y + 0.09, z); f.box('steel', 0.12, 0.007, 0.014, 0xc9ced1, x, y + 0.176, z); },
   snacks: (f, x, y, z) => { f.soft('satin', 0.085, 0.11, 0.06, 0.008, 0xe2953a, x, y + 0.055, z); f.box('satin', 0.087, 0.035, 0.0615, 0xf6ead0, x, y + 0.062, z); ball(f, 'satin', 0.014, 0x9a5a2a, x, y + 0.062, z + 0.028, 1, 1, 0.4); },
+  hibiscus: posy(0xd8263a), rose: posy(0xc8284e), bougain: posy(0xe03a98), marigold: posy(0xf59a1c),
   malli: (f, x, y, z) => bowl(f, 0xfdfdf6, x, y, z, 0.013), jasmineb: (f, x, y, z) => bowl(f, 0xf4fbe8, x, y, z, 0.012), berries: (f, x, y, z) => bowl(f, 0x4a3a86, x, y, z, 0.015),
   carrot: (f, x, y, z) => { for (let i = 0; i < 2; i++) { f.cyl('satin', 0.005, 0.13, 0xe8752a, x + i * 0.028, y + 0.02, z, 0.017, 0, 0, Math.PI / 2 - 0.06, 10); f.cyl('matt', 0.004, 0.04, 0x4f8a3a, x - 0.08 + i * 0.028, y + 0.024, z, 0.014, 0, 0, Math.PI / 2, 6); } },
   tomato: (f, x, y, z) => { ball(f, 'china', 0.032, 0xd03a28, x, y + 0.028, z, 1, 0.86, 1); f.cyl('matt', 0.012, 0.005, 0x3f7a32, x, y + 0.056, z, 0.003); }, brinjal: (f, x, y, z) => { ball(f, 'china', 0.03, 0x53286a, x, y + 0.03, z, 1.5, 0.95, 0.95); f.cyl('matt', 0.017, 0.02, 0x5a8a3e, x + 0.045, y + 0.03, z, 0.01, 0, 0, -Math.PI / 2, 8); },

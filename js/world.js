@@ -1,8 +1,8 @@
-import { makeSoil } from './garden.js?v=292';
-import { buildOurHome } from './ourhome.js?v=292';
-import { LANDMARKS, FAC, coastZ, oldPoint } from './mapdata.js?v=292';
+import { makeSoil } from './garden.js?v=293';
+import { buildOurHome } from './ourhome.js?v=293';
+import { LANDMARKS, FAC, coastZ, oldPoint } from './mapdata.js?v=293';
 import * as THREE from 'three';
-import { NEWHOME } from './newhome.js?v=292';
+import { NEWHOME } from './newhome.js?v=293';
 
 // Zones of the world (x,z centers, radius). Used by the map and fast travel.
 export const ZONES = [
@@ -32,9 +32,9 @@ export const ZONES = [
   { id: 'oldhome', name: 'Family home', x: LANDMARKS.home.x, z: LANDMARKS.home.z, r: 9, color: '#e7b08a', spawn: [LANDMARKS.home.x, LANDMARKS.home.z - 7] },
   { id: 'kaadu', name: 'Forest', x: 194,  z: -250, r: 26, color: '#2f6b45', spawn: [172, -205] },
 ];
-[['lm_post', 'postOffice', '#d8433a'], ['lm_hotel', 'hotel', '#e0a030'], ['lm_poohari', 'poohari', '#c98a4a'], ['lm_chowk', 'chowk', '#c9a374'], ['lm_rahman', 'masjidRahman', '#2f9e6b'], ['lm_bus', 'busStation', '#d8433a'], ['lm_office', 'panchayat', '#2a6a9a'], ['lm_primary', 'primary', '#3b7dd8'], ['lm_volley', 'volleyball', '#6fb04f'], ['lm_jaami', 'jaami', '#2f9e6b'], ['lm_arr', 'arRahman', '#2f8a4a'], ['lm_friendz', 'friendz', '#2f6fb8'], ['lm_ma', 'maStore', '#8a8f96'], ['lm_madina', 'alMadina', '#7a4aa8'], ['lm_pakkir', 'pakkir', '#2f9e6b'], ['lm_meenavar', 'meenavar', '#2a7fb8'], ['lm_church', 'church', '#8a8f96'], ['lm_sunset', 'sunsetBench', '#e8803a'], ['lm_castle', 'sandcastle', '#e6cf98'], ['lm_tem1', 'temple1', '#d9772b'], ['lm_tem2', 'temple2', '#d9772b'], ['lm_tem3', 'temple3', '#d9772b'], ['lm_midm', 'midMasjid', '#2f9e6b'], ['lm_noor', 'noorMasjid', '#2f9e6b'], ['lm_pinw', 'pinW', '#e8527a'], ['lm_pine', 'pinE', '#e8527a'], ['lm_garden', 'garden', '#e8527a'], ['lm_chathiram', 'chathiram', '#7a4aa8'],
+[['lm_post', 'postOffice', '#d8433a'], ['lm_hotel', 'hotel', '#e0a030'], ['lm_poohari', 'poohari', '#c98a4a'], ['lm_chowk', 'chowk', '#c9a374'], ['lm_rahman', 'masjidRahman', '#2f9e6b'], ['lm_bus', 'busStation', '#d8433a'], ['lm_office', 'panchayat', '#2a6a9a'], ['lm_primary', 'primary', '#3b7dd8'], ['lm_volley', 'volleyball', '#6fb04f'], ['lm_jaami', 'jaami', '#2f9e6b'], ['lm_arr', 'arRahman', '#2f8a4a'], ['lm_friendz', 'friendz', '#2f6fb8'], ['lm_ma', 'maStore', '#8a8f96'], ['lm_madina', 'alMadina', '#7a4aa8'], ['lm_pakkir', 'pakkir', '#2f9e6b'], ['lm_meenavar', 'meenavar', '#2a7fb8'], ['lm_church', 'church', '#8a8f96'], ['lm_sunset', 'sunsetBench', '#e8803a'], ['lm_castle', 'sandcastle', '#e6cf98'], ['lm_midm', 'midMasjid', '#2f9e6b'], ['lm_noor', 'noorMasjid', '#2f9e6b'], ['lm_pinw', 'pinW', '#e8527a'], ['lm_pine', 'pinE', '#e8527a'], ['lm_garden', 'garden', '#e8527a'], ['lm_chathiram', 'chathiram', '#7a4aa8'],
   ['lm_bank', 'bank', '#1c3f94'], ['lm_atm', 'atm', '#b3261e'], ['lm_staar', 'staar', '#1f8a5a'], ['lm_akheel', 'akheel', '#1f8a5a'], ['lm_library', 'library', '#7a3b2a'], ['lm_rifa', 'rifa', '#c2417a'], ['lm_muhasirin', 'muhasirin', '#d8662a'], ['lm_siruthai', 'siruthai', '#d8662a'], ['lm_aqsa', 'aqsa', '#2f6fb8'], ['lm_bsnl', 'bsnl', '#2f6fb8'], ['lm_nanban', 'nanban', '#8a6a2a'], ['lm_sabari', 'sabari', '#8a6a2a'], ['lm_azar', 'azar', '#8a6a2a'], ['lm_akf', 'akFatima', '#c2417a'], ['lm_sangam', 'sangam', '#2a7fb8'], ['lm_girls', 'girls', '#3b7dd8'],
-  ['lm_sakthin', 'sakthiN', '#d9772b'], ['lm_srisak', 'sriSakthi', '#d9772b'], ['lm_kali', 'kaliamman', '#d9772b'], ['lm_gsw', 'graveSW', '#6a7a6a'], ['lm_gmid', 'graveMid', '#6a7a6a'], ['lm_gne', 'graveNE', '#6a7a6a'], ['lm_darkah', 'darkah', '#2f9e6b'], ['lm_marine', 'marine', '#7d3a38'], ['lm_fair', 'fair', '#c2417a'], ['lm_gallery', 'gallery', '#27606b'], ['lm_saukai', 'saukai', '#5a9a4a']].forEach(([id, k, color]) => { const l = LANDMARKS[k]; ZONES.push({ id, name: l.name, x: l.x, z: l.z, r: 8, color, spawn: [l.x, l.z + l.hd + 3] }); });
+  ['lm_sakthin', 'sakthiN', '#d9772b'], ['lm_srisak', 'sriSakthi', '#d9772b'], ['lm_kali', 'kaliamman', '#d9772b'], ['lm_sandana', 'sandana', '#d9772b'], ['lm_plants', 'plants', '#2f8a5a'], ['lm_gsw', 'graveSW', '#6a7a6a'], ['lm_gmid', 'graveMid', '#6a7a6a'], ['lm_gne', 'graveNE', '#6a7a6a'], ['lm_darkah', 'darkah', '#2f9e6b'], ['lm_marine', 'marine', '#7d3a38'], ['lm_fair', 'fair', '#c2417a'], ['lm_gallery', 'gallery', '#27606b'], ['lm_saukai', 'saukai', '#5a9a4a']].forEach(([id, k, color]) => { const l = LANDMARKS[k]; ZONES.push({ id, name: l.name, x: l.x, z: l.z, r: 8, color, spawn: [l.x, l.z + l.hd + 3] }); });
 export const BUILDINGS = [];
 // is x,z inside this building (or closer to it than pad)?
 export const inBuilding = (b, x, z, pad = 0) => { if (x < b.x0 - pad || x > b.x1 + pad || z < b.z0 - pad || z > b.z1 + pad) return false; const q = b.r; if (!q) return true; const ox = x - q.x, oz = z - q.z; return Math.abs(ox * q.c - oz * q.s) < q.hw + pad && Math.abs(ox * q.s + oz * q.c) < q.hd + pad; };

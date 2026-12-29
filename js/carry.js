@@ -1,6 +1,7 @@
 // Things people carry in their hands: a tea tray, a parcel, a bundle of net... Built in the avatar's own frame (z forward, y up).
 import * as THREE from 'three';
-import { bowMesh, slingMesh } from './hunt.js?v=292';
+import { plantMesh } from './plants.js?v=293';
+import { bowMesh, slingMesh } from './hunt.js?v=293';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
 const cache = {};
 const mat = (c, o) => cache[c + JSON.stringify(o || 0)] || (cache[c + JSON.stringify(o || 0)] = M(c, o));
@@ -10,7 +11,8 @@ export function makeCarry(type) {
   const box = (w, h, d, c, x, y, z, o) => add(new THREE.BoxGeometry(w, h, d), mat(c, o), x, y, z), cyl = (r, h, c, x, y, z, r2 = r, o) => add(new THREE.CylinderGeometry(r2, r, h, 16), mat(c, o), x, y, z);
   const steel = { roughness: 0.28, metalness: 0.85 };
   const glass = (x, z) => { cyl(0.026, 0.085, 0xb5743a, x, 0.06, z, 0.033, { roughness: 0.2 }); cyl(0.0275, 0.02, 0xf0dfc4, x, 0.107, z, 0.0345); };
-  if (type === 'tray') { cyl(0.19, 0.016, 0xc8ccd0, 0, 0, 0, 0.2, steel); add(new THREE.TorusGeometry(0.195, 0.008, 6, 28), mat(0xd6dadd, steel), 0, 0.012, 0, Math.PI / 2); glass(-0.06, 0.03); }
+  if (type === 'potplant' || type === 'sapling') { const pt = type === 'potplant'; if (pt) add(new THREE.LatheGeometry([[0, 0], [0.1, 0], [0.135, 0.17], [0.155, 0.17], [0.155, 0.21], [0.125, 0.21], [0.12, 0.185], [0, 0.185]].map(([r, y]) => new THREE.Vector2(r, y)), 16), mat(0xb5613a, { side: THREE.DoubleSide }), 0, 0, 0.04); else { add(new THREE.SphereGeometry(0.13, 14, 10), mat(0x9a7a4a), 0, 0.09, 0.04).scale.y = 0.85; cyl(0.014, 0.5, 0x6a5238, 0, 0.4, 0.04); } const pl = plantMesh(pt ? 'bush' : 'shrub', pt ? 0.3 : 0.4); pl.traverse((o) => { if (o.isMesh) o.geometry = o.geometry.clone(); }); pl.position.set(0, pt ? 0.2 : 0.5, 0.04); g.add(pl); }
+  else if (type === 'tray') { cyl(0.19, 0.016, 0xc8ccd0, 0, 0, 0, 0.2, steel); add(new THREE.TorusGeometry(0.195, 0.008, 6, 28), mat(0xd6dadd, steel), 0, 0.012, 0, Math.PI / 2); glass(-0.06, 0.03); }
   else if (type === 'serve') { cyl(0.19, 0.016, 0xc8ccd0, 0, 0, 0, 0.2, steel); cyl(0.12, 0.012, 0xe2e6e8, 0, 0.016, 0.01, 0.135, steel); add(new THREE.SphereGeometry(0.08, 14, 8, 0, 7, 0, 1.57), mat(0xe6b05a), 0, 0.022, 0.01).scale.y = 0.5; cyl(0.028, 0.08, 0xc4c8cc, 0.13, 0.05, -0.07, 0.034, steel); }
   else if (type === 'plate0') cyl(0.12, 0.012, 0xd5d9dc, 0, 0, 0, 0.14, steel);
   else if (type === 'tea2') { cyl(0.19, 0.016, 0xc8ccd0, 0, 0, 0, 0.2, steel); glass(-0.06, 0.02); glass(0.07, -0.02); }

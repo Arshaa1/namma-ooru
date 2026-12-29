@@ -2,7 +2,7 @@
 // a canopy on four posts, a lattice screen on both sides, mats, lamps, incense, and an attendant who
 // ties a thread on the wrist. Nobody here is in a hurry.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=292';
+import { Fit } from './homefit.js?v=293';
 const PI = Math.PI;
 export const THREADS = { black: ['Black', 0x17171a], red: ['Red', 0xb8201f], saffron: ['Saffron', 0xe8861a], green: ['Green', 0x1f7a45] };
 // the thread on the wrist: two thin turns and a small knot, on the left arm

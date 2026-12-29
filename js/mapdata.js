@@ -4,7 +4,7 @@
 // Pixel->metre transform, fitted on the original 1100px-wide screenshot: its scale bar says 200 m = about 212 px (0.94 m/px),
 // we play at K = 0.30 game metres per pixel (about 1.5x the old compressed village, not the real 4x).
 // Anchor: the bridge road meets the village at px (690,790) = game (172,-58), so the old bridge at x=172 stays put.
-import { ROADS_DATA } from './roads.js?v=292';
+import { ROADS_DATA } from './roads.js?v=293';
 export const K = 0.30;
 export const px2m = (px, py) => [172 + (px - 690) * K, -58 + (py - 790) * K];
 const T = (pts) => pts.map(([a, b]) => px2m(a, b));
@@ -159,10 +159,9 @@ export const LANDMARKS = {
   chathiram:   { name: 'Namma Ooru Chathiram',    x: 44.4, z: 83.8, hw: 7.7, hd: 5.3, ry: 0, s: 0.9, plot: true },
   sunsetBench: { name: 'Sunset Bench',          x: 209.2, z: coastZ(212) - 6, hw: 3, hd: 2, plot: false },
   sandcastle:  { name: 'Sandcastle Spot',        x: 226, z: coastZ(226) - 5, hw: 3, hd: 3, plot: false },
-  temple1:     { name: 'Muthumariyamman Temple', x: 99.6, z: 133.2, hw: 8, hd: 9, ry: Math.PI / 2, plot: true },
-  temple2:     { name: 'Murugan Temple',         x: 205.2, z: 151, hw: 8, hd: 9, ry: Math.PI / 2, plot: true },
-  temple3:     { name: 'Dharma Devathai Shrine', x: 25.4, z: 138.6, hw: 4.6, hd: 4.6, ry: -Math.PI / 2, plot: true },
-  church:      { name: 'Village Church',         x: -28.5, z: 73.7, hw: 6, hd: 8, ry: 0, plot: true },
+  sandana:     { name: 'Sri Sandana Vinayagar Kovil', x: 286, z: -27.6, hw: 6, hd: 7, ry: 0, plot: true },
+  plants:      { name: 'Green Leaf Plants',      x: 209.4, z: 151, hw: 4, hd: 6.2, ry: Math.PI / 2, plot: false },
+  church:      { name: 'CSI Schwartz Memorial Church',         x: -28.5, z: 73.7, hw: 6, hd: 8, ry: 0, plot: true },
   pinW:        { name: 'Rose Corner',            x: 35.2, z: 47.4, hw: 6, hd: 6, plot: true },
   pinE:        { name: 'Palm Corner',            x: 276, z: 62, hw: 6, hd: 6, plot: true },
   lotA:        { name: 'Home plot',              x: 230.4, z: 173.8, hw: 6.5, hd: 11, plot: true },
@@ -176,7 +175,9 @@ export const HOME_LOTS = [
   { id: 2, name: 'Home plot, west side', x: 58, z: 111.25, price: 450 },
   { id: 3, name: 'Home plot, south road', x: 155.8, z: 157.65, price: 500 },
 ];
-export const landmarkPlots = () => Object.values(LANDMARKS).filter((l) => l.plot).map((l) => [l.x - l.hw, l.x + l.hw, l.z + (l.oz || 0) - l.hd, l.z + (l.oz || 0) + l.hd]);
+// ground where something stood before: it stays open, so every home keeps its own place
+export const OPEN_LAND = [[197.2, 213.2, 142, 160], [20.8, 30, 134, 143.2], [91.6, 107.6, 124.2, 142.2]];
+export const landmarkPlots = () => Object.values(LANDMARKS).filter((l) => l.plot).map((l) => [l.x - l.hw, l.x + l.hw, l.z + (l.oz || 0) - l.hd, l.z + (l.oz || 0) + l.hd]).concat(OPEN_LAND);
 
 // ---- streets: the real ones, traced from the Google Earth pictures and frozen in js/roads.js ----
 export const ROAD_NET = ROADS_DATA.map(([w, name, pts], i) => ({ id: 'r' + i, w, name: name || undefined, pts }));

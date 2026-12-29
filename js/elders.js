@@ -1,10 +1,10 @@
 // The people who look after the places of prayer: the Hazrath of each masjid, the Father of the church and the Poosari of each temple.
 // Their names and words follow the language of the boards (Settings).
-import { boardLang } from './boards.js?v=292';
+import { boardLang } from './boards.js?v=293';
 const N = {
   rahman: ['Ismail Hazrath', 'இஸ்மாயில் ஹஜ்ரத்'], jaami: ['Abdul Kareem Hazrath', 'அப்துல் கரீம் ஹஜ்ரத்'], midMasjid: ['Yahya Hazrath', 'யஹ்யா ஹஜ்ரத்'], noorMasjid: ['Idris Hazrath', 'இத்ரீஸ் ஹஜ்ரத்'], masjidp: ['Haroon Hazrath', 'ஹாரூன் ஹஜ்ரத்'],
   church: ['Father Arul', 'ஃபாதர் அருள்'],
-  temple1: ['Poosari Murugesan', 'பூசாரி முருகேசன்'], temple2: ['Poosari Shanmugam', 'பூசாரி சண்முகம்'], temple3: ['Poosari Velmurugan', 'பூசாரி வேல்முருகன்'], sakthiN: ['Poosari Palanisamy', 'பூசாரி பழனிசாமி'], kaliamman: ['Poosari Karuppaiah', 'பூசாரி கருப்பையா'], sriSakthi: ['Poosari Muthuraman', 'பூசாரி முத்துராமன்'],
+  kaliamman: ['Poosari Karuppaiah', 'பூசாரி கருப்பையா'], sandana: ['Poosari Shanmugam', 'பூசாரி சண்முகம்'], sakthiN: ['Poosari Palanisamy', 'பூசாரி பழனிசாமி'], sriSakthi: ['Poosari Muthuraman', 'பூசாரி முத்துராமன்'],
 };
 const W = {
   masjid: { hi: ['Assalamu alaikum. Come, sit. How is everyone at home?', 'அஸ்ஸலாமு அலைக்கும். வாங்க, உட்காருங்க. வீட்டில் எல்லாரும் நலமா?'], pray: ['Please make du\'a for us', 'எங்களுக்காக துஆ செய்யுங்கள்'], doing: ['Making du\'a together', 'சேர்ந்து துஆ'], end: ['May your home always be full of peace. Ameen.', 'உங்கள் வீட்டில் எப்போதும் அமைதி நிறையட்டும். ஆமீன்.'],

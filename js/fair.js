@@ -1,8 +1,8 @@
 // Perunnal Kadai: the Eid fair on the sand at the west end of the beach. It stands only on fair days, and is built the first time somebody comes near.
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=292';
-import { makeBike } from './autos.js?v=292';
-import { hijri } from './festivals.js?v=292';
+import { HouseKit } from './houses.js?v=293';
+import { makeBike } from './autos.js?v=293';
+import { hijri } from './festivals.js?v=293';
 const PREVIEW = ['2026-12-28', '2027-01-10'], GATE = { x: -39.6, z: 236 }, WHEEL = { x: -55, z: 265.4, R: 8.2, hub: 11.1, n: 12, T: 46 }, PEA = { x: -46.6, z: 253, r: 2.75, n: 6 }, KID = { x: -57.6, z: 251.6, r: 2.75, n: 8 }, TRA = { x: -67.4, z: 251.4, r: 3.0 }, SLI = { x: -72, z: 262.4 };
 const RIDES = { wheel: { n: 'Giant Wheel', icon: '🎡', p: 10, dur: WHEEL.T, busy: 'On the giant wheel', at: [-55, 260.9] }, pea: { n: 'Peacock Round', icon: '🦚', p: 5, dur: 26, busy: 'Riding the peacock', at: [-50.9, 255.2] }, tramp: { n: 'Trampoline', icon: '🤸', p: 5, dur: 15, busy: 'Jumping', at: [-67.4, 247.1] }, slide: { n: 'Bouncy Slide', icon: '🛝', p: 5, dur: 10, busy: 'On the bouncy slide', at: [-66.4, 262.4] } };
 const STALLS = [
@@ -11,7 +11,7 @@ const STALLS = [
 const SZ = 238.4, LANE = 1.72, C = (h) => new THREE.Color(h), M4 = () => new THREE.Matrix4(), V3 = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const T = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => M4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V3(sx, sy, sz));
 // many coloured pieces cast into one mesh
-class Mold { constructor() { this.p = []; this.n = []; this.c = []; }
+export class Mold { constructor() { this.p = []; this.n = []; this.c = []; }
   add(geo, col, m) { const g = (geo.index ? geo.toNonIndexed() : geo.clone()); if (m) g.applyMatrix4(m); const c = C(col), P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { this.p.push(P.getX(i), P.getY(i), P.getZ(i)); this.n.push(N.getX(i), N.getY(i), N.getZ(i)); this.c.push(c.r, c.g, c.b); } g.dispose(); return this; }
   bar(a, b, r, col, s = 6) { const A = V3(...a), B = V3(...b), d = B.clone().sub(A), L = d.length(); return this.add(new THREE.CylinderGeometry(r, r, L, s, 1), col, M4().compose(A.add(B).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.normalize()), V3(1, 1, 1))); }
   box(x, y, z, w, h, d, col, ry = 0) { return this.add(new THREE.BoxGeometry(w, h, d), col, T(x, y, z, 0, ry)); }

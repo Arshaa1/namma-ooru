@@ -1,7 +1,8 @@
 // Things we wear that are not cloth: hair made to fit the head, glasses, ghutra, footwear and the bag on the back.
 // Everything is measured on the body itself, so it fits a man, a woman and a child.
 import * as THREE from 'three';
-import { topology, weldPoints } from './bodyfit.js?v=292';
+import { bloomGeo } from './blooms.js?v=293';
+import { topology, weldPoints } from './bodyfit.js?v=293';
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const bix = (sk, n) => sk.bones.findIndex((b) => b.name === n);
@@ -259,8 +260,10 @@ function jasmine(body, H, style, near) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return [held(body, g, hangs(H.dh), std('#ffffff', { vertexColors: true, roughness: 0.75, emissive: '#6a675a' }))];
 }
-// flowers in the hair: 1 = a string of jasmine hanging from the back of the head, 2 = a marigold behind the ear
+// flowers in the hair: 1 = a string of jasmine hanging from the back of the head, 2 marigold, 3 hibiscus, 4 bougainvillea, 5 rose behind the ear
 export function flowerHair(body, kind, style, near = [body]) { const H = headOf(body); if (kind === 1) return jasmine(body, H, style, near);
   const one = () => [['Head', 1]], gs = [], col = [], add = (g, x, y, z, c) => { g = g.index ? g.toNonIndexed() : g; g.translate(x, y, z); const C = new THREE.Color(c), n = g.attributes.position.count; for (let i = 0; i < n; i++) col.push(C.r, C.g, C.b); gs.push(g); };
-  { let rr = 0; const A = 1.98, Qh = 1.36, dx = Math.sin(A) * Math.sin(Qh), dy = Math.cos(Qh), dz = Math.cos(A) * Math.sin(Qh); for (const m of near) { const P0 = m.geometry.attributes.position; for (let i = 0; i < P0.count; i++) { const x = P0.getX(i) - H.C[0], y = P0.getY(i) - H.C[1], z = P0.getZ(i) - H.C[2], r = Math.hypot(x, y, z); if (r < 0.2 && x * dx + y * dy + z * dz > 0.988 * r) rr = Math.max(rr, r); } } if (!rr) rr = H.R(A, Qh); const p = [H.C[0] + dx * rr, H.C[1] + dy * rr, H.C[2] + dz * rr]; for (let r = 0; r < 3; r++) for (let k = 0; k < 11 - r * 3; k++) { const a = k * 6.2832 / (11 - r * 3) + r, q = 0.021 - r * 0.0075; add(new THREE.IcosahedronGeometry(0.0082, 0), p[0] + 0.004 + r * 0.005, p[1] + Math.cos(a) * q, p[2] + Math.sin(a) * q, r ? 0xffb52a : 0xf08a1c); } for (const e of [-1, 1]) add(new THREE.SphereGeometry(0.012, 8, 6).scale(0.3, 0.5, 1.6), p[0] - 0.002, p[1] - 0.012, p[2] + e * 0.026, 0x3f7a35); }
+  { let rr = 0; const A = 1.98, Qh = 1.36, dx = Math.sin(A) * Math.sin(Qh), dy = Math.cos(Qh), dz = Math.cos(A) * Math.sin(Qh); for (const m of near) { const P0 = m.geometry.attributes.position; for (let i = 0; i < P0.count; i++) { const x = P0.getX(i) - H.C[0], y = P0.getY(i) - H.C[1], z = P0.getZ(i) - H.C[2], r = Math.hypot(x, y, z); if (r < 0.2 && x * dx + y * dy + z * dz > 0.988 * r) rr = Math.max(rr, r); } } if (!rr) rr = H.R(A, Qh); const p = [H.C[0] + dx * rr, H.C[1] + dy * rr, H.C[2] + dz * rr]; const out = new THREE.Vector3(dx, dy * 0.7, dz + 0.35).normalize(), Q0 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), out), put = (k, sc, ox, oy, oz) => { let g = bloomGeo(k).toNonIndexed(); g.scale(sc, sc, sc); g.applyQuaternion(Q0); g.translate(p[0] + out.x * 0.006 + ox, p[1] + oy, p[2] + oz); const q = g.attributes.color; for (let i = 0; i < q.count; i++) col.push(q.getX(i), q.getY(i), q.getZ(i)); gs.push(g); };
+    if (kind === 4) for (const [a, b, e, k] of [[0.004, 0.004, 0, 0.82], [0, 0.022, 0.012, 0.7], [0, -0.016, 0.016, 0.72], [0.001, 0.008, -0.026, 0.7], [0, -0.02, -0.014, 0.66]]) put('bougain', k, a, b, e); else put({ 3: 'hibiscus', 5: 'rose' }[kind] || 'marigold', kind === 3 ? 0.85 : kind === 5 ? 0.95 : 0.95, 0, 0, 0);
+    for (const e of [-1, 1]) add(new THREE.SphereGeometry(0.012, 8, 6).scale(0.3, 0.5, 1.6), p[0] - 0.002, p[1] - 0.012, p[2] + e * 0.026, 0x3f7a35); }
   const g = new THREE.BufferGeometry(), P = [], Q = []; for (const q of gs) { P.push(...q.attributes.position.array); Q.push(...q.attributes.normal.array); q.dispose(); } g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Q, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return [held(body, g, one, std('#ffffff', { vertexColors: true, roughness: 0.8 }))]; }

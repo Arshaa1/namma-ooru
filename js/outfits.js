@@ -1,10 +1,10 @@
 // Wardrobe: every garment is cut from the body mesh (so it bends with the animations) or built rigidly on the head and feet.
 import * as THREE from 'three';
-import { topology, weldPoints, smooth, weldNormals } from './bodyfit.js?v=292';
-import { glasses, ghutra, cap, footwear, bagOn } from './wearables.js?v=292';
-export { hairExtra, flowerHair } from './wearables.js?v=292';
-import { sew, scarfFor, reliefOf, jewels, cowHat, crownOn, FASHION, isShopwear, isDress, isScarf, dressOf } from './collection.js?v=292';
-export { FASHION, isShopwear, DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, dressPic, dressColor } from './collection.js?v=292';
+import { topology, weldPoints, smooth, weldNormals } from './bodyfit.js?v=293';
+import { glasses, ghutra, cap, footwear, bagOn } from './wearables.js?v=293';
+export { hairExtra, flowerHair } from './wearables.js?v=293';
+import { sew, scarfFor, reliefOf, jewels, cowHat, crownOn, FASHION, isShopwear, isDress, isScarf, dressOf } from './collection.js?v=293';
+export { FASHION, isShopwear, DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, dressPic, dressColor } from './collection.js?v=293';
 
 export const COLORS = ['#3b7dd8', '#e56b9a', '#2f9e6b', '#e9a23b', '#8a5ad6', '#d94f4f', '#f5f0e6', '#1c1c1f', '#7a5a3a', '#1f3b6b', '#c9a227', '#6b1f2a', '#8a9aa8', '#f08a4b', '#2e3b54', '#1f7a7a', '#d8c9a0', '#3f3a58', '#8e2f5c', '#7c8f3c', '#c4705a', '#a7c4b5', '#f2c4c9', '#b7a6cf', '#5e1f3f', '#0f4c4a', '#e2b04a', '#94624a'];
 export const ITEMS = {
@@ -127,11 +127,11 @@ export function robe(body, p) {
   // on a chair or a seat the cloth lies along the thighs and falls from the knees
   { const n = pos.length / 3, I = new Uint16Array(n * 4), W = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const y = pos[i * 3 + 1], h = sm(0.98, 0.84, y), kn = sm(0.57, 0.43, y), l = sm(-0.08, 0.08, pos[i * 3] * leftSign); if (kn < 0.001) { I.set([bp, bl, br, 0], i * 4); W.set([1 - h, h * l, h * (1 - l), 0], i * 4); } else { I.set([bl, br, cl, cr], i * 4); W.set([(1 - kn) * l, (1 - kn) * (1 - l), kn * l, kn * (1 - l)], i * 4); } }
     m.userData.skins = [[geo.attributes.skinIndex, geo.attributes.skinWeight], [new THREE.BufferAttribute(I, 4), new THREE.BufferAttribute(W, 4)]]; }
-  m.bind(sk, body.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.userData.long = p.yHem < 0.25; m.userData.robe = 1; m.userData.fab = { lo: -9, hi: 9, clip: 0, silk: p.silk || 0, hemY: p.hemY ?? -9, hemC: p.hemColor || '#000', fold: p.pleats ? 0.6 : 1.1 }; return m;
+  m.bind(sk, body.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.userData.long = p.yHem < 0.25; m.userData.hem = p.yHem; m.userData.robe = 1; m.userData.fab = { lo: -9, hi: 9, clip: 0, silk: p.silk || 0, hemY: p.hemY ?? -9, hemC: p.hemColor || '#000', fold: p.pleats ? 0.6 : 1.1 }; return m;
 }
 const gaussA = (a) => Math.exp(-Math.pow((a - Math.PI / 2) / 0.35, 2));   // the bunch of pleats at the front of a saree
 // printed patterns, borders, buttons, belts, folds and weave, drawn in the shader from the bind-pose position (crisp at any size)
-export { patPic, seenOn } from './patpic.js?v=292';
+export { patPic, seenOn } from './patpic.js?v=293';
 export const PATS = ['Plain', 'Stripes', 'Bands', 'Checks', 'Dots', 'Pinstripe', 'Lungi checks', 'Flowers', 'Leaf print', 'Woven mangoes', 'Madras checks', 'Ikat', 'Block print', 'Roses', 'Tie and dye'];
 function decorate(m, pat, c2, det) {
   const F = m.userData.fab = Object.assign({ lo: -9, hi: 9, clip: 0, hemY: -9, hemC: '#000', fold: 1 }, m.userData.fab); m.userData.look = { pat, c2 };
@@ -159,6 +159,7 @@ function decorate(m, pat, c2, det) {
         if (uClip < 1.5) { bool fr = vB.z > -0.045; float d = abs((vB.y - 1.45) - 1.286 * (vB.x - 0.17)) / 1.63; if (fr ? (d > 0.088 || vB.y < 0.95) : (vB.x < 0.015 || vB.x > 0.19 || vB.y < 0.62)) discard; }
         else if (uClip < 2.5) { bool fr = vB.z > -0.045; if (fr ? (vB.y < 1.2 + 6.4 * u * u || vB.y > 1.33 + 5.6 * u * u) : (u < 0.055 || u > 0.17 || vB.y < 0.8)) discard; if (u > 0.165) discard; }
         else if (uClip < 3.5) { if (vB.z > 0.0) { float hy = vB.y - uDy, hw = hy < 1.632 ? 0.0705 * sqrt(max(0.0, 1.0 - pow((1.632 - hy) / 0.077, 2.0))) : 0.0705 * pow(max(0.0, 1.0 - (hy - 1.632) / 0.096), 0.66); if (abs(vB.x) < hw) discard; } }
+        else if (uClip > 4.5) { if (abs((vB.y - 1.45) - 1.286 * (vB.x - 0.15)) / 1.63 > 0.078) discard; }
         else if (vB.z > -0.01) { vec2 e = vec2(vB.x / 0.086, (vB.y - uDy - 1.6) / 0.15); if (dot(e, e) < 1.0) discard; } }`).replace('#include <color_fragment>', `#include <color_fragment>
       float fh = foldH(vB), zari = 0.0; const vec3 GOLD = vec3(0.62, 0.36, 0.05);
       {
@@ -183,7 +184,7 @@ function decorate(m, pat, c2, det) {
         { float fq = uPat < 3.5 ? 0.0 : uPat < 4.5 ? 45.0 : uPat < 5.5 ? 0.0 : uPat < 6.5 ? 0.0 : uPat < 7.5 ? 22.0 : uPat < 8.5 ? 26.0 : uPat < 9.5 ? 17.0 : uPat < 10.5 ? 0.0 : uPat < 11.5 ? 11.0 : uPat < 12.5 ? 16.0 : uPat < 13.5 ? 9.0 : 40.0; vec2 fu = fwidth(uv); m = mix(m, 0.2, smoothstep(0.28, 0.6, max(fu.x, fu.y) * fq)); }
         diffuseColor.rgb = mix(diffuseColor.rgb, uSilk > 0.5 && uPat > 8.5 && uPat < 9.5 ? GOLD : uC2, clamp(m, 0.0, 1.0) * 0.9);
         if (uSilk > 0.5) { // zari border with temple points, on the hem and along the pallu
-          float e = 9.0, along = uv.x; if (uClip > 0.5 && uClip < 1.5) { bool fr = b.z > -0.045; float d = abs((b.y - 1.45) - 1.286 * (b.x - 0.17)) / 1.63; e = fr ? 0.088 - d : min(b.x - 0.015, 0.19 - b.x); along = b.y * 0.8; if (!fr && b.y < 0.86) { e = min(e, 0.0); e = fract(b.y * 26.0) < 0.6 ? 0.004 : 0.02; } e *= 1.7; } else if (uHem.w > 0.0) e = b.y - uHem.w + 0.055;
+          float e = 9.0, along = uv.x; if (uClip > 0.5 && uClip < 1.5) { bool fr = b.z > -0.045; float d = abs((b.y - 1.45) - 1.286 * (b.x - 0.17)) / 1.63; e = fr ? 0.088 - d : min(b.x - 0.015, 0.19 - b.x); along = b.y * 0.8; if (!fr && b.y < 0.86) { e = min(e, 0.0); e = fract(b.y * 26.0) < 0.6 ? 0.004 : 0.02; } e *= 1.7; } else if (uClip > 4.5) { e = 0.078 - abs((b.y - 1.45) - 1.286 * (b.x - 0.15)) / 1.63; along = b.y * 0.8; e *= 1.9; } else if (uHem.w > 0.0) e = b.y - uHem.w + 0.055;
           float tri = 1.0 - abs(fract(along * 26.0) - 0.5) * 2.0; if (e < 0.055 + 0.03 * tri && e > -0.2) { zari = 1.0; vec3 base = uC2; bool g2 = e < 0.008 || abs(e - 0.045) < 0.006 || e > 0.055 || (e < 0.04 && length(vec2(fract(along * 40.0) - 0.5, (e - 0.026) * 32.0)) < 0.34); diffuseColor.rgb = g2 ? GOLD * (0.8 + 0.4 * fract(along * 300.0)) : base; } }
         else if (b.y < uHem.w) { zari = 1.0; float w = uHem.w - b.y; diffuseColor.rgb = uHem.rgb * (0.86 + 0.28 * step(0.5, fract(uv.x * 34.0)) * step(0.012, w)); }
         float f = b.z > -0.02 ? 1.0 : 0.0;
@@ -205,7 +206,7 @@ function decorate(m, pat, c2, det) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.5, uSilk), 0.34, zari * 0.8);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float amp = 0.013 * uFold * (vB.y > 1.13 ? smoothstep(0.0, 0.02, abs(abs(vB.x) - 0.21)) : 1.0) / (1.0 + 0.12 * length(vViewPosition)); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec2 dh = vec2(dFdx(fh), dFdy(fh)) * amp; vec3 gr = sign(dt) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(dt) * normal - gr); }`);
   };
-  m.material.customProgramCacheKey = () => F.near ? 'cloth10n' : 'cloth10';
+  m.material.customProgramCacheKey = () => F.near ? 'cloth11n' : 'cloth11';
   return m;
 }
 // geometry fixed to one bone (head, feet): all vertices weighted 100% to it
@@ -254,6 +255,9 @@ function fullDefs(o, C) {
     case 'kandura': return [[[[G.torso, 0.02], [G.arm, 0.018], [G.fore, 0.018], [G.pelvis, 0.03]], c, null, null, 0, { lo: 1.03, drape: 1, sleeve: 0.07 }], tail(c, 0.06, { rHem: 0.31, pad: 0.022, legFollow: 0.7 }), { collar: c, band: true }];
     case 'suit': return [...bottomDefs.jeans(bottom, 0.94), [[[G.torso, 0.03], [G.arm, 0.024], [G.fore, 0.02], [G.pelvis, 0.032]], c, null, null, 'suit', { lo: 1.03, drape: 0.95, sleeve: 0.062 }], tail(c, 0.8, { pad: 0.022 }), { collar: white }];
     case 'vetti': return [...topDefs.halfshirt(white), { robe: { under: 0.012, color: white, yTop: 0.94, yHem: 0.08, rTop: 0.235, rHem: 0.27, legFollow: 0.9, pleats: 0.009, hemColor: zari, hemY: 0.115 } }];
+    // the Poosari: a red silk vetti with a gold border, a printed cloth round the hips, a gold sash and a shawl over the left shoulder. Only for them, not in the shops
+    case 'poosari': { const si = { silk: 1, fold: 0.9 }; return [{ robe: { under: 0.012, color: c, yTop: 0.98, yHem: 0.1, rTop: 0.225, rHem: 0.25, legFollow: 0.95, pleats: 0.016, front: true, hemColor: zari, hemY: 0.15, silk: 1 } }, { robe: { pad: 0.042, color: '#cbb288', pat: 9, yTop: 1.0, yHem: 0.6, rTop: 0.255, rHem: 0.285, legFollow: 0.9, pleats: 0.009, hemColor: '#7c2430', hemY: 0.625 } },
+      [[[G.torso, 0.03], [G.pelvis, 0.05]], '#c98f35', null, null, 0, { lo: 0.985, hi: 1.1, drape: 0.9, ...si }], [[[G.torso, 0.038], [G.arm, 0.03], [G.pelvis, 0.056]], '#c08a30', null, null, 'sash', { lo: 1.0, clip: 5, cutX: 0.2, soft: 9, drape: 0.95, ...si }]]; }
     case 'sherwani': return [...bottomDefs.jeans(white, 0.6), [[[G.torso, 0.024], [G.arm, 0.022], [G.fore, 0.018], [G.pelvis, 0.03]], c, null, null, 0, { lo: 1.03, drape: 0.97, sleeve: 0.066 }], tail(c, 0.42, { rHem: 0.29, pad: 0.028, legFollow: 0.85, hemColor: zari, hemY: 0.46 }), { collar: c, band: true }];
     case 'anarkali': return [[[[G.torso, 0.016], [G.arm, 0.014], [G.fore, 0.014], [G.pelvis, 0.02]], c, null, null, 0, { lo: 1.03, sleeve: 0.06, drape: 0.88 }], tail(c, 0.07, { yTop: 1.08, rHem: 0.44, pleats: 0.018, legFollow: 0.65, hemColor: zari, hemY: 0.16 })];
     case 'salwar': return [...bottomDefs.jeans(acc, 0.6), [[[G.torso, 0.018], [G.arm, 0.016], [G.fore, 0.014], [G.pelvis, 0.026]], c, null, null, 0, { lo: 1.03, drape: 0.95, sleeve: 0.062 }], tail(c, 0.44, { rHem: 0.31, pad: 0.026, pleats: 0.006, legFollow: 0.85, hemColor: zari, hemY: 0.47 })];
@@ -272,6 +276,14 @@ function collar(body, color, band, thick = 0) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return rigid(body, g, 'spine_03', color, { rough: 0.9 });
 }
 
+// what a Poosari wears on the skin: a long string of beads, ash lines and a red dot on the forehead, ash lines on the upper arms
+function poosariMarks(body) {
+  const P = body.geometry.attributes.position, dh = topology(body.geometry, body.skeleton.bones).dh, front = (x, y, r) => { let z = -1; for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i) - x) < r && Math.abs(P.getY(i) - y) < r) z = Math.max(z, P.getZ(i)); return z; }, beads = [], N = 58, line = (gs) => { const pos = [], nor = [], idx = []; let b = 0; for (const g of gs) { pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); g.index.array.forEach((q) => idx.push(q + b)); b += g.attributes.position.count; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g; };
+  for (let i = 0; i <= N; i++) { const a = i / N * Math.PI, x = Math.cos(a) * 0.07, y = dh * 0.8 + 1.485 - Math.sin(a) ** 0.8 * 0.235, z = front(x, y, 0.022); if (z > -0.2) beads.push(new THREE.SphereGeometry(0.0056, 7, 5).translate(x, y, z + 0.005)); }
+  const E = 1.665 + dh, ash = [], fz = (x, y) => front(x, y, 0.011); for (let k = 0; k < 3; k++) for (let i = -5; i <= 5; i++) { const x = i * 0.0062, y = E + k * 0.0085, z = fz(x, y); if (z > 0) ash.push(new THREE.SphereGeometry(0.0042, 6, 4).scale(1, 0.55, 0.4).translate(x, y, z + 0.0006)); }
+  const dot = new THREE.SphereGeometry(0.0062, 10, 8).scale(1, 1.1, 0.4).translate(0, E - 0.001, fz(0, E) + 0.0022), out = [rigid(body, line(beads), 'spine_03', '#6a3a1e', { rough: 0.5 })]; if (ash.length) out.push(rigid(body, line(ash), 'Head', '#efe9dc', { rough: 0.95 })); out.push(rigid(body, dot, 'Head', '#b01522', { rough: 0.8 })); return out;
+}
+
 // returns { layers: [SkinnedMesh], hideHair: bool }
 export function buildOutfit(body, o) {
   if (o.full === 'c30') o = { ...o, full: 'n05', fullC: 7 };   // it was in her own wardrobe for a day
@@ -279,7 +291,7 @@ export function buildOutfit(body, o) {
   const C = COLORS, out = [], col = (i) => C[i % C.length];
   let legCut = [0.1, 1.034]; if (!o.full && o.bottom === 'shorts') legCut = [0.66, 1.034]; if (!o.full && o.bottom === 'lungi') legCut = [0.6, 1.034]; if (o.full === 'bodyview' && o.him) legCut = [0.62, 1.034]; if (o.full === 'frock') legCut = [0.6, 1.034]; const addDefs = (defs, ex = {}) => { const tl = defs.findIndex((d) => d.robe && d.robe.join && d.robe.yHem >= 0.79); if (tl > 0) { const h = Math.max(topology(body.geometry, body.skeleton.bones).dh < 0.01 ? 0.884 : 0.87, defs[tl].robe.yHem), up = defs[tl - 1]; defs = defs.filter((d, i) => i !== tl); defs[tl - 1] = [[...up[0], [G.thigh, up[0].find((q) => q[0] === G.pelvis)[1]]], ...up.slice(1, 5), { ...up[5], lo: h, hang: 1 }]; }   // short tops are one piece down to the hem
     defs.forEach((d) => {
-    if (d.robe) { const last = out[out.length - 1], rg = d.robe.join && last && last.userData.ring; return out.push(decorate(robe(body, rg ? { ...d.robe, ring: rg } : d.robe), (!ex.only || d.robe.color === ex.only) ? ex.pat : 0, ex.c2, d.robe.det || (d.robe.join && ex.det === 1 ? 1 : 0))); }
+    if (d.robe) { const last = out[out.length - 1], rg = d.robe.join && last && last.userData.ring; return out.push(decorate(robe(body, rg ? { ...d.robe, ring: rg } : d.robe), d.robe.pat ?? ((!ex.only || d.robe.color === ex.only) ? ex.pat : 0), ex.c2, d.robe.det || (d.robe.join && ex.det === 1 ? 1 : 0))); }
     if (d.collar) return out.push(collar(body, d.collar, d.band, o.full === 'suit' ? 0.004 : o.top === 'blazer' && !o.full ? 0.022 : 0));
     let [gr, color, pred, hem, kind, op] = d; if (gr[0][0] === G.torso && defs.some((e) => e.collar)) { gr = [...gr, [NECK, 0.01]]; const yN = 1.526 + topology(body.geometry, body.skeleton.bones).dh * 0.8, was = pred; pred = (x, y, z) => (!was || was(x, y, z)) && (y < yN - 0.024 * sm01(-0.1, 0.03, z) || Math.abs(x) > 0.08); } out.push(decorate(cloth(body, gr, color, pred, hem, op), (!ex.only || color === ex.only) ? ex.pat : 0, ex.c2, kind === 'sash' ? 0 : kind === 'suit' ? 4 : kind || ex.det)); }); };
   const her = isDress(o.full) || isShopwear(o.full) ? sew({ cloth, robe, G, rigid, collar, color: col(o.fullC ?? 0) }, body, o) : null, fd = o.full && !her ? fullDefs(o, C) : null;
@@ -293,6 +305,7 @@ export function buildOutfit(body, o) {
   if (o.shawl && o.shawl !== 'none' && !her) {
     out.push(decorate(cloth(body, [[G.torso, 0.034], [G.arm, 0.028], [G.pelvis, 0.04]], col(o.shawlC), (x, y) => y > 0.75 && Math.abs(x) < 0.26, null, { clip: 2, soft: 10, drape: 1 }), o.shawlP || 0, col(o.shawl2 ?? 6), 0));
   }
+  if (o.full === 'poosari') out.push(...poosariMarks(body));
   const worn = out.slice(); if (o.jewel === 'heart') out.push(...jewels(body, her ? her.rel : reliefOf(body, worn), dressOf(o.full) && dressOf(o.full).jewel === 2, her && dressOf(o.full).wrap));
   // footwear
   const nf = out.length; if (o.shoes === 'slippers') out.push(...footwear(body, 'slippers', col(o.shoeC), col(o.shoeC + 3))); else if (o.shoes === 'shoes') out.push(...footwear(body, 'shoes', col(o.shoeC), '#ece8de')); else if (o.shoes && o.shoes !== 'none') out.push(...footwear(body, o.shoes, col(o.shoeC), col(o.shoeC + 3))); for (const m of out.slice(nf)) m.userData.shoe = 1;

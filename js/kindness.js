@@ -1,5 +1,5 @@
 // The neighbours keep in mind what we did for them: they speak about it, wave to us on the street, and come by with something to eat.
-import { dayKey } from './clock.js?v=292';
+import { dayKey } from './clock.js?v=293';
 const TOLD = {
   food: ['That plate you brought us! My mother asked for the recipe, and then she asked again.', 'I still think of the food you brought. You even remembered that I like it hot.', 'Your plate is washed and waiting at my house. It will not come back empty, I promise.'],
   tea: ['It was so good to sit with you two. We should not wait so long next time.', 'After our tea I went home and laughed about your story all evening.', 'You always have time for people. That is worth more than sugar in the tea.'],

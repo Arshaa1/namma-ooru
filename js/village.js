@@ -1,33 +1,35 @@
 // A coastal Tamil-style village, laid out from a hand-traced street plan, mirrored and renamed
 // so that it feels familiar but is not the real address. Sits east of the main world, reached by a road.
-import { makeFishingBoat } from './vehicles.js?v=292';
-import { buildForestEnd } from './forestend.js?v=292';
-import { parkBikes } from './parked.js?v=292';
-import { makeBus, makeAmbulance } from './autos.js?v=292';
-import { bakeStatic, compact } from './bake.js?v=292';
-import { earth, grit, paver } from './surface.js?v=292';
-import { hangFlag, flagTime, flagWet } from './flag.js?v=292';
-import { buildRahman, rahmanY } from './rahman.js?v=292';
-import { buildFountain } from './fountain.js?v=292';
-import { makeSea, waterMat } from './sky.js?v=292';
-import { houseBoards, shopTrades } from './housenames.js?v=292';
-import { buildChathiram, buildChurch, dressStage } from './oldhalls.js?v=292';
-import { buildNagar } from './nagar.js?v=292';
-import { buildNooks } from './nooks.js?v=292';
-import { buildDargah, buildSaukai, buildSlab } from './saukai.js?v=292';
-import { buildGallery } from './gallery.js?v=292';
-import { buildMarine } from './marine.js?v=292';
-import { EAST, coastSown, LANDMARKS, landmarkPlots, ROAD_NET, COAST, LAGOON, LAGOON_BANK, coastZ, SHORE, FAC, isWater, OLD, oldAt, oldBridgeY } from './mapdata.js?v=292';
-import { courtThings } from './court.js?v=292';
-import { buildOldBridge } from './oldbridge.js?v=292';
-import { HOMES, MORE_HOMES, PALMS, AFTER_HOMES, AFTER_PALMS, NEIGH } from './layout.js?v=292';
-import { createPlaces } from './places.js?v=292';
-import { finishBoards, wallBoard, boardMesh } from './boards.js?v=292';
+import { makeFishingBoat } from './vehicles.js?v=293';
+import { buildForestEnd } from './forestend.js?v=293';
+import { parkBikes } from './parked.js?v=293';
+import { makeBus, makeAmbulance } from './autos.js?v=293';
+import { bakeStatic, compact } from './bake.js?v=293';
+import { earth, grit, paver } from './surface.js?v=293';
+import { hangFlag, flagTime, flagWet } from './flag.js?v=293';
+import { buildRahman, rahmanY } from './rahman.js?v=293';
+import { buildFountain } from './fountain.js?v=293';
+import { makeSea, waterMat } from './sky.js?v=293';
+import { houseBoards, shopTrades } from './housenames.js?v=293';
+import { buildChathiram, buildChurch, dressStage } from './oldhalls.js?v=293';
+import { buildNagar } from './nagar.js?v=293';
+import { buildNooks } from './nooks.js?v=293';
+import { buildDargah, buildSaukai, buildSlab } from './saukai.js?v=293';
+import { buildGallery } from './gallery.js?v=293';
+import { buildMarine } from './marine.js?v=293';
+import { EAST, coastSown, LANDMARKS, landmarkPlots, ROAD_NET, COAST, LAGOON, LAGOON_BANK, coastZ, SHORE, FAC, isWater, OLD, oldAt, oldBridgeY } from './mapdata.js?v=293';
+import { courtThings } from './court.js?v=293';
+import { buildOldBridge } from './oldbridge.js?v=293';
+import { HOMES, MORE_HOMES, PALMS, AFTER_HOMES, AFTER_PALMS, NEIGH } from './layout.js?v=293';
+import { createPlaces } from './places.js?v=293';
+import { buildKovil } from './kovil.js?v=293';
+import { buildPlantStall } from './plantstall.js?v=293';
+import { finishBoards, wallBoard, boardMesh } from './boards.js?v=293';
 import * as THREE from 'three';
-import { BUILDINGS, DRESS, NEIGHBORS, inBuilding } from './world.js?v=292';
-import { HouseKit, homeGlow } from './houses.js?v=292';
-import { palmGeos, leafMat, barkMat, plantMany, plantKind, plantTime } from './plants.js?v=292';
-import { buildPark } from './people.js?v=292';
+import { BUILDINGS, DRESS, NEIGHBORS, inBuilding } from './world.js?v=293';
+import { HouseKit, homeGlow } from './houses.js?v=293';
+import { palmGeos, leafMat, barkMat, plantMany, plantKind, plantTime } from './plants.js?v=293';
+import { buildPark } from './people.js?v=293';
 
 export const VX = 200;                      // village centre x
 export const BRIDGE = { x: 172, z0: -198, z1: -124, w: 7, h: 1.5 };
@@ -352,11 +354,14 @@ export function buildVillage(scene, addCollidingBox) {
   buildChathiram(B, kit, LANDMARKS.chathiram);
 
   // ---- the village church, and two quiet corners (gazebos with a bench and flowers) ----
-  buildChurch(B, kit, LANDMARKS.church); plantKind(g, 'hibiscus', [[-32.4, 0, 82, 0, 1], [-31.6, 0, 82.3, 1, 0.9], [-25.4, 0, 82.3, 2, 0.9], [-24.6, 0, 82, 3, 1]], 95);
-  // ---- village temples: a gopuram temple, a hill-style Murugan temple and a small roadside shrine ----
-  B.temple(M.temple1, 'temple1', M.temple1.name, { wall: '#ecd08a' }); B.temple(M.temple2, 'temple2', M.temple2.name, { pal: ['#4a9a7a', '#e8c04a', '#d8657a', '#5a8ad0', '#e8e0d0'], wall: '#e8e4d4', tiers: 5 });
-  B.temple({ ...M.sakthiN, s: 0.94 }, 'sakthiN', M.sakthiN.name, { pal: ['#d98a4a', '#5a9ad0', '#e8c04a', '#c85a8a'], tiers: 3 }); B.temple({ ...M.kaliamman, s: 0.98 }, 'kaliamman', M.kaliamman.name, { pal: ['#c8452e', '#e8b04a', '#4a8a5a', '#d8a0b0', '#4a7ab0'], wall: '#e8b48a', tiers: 5 });
-  B.shrine(M.temple3, 'temple3', M.temple3.name, {}); B.shrine(M.sriSakthi, 'sriSakthi', M.sriSakthi.name, { pal: ['#d98a4a', '#5a9ad0', '#e8c04a', '#c85a8a'], wall: '#f0e6d0' });
+  buildChurch(B, kit, LANDMARKS.church, g); plantKind(g, 'neem', [[-21.6, 0, 81.4, 2, 0.8, 1]], 95); plantKind(g, 'hibiscus', [[-32.4, 0, 82, 0, 1], [-31.6, 0, 82.3, 1, 0.9], [-25.4, 0, 82.3, 2, 0.9], [-24.6, 0, 82, 3, 1]], 95);
+  // ---- village temples: a gopuram temple, the kovil in the north-east and the tiled kovil in the west ----
+  B.temple({ ...M.sandana, s: 0.8 }, 'sandana', M.sandana.name, { pal: ['#4a9a7a', '#e8c04a', '#d8657a', '#5a8ad0', '#e8e0d0'], wall: '#f0dca8', tiers: 3 });
+  B.temple({ ...M.sakthiN, s: 0.94 }, 'sakthiN', M.sakthiN.name, { pal: ['#d98a4a', '#5a9ad0', '#e8c04a', '#c85a8a'], tiers: 3 });
+  B.temple({ ...M.kaliamman, s: 0.98 }, 'kaliamman', M.kaliamman.name, { pal: ['#c8452e', '#e8b04a', '#4a8a5a', '#d8a0b0', '#4a7ab0'], wall: '#e8b48a', tiers: 5 });
+  buildKovil(B, kit, M.sriSakthi, g); buildPlantStall(B, kit, M.plants, g);
+  // two pieces of open ground in the lanes: a shade tree and a bench
+  plantKind(g, 'neem', [[96.4, 0, 129.6, 1, 0.95, 1], [103.8, 0, 137.6, 2, 0.8, 1], [25.6, 0, 137, 4, 0.8, 1]], 95); plantKind(g, 'bush', [[93.2, 0, 140.4, 1, 0.5], [105.8, 0, 126, 2, 0.45], [28.8, 0, 141.8, 3, 0.45], [22, 0, 135.4, 5, 0.4]], 80); for (const [x, z, ry] of [[98.8, 130.6, Math.PI / 2], [23.6, 138.8, -Math.PI / 2]]) { B.at(x, z, ry); B.bench(0, 0, 1.9); } for (const [x, z] of [[96.4, 129.6], [103.8, 137.6], [25.6, 137]]) { B.at(x, z, 0); B.solid(0, 0, 0.5, 0.5, 3); }
   // the graveyards and the darkah
   B.graveyard(M.graveSW, 'graveSW', M.graveSW.name); B.graveyard(M.graveMid, 'graveMid', M.graveMid.name); B.graveyard(M.graveNE, 'graveNE', M.graveNE.name); plantKind(g, 'neem', [[M.graveSW.x + 3, 0, M.graveSW.z - 4.6, 1, 1.2], [M.graveNE.x - 5, 0, M.graveNE.z - 2.2, 2, 1.0]], 95);
   { const L = M.darkah; B.at(L.x, L.z, L.ry); kit.box(0, 0.2, 0, 6.6, 0.4, 6.6, '#cfc8b4'); kit.walls(4.8, 3.2, 4.8, 0.4, '#f4f2e8', 0.3, 0.25); kit.box(0, 3.66, 0, 5.3, 0.16, 5.3, '#2f9e6b', ''); kit.pic('mdoor', 0, 4.8, 4.8, 0, 1.55, 2.1, 2.3, 0.02, 1.1); for (const q of [0, 1, 3]) for (const u of q ? [-1.2, 1.2] : [-1.85, 1.85]) kit.pic('mwin', q, 4.8, 4.8, u, 1.75, q ? 0.9 : 0.62, q ? 1.9 : 1.4, 0.02, 1.1); kit.turn(0, 0, [[3.74, 1.9], [4.3, 1.9]], '#f0ece0', 16); kit.dome(0, 4.3, 0, 1.95, '#2f9e6b', 1.05, 18); kit.turn(0, 0, [[6.3, 0.1], [6.6, 0.18], [6.8, 0.05], [7.3, 0.03]], '#d8b23a', 8); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { kit.turn(a * 2.4, b * 2.4, [[3.7, 0.24], [4.9, 0.2], [4.95, 0.3]], '#f4f2e8', 9); kit.dome(a * 2.4, 4.95, b * 2.4, 0.3, '#2f9e6b', 1.3, 9); } kit.turn(3.4, 3.4, [[0, 0.06], [6, 0.04]], '#d8dadc', 7); kit.box(2.8, 5.55, 3.4, 1.2, 0.7, 0.03, '#1f8a4a', ''); B.steps(0, 3.3, 2.4); B.board(L.name, 0, 3.05, 2.6, 2.6, 0.5, '#14573a', '#fff6d8'); B.solid(0, 0, 5, 5, 4); B.spot('darkah', 4.6); }

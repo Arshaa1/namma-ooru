@@ -1,7 +1,7 @@
 // Butterflies of the south Indian garden. Real wing shapes, painted wings with a different underside, a furry body with feelers.
 // They flutter in short bursts, glide, come down on a real flower, open and close the wings, and leave when you come too close.
 import * as THREE from 'three';
-import { FLOWERS } from './plants.js?v=292';
+import { FLOWERS } from './plants.js?v=293';
 
 // fore wing and hind wing outlines, root at 0,0; x goes out, y goes to the head
 const FORE = [[0, 0.1], [0.3, 0.36], [0.62, 0.6], [0.88, 0.72], [0.98, 0.7], [1.0, 0.6], [0.93, 0.42], [0.86, 0.22], [0.8, 0.02], [0.6, -0.03], [0.3, -0.03], [0.02, -0.02]];
@@ -61,12 +61,12 @@ export function createButterflies(scene, count = 22) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance=diffuseColor.rgb*(vWing>0.5?0.2:0.05)*uDay;').replace('void main() {', 'uniform float uDay;\nvoid main() {'); s.uniforms.uDay = uDay;
   };
   const uDay = { value: 1 }, mesh = new THREE.InstancedMesh(geo, mat, count); mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.userData.live = true; mesh.count = 0; mesh.name = 'butterflies'; scene.add(mesh);
-  const list = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), V3 = new THREE.Vector3(), rnd = (a, b) => a + Math.random() * (b - a); let sites = null, near = [], nearT = 0;
+  const list = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), V3 = new THREE.Vector3(), rnd = (a, b) => a + Math.random() * (b - a); let sites = null, near = [], nearT = 0, seenV = 0;
   const wake = () => { const w = new THREE.Vector3(); sites = FLOWERS.map((f) => { f.parent.updateWorldMatrix(true, false); w.set(f.q[0], (f.q[1] || 0), f.q[2]).applyMatrix4(f.parent.matrixWorld); return { x: w.x, y: w.y + f.h, z: w.z, r: f.r, used: 0 }; }); };
   const goto_ = (b) => { if (b.f) b.f.used = 0; const free = near.filter((f) => !f.used && f !== b.f), c = free.sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z)), f = c[Math.floor(Math.random() ** 1.6 * Math.min(14, c.length))]; b.f = f || null; if (f) { f.used = 1; const a = Math.random() * 6.28; b.tx = f.x + Math.cos(a) * f.r; b.tz = f.z + Math.sin(a) * f.r; b.ty = f.y; } b.st = 'fly'; b.t = 0; b.wander = rnd(0.5, 3.5); };
   function spawn(b, first) { if (!near.length) return false; const f = near[Math.floor(Math.random() * near.length)]; Object.assign(b, { x: f.x + rnd(-1.5, 1.5), y: f.y + rnd(0.3, 1.4), z: f.z + rnd(-1.5, 1.5), vx: 0, vy: 0, vz: 0, ry: Math.random() * 6.28, ph: Math.random() * 6, hz: 1, glide: 0, alive: 1, roll: 0, k: Math.floor(Math.random() * N), f: null, wa: 0, wv: 0 }); b.s = KINDS[b.k].s * rnd(1.3, 1.6); goto_(b); return true; }
   function update(dt, t, c) { // c: x, z of the player, hour, rain, on
-    if (!sites) { if (!FLOWERS.length) return; wake(); } nearT -= dt; if (nearT <= 0) { nearT = 1.2; near = c.on ? sites.filter((f) => Math.abs(f.x - c.x) < 17 && Math.abs(f.z - c.z) < 17) : []; }
+    if (!sites || seenV !== (FLOWERS.v || 0)) { if (!FLOWERS.length) return; wake(); seenV = FLOWERS.v || 0; } nearT -= dt; if (nearT <= 0) { nearT = 1.2; near = c.on ? sites.filter((f) => Math.abs(f.x - c.x) < 17 && Math.abs(f.z - c.z) < 17) : []; }
     const day = c.hour > 6.3 && c.hour < 18.3 && c.rain < 0.15 && c.on, want = day ? Math.min(count, Math.ceil(near.length / 3)) : 0; uDay.value = Math.max(0.15, Math.min(1, Math.sin((c.hour - 6) / 12.5 * Math.PI) * 1.4)); while (list.length < count) list.push({ alive: 0 });
     let n = 0, live = 0; for (const b of list) { if (b.alive && (Math.hypot(b.x - c.x, b.z - c.z) > 24 || !c.on)) { b.alive = 0; if (b.f) b.f.used = 0; } if (b.alive) live++; }
     for (const b of list) {

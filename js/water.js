@@ -9,14 +9,14 @@ export function makeTap(scene) {
     for (let i = 0; i < N; i++) { const low = i % 3 > 0, u = (t * (low ? 3.2 : 2.6) + rnd(i, 1)) % 1, a = rnd(i, 2) * 6.283, r = low ? 0.02 + 0.03 * rnd(i, 3) : 0.012 + 0.075 * rnd(i, 3) * u, y = low ? -hands - (H - hands) * u * u : -hands + 0.045 * Math.sin(u * 3.1) * rnd(i, 4) - 0.05 * u; W.setMatrixAt(i, M.compose(P.set(Math.cos(a) * r, y, Math.sin(a) * r), Q, S.set(0.005, low ? 0.018 : 0.0055, 0.005))); } W.instanceMatrix.needsUpdate = true; };
   return { g, put(x, y, z, bottom) { g.position.set(x, y, z); H = Math.max(0.1, y - bottom); hands = Math.min(H * 0.62, 0.115); g.visible = true; }, off() { g.visible = false; } };
 }
-function frost() { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = 'rgba(226,238,237,0.5)'; x.fillRect(0, 0, 256, 256);
+function frost() { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = 'rgba(232,240,239,0.3)'; x.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 1500; i++) { x.fillStyle = 'rgba(' + (rnd(i, 1) > 0.5 ? '255,255,255' : '196,214,214') + ',' + (0.07 + 0.12 * rnd(i, 2)).toFixed(2) + ')'; x.beginPath(); x.arc(rnd(i, 3) * 256, rnd(i, 4) * 256, 0.6 + 2.2 * rnd(i, 5), 0, 7); x.fill(); }
   for (let i = 0; i < 26; i++) { const a = rnd(i, 6) * 256, b = rnd(i, 7) * 200, h = 20 + 60 * rnd(i, 8), q = x.createLinearGradient(0, b, 0, b + h); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(1, 'rgba(255,255,255,.4)'); x.fillStyle = q; x.fillRect(a, b, 1.6, h); x.beginPath(); x.arc(a + 0.8, b + h, 2, 0, 7); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
 // a frosted box round the shower. Behind it: falling water and only a soft shadow of somebody. head = [x, y, z] of the shower rose
 export function makeShower({ x0, x1, z0, z1, h = 2.12, y0 = 0.09, head }) {
-  mats(); const g = new THREE.Group(), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, tex = frost(), glass = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.55, depthWrite: false });
-  const box = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, h, z1 - z0), glass); box.position.set(cx, y0 + h / 2, cz); box.renderOrder = 6; g.add(box);
+  mats(); const g = new THREE.Group(), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, tex = frost(), glass = new THREE.MeshPhysicalMaterial({ color: 0xeef5f4, roughness: 0.42, transmission: 1, thickness: 0, ior: 1.3, envMapIntensity: 0.3, specularIntensity: 0.3 }), mist = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.55, depthWrite: false });   // really blurred glass, with mist and drops on it
+  const box = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, h, z1 - z0), glass); box.position.set(cx, y0 + h / 2, cz); box.renderOrder = 1; g.add(box); const film = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.004, h, z1 - z0 + 0.004), mist); film.position.copy(box.position); film.renderOrder = 6; g.add(film);
   const N = 110, W = new THREE.InstancedMesh(drop, wat, N); W.frustumCulled = false; W.instanceMatrix.setUsage(THREE.DynamicDrawUsage); W.renderOrder = 5; g.add(W);
   // the same water runs down on the outside of the glass as a few beads, so that it can be seen
   const B = new THREE.InstancedMesh(drop, wat, 46); B.frustumCulled = false; B.instanceMatrix.setUsage(THREE.DynamicDrawUsage); B.renderOrder = 7; g.add(B);

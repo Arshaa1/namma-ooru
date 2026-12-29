@@ -1,6 +1,6 @@
 // The vegetable garden on our land: ridged red soil that turns dark when watered, and crops that really grow, flower and ripen.
 import * as THREE from 'three';
-import { plantMany, leafMat, tuftGeo } from './plants.js?v=292';
+import { plantMany, leafMat, tuftGeo, noteFlowers } from './plants.js?v=293';
 const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, C = new THREE.Color();
 class Leafy { // little leaves, stems and fruit in one mesh with colours
   constructor(seed) { this.p = []; this.c = []; this.i = []; this.r = rng(seed); }
@@ -39,7 +39,7 @@ export function dressGarden(scene, x, z, box) {
   const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); const std = (c) => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }), add = (geo, m, X, Y, Z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(X, Y, Z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; };
   const wood = std(0x7a5a38), straw = std(0xd9b964), sh = std(0x3f6fa8), pot = std(0xb5623a); add(new THREE.CylinderGeometry(0.035, 0.045, 1.7, 7), wood, 0, 0.85, 0); add(new THREE.CylinderGeometry(0.025, 0.025, 1.5, 6), wood, 0, 1.28, 0, 0, 0, Math.PI / 2); add(new THREE.CylinderGeometry(0.17, 0.24, 0.62, 12, 1, true), sh, 0, 1.08, 0); for (const s of [-1, 1]) { add(new THREE.CylinderGeometry(0.075, 0.1, 0.5, 9, 1, true), sh, s * 0.38, 1.27, 0, 0, 0, s * 1.5); for (let k = 0; k < 5; k++) add(new THREE.CylinderGeometry(0.006, 0.004, 0.22, 4), straw, s * 0.72, 1.24 + (k - 2) * 0.016, (k - 2) * 0.02, (k - 2) * 0.12, 0, s * 1.4); }
   add(new THREE.SphereGeometry(0.17, 16, 12), pot, 0, 1.66, 0).scale.y = 1.05; const w = std(0xf6f0e0), b = std(0x1c1612); for (const s of [-1, 1]) { add(new THREE.CircleGeometry(0.035, 12), w, s * 0.06, 1.7, 0.166, -0.15, s * 0.35, 0); add(new THREE.CircleGeometry(0.015, 8), b, s * 0.06, 1.7, 0.172, -0.15, s * 0.35, 0); } add(new THREE.TorusGeometry(0.06, 0.009, 5, 12, Math.PI), w, 0, 1.63, 0.158, 0.1, 0, Math.PI); add(new THREE.CylinderGeometry(0.06, 0.3, 0.05, 16), straw, 0, 1.83, 0); add(new THREE.ConeGeometry(0.17, 0.2, 14), straw, 0, 1.94, 0);
-  const L = { marigold: [], jasmine: [], hibiscus: [] }, ks = Object.keys(L); let n = 0; for (const X of [-5.8, 13.85]) for (let k = 0; k < 14; k++) { const Z = -6.3 + k * 0.97; if (Math.abs(Z) < 0.8) continue; const q = ks[n++ % 3]; L[q].push([x + X, 0, z + Z, n * 1.3, 0.75 + (n % 4) * 0.08]); } for (const q of ks) plantMany(scene, [tuftGeo(q, 3, 0.62, 0.56)], [leafMat()], L[q]);
+  const L = { marigold: [], jasmine: [], hibiscus: [] }, ks = Object.keys(L); let n = 0; for (const X of [-5.8, 13.85]) for (let k = 0; k < 14; k++) { const Z = -6.3 + k * 0.97; if (Math.abs(Z) < 0.8) continue; const q = ks[n++ % 3]; L[q].push([x + X, 0, z + Z, n * 1.3, 0.75 + (n % 4) * 0.08]); } for (const q of ks) { plantMany(scene, [tuftGeo(q, 3, 0.62, 0.56)], [leafMat()], L[q]); noteFlowers(scene, q, L[q]); }
   return g;
 }
 

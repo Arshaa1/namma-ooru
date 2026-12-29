@@ -1,7 +1,7 @@
 // The places of our village: one place to visit each day with a small, real reason to go there, and a book that remembers where we have been.
 // A visit has two parts. Together each of us does one of them, alone we do both. Nothing is lost on a day without a visit.
-import { dayKey, openInfo } from './clock.js?v=292';
-import { placeIcon, placeShort } from './placepick.js?v=292';
+import { dayKey, openInfo } from './clock.js?v=293';
+import { placeIcon, placeShort } from './placepick.js?v=293';
 
 const NAME = { lm_gmid: 'Kabristan, Middle Street', lm_gsw: 'Kabristan by the west shore', v_beach: 'Jetty and beach' };
 const MAX = 3;   // visits with a reward in one day
@@ -51,14 +51,13 @@ lm_noor||Water at Masjid-E-Noor|The taps at the washing place drip all night.|Tu
 lm_midm||Lights at the Middle Street Masjid|Two lamps are dark and the evening prayer is near.|Hold the ladder|Holding the ladder|cook|Change the bulbs|Changing the bulbs|cook|Warm light on the white wall. Everyone looks up and smiles.
 lm_friendz|friendz|Which one is ripe?|The new boy at FriendZ cannot tell a ripe mango from a green one.|Teach him to smell it|Smelling the mangoes|talk|Sort the mangoes|Sorting mangoes|bend|He is an expert now. He ate two to make sure.
 lm_gmid||A quiet moment at the Kabristan|Some old neighbours rest here. Someone should remember them.|Say a quiet dua at the gate|Making dua|talk|Sweep the path outside|Sweeping the path|sweep|The path is clean and the tree gives shade. Go in peace.
-lm_tem1||Trees along the temple wall|The young trees outside the Muthumariyamman Temple are thirsty.|Carry the water|Carrying water|bend|Water the trees|Watering the trees|sweep|"Shade is for everybody," says the gardener and thanks you both.
 lm_kali||The flower seller's basket|The flower seller by the Kaliamman Temple hurt her hand.|Tie the garlands for her|Tying garlands|sew|Carry her basket|Carrying the basket|bend|She gives you one string of jasmine and will not hear a no.
 lm_ma|maStore|Letters on the shop board|One letter fell off the board and now everybody jokes about the name.|Find the letter|Looking for the letter|squat|Hold the ladder|Holding the ladder|cook|The board is whole again. The jokes will go on for a week.`,
   'South and beach': `
 lm_madina|alMadina|Boxes for the islands|Boxes must go to the morning boat and none has a name on it.|Write the names|Writing the names|read|Carry them to the door|Carrying boxes|bend|Eleven boxes, eleven names. The twelfth is a cat, asleep.
 lm_nanban|nanban|The night shop|Nanban never closes, and the owner never sleeps enough.|Watch the counter a little|Watching the counter|talk|Fill the glass jars|Filling the jars|sew|He slept for ten minutes. "I feel like a new man!"
 lm_akheel|akheel|First-aid box for the fishermen|The boats need a small box with bandage and balm.|Pack the box|Packing the box|sew|Write what is for what|Writing the labels|read|The box goes out with the next boat. May nobody need it.
-lm_tem2||A song on the steps|Musicians practise on the steps of the Murugan Temple and need a listener.|Listen to the drums|Listening|talk|Clap the rhythm|Clapping|talk|You lost the beat twice. They say that is quite normal.
+lm_plants||New pots for the plant stall|Zubaida has young plants waiting and only two hands.|Fill the pots with earth|Filling the pots|squat|Water the young plants|Watering the plants|sweep|Every leaf stands up again. She says plants know kind hands.
 lm_rahman||Shoes in a row|Many people come to pray at Masjid Rahman and the shoes lie everywhere.|Put the shoes in rows|Arranging the shoes|squat|Sweep the entrance|Sweeping the entrance|sweep|Everyone found their shoes at once. That never happened before.
 lm_sangam||Plan for a clean village|The youth club makes a plan and nobody can read the captain's writing.|Write it neatly|Writing the plan|read|Hang it on the wall|Hanging up the plan|cook|Next Friday, seven o'clock, bring gloves. Now it is clear to all.
 lm_darkah||Shade at the Darkah|The sea wind pulled at the shade cloth by the Darkah.|Tie the corners|Tying the cloth|cook|Smooth the sand in front|Smoothing the sand|sweep|The cloth is calm again. A visitor sits down with a sigh.
@@ -75,14 +74,14 @@ lm_saukai||News at the Saukai|The Saukai is where all news starts. Today you bri
 lm_meenavar|meenavar|Weighing the catch|The scale at the Meenavar Sangam needs two honest people.|Put the fish on the scale|Weighing the fish|bend|Write down the weight|Writing the weight|read|Every gram is right. The fishermen nod, and that means a lot.
 lm_marine||Lamp of the patrol boat|The officers check their boat before every night on the sea.|Test the lamp|Testing the lamp|cook|Fold the life jackets|Folding life jackets|bend|"All in order. Thanks to you we sail in time." A real salute!
 lm_fair||A bulb chain for the fair|One dark bulb and half of the Perunnal Kadai is dark.|Find the broken bulb|Finding the bulb|bend|Hang up the chain|Hanging the lights|cook|All lights on! The children count down from ten twice.
-lm_tem3||The path to the shrine|Rain washed stones over the path to the Dharma Devathai Shrine.|Pick up the stones|Picking up stones|squat|Sweep the path|Sweeping the path|sweep|The old lady who comes every day walks slowly past and smiles.
 lm_srisak||A bench under the tree|The bench by the Sri Sakthi Vinayagar Kovil lost a board.|Hold the board|Holding the board|bend|Oil the wood|Oiling the wood|sew|Three friends sit on it already. It holds!
-lm_church||The bell rope|The bell rope at the Village Church is worn thin.|Splice the rope|Mending the rope|sew|Water the flower pots|Watering the pots|sweep|One clear ring over the fields. The birds take a round and come back.`,
+lm_church||The bell rope|The bell rope at the church is worn thin.|Splice the rope|Mending the rope|sew|Water the flower pots|Watering the pots|sweep|One clear ring over the fields. The birds take a round and come back.`,
   'East side': `
 v_school||Story time at the gate|The watchman of the school collects story books for the children.|Give him a story|Telling a story|talk|Tidy the book box|Tidying the book box|bend|He reads them himself first, he says. Somebody has to test them.
 boxing||Curtain up|The Village Stage has a show and the curtain hangs crooked.|Straighten the curtain|Straightening the curtain|cook|Sweep the stage|Sweeping the stage|sweep|You took a bow in front of nobody. It felt very good.
 lm_girls||The science corner|The girls build a small weather station by the school wall.|Fix the wind arrow|Fixing the wind arrow|cook|Write down the wind|Writing down the wind|read|Wind from the sea, says the arrow. The girls will check it daily.
 lm_sakthin||Buttermilk for everyone|Volunteers near the Sakthi Vinayakar Temple give buttermilk to everyone who passes.|Stir the big pot|Stirring the pot|cook|Hand out the glasses|Handing out glasses|talk|Two hundred glasses! The last two were for you.
+lm_sandana||A song on the steps|Musicians practise on the steps of the Sri Sandana Vinayagar Kovil and need a listener.|Listen to the drums|Listening|talk|Clap the rhythm|Clapping|talk|You lost the beat twice. They say that is quite normal.
 lm_pine||The nest at Palm Corner|A small bird builds a nest and the children come too close.|Tell the children softly|Talking softly|talk|Put a ring of stones|Setting the stones|squat|Everybody whispers now, even the loudest boy.
 lm_gne||Leaves at the Noor Kabristan|The path outside the wall is covered with leaves.|Sweep the leaves|Sweeping leaves|sweep|Say a quiet dua|Making dua|talk|Quiet, clean and green. Peace on everyone who rests here.
 nagar||Welcome to the new street|A family looks at their empty plot in Namma Ooru Nagar and dreams.|Pace out the rooms|Pacing out the rooms|talk|Plant a small tree|Planting a tree|squat|Hall here, kitchen there. The tree is already home.

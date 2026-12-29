@@ -1,9 +1,9 @@
 // Party, beach and holiday clothes for the shops, for her and for him. Every one is our own cut, in the colour chosen in the shop.
 import * as THREE from 'three';
-import { fabric, trims, yoke, piece, BORDER as B } from './fabrics.js?v=292';
-import { necktie } from './royal.js?v=292';
-import { tone, poppySkirt } from './prints.js?v=292';
-import { fringe, ribbon } from './boutique.js?v=292';
+import { fabric, trims, yoke, piece, BORDER as B } from './fabrics.js?v=293';
+import { necktie } from './royal.js?v=293';
+import { tone, poppySkirt } from './prints.js?v=293';
+import { fringe, ribbon } from './boutique.js?v=293';
 const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // neck: [half width at the shoulder, outer edge of the strap (0: it has sleeves), front height, back height, roundness]
 const N = { scoop: [0.115, 0.168, 1.402, 1.26, 2.6], heart: [0.12, 0.17, 1.395, 1.3, 1.7], square: [0.108, 0.158, 1.4, 1.3, 7], milk: [0.105, 0, 1.418, 1.43, 4], vee: [0.112, 0, 1.362, 1.465, 1.35] };
@@ -32,11 +32,13 @@ export const FASHION = [
   { id: 'n31', him: 1, beach: 1, name: 'Open shirt set with pendant', price: 45, hang: 19, dark: 0.75, say: 'An open shirt over a white T-shirt, with shorts of the same cloth.', cloth: 'plain', short: 'same', open: 1 },
   { id: 'n32', him: 1, beach: 1, name: 'Beach hoodie with towel', price: 55, hang: 0, light: 1.35, say: 'For early mornings by the water. The towel comes with it.', hoodie: 1 },
   { id: 'n33', him: 1, beach: 1, name: 'Linen set for the beach', price: 48, hang: 7, say: 'Short sleeves and long easy trousers.', cloth: 'plain', long: 1 },
+  { id: 'n34', swim: 1, name: 'Two-piece swim set', price: 48, hang: 12, say: 'Swim top and knee-length swim shorts for the sea. Dries fast.', cloth: 'hibiscus', sleeve: 0.33, leg: 0.5 },
+  { id: 'n35', swim: 1, name: 'Full-cover swim set', price: 55, hang: 19, say: 'Long-sleeved swim tunic with swim leggings, good against the sun.', cloth: 'plain', sleeve: 0.9, leg: 0.1 },
 ];
 
 export function fashion(kit, body, d, T) {
   const c = d.light ? tone(d.fab[1], d.light) : d.dark ? tone(d.fab[1], d.dark) : d.fab[1], K = { ...T, c, kit, body, d, A: T.up < 0.01 ? 0.61 : 0.672, add: (m, p) => { T.dye(m, p); T.out.push(m); return m; }, fab: (k, own) => k === 'white' ? fabric('plain', '#f5f2ec') : fabric(k, own || c) };
-  return d.beach ? beach(K) : d.him ? suit(K) : dress(K);
+  return d.swim ? swim(K) : d.beach ? beach(K) : d.him ? suit(K) : dress(K);
 }
 function dress({ c, body, d, add, fab, top, skirt, gathers, relief, cling, out, up }) {
   const cl = fab(d.cloth), sl = d.sleeve || (d.wide ? 0.43 : 0.3), t = top(sl, d.wide ? { t: 0.026, e: 0.012, drape: 1, soft: 9, r: 0.066, puff: (ax) => mix(1, 1 + 2.3 * d.wide, sm(0.2, 0.36, ax)) } : d.puffy ? { t: 0.012, drape: 0.88, r: 0.064, puff: (ax) => 1 + 0.45 * Math.sin(sm(0.2, 0.36, ax) * Math.PI) } : d.flutter ? { t: 0.018, drape: 0.96, r: 0.064, puff: (ax) => mix(1, 1.85, sm(0.22, 0.36, ax)) } : { t: 0.011, drape: d.lace ? 0.8 : 0.88, soft: 5 }), sleeves = d.sleeve || d.wide;
@@ -71,6 +73,14 @@ function suit({ c, kit, body, d, add, top, relief, cling, out, up, A }) {
 // lapels, pocket flaps and buttons, drawn on the cloth of the jacket (0.34 m wide, 0.68 m high)
 const lapels = (c, sq) => (p) => { const X = p.x, W = p.w, H = p.h, m = (v) => v * W / 0.34, d = tone(c, 0.5), l = tone(c, 1.1); for (const s of [-1, 1]) { const q = (x, y) => [W / 2 + s * m(x), y * H / 0.68], poly = (a, f, line) => { X.beginPath(); a.forEach((v, i) => X[i ? 'lineTo' : 'moveTo'](...q(...v))); X.closePath(); p.fill(f, 0.02); X.beginPath(); a.forEach((v, i) => X[i ? 'lineTo' : 'moveTo'](...q(...v))); X.closePath(); p.line(line, 3, 0.02); }; poly([[0.062, 0.03], [0.115, 0.03], [0.128, 0.13], [0.1, 0.155], [0.112, 0.17], [0.09, 0.26], [0.0, 0.415], [0.03, 0.3]], l, d); X.beginPath(); X.moveTo(...q(0.1, 0.155)); X.lineTo(...q(0.066, 0.138)); p.line(d, 3, 0.02); poly([[0.075, 0.5], [0.155, 0.492], [0.155, 0.528], [0.075, 0.536]], l, d); } X.beginPath(); X.moveTo(W / 2 + m(0.075), H * 0.36); X.lineTo(W / 2 + m(0.135), H * 0.345); p.line(d, 5, 0.02); if (sq) { X.beginPath(); X.moveTo(W / 2 + m(0.08), H * 0.355); X.lineTo(W / 2 + m(0.095), H * 0.315); X.lineTo(W / 2 + m(0.105), H * 0.335); X.lineTo(W / 2 + m(0.118), H * 0.31); X.lineTo(W / 2 + m(0.13), H * 0.345); p.fill('#f4f1ea', 0.02); } for (const y of [0.43, 0.5]) { const a = W / 2 + m(0.012), b = y * H / 0.68; p.dot(a, b, 9, tone(c, 0.35), 0.2); p.dot(a, b, 6, tone(c, 0.7), 0.2); } };
 
+// for the sea: a smooth top down to the hips and close shorts or leggings, with a stripe of white along the hem
+function swim({ c, kit, body, d, add, fab, relief, out, up, A }) {
+  const { cloth, G } = kit, dark = fabric('plain', tone(c, 0.42)), full = d.sleeve > 0.5, sl = full ? A : d.sleeve;
+  const s = cloth(body, [[G.waist, 0.007], [G.pelvis, 0.008], [G.thigh, 0.009], [G.calf, 0.009], ...(d.leg < 0.3 ? [[G.foot, 0.01]] : [])], '#fff', null, null, { lo: d.leg < 0.3 ? 0.09 : d.leg - 0.12, hi: 1.075, soft: 5 }); s.userData.fab.lo = d.leg; add(s, { fab: dark, map: 0, fold: 0.25 });
+  const t = cloth(body, [[G.torso, 0.012], [G.arm, 0.011], [G.fore, 0.011], [G.pelvis, 0.019], [G.thigh, 0.021]], '#fff', (x) => Math.abs(x) < sl + 0.1, null, { lo: full ? 0.8 : 0.83, drape: 0.5, hang: 1, cutX: sl, soft: 7 }); t.userData.fab.lo = full ? 0.835 : 0.86;
+  add(t, { fab: fab(d.cloth), map: 0, up, fold: 0.35, neck: 1 });
+  return { layers: out, rel: relief(), long: false, bare: 0, cut: [d.leg < 0.3 ? 0.14 : d.leg + 0.04, 1.0] };
+}
 function beach({ c, kit, body, d, add, fab, top, relief, cling, ride, sheet, lathe, out, up, A }) {
   const { cloth, G, collar } = kit, S = d.hoodie ? fabric('plain', '#efe9da') : d.short === 'same' || !d.short ? fab('plain') : d.short[0] === '#' ? fabric('plain', d.short) : fab(d.short);
   if (d.long || d.hoodie) add(cloth(body, [[G.waist, 0.011], [G.pelvis, 0.013], [G.thigh, 0.018], [G.calf, 0.018], [G.foot, 0.02]], '#fff', null, null, { lo: 0.07, hi: 1.075, leg: [0.094, 0.086], soft: 6 }), { fab: S, map: 0, fold: 1.1 });

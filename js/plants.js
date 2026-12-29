@@ -1,7 +1,7 @@
 // Realistic greenery without any image files: one picture sheet of leaves is painted once at start, and every palm, tree, shrub,
 // banana, flower bed and grass tuft is made of leafy cards cut out of it. Shapes only: where plants stand is decided elsewhere.
 import * as THREE from 'three';
-import { grit } from './surface.js?v=292';
+import { grit } from './surface.js?v=293';
 export const MEAT = { value: 0 };   // how far away from the eye we stand
 
 const W = 2048, H = 1024, CELL = { frond: [0, 0, 1024, 256], banana: [1024, 0, 1024, 256], leaf: [0, 256, 512, 512], broad: [512, 256, 512, 512], bloom: [1024, 256, 512, 512], needle: [1536, 256, 512, 512], grass: [0, 768, 512, 256], marigold: [512, 768, 256, 256], hibiscus: [768, 768, 256, 256], jasmine: [1024, 768, 256, 256], reed: [1280, 768, 512, 256], fan: [1792, 768, 256, 256] };
@@ -45,10 +45,11 @@ function leafSheet() {
   sheet = new THREE.DataTexture(new Uint8Array(d.buffer), W, H, THREE.RGBAFormat); sheet.colorSpace = THREE.SRGBColorSpace; sheet.generateMipmaps = true; sheet.minFilter = THREE.LinearMipmapLinearFilter; sheet.magFilter = THREE.LinearFilter; sheet.anisotropy = 4; sheet.needsUpdate = true; return sheet;
 }
 let lm = null;
+export const BLOOM_AT = { value: 0 };   // up to this distance real flowers stand on the plants and the painted ones turn into leaves (js/blooms.js)
 export function leafMat() {
   if (lm) return lm; lm = new THREE.MeshLambertMaterial({ map: leafSheet(), alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true });
   lm.onBeforeCompile = (sh) => { sh.uniforms.uT = uT;
-    sh.uniforms.uMe = MEAT; sh.vertexShader = 'attribute float sway; uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.uniforms.uMe = MEAT; sh.uniforms.uBl = BLOOM_AT; sh.vertexShader = 'attribute float sway; uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec4 o = vec4(0.0, 0.0, 0.0, 1.0);
       #ifdef USE_INSTANCING
         o = instanceMatrix * o;
@@ -56,10 +57,12 @@ export function leafMat() {
         o = modelMatrix * o; float ph = o.x * 0.31 + o.z * 0.23 + position.x * 1.7 + position.z * 1.3, gust = 0.55 + 0.45 * sin(uT * 0.37 + o.x * 0.02);
         transformed += sway * gust * vec3(sin(uT * 1.3 + ph), 0.45 * sin(uT * 1.9 + ph * 1.4), cos(uT * 1.1 + ph)); }`);
     // the leaf cards are lit as one rounded crown, and thin leaves do not melt away far off
-    sh.fragmentShader = 'uniform float uMe;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
+    sh.fragmentShader = 'uniform float uMe; uniform float uBl;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      { vec2 k = vMapUv * vec2(${W}.0, ${H}.0); if (uBl > 0.5 && ((k.y > 768.0 && k.x > 512.0 && k.x < 1280.0) || (k.y > 256.0 && k.y < 768.0 && k.x > 1024.0 && k.x < 1536.0))) { float fl = 1.0 - smoothstep(0.0, 0.035, diffuseColor.g - max(diffuseColor.r, diffuseColor.b)), l = dot(diffuseColor.rgb, vec3(0.4)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.125, 0.028) * (0.75 + 0.6 * l), fl * (1.0 - smoothstep(uBl - 1.6, uBl, length(vViewPosition)))); } }`)
       .replace('#include <alphatest_fragment>', `{ float q = length(vViewPosition); float ax = length(vViewPosition.xy) / max(0.1, abs(vViewPosition.z)); if (q < uMe - 0.45 && ax < 0.2 && fract(37.3 * fract(dot(gl_FragCoord.yx, vec2(0.0671, 0.00584)))) > smoothstep(0.1, 0.2, ax) + 0.12) discard; if (q < 1.0 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) > (q - 0.35) / 0.65) discard; }   // only leaves between the eye and us, or right on the eye, give way; plants beside and behind us stay whole
       { vec2 a = dFdx(vMapUv) * vec2(${W}.0, ${H}.0), b = dFdy(vMapUv) * vec2(${W}.0, ${H}.0); float mip = max(0.0, 0.5 * log2(max(dot(a, a), dot(b, b)))); diffuseColor.a *= 1.0 + mip * (vMapUv.y < 0.25 && vMapUv.x < 0.5 ? 0.1 : 0.17); }\n#include <alphatest_fragment>`); };
-  lm.customProgramCacheKey = () => 'leaf4'; return lm;
+  lm.customProgramCacheKey = () => 'leaf5'; return lm;
 }
 // ---- building blocks ----
 class Mesher { constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.s = []; this.i = []; }
@@ -113,12 +116,14 @@ export function treeGeos(o = {}) { // [wood, leaves]: a spreading shade tree suc
 export function casuarinaGeos(k = 0) { const r = rng(400 + k), T = new Mesher(), C = new Mesher(), h = 8.4; limb(T, [V(0, -0.1, 0), V(0.06, h * 0.4, 0), V(0, h * 0.92, 0)], 0.2, 0.03, [0.4, 0.33, 0.28], 6); for (let i = 0; i < 24; i++) { const t = 0.3 + 0.7 * i / 24, a = i * 2.399, w = Math.min(0.95, (1.05 - t) * 1.7) + 0.3, d = V(Math.cos(a), 0.15, Math.sin(a)); card(C, 'needle', V(d.x * w * 0.55, h * t, d.z * w * 0.55), d.clone().add(V((r() - 0.5) * 0.9, 0.2, (r() - 0.5) * 0.9)), w * 1.35 + 0.5, V(0, h * t - 0.8, 0), [1, 1, 1, 0.8, h], 0.05, (r() - 0.5) * 0.5, 1.2); } return [T.geo(), C.geo()]; }
 export function bananaGeo() { const M = new Mesher(), r = rng(8), T = V(0, 1.55, 0); limb(M, [V(0, -0.05, 0), V(0.02, 0.8, 0), T], 0.13, 0.075, [1, 1, 1], 7); for (let i = 0; i < M.u.length; i += 2) { const q = uvOf('banana', 0.2 + (i % 14) / 60, 0.5); M.u[i] = q[0]; M.u[i + 1] = q[1]; } for (let i = 0; i < 8; i++) ribbonLeaf(M, 'banana', T, 1.5 + r() * 0.45, 0.27, i * 2.399, 1.05 - i * 0.1, 0.8 + r() * 0.3, [1, 1, 1], 0.07, 6, 0.3); return M.geo(); }
 export function tuftGeo(cell = 'grass', n = 3, w = 0.9, h = 0.5) { const M = new Mesher(); for (let i = 0; i < n; i++) { const a = i / n * Math.PI + 0.2, dx = Math.cos(a) * w / 2, dz = Math.sin(a) * w / 2, k = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([s, t]) => M.v(V(dx * s, t * h, dz * s), V(0, 1, 0), uvOf(cell, (s + 1) / 2, 1 - t), t ? [1, 1, 1] : [0.55, 0.55, 0.5], t * 0.03)); M.i.push(k[0], k[1], k[2], k[0], k[2], k[3]); } return M.geo(); }
+// a rose bush: a few upright stems, open below, leaves above
+function roseGeo() { const r = rng(61), M = new Mesher(), core = V(0, 0.3, 0); for (let i = 0; i < 12; i++) { const a = i * 2.399, q = 0.06 + 0.18 * Math.sqrt(i / 12), d = V(Math.cos(a), 0.7, Math.sin(a)).normalize(); card(M, 'leaf', V(Math.cos(a) * q, 0.12 + (i % 4) * 0.13, Math.sin(a) * q), d.add(V((r() - 0.5) * 0.8, 0, (r() - 0.5) * 0.8)), 0.42 + r() * 0.12, core, [1, 1, 1, 0.1, 0.7], 0.02, r() * 6.28); } return M.geo(); }
 // a single plant as a normal mesh (gardens that move with a house)
 export function plantMesh(kind, size = 1) {
   const g = new THREE.Group(), add = (geo, m) => { const q = new THREE.Mesh(geo, m); q.castShadow = true; q.userData.live = true; g.add(q); }, K = kinds();
-  const d = K[kind]; if (d.wood) add(d.wood, plainBark()); add(d.leaf, leafMat()); g.scale.setScalar(size); return g;
+  const d = K[kind]; if (d.wood) add(d.wood, plainBark()); add(d.leaf, leafMat()); g.scale.setScalar(size); noteFlowers(g, kind, [[0, 0, 0, 0, 1, 1]]); return g;
 }
-let KS = null; const kinds = () => KS || (KS = { bush: { leaf: bushGeo('leaf', 1) }, shrub: { leaf: bushGeo('broad', 2, 13) }, bougain: { leaf: bushGeo('bloom', 3, 17) }, marigold: { leaf: tuftGeo('marigold', 3, 0.62, 0.56) }, hibiscus: { leaf: tuftGeo('hibiscus', 3, 0.66, 0.62) }, jasmine: { leaf: tuftGeo('jasmine', 3, 0.62, 0.56) }, grass: { leaf: tuftGeo() }, reed: { leaf: tuftGeo('reed', 3, 1.2, 1.3) }, tops: { leaf: tuftGeo('needle', 3, 0.5, 0.5) }, millet: { leaf: tuftGeo('reed', 4, 0.7, 1.05) }, banana: { leaf: bananaGeo() }, ...(() => { const [w0, l0] = palmyraGeos(); return { palmyra: { wood: w0, leaf: l0 } }; })(), ...(() => { const [w, l] = treeGeos({ seed: 5 }), [w2, l2] = treeGeos({ seed: 9, cell: 'broad', h: 4.2, r: 1.8, limbs: 5, cards: 10 }), [w3, l3] = casuarinaGeos(); return { neem: { wood: w, leaf: l }, almond: { wood: w2, leaf: l2 }, casuarina: { wood: w3, leaf: l3 } }; })() });
+let KS = null; const kinds = () => KS || (KS = { bush: { leaf: bushGeo('leaf', 1) }, shrub: { leaf: bushGeo('broad', 2, 13) }, bougain: { leaf: bushGeo('bloom', 3, 17) }, marigold: { leaf: tuftGeo('marigold', 3, 0.62, 0.56) }, hibiscus: { leaf: tuftGeo('hibiscus', 3, 0.66, 0.62) }, jasmine: { leaf: tuftGeo('jasmine', 3, 0.62, 0.56) }, rose: { leaf: roseGeo() }, grass: { leaf: tuftGeo() }, reed: { leaf: tuftGeo('reed', 3, 1.2, 1.3) }, tops: { leaf: tuftGeo('needle', 3, 0.5, 0.5) }, millet: { leaf: tuftGeo('reed', 4, 0.7, 1.05) }, banana: { leaf: bananaGeo() }, ...(() => { const [w0, l0] = palmyraGeos(); return { palmyra: { wood: w0, leaf: l0 } }; })(), ...(() => { const [w, l] = treeGeos({ seed: 5 }), [w2, l2] = treeGeos({ seed: 9, cell: 'broad', h: 4.2, r: 1.8, limbs: 5, cards: 10 }), [w3, l3] = casuarinaGeos(); return { neem: { wood: w, leaf: l }, almond: { wood: w2, leaf: l2 }, casuarina: { wood: w3, leaf: l3 } }; })() });
 // many plants of one kind; `list` = [x, y, z, turn, scale, height scale, tint]. Split by area so what is behind you is not drawn.
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 export function plantMany(parent, geos, mats, list, cell = 95, shadow = true) {
@@ -126,5 +131,8 @@ export function plantMany(parent, geos, mats, list, cell = 95, shadow = true) {
   parts.forEach((L) => geos.forEach((geo, gi) => { const im = new THREE.InstancedMesh(geo, mats[gi], L.length); L.forEach((l, i) => { _q.setFromAxisAngle(UP, l[3] || 0); im.setMatrixAt(i, _m.compose(_p.set(l[0], l[1] || 0, l[2]), _q, _s.set(l[4], l[4] * (l[5] || 1), l[4]))); if (l[6] !== undefined && mats[gi] === leafMat()) im.setColorAt(i, _c.set(l[6])); }); im.castShadow = shadow; im.computeBoundingSphere(); im.boundingSphere.radius += 1; parent.add(im); }));
 }
 export const FLOWERS = [];   // where the butterflies can sit
-const BLOOM = { hibiscus: [0.5, 0.12], marigold: [0.46, 0.14], jasmine: [0.44, 0.12], bougain: [0, 0.18] };
-export const plantKind = (parent, kind, list, cell, shadow) => { const d = kinds()[kind]; if (BLOOM[kind]) { const B = BLOOM[kind]; if (!B[0]) { d.leaf.computeBoundingBox(); B[0] = d.leaf.boundingBox.max.y * 0.9; } for (const q of list) FLOWERS.push({ parent, q, h: B[0] * (q[5] || q[4] || 1), r: B[1] * (q[4] || 1) }); } plantMany(parent, d.wood ? [d.wood, d.leaf] : [d.leaf], d.wood ? [plainBark(), leafMat()] : [leafMat()], list, cell, shadow); };
+const BLOOM = { hibiscus: [0.5, 0.12], marigold: [0.46, 0.14], jasmine: [0.44, 0.12], bougain: [0, 0.18], rose: [0.68, 0.2] };
+// own = the name of a plant of our own garden (js/greens.js)
+export function noteFlowers(parent, kind, list, own) { if (!BLOOM[kind]) return; const B = BLOOM[kind]; if (!B[0]) { const l = kinds()[kind].leaf; l.computeBoundingBox(); B[0] = l.boundingBox.max.y * 0.9; } list.forEach((q, i) => FLOWERS.push({ parent, q, kind, own: own && own[i], h: B[0] * (q[5] || q[4] || 1), r: B[1] * (q[4] || 1) })); }
+export function dropFlowers(parent) { for (let i = FLOWERS.length - 1; i >= 0; i--) if (FLOWERS[i].parent === parent) FLOWERS.splice(i, 1); FLOWERS.v = (FLOWERS.v || 0) + 1; }
+export const plantKind = (parent, kind, list, cell, shadow, own) => { const d = kinds()[kind]; noteFlowers(parent, kind, list, own); plantMany(parent, d.wood ? [d.wood, d.leaf] : [d.leaf], d.wood ? [plainBark(), leafMat()] : [leafMat()], list, cell, shadow); };

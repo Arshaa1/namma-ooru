@@ -1,7 +1,7 @@
 // The kitchen and the table: real dishes from what we grow, gather, catch and buy; cut, cook and serve.
 // Food is meant to be shared: serve two plates at the table, order for two at a hotel, keep a plate for the other, or hand something over.
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=292';
+import { HouseKit } from './houses.js?v=293';
 const FISH = ['sardine', 'mackerel', 'snapper', 'seer', 'tuna'];
 // need: { item: n }, 'fish' means any fish. look = how the plate looks (see carry.js)
 export const RECIPES = [
