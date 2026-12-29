@@ -35,6 +35,8 @@ const GOLD = '#d9b24a', GOLD2 = '#f3d98a', SILVER = '#dfe3ea';
 // ---- cloth by the metre: [width m, height m, painter] ----
 export const CLOTH = {
   plain: (c) => [0.2, 0.2, (p) => { p.bg(c); for (let i = 0; i < 900; i++) p.rect(p.r() * p.w, p.r() * p.h, 14 + p.r() * 40, 1, p.r() < 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)', 0); }, 256],
+  // black cotton with small white four-petal stars and dots in staggered rows
+  starlet: (c = '#15161b', d = '#e9e6de') => [0.068, 0.068, (p) => { p.bg(c); for (const [x, y] of [[0, 0], [1, 1], [2, 0], [0, 2], [2, 2], [3, 1], [1, 3], [3, 3]]) p.at(x * 64, y * 64, 48, 0, 1, () => { p.petals(0, 0, 4, 31, 14, Math.PI / 4, d, 0, 5); p.round(0, 0, 4, 34, 4.5, 0, d); p.dot(0, 0, 4, d); }); }, 256],
   // olive silk with little three-leaved sprigs in white thread
   sprig: (c = '#a3952a', d = '#f2efd8') => [0.17, 0.15, (p) => { p.bg(c); for (let i = 0; i < 260; i++) p.rect(p.r() * p.w, 0, 1, p.h, i % 2 ? 'rgba(255,240,120,.05)' : 'rgba(60,50,0,.06)', 0);
     for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) p.at((i + (j % 2) * 0.5 + 0.25) * 128, (j + 0.5) * 128, 60, 0, 1.25, () => { for (const a of [-Math.PI / 2, -2.55, -0.6]) { p.leaf(0, 6, 25, 10, a, d, 0.35); p.leaf(0, 5, 17, 2, a, c); } p.leaf(0, 7, 14, 4, Math.PI / 2, d, 0.35); p.dot(-13, 12, 3.2, d, 0.35); p.dot(13, 12, 3.2, d, 0.35); });

@@ -1,7 +1,7 @@
 // Realistic greenery without any image files: one picture sheet of leaves is painted once at start, and every palm, tree, shrub,
 // banana, flower bed and grass tuft is made of leafy cards cut out of it. Shapes only: where plants stand is decided elsewhere.
 import * as THREE from 'three';
-import { grit } from './surface.js?v=283';
+import { grit } from './surface.js?v=284';
 
 const W = 2048, H = 1024, CELL = { frond: [0, 0, 1024, 256], banana: [1024, 0, 1024, 256], leaf: [0, 256, 512, 512], broad: [512, 256, 512, 512], bloom: [1024, 256, 512, 512], needle: [1536, 256, 512, 512], grass: [0, 768, 512, 256], marigold: [512, 768, 256, 256], hibiscus: [768, 768, 256, 256], jasmine: [1024, 768, 256, 256], reed: [1280, 768, 512, 256], fan: [1792, 768, 256, 256] };
 const rng = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

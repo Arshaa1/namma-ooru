@@ -1,9 +1,9 @@
 // The old bridge beside the new one: a low, worn concrete causeway with no railing. Sand has settled along both sides near the banks; in the
 // middle the stone edge drops straight into the water, and that is where people come to fish. Vehicles use the new bridge.
 import * as THREE from 'three';
-import { OLD, oldPoint, oldSand, oldTop } from './mapdata.js?v=283';
-import { earth } from './surface.js?v=283';
-import { plantKind } from './plants.js?v=283';
+import { OLD, oldPoint, oldSand, oldTop } from './mapdata.js?v=284';
+import { earth } from './surface.js?v=284';
+import { plantKind } from './plants.js?v=284';
 
 const rng = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 const tex = (w, h, draw, rx, ry) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = rx ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.wrapT = ry ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = 8; return t; };

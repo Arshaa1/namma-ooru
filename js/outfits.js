@@ -1,10 +1,10 @@
 // Wardrobe: every garment is cut from the body mesh (so it bends with the animations) or built rigidly on the head and feet.
 import * as THREE from 'three';
-import { topology, weldPoints, smooth, weldNormals } from './bodyfit.js?v=283';
-import { glasses, ghutra, cap, footwear, bagOn } from './wearables.js?v=283';
-export { hairExtra, flowerHair } from './wearables.js?v=283';
-import { sew, scarfFor, reliefOf, jewels, isDress, isScarf, dressOf } from './collection.js?v=283';
-export { DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, dressPic, dressColor } from './collection.js?v=283';
+import { topology, weldPoints, smooth, weldNormals } from './bodyfit.js?v=284';
+import { glasses, ghutra, cap, footwear, bagOn } from './wearables.js?v=284';
+export { hairExtra, flowerHair } from './wearables.js?v=284';
+import { sew, scarfFor, reliefOf, jewels, isDress, isScarf, dressOf } from './collection.js?v=284';
+export { DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, dressPic, dressColor } from './collection.js?v=284';
 
 export const COLORS = ['#3b7dd8', '#e56b9a', '#2f9e6b', '#e9a23b', '#8a5ad6', '#d94f4f', '#f5f0e6', '#1c1c1f', '#7a5a3a', '#1f3b6b', '#c9a227', '#6b1f2a', '#8a9aa8', '#f08a4b', '#2e3b54', '#1f7a7a', '#d8c9a0', '#3f3a58', '#8e2f5c', '#7c8f3c', '#c4705a', '#a7c4b5', '#f2c4c9', '#b7a6cf', '#5e1f3f', '#0f4c4a', '#e2b04a', '#94624a'];
 export const ITEMS = {
@@ -131,7 +131,7 @@ export function robe(body, p) {
 }
 const gaussA = (a) => Math.exp(-Math.pow((a - Math.PI / 2) / 0.35, 2));   // the bunch of pleats at the front of a saree
 // printed patterns, borders, buttons, belts, folds and weave, drawn in the shader from the bind-pose position (crisp at any size)
-export { patPic, seenOn } from './patpic.js?v=283';
+export { patPic, seenOn } from './patpic.js?v=284';
 export const PATS = ['Plain', 'Stripes', 'Bands', 'Checks', 'Dots', 'Pinstripe', 'Lungi checks', 'Flowers', 'Leaf print', 'Woven mangoes', 'Madras checks', 'Ikat', 'Block print', 'Roses', 'Tie and dye'];
 function decorate(m, pat, c2, det) {
   const F = m.userData.fab = Object.assign({ lo: -9, hi: 9, clip: 0, hemY: -9, hemC: '#000', fold: 1 }, m.userData.fab); m.userData.look = { pat, c2 };
@@ -281,6 +281,7 @@ export function buildOutfit(body, o) {
     if (d.collar) return out.push(collar(body, d.collar, d.band, o.full === 'suit' ? 0.004 : o.top === 'blazer' && !o.full ? 0.022 : 0));
     let [gr, color, pred, hem, kind, op] = d; if (gr[0][0] === G.torso && defs.some((e) => e.collar)) { gr = [...gr, [NECK, 0.01]]; const yN = 1.526 + topology(body.geometry, body.skeleton.bones).dh * 0.8, was = pred; pred = (x, y, z) => (!was || was(x, y, z)) && (y < yN - 0.024 * sm01(-0.1, 0.03, z) || Math.abs(x) > 0.08); } out.push(decorate(cloth(body, gr, color, pred, hem, op), (!ex.only || color === ex.only) ? ex.pat : 0, ex.c2, kind === 'sash' ? 0 : kind === 'suit' ? 4 : kind || ex.det)); }); };
   const her = isDress(o.full) ? sew({ cloth, robe, G, rigid }, body, o) : null, fd = o.full && !her ? fullDefs(o, C) : null;
+  if (her && her.bare) legCut = [0.6, 1.034];
   if (her) out.push(...her.layers);
   else if (fd) addDefs(fd, { pat: o.fullP, c2: col(o.full2 ?? 6), only: o.full === 'vetti' ? null : C[o.fullC % C.length], det: o.full === 'vetti' ? 1 : 0 });
   else {
@@ -319,7 +320,7 @@ export function buildOutfit(body, o) {
   out.push(...fitted);
   // the bag is taken off at home, so it is a part of its own that can be hidden
   let bag = []; if (o.bag && o.bag !== 'none') { bag = bagOn(body, o.bag, col(o.bagC ?? 3), col((o.bagC ?? 3) + 9), o.bagL || 0, /^(abaya|abayae|kandura|suit|c\d\d)$/.test(o.full) || o.top === 'blazer' ? 0.014 : o.head === 'khimar' || (o.shawl && o.shawl !== 'none') ? 0.03 : 0); }
-  return { layers: out, bag, hideHair, legCut, brim: 1.712 + dh, footCut: /^(shoes|runner|canvas|loafer|formal|boot)$/.test(o.shoes) ? 0.082 : /^(jutti|flat)$/.test(o.shoes) ? 0.014 : -9 };
+  return { layers: out, bag, hideHair, legCut, bare: her && her.bare, brim: 1.712 + dh, footCut: /^(shoes|runner|canvas|loafer|formal|boot)$/.test(o.shoes) ? 0.082 : /^(jutti|flat)$/.test(o.shoes) ? 0.014 : -9 };
 }
 
 // hair styles that have no model file (rigid on the Head bone)

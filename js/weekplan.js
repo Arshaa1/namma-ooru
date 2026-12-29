@@ -1,6 +1,6 @@
 // One bigger thing for the two of us each week. A few steps at real places, on any day and in any order of days, with a photo at the end.
 // A step counts for both, whoever does it. Alone it works too. The week begins on Monday, India time.
-import { dayNo } from './clock.js?v=283';
+import { dayNo } from './clock.js?v=284';
 const monday = (n = dayNo()) => n - (n + 3) % 7;   // day 0 was a Thursday
 export function createWeekPlan(c, H) {
   const { lm, nb, door, beach, carry, buy, work, inKitchen, bits, pay } = H, L = c.life, k = (o) => Object.assign({}, inKitchen, o);

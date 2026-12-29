@@ -1,8 +1,8 @@
 // Vehicles of a Tamil Nadu village road: cars, taxi, van, small truck, lorry, ambulance, auto-rickshaw, bus, scooter, motorbike, cycle.
 // Bodies are cut from a side profile with real wheel arches and rounded edges. Front is +z, people drive on the left, so the driver sits on -x.
 import * as THREE from 'three';
-import { compact } from './bake.js?v=283';
-import { tr, paint, addTamil, FACE } from './boards.js?v=283';
+import { compact } from './bake.js?v=284';
+import { tr, paint, addTamil, FACE } from './boards.js?v=284';
 addTamil({ 'Namma Ooru Transport': 'நம்ம ஊர் போக்குவரத்து', TAXI: 'டாக்ஸி', AMBULANCE: 'ஆம்புலன்ஸ்', SCHOOL: 'பள்ளி' });
 const cache = new Map(), mk = (c, k, o) => { const id = k + c; if (!cache.has(id)) cache.set(id, new THREE.MeshStandardMaterial(Object.assign({ color: c }, o))); return cache.get(id); };
 const paintM = (c) => mk(c, 'p', { roughness: 0.28, metalness: 0.12 }), matte = (c) => mk(c, 'm', { roughness: 0.85, metalness: 0 }), chrome = mk(0xc6cbd0, 'c', { roughness: 0.25, metalness: 0.75 }), glassM = mk(0x18222a, 'g', { roughness: 0.06, metalness: 0.35 }), dark = matte(0x1a1b1e), lampM = mk(0xfff6dc, 'l', { emissive: 0xfff0c0, emissiveIntensity: 0.45, roughness: 0.2 }), redM = mk(0xc21a1a, 'r', { emissive: 0x9a1010, emissiveIntensity: 0.5, roughness: 0.3 }), amberM = mk(0xf09020, 'r', { emissive: 0x9a5010, emissiveIntensity: 0.3, roughness: 0.3 });

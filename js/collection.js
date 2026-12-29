@@ -1,9 +1,9 @@
 // The dress collection: real sewn clothes with their own cut, cloth, borders, dupatta or pallu and matching scarf.
 // Cloth pictures come from fabrics.js; the garments are cut from the body or hung on it here, so they move with her.
 import * as THREE from 'three';
-import { topology } from './bodyfit.js?v=283';
-import { headOf } from './wearables.js?v=283';
-import { fabric, trims, yoke, piece, BORDER as B, YOKE as Y } from './fabrics.js?v=283';
+import { topology } from './bodyfit.js?v=284';
+import { headOf } from './wearables.js?v=284';
+import { fabric, trims, yoke, piece, BORDER as B, YOKE as Y } from './fabrics.js?v=284';
 
 const TAU = Math.PI * 2, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, bell = (x, w) => Math.exp(-(x * x) / (w * w));
 const GOLD = '#d9b24a', SILVER = '#dfe3ea';
@@ -41,6 +41,7 @@ export const DRESSES = [
   { id: 'c27', name: 'Royal blue satin saree', cut: 'saree', fab: ['plain', '#1f1e76'], sat: 1, trim: [B.solid('#201f7c')], bands: [['hem', 0.06, 0.075, 0, 1]], blouse: { fab: ['gilt'], sleeve: 0.47 }, pallu: { mid: 'plain', c: '#1f1e76', b: '#1f1e76', i: '#1f1e76' }, jewel: 1 },
   { id: 'c28', name: 'Yellow rose chiffon maxi', cut: 'gown', fab: ['melt'], hem: 0.05, flare: 0.43, sleeve: 0.61, puff: 2, gather: 1.2, scarf: 's28' },
   { id: 'c29', name: 'Mauve abaya, sun-hat set', cut: 'abaya', fab: ['plain', '#8b6a70'], hem: 0.05, flare: 0.4, sleeve: 0.61, puff: 1, scarf: 's29' },
+  { id: 'c30', name: 'Black star print playsuit', cut: 'halter', fab: ['starlet'], hem: 0.5, flare: 0.275, trim: [B.solid('#101116')], bands: [['waist', 1.06, 1.069, 0, 1]] },
 ];
 export const SCARVES = [
   { id: 's01', name: 'Ivory satin hijab', fab: ['plain', '#efe8d6'], sat: 0.8, front: 0.2, folds: 1.3 },
@@ -59,8 +60,8 @@ export const SCARVES = [
 ];
 const byId = new Map([...DRESSES, ...SCARVES].map((d) => [d.id, d]));
 export const dressOf = (id) => id && byId.get(id), isDress = (id) => /^c\d\d$/.test(id || ''), isScarf = (id) => /^s\d\d$/.test(id || '');
-// the little picture on a wardrobe card: one place in img/dresses.webp, seven across and six down, drawn by the game itself
-export const dressPic = (d) => { const i = DRESSES.includes(d) ? DRESSES.indexOf(d) : DRESSES.length + SCARVES.indexOf(d); return `${(i % 7) / 6 * 100}% ${Math.floor(i / 7) / 5 * 100}%`; };
+// the little picture on a wardrobe card: one place in img/dresses.webp, seven across and seven down, drawn by the game itself
+export const dressPic = (d) => { const i = DRESSES.includes(d) ? DRESSES.indexOf(d) : DRESSES.length + SCARVES.indexOf(d); return `${(i % 7) / 6 * 100}% ${Math.floor(i / 7) / 6 * 100}%`; };
 export const dressColor = (id) => fabric(...byId.get(id).fab).t.userData.avg;
 // slips a dress on together with what belongs to it; a scarf of another dress is taken off again
 export function wearDress(o, id) { const d = byId.get(id); o.full = id; o.shawl = 'none'; if (d.scarf) o.head = d.scarf; else if (isScarf(o.head)) o.head = 'none'; o.jewel = d.jewel ? 'heart' : o.jewel || 'none'; if (d.bag) o.bag = d.bag; return o; }
@@ -72,11 +73,13 @@ export function dye(m, p) {
   const F = m.userData.fab = Object.assign({ lo: -9, hi: 9, clip: 0, hemY: -9, hemC: '#000', cutX: 9 }, m.userData.fab), T = p.trim, bands = p.bands || []; m.userData.look = {}; m.castShadow = true;
   m.material.color.set(p.fab.t.userData.avg); m.material.roughness = p.rough ?? mix(0.92, 0.46, p.sat || 0); if (p.far) { const h = bands.find((b) => b[0] === 'hem'); if (h) { F.hemY = h[2]; F.hemC = p.far; } }
   const U = { uFab: { value: p.fab.t }, uFS: { value: new THREE.Vector2(p.fab.w, p.fab.h) }, uMap: { value: p.map || 0 }, uGore: { value: p.gore || 12 }, uTrim: { value: T ? T.t : none() }, uTN: { value: T ? T.n : 1 }, uBand: { value: pad4(bands.map((b) => new THREE.Vector4(/^cuff/.test(b[0]) ? 2 : /^end/.test(b[0]) ? 3 : 1, b[1], b[2], b[3])), () => new THREE.Vector4()) }, uBR: { value: pad4(bands.map((b) => b[4]), () => 0) },
-    uYoke: { value: p.yoke || none() }, uYR: { value: new THREE.Vector4(...(p.yr || [0, 0, 0, 0])) }, uNeck: { value: p.neck || 0 }, uUp: { value: p.up || 0 }, uOpen: { value: p.open || 0 }, uSlit: { value: p.slit || 0 }, uSat: { value: p.sat || 0 }, uFold: { value: p.fold ?? 1 }, uCutY: { value: new THREE.Vector2(F.lo, F.hi) }, uCutX: { value: F.cutX || 9 }, uFace: { value: F.clip === 3 ? 1 : 0 }, uDy: m.userData.shift = { value: p.up || 0 }, uTuck: { value: p.tuck || 0 } };
+    uYoke: { value: p.yoke || none() }, uYR: { value: new THREE.Vector4(...(p.yr || [0, 0, 0, 0])) }, uNeck: { value: p.neck || 0 }, uUp: { value: p.up || 0 }, uOpen: { value: p.open || 0 }, uSlit: { value: p.slit || 0 }, uSat: { value: p.sat || 0 }, uFold: { value: p.fold ?? 1 }, uCutY: { value: new THREE.Vector2(F.lo, F.hi) }, uCutX: { value: F.cutX || 9 }, uFace: { value: F.clip === 3 ? 1 : 0 }, uDy: m.userData.shift = { value: p.up || 0 }, uTuck: { value: p.tuck || 0 }, uHalt: { value: p.halter || 0 } };
   m.material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = 'varying vec3 vB; varying vec2 vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = position; vU = uv;');
-    sh.fragmentShader = `varying vec3 vB; varying vec2 vU; uniform sampler2D uFab, uTrim, uYoke; uniform vec2 uFS, uCutY; uniform float uMap, uGore, uTN, uNeck, uUp, uOpen, uSlit, uSat, uFold, uCutX, uFace, uDy, uTuck; uniform vec4 uBand[4], uYR; uniform float uBR[4];
+    sh.fragmentShader = `varying vec3 vB; varying vec2 vU; uniform sampler2D uFab, uTrim, uYoke; uniform vec2 uFS, uCutY; uniform float uMap, uGore, uTN, uNeck, uUp, uOpen, uSlit, uSat, uFold, uCutX, uFace, uDy, uTuck, uHalt; uniform vec4 uBand[4], uYR; uniform float uBR[4];
+      // halter neck: how far a point is inside the cut edge, in metres. The back is open above the waist, the front closes at the neck band
+      float haltE(vec3 b){ float y = b.y - uUp, ax = abs(b.x), th = atan(ax, b.z + 0.03); float o = y < 1.17 ? 3.3 : y < 1.21 ? mix(3.3, 2.5, (y - 1.17) / 0.04) : y < 1.27 ? mix(2.5, 1.95, (y - 1.21) / 0.06) : y < 1.33 ? mix(1.95, 1.5, (y - 1.27) / 0.06) : 1.5; float e = (o - th) * 0.13; if (y > 1.29) e = min(e, mix(0.172, 0.052, smoothstep(1.29, 1.51, y)) - ax); if (y > 1.36) { e = min(e, b.z + 0.03); e = min(e, (ax - (y - 1.405) * 0.42) * 0.9 + (y < 1.405 ? 1.0 : 0.0)); } return e; }
       float ch(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
       float cn(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(ch(i), ch(i + vec2(1, 0)), f.x), mix(ch(i + vec2(0, 1)), ch(i + vec2(1, 1)), f.x), f.y); }
       float f2(vec2 u){ return cn(u + 11.0) + 0.45 * cn(u * 2.3 + 3.0); }
@@ -86,6 +89,7 @@ export function dye(m, p) {
       if (uNeck > 0.5 && vB.z > -0.05) { float X = abs(vB.x), Yn = 1.497 + uUp - vB.y; if (uNeck < 1.5 ? (X * X / 0.0075 + Yn * Yn / 0.0082 < 1.0 && Yn > -0.1) : (Yn < 0.098 - X * 1.36)) discard; }
       if (uOpen > 0.0 && vB.z > 0.0 && abs(vB.x) < uOpen * mix(1.0, 1.55, smoothstep(1.2, 0.3, vB.y))) discard;
       if (uSlit > 0.0 && vB.y < uSlit && abs(vB.z + 0.03) < 0.012 + (uSlit - vB.y) * 0.05) discard;
+      if (uHalt > 0.5) { if (haltE(vB) < 0.0) discard; }
       if (uFace > 0.5 && vB.z > 0.0) { vec2 e = vec2(vB.x / 0.061, (vB.y - uDy - 1.643) / 0.083); if (dot(e, e) < 1.0) discard; }`).replace('#include <color_fragment>', `#include <color_fragment>
       float zari = 0.0; bool armP = uMap < 0.5 && abs(vB.x) > 0.21 && vB.y > 1.15; float fh = foldH(vB);
       {
@@ -101,7 +105,7 @@ export function dye(m, p) {
         if (uYR.x > 0.0 && b.z > -0.045 && !armP) { vec2 y = vec2(b.x / (2.0 * uYR.x) + 0.5, (b.y - uYR.z) / (uYR.y - uYR.z)); if (uYR.w > 0.0) y.y = fract((b.y) / uYR.w); if (y.x > 0.002 && y.x < 0.998 && y.y > 0.0 && y.y < 1.0) { vec2 s = vec2(1.0 / (2.0 * uYR.x), 1.0 / (uYR.w > 0.0 ? uYR.w : uYR.y - uYR.z)); vec4 t = textureGrad(uYoke, y, vec2(dx.x, dx.y) * s, vec2(dy.x, dy.y) * s); c = mix(c, vec4(t.rgb, max(t.a, 0.5)), smoothstep(0.12, 0.4, t.a)); } }
         for (int i = 0; i < 4; i++) { vec4 B = uBand[i]; if (B.x < 0.5) continue; float s, d1, d2, w = B.z - B.y; if (B.x < 1.5) { if (armP) continue; s = (b.y - B.y) / w; d1 = dx.y / w; d2 = dy.y / w; } else if (B.x < 2.5) { if (b.y < 1.15 || abs(b.x) < 0.2) continue; s = (B.z - abs(b.x)) / w; d1 = dx.x / w; d2 = dy.x / w; } else { s = (vU.y - B.y) / w; d1 = dFdx(vU.y) / w; d2 = dFdy(vU.y) / w; }
           if (s < 0.0 || s > 1.0) continue; float n = uBR[i] / 6.28319; vec2 t = vec2(-ang * n, 1.0 - (B.w + 1.0 - mix(0.015, 0.985, s)) / uTN); vec2 t1 = vec2(-ax * n, d1 / uTN), t2 = vec2(-ay * n, d2 / uTN); if (B.x > 2.5) { t.x = vU.x * uBR[i]; t1.x = gx.x * uBR[i]; t2.x = gy.x * uBR[i]; } c = i == 0 ? textureGrad(uTrim, t, t1, t2) : i == 1 ? textureGrad(uTrim, t, t1, t2) : textureGrad(uTrim, t, t1, t2); }
-        zari = clamp((c.a - 0.52) * 2.1, 0.0, 1.0); diffuseColor.rgb = c.rgb;
+        zari = clamp((c.a - 0.52) * 2.1, 0.0, 1.0); diffuseColor.rgb = c.rgb; if (uHalt > 0.5) diffuseColor.rgb = mix(vec3(0.008), diffuseColor.rgb, smoothstep(0.0055, 0.0075, haltE(b)));
         if (uMap < 1.5) { diffuseColor.rgb *= 1.0 - 0.28 * seam; }
         if (armP && uTuck > 0.0 && abs(b.x) > 0.44) { float k = (abs(b.x) - 0.44) / 0.17; float r = k < 0.62 ? abs(fract(k * 6.5 + 0.12 * sin(ang * 2.0)) - 0.5) : 0.5 + 0.4 * sin(ang * 26.0) * step(uTuck, 1.5); diffuseColor.rgb *= 0.72 + 0.56 * r; }
         vec2 wv = uv * 900.0; float near = 1.0 / (1.0 + 0.5 * dot(vViewPosition, vViewPosition)); diffuseColor.rgb *= 1.0 - 0.05 * near * (1.0 - sin(wv.x) * sin(wv.y));
@@ -112,7 +116,7 @@ export function dye(m, p) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.34, zari * 0.85);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float amp = 0.013 * uFold * (1.0 + uSat * 0.7) / (1.0 + 0.12 * length(vViewPosition)); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec2 dh = vec2(dFdx(fh), dFdy(fh)) * amp; if (abs(dh.x) + abs(dh.y) < 0.02) { vec3 gr = sign(dt) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(dt) * normal - gr); } }`);
   };
-  m.material.customProgramCacheKey = () => 'dress1'; return m;
+  m.material.customProgramCacheKey = () => 'dress2'; return m;
 }
 
 // ---- the dressed body as a height map, so a pallu, dupatta or scarf lies on what is worn underneath ----
@@ -249,6 +253,7 @@ export function sew(kit, body, o) {
     const rel = new Relief(body, out), p = d.pallu, W = 512, HH = 512, g = piece('pal' + d.id, W, HH, palluPaint(p)), sh = overShoulder(body, rel, up, { saree: 1, low2: 0.52 }); dye(sh.m, { fab: { t: g, w: 1, h: 0.62 }, map: 2, sat: d.sat, fold: 0.9, far: d.far, trim: trims('end' + d.id, [p.bead ? B.beadwork(p.b) : p.lace ? B.stonelace(p.b) : p.mid === 'plain' ? B.solid(p.c) : B.lines(p.c, p.i, 8)]), bands: [['end', sh.L - 0.16, sh.L, 0, 1]] }); out.push(sh.m); if (d.tassel) out.push(...tassels(body, sh.m, 30, 84, d.tassel));
     return finish(body, o, d, out, new Relief(body, out), up);
   }
+  if (d.cut === 'halter') return halter(kit, body, o, d, { mat, top, skirt, up, out });
   const abaya = d.cut === 'abaya', t = top(d.sleeve, abaya ? { t: 0.024, drape: 1, e: 0.006, soft: 9 } : d.loose ? { drape: 1, t: 0.018 } : { drape: d.cut === 'kurti' ? 0.95 : 0.9 }), kurti = d.cut === 'kurti' || d.cut === 'tee';
   dye(t, mat({ map: 0, tuck: d.puff === 1 ? 1 : d.puff === 2 ? 2 : 0 })); out.push(t);
   const g = d.gather || 1, sk = skirt(t.userData.ring, { yHem: d.hem, rHem: d.flare, legFollow: abaya ? 0.55 : kurti ? 0.9 : d.legs ? 0.85 : 0.72, pad: abaya ? 0.024 : kurti ? 0.02 : 0.016, fold: kurti ? gathers(0.005, 7) : abaya ? gathers(0.017, 8) : gathers(0.021 * g, 12), flare: kurti ? 0.7 : 0.6 }, t);
@@ -260,6 +265,22 @@ export function sew(kit, body, o) {
   if (d.dupatta) { const p = d.dupatta, DF = fabric(...p.fab), sh = overShoulder(body, rel, up, { low: p.full ? 0.24 : 0.36, low2: p.full ? 0.4 : 0.5 }), edge = p.edge ? piece('dup' + d.id, 512, 512, dupattaPaint(p)) : null; dye(sh.m, { fab: edge ? { t: edge, w: 1, h: 0.62 } : { t: DF.t, w: 0.7, h: DF.h }, map: 2, sat: 0.1, fold: 1 }); out.push(sh.m); rel = new Relief(body, out); }
   if (d.wrap) { out.push(...scarfOn(body, rel, up, { ...d.wrap, front: 0.36, side: 0.34, back: 0.4, folds: 1.7, skew: -0.4 }, true)); rel = new Relief(body, out); }
   return finish(body, o, d, out, rel, up);
+}
+// a playsuit with a halter neck: open back, gathered waist, wide knee-length legs that hang like a skirt, tied with a bow at the nape
+function halter(kit, body, o, d, { mat, top, skirt, up, out }) {
+  const t = top(0.3, { t: 0.011, drape: 0.9, soft: 5 }); dye(t, mat({ map: 0, halter: 1, fold: 0.8 })); t.material.side = THREE.DoubleSide; out.push(t);
+  const sk = skirt(t.userData.ring, { yHem: d.hem, rHem: d.flare, legFollow: 0.92, pad: 0.016, fold: gathers(0.008, 9), flare: 0.62 }, t); dye(sk, mat({ map: 1, gore: 4, neck: 0, fold: 0.8 })); out.push(sk);
+  const rel = new Relief(body, out), F = fabric(...d.fab), cl = (g) => { const m = ride(body, g, 'spine_03', '#fff'); dye(m, { fab: F, map: 2, fold: 0.3 }); return m; };
+  const P = body.geometry.attributes.position, near = []; for (let i = 0; i < P.count; i++) { const y = P.getY(i) - up, x = P.getX(i), z = P.getZ(i) + 0.045; if (Math.abs(y - 1.503) < 0.02 && Math.hypot(x, z) < 0.095) near.push([Math.atan2(x, z), Math.hypot(x, z)]); }
+  const R = (a) => { let w = 0, r = 0; for (const [b, q] of near) { const e = Math.atan2(Math.sin(a - b), Math.cos(a - b)), k = Math.exp(-e * e / 0.04); w += k; r += k * q; } return w > 1e-3 ? r / w : 0.066; };
+  // the neck band: open in front, lower there, closed under the bow behind
+  const nu = 60, nv = 4, p = [], uv = [], ix = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = 0.5 + (i / nu) * (TAU - 1), r = R(a) + 0.006 + 0.002 * Math.sin(j / nv * Math.PI); p.push(Math.sin(a) * r, up + 1.503 - 0.012 * Math.cos(a) - 0.02 * Math.exp(-(((Math.min(a, TAU - a) - 0.5) / 0.55) ** 2)) + (j / nv - 0.5) * 0.02, -0.045 + Math.cos(a) * r); uv.push(a * 0.066, j / nv * 0.02); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, c = a + nu + 1; ix.push(a, c, a + 1, a + 1, c, c + 1); }
+  const sheet = (q, u, x) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(x); g.computeVertexNormals(); return g; }; out.push(cl(sheet(p, uv, ix)));
+  // the bow: two loops and two ends, flat ribbons of the same cloth
+  const y0 = up + 1.514, z0 = -0.045 - R(Math.PI) - 0.012, tape = (pts, w, W = () => 1) => { const c = new THREE.CatmullRomCurve3(pts.map((v) => new THREE.Vector3(...v))), n = 26, q = [], u = [], x = []; for (let j = 0; j <= n; j++) { const s = j / n, v = c.getPointAt(s), tg = c.getTangentAt(s), sd = new THREE.Vector3(0, 0, 1).cross(tg).normalize(), h = w * W(s) / 2; for (const e of [-1, 0, 1]) { q.push(v.x + sd.x * h * e, v.y + sd.y * h * e, v.z - (e ? 0 : 0.0025)); u.push(e * w / 2, s * 0.12); } } for (let j = 0; j < n; j++) for (let k = 0; k < 2; k++) { const a = j * 3 + k, b = a + 3; x.push(a, b, a + 1, a + 1, b, b + 1); } return cl(sheet(q, u, x)); }, loop = (s) => 0.55 + 0.6 * Math.sin(s * Math.PI);
+  for (const s of [-1, 1]) { out.push(tape([[0, y0, z0], [s * 0.026, y0 + 0.016, z0 - 0.012], [s * 0.054, y0 + 0.006, z0 - 0.012], [s * 0.052, y0 - 0.012, z0 - 0.008], [s * 0.026, y0 - 0.012, z0 - 0.003], [0, y0, z0]], 0.014, loop)); const e = (y, x) => [s * x, up + y, (rel.back(s * x, up + y) ?? z0) - 0.008]; out.push(tape([[0, y0, z0], [s * 0.01, y0 - 0.018, z0 - 0.007], e(1.47, 0.015), e(1.44, 0.017), e(1.405, 0.021)], 0.013)); }
+  const k = new THREE.SphereGeometry(1, 12, 8); k.scale(0.0085, 0.009, 0.007); k.translate(0, y0, z0 - 0.004); out.push(cl(k));
+  return { layers: out, rel, long: false, bare: 1 };
 }
 function finish(body, o, d, out, rel) { return { layers: out, rel, long: d.cut !== 'kurti' && d.cut !== 'tee' }; }
 export function scarfFor(body, id, layers) { const s = byId.get(id), up = topology(body.geometry, body.skeleton.bones).dh; return scarfOn(body, new Relief(body, layers.filter((m) => m.geometry && m.geometry.index)), up, s); }

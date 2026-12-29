@@ -1,6 +1,6 @@
 // Things people carry in their hands: a tea tray, a parcel, a bundle of net... Built in the avatar's own frame (z forward, y up).
 import * as THREE from 'three';
-import { bowMesh, slingMesh } from './hunt.js?v=283';
+import { bowMesh, slingMesh } from './hunt.js?v=284';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
 const cache = {};
 const mat = (c, o) => cache[c + JSON.stringify(o || 0)] || (cache[c + JSON.stringify(o || 0)] = M(c, o));
@@ -39,12 +39,13 @@ export function makeCarry(type) {
   else if (type === 'load') { const m = mat(0xb98a4c, { roughness: 1 }); add(new THREE.TorusGeometry(0.08, 0.028, 7, 16), mat(0xc94f6a, { roughness: 1 }), 0, 0, 0, Math.PI / 2); cyl(0.15, 0.13, 0xb98a4c, 0, 0.09, 0, 0.23, { roughness: 1 }); add(new THREE.TorusGeometry(0.23, 0.016, 6, 24), m, 0, 0.155, 0, Math.PI / 2); for (let k = 0; k < 12; k++) add(new THREE.SphereGeometry(0.055, 8, 6), mat([0x5a9a3a, 0xd8433a, 0x7a3f8a, 0xe0a030][k % 4]), Math.cos(k * 2.4) * 0.045 * Math.sqrt(k), 0.17 + (k % 3) * 0.012 - k * 0.002, Math.sin(k * 2.4) * 0.045 * Math.sqrt(k)); }
   else if (type === 'shopbag') { const q = box(0.09, 0.32, 0.3, 0xe8c04a, 0, -0.1, 0); q.rotation.y = 0.05; box(0.094, 0.05, 0.304, 0xc8452e, 0, -0.16, 0); for (const x of [-0.04, 0.04]) add(new THREE.TorusGeometry(0.075, 0.007, 5, 14, Math.PI), mat(0xc8452e), x, 0.06, 0, 0, Math.PI / 2, 0); }
   else if (type === 'bucket') { cyl(0.1, 0.22, 0x2f7fc0, 0, 0, 0, 0.135, { roughness: 0.4 }); cyl(0.12, 0.01, 0x8fc6dd, 0, 0.095, 0, 0.12, { roughness: 0.1 }); add(new THREE.TorusGeometry(0.13, 0.006, 5, 18, Math.PI), mat(0xd0d4d8, steel), 0, 0.1, 0); }
-  else if (type === 'paper') { const a = box(0.3, 0.42, 0.004, 0xf3efe2, -0.15, 0.1, 0.02), b = box(0.3, 0.42, 0.004, 0xeeeadc, 0.15, 0.1, 0.02); a.rotation.y = 0.3; b.rotation.y = -0.3; for (let k = 0; k < 5; k++) [-0.15, 0.15].forEach((x) => { const l = box(0.22, 0.012, 0.002, 0x777777, x, 0.24 - k * 0.07, 0.014); l.rotation.y = x < 0 ? 0.3 : -0.3; }); }
+  else if (type === 'paper') { const a = box(0.3, 0.42, 0.004, 0xf3efe2, -0.144, 0.1, 0.02), b = box(0.3, 0.42, 0.004, 0xeeeadc, 0.144, 0.1, 0.02); a.rotation.y = 0.3; b.rotation.y = -0.3; for (let k = 0; k < 5; k++) [-0.15, 0.15].forEach((x) => { const l = box(0.22, 0.012, 0.002, 0x777777, x, 0.24 - k * 0.07, 0.014); l.rotation.y = x < 0 ? 0.3 : -0.3; }); }
   else box(0.3, 0.2, 0.25, 0xb98a58, 0, 0.1, 0);
-  const one = { broom: [-0.2, 0.86, 0.34], bucket: [-0.3, 0.56, 0.05], tiffin: [-0.3, 0.42, 0.08], kudam: [0.27, 0.94, 0.03], load: [0, 1.74, 0.0], shopbag: [-0.3, 0.62, 0.05] }[type];
+  const one = { broom: [-0.2, 0.86, 0.34], bucket: [-0.3, 0.56, 0.05], tiffin: [-0.3, 0.42, 0.08], kudam: [0.27, 0.94, 0.03], load: [0, 1.74, 0.0], shopbag: [-0.3, 0.62, 0.05], balloon: [0, 0, 0] }[type];
   if (type === 'stool') g.position.set(0, 0, -0.06); else if (type.startsWith('dish')) g.position.set(-0.02, 0.775, 0.44); else if (type === 'skewer') g.position.set(0, 1.0, 0.36); else if (type === 'plate') g.position.set(0.02, 0.66, 0.42); else if (one) g.position.set(...one); else g.position.set(0, 1.0, 0.4);
   if (type === 'broom') g.rotation.set(-0.55, 0, 0.18);
-  g.userData.arms = type === 'plate' || type.startsWith('dish') || type === 'stool' ? null : one ? ({ broom: 'sweep', kudam: 'hip', load: 'head', shopbag: 'down' }[type] || null) : 'two';
+  g.userData.arms = type === 'plate' || type.startsWith('dish') || type === 'stool' ? null : one ? ({ broom: 'sweep', kudam: 'hip', load: 'head', shopbag: 'down', bucket: 'down', tiffin: 'down', balloon: 'down' }[type] || null) : 'two';
+  if (type === 'paper') g.position.z = 0.36;
   return g;
 }
 // a leaf plate on the lap, with roast meat or fish fresh from the fire
@@ -65,5 +66,7 @@ export function setCarry(av, type) {
     for (const o of [m, b]) { const y = o.position.y; o.frustumCulled = false; if (h) o.onBeforeRender = () => { h.getWorldPosition(P); Q.makeRotationY(av.group.rotation.y); M4.makeTranslation(P.x, P.y + y - 0.03, P.z); o.matrixWorld.multiplyMatrices(M4, Q); }; else o.position.set(0.3, 0.8 + y, 0.03); g.add(o); } av.carryObj = g; av.group.add(g); return; }
   if (type === 'bow' || type === 'sling') { av.carryObj = type === 'bow' ? bowMesh() : slingMesh(); av.carryObj.position.set(0.03, 1.47, type === 'bow' ? 0.76 : 0.68); if (type === 'sling') av.carryObj.scale.setScalar(1.2); av.group.add(av.carryObj); return; }
   if (type === 'cup') { av.carryObj = makeCarry('cup'); const h = av.bones && av.bones.hand_r; if (h) { av.carryObj.position.set(0, 0, 0); h.updateWorldMatrix(true, false); const k = 1 / h.getWorldScale(new THREE.Vector3()).x; av.carryObj.scale.setScalar(k); if (!av.hands || !av.hands.inPalm('r', av.carryObj, 0.047, 0.082)) av.carryObj.position.set(0.0, 0.09 * k, 0.04 * k); h.add(av.carryObj); } else av.group.add(av.carryObj); return; }
-  if (type === 'meal') { av.carryObj = new THREE.Group(); av.carryObj.add(makeCarry('plate'), makeCarry('stool')); } else { av.carryObj = makeCarry(type); av.carryArms = av.carryObj.userData.arms; } av.group.add(av.carryObj);
+  if (type === 'meal') { av.carryObj = new THREE.Group(); av.carryObj.add(makeCarry('plate'), makeCarry('stool')); } else { av.carryObj = makeCarry(type); av.carryArms = av.carryObj.userData.arms;
+    // where the two hands go under it
+    if (av.carryArms === 'two') { const o = av.carryObj, b = new THREE.Box3().setFromObject(o); av.carryHold = { x: Math.min(0.26, Math.max(0.07, (b.max.x - b.min.x) * 0.33)), y: b.min.y, z: type === 'skewer' ? 0.38 : (b.max.z + b.min.z) / 2 }; } } av.group.add(av.carryObj);
 }

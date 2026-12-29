@@ -1,8 +1,8 @@
 // The reading hall of the library: tall wooden book cases with section names, reading tables with green lamps,
 // a stand with the story books, a newspaper desk, the librarian's desk and a corner for the little ones.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=283';
-import { STORIES, coverOf } from './stories.js?v=283';
+import { Fit } from './homefit.js?v=284';
+import { STORIES, coverOf } from './stories.js?v=284';
 const PI = Math.PI, W1 = 0x7a4c2a, W2 = 0x5c3820, W3 = 0x94663a, BACKS = [0x7a2f28, 0x2c4a6b, 0x3c6046, 0xb08a4a, 0x553a5a, 0xd2c3a0, 0x8a5a34, 0x2a3440, 0x4a7a7a, 0xa8553a, 0x6a6a3c, 0xe4dcc6];
 export function libraryRoom({ g, Z, X, D, H, own, at, solid, spot, board, seats, person, rand }) {
   const f = new Fit(), r = rand;
@@ -16,7 +16,7 @@ export function libraryRoom({ g, Z, X, D, H, own, at, solid, spot, board, seats,
   bookcase(-X + 0.18, -2.35, PI / 2, 3.9, 2.35, 6, 'Poems'); bookcase(X - 0.18, -2.95, -PI / 2, 2.8, 2.35, 6, 'Tamil Books');
 
   // whoever reads holds an open book
-  const inHand = (av, k, c) => { const b = new Fit(), q = new THREE.Group(); for (const s of [-1, 1]) { b.box('matt', 0.15, 0.012, 0.21, 0xf8f2e0, s * 0.073, 0.012, 0, 0, 0, s * 0.2); b.box('matt', 0.158, 0.006, 0.222, c, s * 0.075, 0.002, 0, 0, 0, s * 0.2); } b.done(q); q.traverse((o) => o.isMesh && own(o.geometry)); q.position.set(0, k ? 0.98 : 1.0, 0.36); q.rotation.x = 0.75; av.group.add(q); };
+  const inHand = (av, k, c) => { const b = new Fit(), q = new THREE.Group(); for (const s of [-1, 1]) { b.box('matt', 0.15, 0.012, 0.21, 0xf8f2e0, s * 0.073, 0.012, 0, 0, 0, s * 0.2); b.box('matt', 0.158, 0.006, 0.222, c, s * 0.075, 0.002, 0, 0, 0, s * 0.2); } b.done(q); q.traverse((o) => o.isMesh && own(o.geometry)); q.position.set(0, k ? 0.98 : 1.0, 0.36); q.rotation.x = -0.75; av.group.add(q); };
   // ---- reading tables: solid wood, two green lamps, open books, chairs with a back ----
   const chair = (x, z, ry, k = 1) => { const o = T(x, z, ry); o.soft('satin', 0.42 * k, 0.035, 0.42 * k, 0.012, W3, 0, 0.44 * k, 0); for (const a of [-1, 1]) { o.box('satin', 0.035 * k, 0.43 * k, 0.035 * k, W1, a * 0.18 * k, 0.215 * k, 0.18 * k); o.box('satin', 0.035 * k, 0.92 * k, 0.035 * k, W1, a * 0.18 * k, 0.46 * k, -0.19 * k); o.box('satin', 0.02 * k, 0.02 * k, 0.36 * k, W2, a * 0.18 * k, 0.2 * k, 0); } for (const y of [0.62, 0.74, 0.86]) o.soft('satin', 0.36 * k, 0.055 * k, 0.018, 0.006, W3, 0, y * k, -0.19 * k); };
   const open = (o, u, v, ry, c = 0x2c4a6b) => { const [a, b] = o.p(u, v); for (const s of [-1, 1]) { const q = new THREE.CylinderGeometry(0.34, 0.34, 0.21, 10, 1, true, s > 0 ? 0 : -0.44, 0.44); q.rotateX(PI / 2); q.translate(0, -0.33, 0); q.scale(1, 0.45, 1); f.put('matt', q, 0xf8f2e0, a, 0.8, b, 0, ry); } f.box('matt', 0.31, 0.006, 0.225, c, a, 0.764, b, 0, ry); };

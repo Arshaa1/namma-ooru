@@ -15,6 +15,8 @@ export const SHAPES = {
   food: { f: [[0.86, 0.62, 0.3], [0.84, 0.66, 0.34], [0.9, 0.68, 0.36], [1.0, 0.72, 0.4]], t: [[0.62, 0.24, 0.74], [0.86, -0.08, 0.5], [0.94, -0.12, 0.3]], s: -0.07 },
   offer: { f: [[0.42, 0.5, 0.26], [0.44, 0.52, 0.28], [0.62, 0.66, 0.36], [0.85, 0.8, 0.45]], t: [[0.7, 0.36, 0.62], [0.92, 0.02, 0.4], [0.97, -0.06, 0.24]], s: -0.06 },
   pinch: { f: [[0.8, 0.8, 0.4], [0.62, 0.8, 0.4], [0.75, 0.9, 0.45], [0.85, 0.95, 0.5]], t: [[0.62, 0.3, 0.72], [0.86, 0.08, 0.5], [0.94, 0.04, 0.34]], s: 0.01 },
+  palm: { f: all(0.05, 0.1, 0.08), t: [[0.6, 0.72, 0.2], [0.78, 0.6, 0.1], [0.86, 0.5, 0.05]], s: 0.05 },
+  page: { f: all(0.06, 0.1, 0.06), t: [[0.6, 0.42, 0.7], [0.86, 0.12, 0.5], [0.96, -0.1, 0.1]], s: 0.03 },
   point: { f: [[0.04, 0.08, 0.05], [1.3, 1.5, 0.9], [1.36, 1.55, 0.9], [1.4, 1.55, 0.9]], t: [[0.62, 0.3, 0.72], [0.7, -0.3, 0.64], [0.5, -0.7, 0.5]], s: 0 },
 };
 const lerp = (a, b, k) => Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], k)) : a + (b - a) * k;
@@ -60,7 +62,7 @@ export class Hands {
 }
 // which hands close round something while we do a thing: [left, right]
 export const HOLDS = { jab: ['fist', 'fist'], punch: ['fist', 'fist'], punch2: ['fist', 'fist'], cross: ['fist', 'fist'], upper: ['fist', 'fist'], guard: ['fist', 'fist'], playfight: ['fist', 'fist'], hammer: ['grip', 'grip'], sweep: ['grip', 'grip'], draw: ['grip', 'grip'], husk: ['cup', 'cup'], bow: ['grip', 'pinch'], sling: ['grip', 'pinch'], climb: ['cup', 'cup'],
-  turnspit: ['relax', 'grip'], squat: ['cup', 'pinch'], pick: ['pinch', 'pinch'], pickmid: ['cup', 'cup'], pluck: ['cup', 'cup'], bend: ['pinch', 'pinch'], wash: ['scoop', 'scoop'], fish: ['grip', 'grip'], kite: ['pinch', 'pinch'], cook: [null, 'grip'], chop: ['cup', 'grip'], sew: ['pinch', 'pinch'], read: ['pinch', 'pinch'], pray: ['flat', 'flat'], kneel: ['flat', 'flat'], cheer: ['open', 'open'], ground: ['knee', 'knee'], sit: ['knee', 'knee'], dua: ['scoop', 'scoop'], net: ['grip', 'grip'], hug: ['scoop', 'scoop'], vspike: [null, 'open'], vset: ['open', 'open'], vdig: ['cup', 'cup'], catch: ['scoop', 'scoop'], five: [null, 'open'] };
+  turnspit: ['relax', 'grip'], squat: ['cup', 'pinch'], pick: ['pinch', 'pinch'], pickmid: ['cup', 'cup'], pluck: ['cup', 'cup'], bend: ['pinch', 'pinch'], wash: ['scoop', 'scoop'], fish: ['grip', 'grip'], kite: ['pinch', 'pinch'], cook: [null, 'grip'], chop: ['cup', 'grip'], sew: ['pinch', 'pinch'], read: ['page', 'page'], pray: ['flat', 'flat'], kneel: ['flat', 'flat'], cheer: ['open', 'open'], ground: ['knee', 'knee'], sit: ['knee', 'knee'], dua: ['scoop', 'scoop'], net: ['grip', 'grip'], hug: ['scoop', 'scoop'], vspike: [null, 'open'], vset: ['open', 'open'], vdig: ['cup', 'cup'], catch: ['scoop', 'scoop'], five: [null, 'open'] };
 const TURN = 0.94;
 // the skin of the wrist: it passes softly from the forearm to the hand over a hand's width, so a bent wrist stays round
 export function softWrist(geo, bones) {
