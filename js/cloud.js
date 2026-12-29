@@ -1,4 +1,4 @@
-import { CLOUD } from './cloud-config.js?v=285';
+import { CLOUD } from './cloud-config.js?v=286';
 // Shared save for two phones, using only Firebase's free web (REST) services: email+password login and the Realtime Database.
 // Offline first: the game always saves on the phone; the cloud is a backup (per person) plus one shared "home" for the couple.
 // Nothing is ever replaced silently: a newer cloud copy is applied only after asking, and the old local copy is kept in 'namma.life.bak'.

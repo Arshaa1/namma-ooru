@@ -1,10 +1,12 @@
 // The dress collection: real sewn clothes with their own cut, cloth, borders, dupatta or pallu and matching scarf.
 // Cloth pictures come from fabrics.js; the garments are cut from the body or hung on it here, so they move with her.
 import * as THREE from 'three';
-import { topology } from './bodyfit.js?v=285';
-import { boutique, westernHat } from './boutique.js?v=285';
-import { headOf } from './wearables.js?v=285';
-import { fabric, trims, yoke, piece, BORDER as B, YOKE as Y } from './fabrics.js?v=285';
+import { topology } from './bodyfit.js?v=286';
+import { boutique, westernHat } from './boutique.js?v=286';
+import { royal, crown } from './royal.js?v=286';
+import { fashion, FASHION } from './fashion.js?v=286';
+import { headOf } from './wearables.js?v=286';
+import { fabric, trims, yoke, piece, BORDER as B, YOKE as Y } from './fabrics.js?v=286';
 
 const TAU = Math.PI * 2, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, bell = (x, w) => Math.exp(-(x * x) / (w * w));
 const GOLD = '#d9b24a', SILVER = '#dfe3ea';
@@ -63,7 +65,11 @@ export const SHOPWEAR = [
   { id: 'n01', name: 'One-shoulder wrap maxi', make: 'wrap' }, { id: 'n02', name: 'Sundress with tied straps', make: 'sun' },
   { id: 'n03', name: 'Pleated maxi with loose top', make: 'pleat' }, { id: 'n04', name: 'Western set with fringes', make: 'west' },
   { id: 'n05', name: 'Star print playsuit', cut: 'halter', print: 'starlet', hem: 0.5, flare: 0.275, bands: [['waist', 1.06, 1.069, 0, 1]] },
+  { id: 'n06', name: 'Royal coat with half cape', make: 'coat', royal: 1 }, { id: 'n07', name: 'Parade uniform with long cape', make: 'parade', royal: 1 },
+  { id: 'n08', name: "King's robe with fur edge", make: 'robe', royal: 1 }, { id: 'n09', name: 'Court tunic with gold sleeves', make: 'court', royal: 1 },
+  ...FASHION.map((d) => d.cut ? d : { ...d, make: 'fashion' }),
 ];
+export { FASHION };
 export const isShopwear = (id) => /^n\d\d$/.test(id || '');
 const byId = new Map([...DRESSES, ...SCARVES, ...SHOPWEAR].map((d) => [d.id, d]));
 export const dressOf = (id) => id && byId.get(id), isDress = (id) => /^c\d\d$/.test(id || ''), isScarf = (id) => /^s\d\d$/.test(id || '');
@@ -80,13 +86,18 @@ export function dye(m, p) {
   const F = m.userData.fab = Object.assign({ lo: -9, hi: 9, clip: 0, hemY: -9, hemC: '#000', cutX: 9 }, m.userData.fab), T = p.trim, bands = p.bands || []; m.userData.look = {}; m.castShadow = true;
   m.material.color.set(p.fab.t.userData.avg); m.material.roughness = p.rough ?? mix(0.92, 0.46, p.sat || 0); if (p.far) { const h = bands.find((b) => b[0] === 'hem'); if (h) { F.hemY = h[2]; F.hemC = p.far; } }
   const U = { uFab: { value: p.fab.t }, uFS: { value: new THREE.Vector2(p.fab.w, p.fab.h) }, uMap: { value: p.map || 0 }, uGore: { value: p.gore || 12 }, uTrim: { value: T ? T.t : none() }, uTN: { value: T ? T.n : 1 }, uBand: { value: pad4(bands.map((b) => new THREE.Vector4(/^cuff/.test(b[0]) ? 2 : /^end/.test(b[0]) ? 3 : 1, b[1], b[2], b[3])), () => new THREE.Vector4()) }, uBR: { value: pad4(bands.map((b) => b[4]), () => 0) },
-    uYoke: { value: p.yoke || none() }, uYR: { value: new THREE.Vector4(...(p.yr || [0, 0, 0, 0])) }, uNeck: { value: p.neck || 0 }, uUp: { value: p.up || 0 }, uOpen: { value: p.open || 0 }, uSlit: { value: p.slit || 0 }, uSat: { value: p.sat || 0 }, uFold: { value: p.fold ?? 1 }, uCutY: { value: new THREE.Vector2(F.lo, F.hi) }, uCutX: { value: F.cutX || 9 }, uFace: { value: F.clip === 3 ? 1 : 0 }, uDy: m.userData.shift = { value: p.up || 0 }, uTuck: { value: p.tuck || 0 }, uHalt: { value: p.halter || 0 }, uDrape: { value: p.drape || 0 }, uVent: { value: p.vent || 0 } };
+    uYoke: { value: p.yoke || none() }, uYR: { value: new THREE.Vector4(...(p.yr || [0, 0, 0, 0])) }, uNeck: { value: p.neck || 0 }, uUp: { value: p.up || 0 }, uOpen: { value: p.open || 0 }, uSlit: { value: p.slit || 0 }, uSat: { value: p.sat || 0 }, uFold: { value: p.fold ?? 1 }, uCutY: { value: new THREE.Vector2(F.lo, F.hi) }, uCutX: { value: F.cutX || 9 }, uFace: { value: F.clip === 3 ? 1 : 0 }, uDy: m.userData.shift = { value: p.up || 0 }, uTuck: { value: p.tuck || 0 }, uHalt: { value: p.halter || 0 }, uDrape: { value: p.drape || 0 }, uVent: { value: p.vent || 0 }, uNk: { value: new THREE.Vector4(...(p.cutout || [1, 0, 0, 0])) }, uNe: { value: p.cutout ? p.cutout[4] : 2 }, uLace: { value: p.lace ? p.lace.t : none() }, uLaceOn: { value: p.lace ? 1 : 0 } };
   m.material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = 'varying vec3 vB; varying vec2 vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = position; vU = uv;');
-    sh.fragmentShader = `varying vec3 vB; varying vec2 vU; uniform sampler2D uFab, uTrim, uYoke; uniform vec2 uFS, uCutY; uniform float uMap, uGore, uTN, uNeck, uUp, uOpen, uSlit, uSat, uFold, uCutX, uFace, uDy, uTuck, uHalt, uDrape, uVent; uniform vec4 uBand[4], uYR; uniform float uBR[4];
+    sh.fragmentShader = `varying vec3 vB; varying vec2 vU; uniform sampler2D uFab, uTrim, uYoke; uniform vec2 uFS, uCutY; uniform float uMap, uGore, uTN, uNeck, uUp, uOpen, uSlit, uSat, uFold, uCutX, uFace, uDy, uTuck, uHalt, uDrape, uVent, uNe, uLaceOn; uniform sampler2D uLace; uniform vec4 uNk; uniform vec4 uBand[4], uYR; uniform float uBR[4];
       // halter neck: how far a point is inside the cut edge, in metres. The back is open above the waist, the front closes at the neck band
       float haltE(vec3 b){ float y = b.y - uUp, ax = abs(b.x), th = atan(ax, b.z + 0.03);
+        // a jacket: open in a V down to the button, and cut away below it
+        if (uHalt > 7.5) return b.z < 0.0 || ax > 0.2 ? 0.1 : y > 1.13 ? ax - 0.078 * pow(clamp((y - 1.13) / 0.33, 0.0, 1.3), 0.85) : ax - 0.3 * max(0.0, 1.02 - y);
+        // bare shoulders with a band round each arm
+        if (uHalt > 6.5) { if (ax > 0.2) return min(ax - 0.215, 0.3 - ax); return mix(1.385, 1.335, smoothstep(0.6, 1.5, th)) - y; }
+        if (uHalt > 5.5) { float H = 1.53 - (b.z > -0.045 ? uNk.z : uNk.w), r = pow(pow(ax / uNk.x, uNe) + pow(max(0.0, 1.53 - y) / H, uNe), 1.0 / uNe), e = (r - 1.0) * H * 0.6; return uNk.y > 0.0 ? min(e, mix(0.19, uNk.y, smoothstep(1.31, 1.4, y)) - ax) : e; }
         if (uHalt > 4.5) return y > 1.3 ? 0.176 - ax : 0.1;
         if (uHalt > 3.5) return ax - 0.072 - 0.1 * smoothstep(0.62, 1.0, y) - 0.012 * smoothstep(0.5, 0.1, y);
         if (uHalt > 2.5) { float t = mix(1.385, 1.325, smoothstep(0.6, 1.5, th)); t = mix(t, 1.3, smoothstep(1.6, 2.6, th)) - 0.02 * exp(-pow(ax / 0.032, 2.0)) * step(0.0, b.z); return min(t - y, 0.19 - ax); }
@@ -117,9 +128,10 @@ if (uHalt > 0.5) { if (haltE(vB) < 0.0) discard; }
         vec4 c = textureGrad(uFab, uv / uFS, gx / uFS, gy / uFS); float seam = 0.0;
         if (uMap > 0.5 && uMap < 1.5) { float st = 6.28319 / uGore, e = abs(fract(ang / st + 0.5) - 0.5) * st * sqrt(l2); seam = 1.0 - smoothstep(0.0006, 0.0016, e); }
         if (uYR.x > 0.0 && b.z > -0.045 && !armP) { vec2 y = vec2(b.x / (2.0 * uYR.x) + 0.5, (b.y - uYR.z) / (uYR.y - uYR.z)); if (uYR.w > 0.0) y.y = fract((b.y) / uYR.w); if (y.x > 0.002 && y.x < 0.998 && y.y > 0.0 && y.y < 1.0) { vec2 s = vec2(1.0 / (2.0 * uYR.x), 1.0 / (uYR.w > 0.0 ? uYR.w : uYR.y - uYR.z)); vec4 t = textureGrad(uYoke, y, vec2(dx.x, dx.y) * s, vec2(dy.x, dy.y) * s); c = mix(c, vec4(t.rgb, max(t.a, 0.5)), smoothstep(0.12, 0.4, t.a)); } }
+        if (uLaceOn > 0.5 && !armP) { float yy = b.y, w = 0.62 + 0.3 * exp(-pow((yy - 1.08) / 0.12, 2.0)) + 0.05 * sin(yy * 42.0), e = abs(ang < 1.5708 && ang > -1.5708 ? ang : 3.14159 - abs(ang)); if (yy > 0.8 && yy < 1.31 && e < w) c = mix(textureGrad(uLace, uv / 0.09, gx / 0.09, gy / 0.09), vec4(c.rgb * 0.5, c.a), step(w - 0.05, e)); }
         for (int i = 0; i < 4; i++) { vec4 B = uBand[i]; if (B.x < 0.5) continue; float s, d1, d2, w = B.z - B.y; if (B.x < 1.5) { if (armP) continue; s = (b.y - B.y) / w; d1 = dx.y / w; d2 = dy.y / w; } else if (B.x < 2.5) { if (b.y < 1.15 || abs(b.x) < 0.2) continue; s = (B.z - abs(b.x)) / w; d1 = dx.x / w; d2 = dy.x / w; } else { s = (vU.y - B.y) / w; d1 = dFdx(vU.y) / w; d2 = dFdy(vU.y) / w; }
           if (s < 0.0 || s > 1.0) continue; float n = uBR[i] / 6.28319; vec2 t = vec2(-ang * n, 1.0 - (B.w + 1.0 - mix(0.015, 0.985, s)) / uTN); vec2 t1 = vec2(-ax * n, d1 / uTN), t2 = vec2(-ay * n, d2 / uTN); if (B.x > 2.5) { t.x = vU.x * uBR[i]; t1.x = gx.x * uBR[i]; t2.x = gy.x * uBR[i]; } c = i == 0 ? textureGrad(uTrim, t, t1, t2) : i == 1 ? textureGrad(uTrim, t, t1, t2) : textureGrad(uTrim, t, t1, t2); }
-        zari = clamp((c.a - 0.52) * 2.1, 0.0, 1.0); diffuseColor.rgb = c.rgb; if (uHalt > 0.5) diffuseColor.rgb = mix(vec3(0.008), diffuseColor.rgb, smoothstep(0.0055, 0.0075, haltE(b) + (uHalt > 1.5 ? 1.0 : 0.0))); if (uHalt > 1.5) diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0055, 0.0075, haltE(b)));
+        zari = clamp((c.a - 0.52) * 2.1, 0.0, 1.0); diffuseColor.rgb = c.rgb; if (uHalt > 0.5) diffuseColor.rgb = mix(uOpen < 0.0 ? diffuseColor.rgb * 0.5 : vec3(0.008), diffuseColor.rgb, smoothstep(0.0055, 0.0075, haltE(b) + (uHalt > 1.5 ? 1.0 : 0.0))); if (uHalt > 1.5) diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0055, 0.0075, haltE(b)));
         if (uMap < 1.5) { diffuseColor.rgb *= 1.0 - 0.28 * seam; } if (uVent > 0.5 && b.z > 0.0 && b.y > 0.46) diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(0.0006, 0.0028, abs(b.x - wrapX(b.y))));
         if (armP && uTuck > 0.0 && abs(b.x) > 0.44) { float k = (abs(b.x) - 0.44) / 0.17; float r = k < 0.62 ? abs(fract(k * 6.5 + 0.12 * sin(ang * 2.0)) - 0.5) : 0.5 + 0.4 * sin(ang * 26.0) * step(uTuck, 1.5); diffuseColor.rgb *= 0.72 + 0.56 * r; }
         vec2 wv = uv * 900.0; float near = 1.0 / (1.0 + 0.5 * dot(vViewPosition, vViewPosition)); diffuseColor.rgb *= 1.0 - 0.05 * near * (1.0 - sin(wv.x) * sin(wv.y));
@@ -130,7 +142,7 @@ if (uHalt > 0.5) { if (haltE(vB) < 0.0) discard; }
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.34, zari * 0.85);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float amp = 0.013 * uFold * (1.0 + uSat * 0.7) / (1.0 + 0.12 * length(vViewPosition)); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec2 dh = vec2(dFdx(fh), dFdy(fh)) * amp; if (abs(dh.x) + abs(dh.y) < 0.02) { vec3 gr = sign(dt) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(dt) * normal - gr); } }`);
   };
-  m.material.customProgramCacheKey = () => 'dress3'; return m;
+  m.material.customProgramCacheKey = () => 'dress4'; return m;
 }
 
 // ---- the dressed body as a height map, so a pallu, dupatta or scarf lies on what is worn underneath ----
@@ -255,13 +267,13 @@ const kurtiCut = (d) => d.cut === 'kurti' || d.cut === 'tee';
 // a dark cloth gets light flowers, a light cloth gets dark ones
 const inks = (c) => { const k = new THREE.Color(c), g = { h: 0, s: 0, l: 0 }; k.getHSL(g); const dark = '#' + k.clone().multiplyScalar(g.l > 0.3 ? 0.55 : 0.85).getHexString(); return g.l > 0.72 ? [c, '#2a2d3a'] : [dark, '#e9e6de']; };
 export function sew(kit, body, o) {
-  const { cloth, robe, G, rigid } = kit, own = byId.get(o.full), d = own.make ? { ...own, fab: ['plain', kit.color] } : own.print ? { ...own, fab: [own.print, ...inks(kit.color)], trim: [B.solid(inks(kit.color)[0])] } : own, up = topology(body.geometry, body.skeleton.bones).dh, out = [], fab = fabric(...d.fab), trim = d.trim && trims(d.id + (own.print ? kit.color : ''), d.trim), hand = /^(hand|thumb_01|index_01|middle_01|ring_01|pinky_01)/;
+  const { cloth, robe, G, rigid } = kit, own = byId.get(o.full), d = own.make ? { ...own, fab: ['plain', kit.color] } : own.solid ? { ...own, fab: [own.print, kit.color] } : own.print ? { ...own, fab: [own.print, ...inks(kit.color)], trim: [B.solid(inks(kit.color)[0])] } : own, up = topology(body.geometry, body.skeleton.bones).dh, out = [], fab = fabric(...d.fab), trim = d.trim && trims(d.id + (own.print ? kit.color : ''), d.trim), hand = /^(hand|thumb_01|index_01|middle_01|ring_01|pinky_01)/;
   const long = d.yoke && d.yoke[2] === 'long', chest = d.yoke && d.yoke[2] === 'chest', yk = d.yoke && yoke(d.yoke[0], d.fab[0] === 'plain' ? d.fab[1] : fab.t.userData.avg, d.yoke[1], 512, long ? 256 : 512), yr = !d.yoke ? null : long ? [0.14, 1.4, 0, 0.14] : chest ? [0.15, 1.37 + up, 1.07, 0] : [0.14, 1.5 + up, 1.5 + up - (d.id === 'c19' || d.id === 'c04' ? 0.34 : 0.28), 0];
   const mat = (x = {}) => ({ fab, trim, bands: d.bands, yoke: yk, yr, neck: d.neck, up, sat: d.sat, far: d.far, ...x }), sleeveR = d.cut === 'abaya' ? 0.076 : d.loose ? 0.066 : 0.06;
   const puff = d.puff === 1 ? (ax) => mix(1, 1.18, sm(0.3, 0.46, ax)) * mix(1, 0.5, sm(0.535, 0.575, ax)) : d.puff === 2 ? (ax) => mix(1, 1.25, sm(0.3, 0.5, ax)) * mix(1, 0.52, sm(0.55, 0.58, ax)) : null;
   // leggings, pants or a churidar first
   if (d.legs) { const L = fabric(...d.legs), leg = cloth(body, [[G.waist, 0.01], [G.pelvis, 0.012], [G.thigh, d.wide ? 0.022 : 0.009], [G.calf, d.wide ? 0.036 : 0.008], [G.foot, 0.02]], '#fff', null, null, { lo: 0.075, hi: d.hem + (kurtiCut(d) ? 0.15 : 0.06), leg: d.wide ? [0.1, 0.105] : d.cut === 'tee' ? [0.09, 0.07] : [0.078, 0.05], soft: 6 }); out.push(dye(leg, { fab: L, map: 0, fold: d.wide ? 1.3 : 0.9, trim: d.legBand ? trim : null, bands: d.legBand ? [['hem', 0.08, 0.13, 0, 2]] : [] })); }
-  const top = (sl, x = {}) => { const m = cloth(body, [[G.torso, x.t ?? 0.016], [G.arm, 0.014 + (x.e || 0)], [G.fore, 0.013 + (x.e || 0)], [hand, 0.016 + (x.e || 0)], [G.pelvis, (x.t ?? 0.016) + 0.008]], '#fff', (X) => Math.abs(X) < sl + 0.12, null, { lo: 1.03, drape: x.drape ?? 0.92, sleeve: x.r ?? sleeveR, soft: x.soft ?? 6, cutX: sl + up * 0.35, puff }); return m; };
+  const top = (sl, x = {}) => { const m = cloth(body, [[G.torso, x.t ?? 0.016], [G.arm, 0.014 + (x.e || 0)], [G.fore, 0.013 + (x.e || 0)], [hand, 0.016 + (x.e || 0)], [G.pelvis, (x.t ?? 0.016) + 0.008]], '#fff', (X) => Math.abs(X) < sl + 0.12, null, { lo: 1.03, drape: x.drape ?? 0.92, sleeve: x.r ?? sleeveR, soft: x.soft ?? 6, cutX: sl + up * 0.35, puff: x.puff || puff }); return m; };
   const skirt = (ring, p, over = null) => waist(over, robe(body, { color: '#fff', yTop: 1.085, tuck: 0.024, rTop: 0.235, pad: 0.018, join: true, over: 0.004, ring, S: 112, J: 20, legFollow: 0.7, ...p }));
   if (d.cut === 'saree') {
     const b = d.blouse, bf = fabric(...b.fab), bt = b.trim && trims(d.id + 'b', b.trim), bl = top(b.sleeve, { t: 0.012, r: 0.058, drape: 0.88 }); dye(bl, { fab: bf, trim: bt, bands: b.bands, sat: b.sat ?? 0.3, neck: 1, up, fold: 0.7 }); out.push(bl);
@@ -269,7 +281,7 @@ export function sew(kit, body, o) {
     const rel = new Relief(body, out), p = d.pallu, W = 512, HH = 512, g = piece('pal' + d.id, W, HH, palluPaint(p)), sh = overShoulder(body, rel, up, { saree: 1, low2: 0.52 }); dye(sh.m, { fab: { t: g, w: 1, h: 0.62 }, map: 2, sat: d.sat, fold: 0.9, far: d.far, trim: trims('end' + d.id, [p.bead ? B.beadwork(p.b) : p.lace ? B.stonelace(p.b) : p.mid === 'plain' ? B.solid(p.c) : B.lines(p.c, p.i, 8)]), bands: [['end', sh.L - 0.16, sh.L, 0, 1]] }); out.push(sh.m); if (d.tassel) out.push(...tassels(body, sh.m, 30, 84, d.tassel));
     return finish(body, o, d, out, new Relief(body, out), up);
   }
-  if (d.make) return boutique(kit, body, d, { mat, top, skirt, dye, up, out, gathers, fabric, lathe, ride: (...a) => ride(...a), cling: (b, rel, g, c, q) => cling(b, rel, g, c, q), relief: () => new Relief(body, out), sheet: (rel, nu, nv, p, uv) => drapeMesh(body, rel, nu, nv, p, uv, { even: 2 }) });
+  if (d.make) return (d.make === 'fashion' ? fashion : d.royal ? royal : boutique)(kit, body, d, { mat, top, skirt, dye, up, out, gathers, fabric, lathe, ride: (...a) => ride(...a), cling: (b, rel, g, c, q) => cling(b, rel, g, c, q), follow: (rel, P) => follow(body, rel, P), relief: () => new Relief(body, out), sheet: (rel, nu, nv, p, uv) => drapeMesh(body, rel, nu, nv, p, uv, { even: 2 }) });
   if (d.cut === 'halter') return halter(kit, body, o, d, { mat, top, skirt, up, out });
   const abaya = d.cut === 'abaya', t = top(d.sleeve, abaya ? { t: 0.024, drape: 1, e: 0.006, soft: 9 } : d.loose ? { drape: 1, t: 0.018 } : { drape: d.cut === 'kurti' ? 0.95 : 0.9 }), kurti = d.cut === 'kurti' || d.cut === 'tee';
   dye(t, mat({ map: 0, tuck: d.puff === 1 ? 1 : d.puff === 2 ? 2 : 0 })); out.push(t);
@@ -285,8 +297,8 @@ export function sew(kit, body, o) {
 }
 // a playsuit with a halter neck: open back, gathered waist, wide knee-length legs that hang like a skirt, tied with a bow at the nape
 function halter(kit, body, o, d, { mat, top, skirt, up, out }) {
-  const t = top(0.3, { t: 0.011, drape: 0.9, soft: 5 }); dye(t, mat({ map: 0, halter: 1, fold: 0.8 })); t.material.side = THREE.DoubleSide; out.push(t);
-  const sk = skirt(t.userData.ring, { yHem: d.hem, rHem: d.flare, legFollow: 0.92, pad: 0.016, fold: gathers(0.008, 9), flare: 0.62 }, t); dye(sk, mat({ map: 1, gore: 4, neck: 0, fold: 0.8 })); out.push(sk);
+  const t = top(0.3, { t: 0.011, drape: 0.9, soft: 5 }); dye(t, mat({ map: 0, halter: 1, open: d.solid ? -1 : 0, fold: 0.8, drape: d.drape || 0 })); t.material.side = THREE.DoubleSide; out.push(t);
+  const sk = skirt(t.userData.ring, { yHem: d.hem, rHem: d.flare, legFollow: 0.92, pad: 0.016, fold: gathers(0.008, 9), flare: 0.62 }, t); dye(sk, mat({ map: d.drape ? 0 : 1, gore: 4, neck: 0, fold: 0.8, drape: d.drape || 0 })); out.push(sk);
   const rel = new Relief(body, out), F = fabric(...d.fab), cl = (g) => { const m = ride(body, g, 'spine_03', '#fff'); dye(m, { fab: F, map: 2, fold: 0.3 }); return m; };
   const P = body.geometry.attributes.position, near = []; for (let i = 0; i < P.count; i++) { const y = P.getY(i) - up, x = P.getX(i), z = P.getZ(i) + 0.045; if (Math.abs(y - 1.503) < 0.02 && Math.hypot(x, z) < 0.095) near.push([Math.atan2(x, z), Math.hypot(x, z)]); }
   const R = (a) => { let w = 0, r = 0; for (const [b, q] of near) { const e = Math.atan2(Math.sin(a - b), Math.cos(a - b)), k = Math.exp(-e * e / 0.04); w += k; r += k * q; } return w > 1e-3 ? r / w : 0.066; };
@@ -302,6 +314,7 @@ function halter(kit, body, o, d, { mat, top, skirt, up, out }) {
 function finish(body, o, d, out, rel) { return { layers: out, rel, long: d.cut !== 'kurti' && d.cut !== 'tee' }; }
 export function scarfFor(body, id, layers) { const s = byId.get(id), up = topology(body.geometry, body.skeleton.bones).dh; return scarfOn(body, new Relief(body, layers.filter((m) => m.geometry && m.geometry.index)), up, s); }
 export const cowHat = (body, color) => westernHat(body, headOf(body), ride, lathe, color);
+export const crownOn = (body, color) => crown(body, headOf(body), ride, lathe, color);
 export const reliefOf = (body, layers) => new Relief(body, layers.filter((m) => m.geometry && m.geometry.index));
 
 // the pallu: a border along both long sides and its own ground between them

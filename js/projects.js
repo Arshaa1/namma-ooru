@@ -1,6 +1,6 @@
 // The students' projects on a long table in the class room: a rocket, a small green city and a snow house, all made of paper, foam and card.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=285';
+import { Fit } from './homefit.js?v=286';
 const HAND = '"Comic Sans MS","Comic Neue","Segoe Print",system-ui', PI = Math.PI;
 export function studentProjects({ g, Z, X, own, at, solid, spot, poster }) {
   const f = new Fit(), G = new THREE.Group(), turn = [], cx = X - 0.43, T = 0.785; G.position.z = Z; g.add(G);

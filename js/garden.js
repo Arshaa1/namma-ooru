@@ -1,6 +1,6 @@
 // The vegetable garden on our land: ridged red soil that turns dark when watered, and crops that really grow, flower and ripen.
 import * as THREE from 'three';
-import { plantMany, leafMat, tuftGeo } from './plants.js?v=285';
+import { plantMany, leafMat, tuftGeo } from './plants.js?v=286';
 const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, C = new THREE.Color();
 class Leafy { // little leaves, stems and fruit in one mesh with colours
   constructor(seed) { this.p = []; this.c = []; this.i = []; this.r = rng(seed); }

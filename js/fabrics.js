@@ -2,6 +2,7 @@
 // Every painter runs twice with the same random numbers: once for the colours, once for what is thread, zari or stone work
 // (0 = nothing, half = cloth, 1 = metal). Both are kept in one picture: colour in rgb, the work in the alpha channel.
 import * as THREE from 'three';
+import { PRINTS } from './prints.js?v=286';
 
 const TAU = Math.PI * 2;
 const rng = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
@@ -34,6 +35,7 @@ const GOLD = '#d9b24a', GOLD2 = '#f3d98a', SILVER = '#dfe3ea';
 
 // ---- cloth by the metre: [width m, height m, painter] ----
 export const CLOTH = {
+  ...PRINTS,
   plain: (c) => [0.2, 0.2, (p) => { p.bg(c); for (let i = 0; i < 900; i++) p.rect(p.r() * p.w, p.r() * p.h, 14 + p.r() * 40, 1, p.r() < 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)', 0); }, 256],
   // black cotton with small white four-petal stars and dots in staggered rows
   starlet: (c = '#15161b', d = '#e9e6de') => [0.068, 0.068, (p) => { p.bg(c); for (const [x, y] of [[0, 0], [1, 1], [2, 0], [0, 2], [2, 2], [3, 1], [1, 3], [3, 3]]) p.at(x * 64, y * 64, 48, 0, 1, () => { p.petals(0, 0, 4, 31, 14, Math.PI / 4, d, 0, 5); p.round(0, 0, 4, 34, 4.5, 0, d); p.dot(0, 0, 4, d); }); }, 256],

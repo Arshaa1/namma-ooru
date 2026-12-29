@@ -5,14 +5,14 @@ const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => {
 const V = (...a) => new THREE.Vector3(...a);
 
 // thin leather strips that hang from chosen points of a garment and move with it
-function fringe(body, from, at, len, color, out = 0) {
+export function fringe(body, from, at, len, color, out = 0) {
   const P = from.geometry.attributes.position, I = from.geometry.attributes.skinIndex, W = from.geometry.attributes.skinWeight, gp = [], si = [], sw = [], ix = [];
   at.forEach((v, k) => { const x = P.getX(v), y = P.getY(v), z = P.getZ(v) + 0.03, r = Math.hypot(x, z) || 1, nx = x / r, nz = z / r, L = len * (0.86 + 0.14 * Math.sin(k * 2.3)), n = gp.length / 3; for (let j = 0; j < 3; j++) { const t = j / 2, o = 0.003 + out * t * (0.7 + 0.3 * Math.sin(k * 1.7)); for (const s of [-1, 1]) { gp.push(x + nx * o - nz * s * 0.005 * (1 - 0.4 * t), y - L * t, z - 0.03 + nz * o + nx * s * 0.005 * (1 - 0.4 * t)); for (let c = 0; c < 4; c++) { si.push(I.getComponent(v, c)); sw.push(W.getComponent(v, c)); } } } ix.push(n, n + 1, n + 2, n + 1, n + 3, n + 2, n + 2, n + 3, n + 4, n + 3, n + 5, n + 4); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(ix); g.computeVertexNormals();
   const m = new THREE.SkinnedMesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.8, side: THREE.DoubleSide })); m.bind(body.skeleton, body.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.userData.small = true; return m;
 }
 // a flat ribbon along a curve
-function ribbon(pts, w, W = () => 1) { const c = new THREE.CatmullRomCurve3(pts.map((v) => V(...v))), n = 22, q = [], x = []; for (let j = 0; j <= n; j++) { const s = j / n, v = c.getPointAt(s), t = c.getTangentAt(s), sd = Math.abs(t.y) > 0.75 ? V(1, 0, 0) : V(0, 1, 0); sd.addScaledVector(t, -sd.dot(t)).normalize(); const h = w * W(s) / 2; q.push(v.x - sd.x * h, v.y - sd.y * h, v.z - sd.z * h, v.x + sd.x * h, v.y + sd.y * h, v.z + sd.z * h); if (j < n) { const a = j * 2; x.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); g.setIndex(x); g.computeVertexNormals(); return g; }
+export function ribbon(pts, w, W = () => 1) { const c = new THREE.CatmullRomCurve3(pts.map((v) => V(...v))), n = 22, q = [], x = []; for (let j = 0; j <= n; j++) { const s = j / n, v = c.getPointAt(s), t = c.getTangentAt(s), sd = Math.abs(t.y) > 0.75 ? V(1, 0, 0) : V(0, 1, 0); sd.addScaledVector(t, -sd.dot(t)).normalize(); const h = w * W(s) / 2; q.push(v.x - sd.x * h, v.y - sd.y * h, v.z - sd.z * h, v.x + sd.x * h, v.y + sd.y * h, v.z + sd.z * h); if (j < n) { const a = j * 2; x.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); g.setIndex(x); g.computeVertexNormals(); return g; }
 
 export function boutique(kit, body, d, T) {
   const { cloth, G } = kit, { mat, top, skirt, dye, ride, cling, relief, gathers, fabric, up, out, sheet } = T, color = d.fab[1], done = (x) => ({ layers: out, rel: relief(), long: false, bare: 1, ...x });
