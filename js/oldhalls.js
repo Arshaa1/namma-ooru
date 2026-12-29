@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Mold } from './fair.js?v=302';
+import { Mold } from './fair.js?v=303';
 // The old rest house (chathiram), the village church, and the dressing of the open-air stage.
 export function buildChathiram(B, K, L) {
   const w = 14.4, d = 4.8, h = 3.7, y0 = 0.6, CR = '#efdcae', RD = '#a8432f', WH = '#f6efdc', f = 0.55; B.at(L.x, L.z, L.ry);   // the hall behind, a pillared veranda in front; the whole house is 14.4 by 9

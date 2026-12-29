@@ -3,13 +3,13 @@
 // Local directions: +z is the front (it looks east, to the road), +x is on the right when you look at the front from outside.
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
-import { HouseKit } from './houses.js?v=302';
-import { plantKind } from './plants.js?v=302';
-import { createGreens } from './greens.js?v=302';
-import { boardMesh } from './boards.js?v=302';
-import { makeSmallBird } from './creatures.js?v=302';
-import { hungCloth, ripple } from './rooftop.js?v=302'; import { PIECES } from './laundry.js?v=302';
-import { grit } from './surface.js?v=302';
+import { HouseKit } from './houses.js?v=303';
+import { plantKind } from './plants.js?v=303';
+import { createGreens } from './greens.js?v=303';
+import { boardMesh } from './boards.js?v=303';
+import { makeSmallBird } from './creatures.js?v=303';
+import { hungCloth, ripple } from './rooftop.js?v=303'; import { PIECES } from './laundry.js?v=303';
+import { grit } from './surface.js?v=303';
 
 export const NEWHOME = { x: 230.3, z: 173.8, ry: Math.PI / 2 };
 const F1 = 3.3, Zf = 4.2, Zb = -4.8, ZB = -0.9, ST = { x0: 6.2, x1: 7.35, z0: 0.7, z1: -3.75, n: 18 }, SG = 2.0;   // ST: the stairs, SG: where the small side gate stands
