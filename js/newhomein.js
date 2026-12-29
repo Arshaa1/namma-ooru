@@ -1,12 +1,13 @@
 // Inside our new home: one big bright hall with an open kitchen, a bedroom, a bathroom with a rain shower, and a cosy room upstairs
 // that opens onto the terrace. It gives the same answers as the family home (home.js), so cooking, sleeping and bathing work alike.
+import { asMirror } from './mirror.js?v=301';
 import * as THREE from 'three';
-import { HOME_Z, addCollider } from './home.js?v=300';
-import { pbr, solid } from './materials.js?v=300';
-import { makeShower } from './water.js?v=300';
-import { Fit, curtains } from './homefit.js?v=300';
-import { buildFridge, FRIDGES } from './fridge.js?v=300';
-import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=300';
+import { HOME_Z, addCollider } from './home.js?v=301';
+import { pbr, solid } from './materials.js?v=301';
+import { makeShower } from './water.js?v=301';
+import { Fit, curtains } from './homefit.js?v=301';
+import { buildFridge, FRIDGES } from './fridge.js?v=301';
+import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=301';
 
 export const UPX = 40;   // the upstairs room stands 40 m to the side
 export function buildHome2(scene) {
@@ -73,7 +74,7 @@ export function buildHome2(scene) {
     const z = 4.3; f.box('matt', 0.5, 0.5, 1.5, 0x7a5236, -9.22, 0.56, z); for (const e of [-1, 1]) { f.soft('satin', 0.022, 0.44, 0.72, 0.006, 0x8a5f3f, -8.96, 0.56, z + e * 0.37); f.box('steel', 0.02, 0.012, 0.2, 0xc9a24a, -8.94, 0.72, z + e * 0.37); } f.soft('china', 0.56, 0.05, 1.6, 0.012, 0xeae6dc, -9.2, 0.84, z); f.turn('china', [[0.05, 0], [0.16, 0.01], [0.22, 0.09], [0.225, 0.13], [0.205, 0.13], [0.15, 0.03], [0, 0.025]], 0xf4f2ec, -9.18, 0.865, z); f.tube('steel', [[-9.42, 0.86, z], [-9.42, 1.14, z], [-9.36, 1.2, z], [-9.24, 1.17, z]], 0.012, 0xc9a24a); f.put('satin', new THREE.TorusGeometry(0.42, 0.025, 8, 40), 0x7a5236, -9.46, 1.68, z, 0, Math.PI / 2); f.cyl('satin', 0.035, 0.12, 0xe2b45c, -9.3, 0.93, z + 0.55); [0xd8433a, 0x2f6fb8].forEach((c, i) => f.cyl('satin', 0.005, 0.18, c, -9.3 + i * 0.015, 1.0, z + 0.54 + i * 0.02, 0.005, 0.12, 0, 0.1 - i * 0.2, 6));
     // toilet on the far side, towel ladder, basket, mat
     f.soft('china', 0.46, 0.4, 0.2, 0.04, W, -5.2, 0.62, 6.32); f.turn('china', [[0.001, 0.2], [0.1, 0.0], [0.13, 0.02], [0.15, 0.2], [0.21, 0.38], [0.2, 0.41], [0.15, 0.4], [0.05, 0.22], [0.001, 0.22]], W, -5.2, 0, 5.92, 0.9, 1.25); f.turn('satin', [[0.13, 0.41], [0.21, 0.41], [0.215, 0.43], [0.13, 0.43]], 0xf2f2ee, -5.2, 0, 5.92, 0.9, 1.25); for (const e of [-0.24, 0.24]) f.cyl('satin', 0.018, 1.7, 0x8a5f3f, -6.6 + e, 0.85, 6.3, 0.018, -0.12); for (let k = 0; k < 4; k++) { f.cyl('satin', 0.013, 0.48, 0x8a5f3f, -6.6, 0.45 + k * 0.36, 6.255 + k * 0.043, 0.013, 0, 0, Math.PI / 2, 8); if (k % 2) f.soft('matt', 0.4, 0.5, 0.04, 0.015, k > 1 ? 0xe2b45c : 0x7fb4b0, -6.6, 0.25 + k * 0.36, 6.23 + k * 0.043); } f.turn('matt', [[0, 0], [0.2, 0], [0.24, 0.42], [0.22, 0.42], [0.18, 0.02], [0, 0.02]], 0xb98a55, -7.6, 0, 6.05); f.soft('matt', 1.0, 0.03, 0.62, 0.012, 0xe2b45c, -6.9, 0.02, 2.3);
-    f.done(room).position.z = OZ; const m = new THREE.Mesh(new THREE.CircleGeometry(0.4, 40), new THREE.MeshStandardMaterial({ color: 0xc4d3da, metalness: 0.55, roughness: 0.12, emissive: 0x55656c, emissiveIntensity: 0.6 })); m.rotation.y = Math.PI / 2; m.position.set(-9.46, 1.68, OZ + z); room.add(m); wall(-9.5, -7.7, 0.6, 2.1); wall(-9.5, -8.9, 3.5, 5.1); wall(-5.55, -4.85, 5.4, 6.5); wall(-7.9, -6.2, 6.0, 6.5); }
+    f.done(room).position.z = OZ; const m = asMirror(new THREE.Mesh(new THREE.CircleGeometry(0.4, 40))); m.rotation.y = Math.PI / 2; m.position.set(-9.46, 1.68, OZ + z); room.add(m); wall(-9.5, -7.7, 0.6, 2.1); wall(-9.5, -8.9, 3.5, 5.1); wall(-5.55, -4.85, 5.4, 6.5); wall(-7.9, -6.2, 6.0, 6.5); }
   const curtain = makeShower({ x0: -9.48, x1: -7.74, z0: OZ + 0.62, z1: OZ + 2.08, head: [-8.72, 2.2, OZ + 1.3] }); g.add(curtain);
   // bedroom: a rug and two lamps on the wall
   { const f = new Fit(); f.soft('matt', 3.0, 0.02, 2.0, 0.008, 0xd9c7a2, -7.4, 0.012, -4.2); f.soft('matt', 2.8, 0.022, 1.8, 0.008, 0xefe6d2, -7.4, 0.013, -4.2); for (const x of [-8.75, -6.05]) { f.soft('satin', 0.46, 0.44, 0.38, 0.02, 0x8a5f3f, x, 0.26, -6.22); f.box('steel', 0.1, 0.012, 0.02, 0xc9a24a, x, 0.3, -6.02); f.turn('china', [[0, 0], [0.07, 0], [0.05, 0.1], [0.02, 0.2], [0, 0.2]], 0x2f7f82, x, 0.48, -6.24); f.turn('satin', [[0.13, 0], [0.09, 0.2]], 0xfff1cf, x, 0.66, -6.24); } f.done(room).position.z = OZ; }

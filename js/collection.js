@@ -1,12 +1,12 @@
 // The dress collection: real sewn clothes with their own cut, cloth, borders, dupatta or pallu and matching scarf.
 // Cloth pictures come from fabrics.js; the garments are cut from the body or hung on it here, so they move with her.
 import * as THREE from 'three';
-import { topology } from './bodyfit.js?v=300';
-import { boutique, westernHat } from './boutique.js?v=300';
-import { royal, crown } from './royal.js?v=300';
-import { fashion, FASHION } from './fashion.js?v=300';
-import { headOf } from './wearables.js?v=300';
-import { fabric, trims, yoke, piece, BORDER as B, YOKE as Y } from './fabrics.js?v=300';
+import { topology } from './bodyfit.js?v=301';
+import { boutique, westernHat } from './boutique.js?v=301';
+import { royal, crown } from './royal.js?v=301';
+import { fashion, FASHION } from './fashion.js?v=301';
+import { headOf } from './wearables.js?v=301';
+import { fabric, trims, yoke, piece, BORDER as B, YOKE as Y } from './fabrics.js?v=301';
 
 const TAU = Math.PI * 2, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, bell = (x, w) => Math.exp(-(x * x) / (w * w));
 const GOLD = '#d9b24a', SILVER = '#dfe3ea';

@@ -1,5 +1,5 @@
 // Village cricket: you bat one over against a bowler. Tap Swing as the ball reaches you: the better the timing, the more runs.
-import { dayKey } from './clock.js?v=300';
+import { dayKey } from './clock.js?v=301';
 import * as THREE from 'three';
 
 export const FIELD = { x: 150, z: -87 };

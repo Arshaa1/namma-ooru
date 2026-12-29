@@ -1,7 +1,8 @@
 // The fixed fittings of our home, made in code: kitchen, bathroom, bed, wardrobe and curtains. Each set is one or two merged meshes.
+import { asMirror } from './mirror.js?v=301';
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
-import { buildFridge, FRIDGES } from './fridge.js?v=300';
+import { buildFridge, FRIDGES } from './fridge.js?v=301';
 const MAT = {}; const mat = (k) => MAT[k] || (MAT[k] = k === 'glass' ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: { matt: 0.85, satin: 0.42, china: 0.12, steel: 0.27 }[k], metalness: k === 'steel' ? 0.82 : 0, side: k === 'matt' ? THREE.DoubleSide : THREE.FrontSide }));
 export class Fit {
   constructor() { this.b = {}; }
@@ -63,7 +64,7 @@ export function bathroom(parent, Z) { const f = new Fit(), W = 0xfbfcfc, st = 0x
   f.cyl('steel', 0.009, 0.62, st, 7.93, 1.35, 2.5, 0.009, Math.PI / 2, 0, 0, 8); f.soft('matt', 0.035, 0.68, 0.44, 0.015, 0x7fb4c0, 7.92, 1.04, 2.5); f.box('matt', 0.037, 0.04, 0.442, 0xf4f1e8, 7.92, 0.8, 2.5);
   // bucket and mug, as in every home here; a mat to step on
   f.turn('satin', [[0, 0.01], [0.13, 0.01], [0.17, 0.3], [0.18, 0.305], [0.18, 0.32], [0.165, 0.32], [0.13, 0.03], [0, 0.03]], 0x2f6fb8, 7.55, 0, 2.35); f.turn('china', [[0, 0.22], [0.155, 0.22]], 0xa9d4e2, 7.55, 0, 2.35); f.turn('satin', [[0, 0.24], [0.05, 0.24], [0.06, 0.34], [0.055, 0.34], [0.046, 0.25], [0, 0.25]], 0xd8433a, 7.53, 0, 2.4); f.soft('matt', 1.0, 0.03, 0.6, 0.012, 0xd9c6a4, 5.6, 0.02, 1.95); f.soft('matt', 0.8, 0.034, 0.42, 0.012, 0xb98a72, 5.6, 0.02, 1.95);
-  const o = f.done(parent); o.position.z = Z; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.94), new THREE.MeshStandardMaterial({ color: 0xc4d3da, metalness: 0.55, roughness: 0.12, emissive: 0x55656c, emissiveIntensity: 0.6 })); m.rotation.y = -Math.PI / 2; m.position.set(x + 0.243, 1.6, Z + z); parent.add(m); return o; }
+  const o = f.done(parent); o.position.z = Z; const m = asMirror(new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.94))); m.rotation.y = -Math.PI / 2; m.position.set(x + 0.243, 1.6, Z + z); parent.add(m); return o; }
 
 // a double bed: teak frame, thick mattress, sheet with a printed border, folded blanket, soft pillows; the top is where people lie (0.62)
 export function bed() { const g = new THREE.Group(), f = new Fit(), T = 0x6e4428, D = 0x57341e; f.soft('satin', 1.62, 0.2, 2.08, 0.02, T, 0, 0.24, 0); for (const x of [-0.72, 0.72]) for (const z of [-0.94, 0.94]) f.cyl('satin', 0.035, 0.16, D, x, 0.08, z, 0.045);
@@ -73,7 +74,7 @@ export function bed() { const g = new THREE.Group(), f = new Fit(), T = 0x6e4428
 // a teak wardrobe with panelled doors, a long mirror, a drawer and a carved top
 export function wardrobe() { const g = new THREE.Group(), f = new Fit(), T = 0x8a5733, D = 0x6b4022; f.box('satin', 1.18, 2.0, 0.54, D, 0, 1.04, -0.02); for (const x of [-0.54, 0.54]) f.box('satin', 0.08, 0.08, 0.5, D, x, 0.04, 0); f.soft('satin', 1.26, 0.07, 0.62, 0.02, T, 0, 2.07, 0); f.soft('satin', 1.24, 0.06, 0.6, 0.02, T, 0, 0.1, 0);
   for (const e of [-1, 1]) { f.soft('satin', 0.575, 1.6, 0.03, 0.008, T, e * 0.295, 1.22, 0.265); if (e < 0) for (const [y, h] of [[1.66, 0.62], [0.86, 0.72]]) { f.box('satin', 0.42, h, 0.006, D, -0.295, y, 0.282); f.soft('satin', 0.37, h - 0.05, 0.016, 0.006, T, -0.295, y, 0.283); } f.cyl('steel', 0.008, 0.2, 0xc9a24a, e * 0.045, 1.2, 0.3, 0.008, 0, 0, 0, 8); f.soft('satin', 0.575, 0.22, 0.03, 0.008, T, e * 0.295, 0.27, 0.265); f.put('steel', new THREE.SphereGeometry(0.016, 12, 9), 0xc9a24a, e * 0.295, 0.27, 0.292); }
-  f.soft('satin', 0.43, 1.42, 0.012, 0.005, D, 0.31, 1.22, 0.282); f.done(g); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 1.36), new THREE.MeshStandardMaterial({ color: 0xc4d3da, metalness: 0.55, roughness: 0.12, emissive: 0x55656c, emissiveIntensity: 0.6 })); m.position.set(0.31, 1.22, 0.2895); g.add(m); return g; }
+  f.soft('satin', 0.43, 1.42, 0.012, 0.005, D, 0.31, 1.22, 0.282); f.done(g); const m = asMirror(new THREE.Mesh(new THREE.PlaneGeometry(0.38, 1.36))); m.position.set(0.31, 1.22, 0.2895); g.add(m); return g; }
 // two gathered curtains on a rod, at a window on the back wall
 export function curtains(parent, m, x, y, z, ww, len) { const f = new Fit(); f.cyl('satin', 0.014, ww + 1.0, 0x6a4a2b, x, y + len / 2 + 0.03, z, 0.014, 0, 0, Math.PI / 2, 10); for (const e of [-1, 1]) f.put('satin', new THREE.SphereGeometry(0.03, 12, 8), 0x6a4a2b, x + e * (ww / 2 + 0.5), y + len / 2 + 0.03, z); f.done(parent);
   for (const e of [-1, 1]) { const g = new THREE.PlaneGeometry(0.52, len, 44, 6), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const u = a.getX(i), t = 0.5 - a.getY(i) / len; a.setX(i, u * (0.86 + t * 0.2)); a.setZ(i, Math.sin(u * 62 + e) * (0.022 + t * 0.016)); } g.computeVertexNormals(); const c = new THREE.Mesh(g, m); c.position.set(x + e * (ww / 2 + 0.13), y, z); c.castShadow = c.receiveShadow = true; parent.add(c); } }

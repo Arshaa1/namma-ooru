@@ -1,20 +1,21 @@
 // Rooms you can walk into: shops, eating places, offices, the library, the clinic and class rooms.
 // Every room is built when you step in and thrown away when you leave. Goods stand on shelves, a person waits at the counter,
 // and the things for sale can be looked at from close by.
-import { elderName, elderLabel } from './elders.js?v=300';
-import { WORK, workRoom } from './workrooms.js?v=300';
-import { boardLines, FULL } from './menus.js?v=300';
-import { photoOf } from './menucard.js?v=300';
+import { asMirror } from './mirror.js?v=301';
+import { elderName, elderLabel } from './elders.js?v=301';
+import { WORK, workRoom } from './workrooms.js?v=301';
+import { boardLines, FULL } from './menus.js?v=301';
+import { photoOf } from './menucard.js?v=301';
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=300';
-import { boardMesh } from './boards.js?v=300';
-import { createWaiter } from './waiter.js?v=300';
-import { galleryRoom } from './gallery.js?v=300';
-import { libraryRoom } from './libroom.js?v=300';
-import { dargahRoom } from './dargahroom.js?v=300';
-import { studentProjects } from './projects.js?v=300';
-import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=300';
-import { pane as viewPane, viewTime } from './homeshell.js?v=300';
+import { HouseKit } from './houses.js?v=301';
+import { boardMesh } from './boards.js?v=301';
+import { createWaiter } from './waiter.js?v=301';
+import { galleryRoom } from './gallery.js?v=301';
+import { libraryRoom } from './libroom.js?v=301';
+import { dargahRoom } from './dargahroom.js?v=301';
+import { studentProjects } from './projects.js?v=301';
+import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=301';
+import { pane as viewPane, viewTime } from './homeshell.js?v=301';
 
 export const ROOMS = {
   x_store: { t: 'market', name: 'Village store', wall: '#f0dfb4', bg: '#8a3b12', w: 11, d: 9, produce: 1 },
@@ -165,7 +166,7 @@ export function buildRoom(id, { makeAvatar, randomPerson, mulberry, hour, instan
     const rail = (x, z, ry, n, long) => { at(x, z, ry); solid(n * 0.13 + 0.2, 0.5); const L = n * 0.13; for (const s of [-1, 1]) { B(s * L / 2, 0.82, 0, 0.03, 1.64, 0.03, '#8a949a'); B(s * L / 2, 0.02, 0, 0.05, 0.04, 0.5, '#8a949a'); } B(0, 1.64, 0, L, 0.03, 0.03, '#8a949a'); for (let k = 0; k < n; k++) { const q = -L / 2 + 0.07 + k * 0.13, c = CLOTHS[Math.floor(r() * 12)], h = long ? 1.05 : 0.68; B(q, 1.6, 0, 0.012, 0.05, 0.012, '#555'); B(q, 1.5, 0, 0.05, 0.1, 0.36, c); B(q, 1.46 - h / 2, 0, 0.055, h, 0.42, c); for (const s of [-1, 1]) B(q, 1.33, s * 0.25, 0.05, 0.3, 0.1, c); if (k % 2) B(q, 1.46 - h + 0.03, 0, 0.058, 0.05, 0.43, '#e8c04a'); } };
     rail(-X * 0.5, 0.6, 0, 13, 0); rail(-X * 0.5, 2.0, 0, 13, 1); rail(X * 0.55, 0.35, 0, 12, 1);
     // a tall mirror and the curtain of the fitting room
-    at(X - 0.12, D - 2.0, -Math.PI / 2); B(0, 1.15, 0, 0.9, 1.95, 0.06, '#8a5a33'); plane(0.78, 1.82, new THREE.MeshPhongMaterial({ color: 0xbfd2da, specular: 0xffffff, shininess: 120 }), X - 0.17, 1.15, D - 2.0, 0, -Math.PI / 2); at(X - 0.5, -D + 1.1, 0); for (let k = 0; k < 9; k++) B(-0.42 + k * 0.11, 1.15, 0.6 + (k % 2) * 0.03, 0.115, 2.1, 0.05, k % 2 ? '#8a2a4a' : '#a03a5a'); B(0, 2.25, 0.6, 1.1, 0.04, 0.04, '#8a949a'); solid(1.0, 0.1, 0, 0.6); spot(X - 1.0, D - 2.0, 1.1, 0, 0, 'mirror'); person(X * 0.55, 1.25, Math.PI, { g: 'f', seed: 6 });
+    at(X - 0.12, D - 2.0, -Math.PI / 2); B(0, 1.15, 0, 0.9, 1.95, 0.06, '#8a5a33'); asMirror(plane(0.78, 1.82, new THREE.MeshBasicMaterial(), X - 0.17, 1.15, D - 2.0, 0, -Math.PI / 2)).userData.temp = true; at(X - 0.5, -D + 1.1, 0); for (let k = 0; k < 9; k++) B(-0.42 + k * 0.11, 1.15, 0.6 + (k % 2) * 0.03, 0.115, 2.1, 0.05, k % 2 ? '#8a2a4a' : '#a03a5a'); B(0, 2.25, 0.6, 1.1, 0.04, 0.04, '#8a949a'); solid(1.0, 0.1, 0, 0.6); spot(X - 1.0, D - 2.0, 1.1, 0, 0, 'mirror'); person(X * 0.55, 1.25, Math.PI, { g: 'f', seed: 6 });
   } else if (T === 'furniture') {
     buy = 'See all furniture'; cx = X - 1.7; cz = -D + 1.7; counter(cx, cz, 0, 1.8, { col: '#5a3414' }); till(0.5); keeper(cx - 0.1, -D + 0.85); board(O.name, 0, 2.75, -D + 0.04, 5, 0.62, 0);
     const lay = [['sofa', -4.9, -3.9, 0], ['armchair', -2.4, -3.9, 0], ['cabinet', -0.4, -4.7, 0], ['bookshelf', 1.4, -4.8, 0], ['coffee', -4.9, -2.1, 0], ['table', -4.6, 0.9, 0], ['chair', -2.6, 0.9, -Math.PI / 2], ['bed', 1.2, 0.3, 0], ['wardrobe', X - 0.6, -0.2, -Math.PI / 2], ['trunk', X - 0.7, 1.9, -Math.PI / 2], ['desk', X - 1.1, 3.9, -Math.PI / 2], ['sidetable', -0.6, 1.6, 0], ['plant', -X + 0.7, 4.4, 0], ['mat', -4.0, 3.6, 0]];

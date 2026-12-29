@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=300';
-import { HairSwing } from './hairswing.js?v=300';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=300';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=301';
+import { HairSwing } from './hairswing.js?v=301';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=301';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=300';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=300';
-import { farPerson } from './lod.js?v=300';
-import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=300';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=301';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=301';
+import { farPerson } from './lod.js?v=301';
+import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=301';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -51,7 +51,7 @@ const jaws = new WeakMap(); function jawOf(g, her) { const b = g.userData.base |
 const partFit = new Map(), hairFit = new WeakMap(); function fitHair(g, move) { if (!move) return g; let c = hairFit.get(g); if (!c) { c = g.clone(); const k = move > 0 ? 1.05 : 0.985, y0 = move > 0 ? 1.65 : 1.69; c.translate(0, -y0, 0.012); c.scale(k, k, k); c.translate(0, y0 + move * 0.043, -0.012 + (move > 0 ? 0.004 : -0.004)); hairFit.set(g, c); } return c; }
 const HANG = { bucket: [0, -0.325, 0.015], tiffin: [0, -0.45, 0.015], balloon: [0.32, -0.87, -0.04] };   // how far below the wrist a thing hangs
 const PLANTED = new Set(['pray', 'kneel', 'cook', 'chop', 'net', 'kite']);
-const SEATED = new Set(['sit', 'eat', 'read', 'sew', 'talk2', 'sitpray']);
+const SEATED = new Set(['sit', 'type', 'eat', 'read', 'sew', 'talk2', 'sitpray']);
 const STEP = { Walk_Loop: 0, Jog_Fwd_Loop: 0.95, Sprint_Loop: 0.85 };   // where the left foot is furthest in front, so the clips mix in step
 export class Avatar3 {
   constructor({ skin = '#e0ac82', hair = '#3b2a20', outfit = null, longHair = false, build = 0, name = '', scale = 1, kid = false, girth = 1, strong = false, face = null, ready = false, fit = false, lazy = false } = {}) {
@@ -108,10 +108,10 @@ export class Avatar3 {
   // long robes hide the legs underneath, so a swinging thigh can never poke through the cloth
   setLegCut(v) {
     const mat = this.bodyMesh.material; if (!mat.userData.cut) {
-      mat.userData.foot = { value: -9 }; mat.userData.sl = { value: 0 }; mat.userData.leg = { value: new THREE.Vector4(0, 0, 0, 9) }; mat.userData.bare = { value: new THREE.Vector4(0, 0, 0, 0) }; mat.userData.jaw = { value: 0 }; mat.userData.cut = { value: new THREE.Vector2(0, 0) }; mat.onBeforeCompile = (sh) => { sh.uniforms.uCut = mat.userData.cut; sh.uniforms.uFoot = mat.userData.foot; sh.uniforms.uSl = mat.userData.sl; sh.uniforms.uLeg = mat.userData.leg; sh.uniforms.uJaw = mat.userData.jaw; sh.uniforms.uBare = mat.userData.bare;
+      mat.userData.foot = { value: -9 }; mat.userData.sl = { value: 0 }; mat.userData.leg = { value: new THREE.Vector4(0, 0, 0, 9) }; mat.userData.bare = { value: new THREE.Vector4(0, 0, 0, 0) }; mat.userData.jaw = { value: 0 }; mat.userData.arm = { value: new THREE.Vector4(0, 0, 0, 0) }; mat.userData.hood = { value: new THREE.Vector4(0, 0, 0, 0) }; mat.userData.cut = { value: new THREE.Vector2(0, 0) }; mat.onBeforeCompile = (sh) => { sh.uniforms.uCut = mat.userData.cut; sh.uniforms.uFoot = mat.userData.foot; sh.uniforms.uSl = mat.userData.sl; sh.uniforms.uLeg = mat.userData.leg; sh.uniforms.uJaw = mat.userData.jaw; sh.uniforms.uBare = mat.userData.bare; sh.uniforms.uArm = mat.userData.arm; sh.uniforms.uHood = mat.userData.hood;
         sh.vertexShader = 'varying vec3 vBp; varying float vIn; attribute vec2 aJaw; uniform float uJaw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp = position; vIn = aJaw.y * uJaw; transformed.y -= aJaw.x * uJaw * 0.016; transformed.z -= aJaw.x * uJaw * 0.005;');
-        sh.fragmentShader = 'varying vec3 vBp; varying float vIn; uniform vec2 uCut; uniform float uFoot; uniform float uSl; uniform vec4 uBare; uniform vec4 uLeg;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vBp.y > uCut.x && vBp.y < uCut.y && abs(vBp.x) < 0.26 || vBp.y < uFoot || abs(vBp.x) > 0.3 && abs(vBp.x) < uSl) discard;').replace('#include <color_fragment>', '#include <color_fragment>\n if (vBp.y > uLeg.a && vBp.y < 1.0 && abs(vBp.x) < 0.26) diffuseColor.rgb = uLeg.rgb;\n if (uBare.a > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, uBare.rgb * diffuse, smoothstep(1.19, 1.24, vBp.y) * (1.0 - (uBare.a > 1.5 ? smoothstep(1.44, 1.5, vBp.y) : smoothstep(1.38, 1.45, vBp.y))) * (1.0 - smoothstep(0.2, 0.3, abs(vBp.x))) * (uBare.a > 1.5 ? 1.0 : 1.0 - smoothstep(-0.05, 0.03, vBp.z)));\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.012, 0.012), smoothstep(0.02, 0.2, vIn));'); };
-      mat.customProgramCacheKey = () => 'legcutp'; mat.needsUpdate = true; }
+        sh.fragmentShader = 'varying vec3 vBp; varying float vIn; uniform vec2 uCut; uniform float uFoot; uniform float uSl; uniform vec4 uBare; uniform vec4 uLeg; uniform vec4 uArm; uniform vec4 uHood;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vBp.y > uCut.x && vBp.y < uCut.y && abs(vBp.x) < 0.26 || vBp.y < uFoot || abs(vBp.x) > 0.3 && abs(vBp.x) < uSl) discard;').replace('#include <color_fragment>', '#include <color_fragment>\n if (vBp.y > uLeg.a && vBp.y < 1.0 && abs(vBp.x) < 0.26) diffuseColor.rgb = uLeg.rgb;\n if (uArm.a > 0.5 && vBp.y > 1.0 && vBp.y < 1.47 && abs(vBp.x) > 0.13 && abs(vBp.x) < 0.45) diffuseColor.rgb = uArm.rgb;\n if (uHood.a > 0.5 && vBp.y > 1.5 && abs(vBp.x) > 0.068 && vBp.z < 0.035) diffuseColor.rgb = uHood.rgb;\n if (uBare.a > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, uBare.rgb * diffuse, smoothstep(1.19, 1.24, vBp.y) * (1.0 - (uBare.a > 1.5 ? smoothstep(1.44, 1.5, vBp.y) : smoothstep(1.38, 1.45, vBp.y))) * (1.0 - smoothstep(0.2, 0.3, abs(vBp.x))) * (uBare.a > 1.5 ? 1.0 : 1.0 - smoothstep(-0.05, 0.03, vBp.z)));\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.012, 0.012), smoothstep(0.02, 0.2, vIn));'); };
+      mat.customProgramCacheKey = () => 'legcutq'; mat.needsUpdate = true; }
     v ? mat.userData.cut.value.set(v[0], v[1]) : mat.userData.cut.value.set(0, 0);
   }
   setOutfit(o) {
@@ -122,6 +122,8 @@ export class Avatar3 {
     { const L = this.bodyMesh.material.userData.leg.value; if (cut && cut !== r.legCut) { const c = robe.material.color; L.set(c.r * 0.8, c.g * 0.8, c.b * 0.8, robe.userData.hem > 0.14 ? robe.userData.hem + 0.02 : 0.1); } else L.set(0, 0, 0, 9); }
     // no skin under a long sleeve, so a bent elbow never shows through
     { let q = 0; for (const m of r.layers) m.traverse((x) => { const F = x.userData.fab; if (F && F.cutX > 0.45 && F.cutX < 2 && !(x.material && x.material.transparent)) q = Math.max(q, F.cutX - 0.035); }); this.bodyMesh.material.userData.sl.value = q; }
+    // the seam under the arm and the ears under a scarf: whatever shows there has the colour of the cloth
+    { const U = this.bodyMesh.material.userData, S = /^c\d\d$/.test(o.full || '') && !r.bare && U.sl.value > 0.4 && r.layers.find((m) => { const F = m.userData.fab; return F && F.cutX > 0.45 && F.cutX < 2; }), H = r.layers.find((m) => m.userData.fab && m.userData.fab.clip === 3); for (const [u, m] of [[U.arm, S], [U.hood, H]]) m ? u.value.set(m.material.color.r, m.material.color.g, m.material.color.b, 1) : u.value.set(0, 0, 0, 0); }
     this.bodyMesh.material.userData.bare.value.set(BASE_SKIN.r, BASE_SKIN.g, BASE_SKIN.b, r.bare || 0);   // an open back shows plain skin
     r.layers.forEach((m) => { this.host.add(m); this.layers.push(m); }); this.skirtOn = false; this.footCut = r.footCut; this.unshod = undefined; this.shoesOff(this.shoeless); this.bodyMesh.material.userData.foot.value = this.unshod ? -9 : r.footCut; this.bagMeshes = r.bag; r.bag.forEach((m) => { m.visible = !this.bagOff; this.host.add(m); this.layers.push(m); }); this.outfit = o; this.armOut = this.roomFor(r.layers); this.brim = r.brim; this.hideHair = r.hideHair; if (this.half !== 2) this.buildHair(o, r.hideHair);
   }
@@ -204,7 +206,7 @@ export class Avatar3 {
     // nobody glides: whoever is moved over the ground without a pose takes steps
     { const g = this.group.position, G = this.seen || (this.seen = { x: g.x, z: g.z, v: 0 }), v = Math.hypot(g.x - G.x, g.z - G.z) / Math.max(dt, 0.001); G.x = g.x; G.z = g.z; G.v += ((v < 4 ? v : 0) - G.v) * Math.min(1, dt * 6); if (!p && s < 0.08 && G.v > 0.16) s = Math.min(0.5, G.v * 0.4); }
     const tg = {}; for (const n of CLIPS) tg[n] = 0;
-    const PC = { ride: 'Sitting_Idle_Loop', sit: 'Sitting_Idle_Loop', eat: 'Sitting_Idle_Loop', read: 'Sitting_Idle_Loop', sew: 'Sitting_Idle_Loop', sitpray: 'Sitting_Idle_Loop', dance: 'Dance_Loop', talk: 'Idle_Talking_Loop', talk2: 'Sitting_Talking_Loop', angry: 'Idle_Talking_Loop' };
+    const PC = { ride: 'Sitting_Idle_Loop', sit: 'Sitting_Idle_Loop', eat: 'Sitting_Idle_Loop', read: 'Sitting_Idle_Loop', sew: 'Sitting_Idle_Loop', type: 'Sitting_Idle_Loop', sitpray: 'Sitting_Idle_Loop', dance: 'Dance_Loop', talk: 'Idle_Talking_Loop', talk2: 'Sitting_Talking_Loop', angry: 'Idle_Talking_Loop' };
     if (p && PC[p] && this.act[PC[p]]) tg[PC[p]] = 1; else if (p) tg.Idle_Loop = 1;
     else if (s < 0.08) tg.Idle_Loop = 1; else this.gait(tg, dt, s);
     const k = Math.min(1, dt * 9);
@@ -233,7 +235,7 @@ export class Avatar3 {
     if (p === 'pray' || p === 'kneel') this.prayPose(this.poseT, p === 'kneel');
     if (p === 'sitpray') this.sitPray(this.poseT);
     this.spread(p === 'ground' || p === 'pray' || p === 'kneel' || p === 'squat' || p === 'turnspit');
-    if (p === 'eat' || p === 'nibble' || p === 'read' || p === 'sew') this.lapPose(p, this.poseT);
+    if (p === 'eat' || p === 'nibble' || p === 'read' || p === 'sew' || p === 'type') this.lapPose(p, this.poseT);
     if (p === 'munch') this.drinkPose(this.poseT, true); this.toolHold(p);
     if (p === 'ride') this.ridePose(dt);
     if (!p && this.carryArms === 'two') this.carryPose(); else if (!p && (this.carryArms === 'hip' || this.carryArms === 'down' || this.carryArms === 'head')) this.holdPose(this.carryArms); else if (!p && this.rainArm) this.rainPose(this.rainArm);
@@ -359,6 +361,10 @@ fist(s, amt) { this.hands.set(s, 'grip', Math.min(1, amt)); }
       H.set('r', blend(blend('scoop', 'food', shut), 'offer', k)); const tp = H.tips('r'), w = H.wristFor('r', q, tp); at('r', tip.x - w.x, tip.y - w.y, tip.z - w.z, -0.6); H.orient('r', q);
       if (!this.bite) { this.bite = new THREE.Mesh(morsel(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })); this.bite.userData.live = true; H.h.r.hand.add(this.bite); this.bite.scale.setScalar(1 / H.h.r.hand.getWorldScale(D).x); } this.bite.position.copy(tp); this.bite.visible = c > 0.04 && c < 0.5; return; }
     // a book or a paper: held at both sides, thumbs on the page, the eyes on the lines
+    // at the laptop: both hands over the keys, the fingers tap one after the other, now and then a pause to look at the screen
+    if (p === 'type' && this.hands.h.l && this.hands.h.r) { const H = this.hands, c = t % 9, on = c < 7.4 ? 1 : 0, sy = this.group.scale.y, sz = this.group.scale.z; this.group.updateWorldMatrix(true, false); this.twist(B.Head, 1, 0, 0, on ? 0.14 : 0.02); this.twist(B.Head, 0, 1, 0, 0.05 * Math.sin(t * 0.9));
+      for (const [sd, q] of [['l', 1], ['r', -1]]) { const m = sd === 'r' && !on ? 1 : 0, w = Math.sin(t * 1.3 + q) * 0.012 * on; this.reach(B['upperarm_' + sd], B['lowerarm_' + sd], B['hand_' + sd], this.group.localToWorld(_d.set(0.088 * q + w, (0.838 + 0.004 * Math.sin(t * 9 + q)) / sy, (0.355 - m * 0.05) / sz)), 0.75 * q, -1, -0.35); H.orient(sd, H.turn(sd, [-0.12 * q, -0.1, 1], [0, -1, -0.1]));
+        const f = [0, 1, 2, 3].map((j) => { const u = Math.sin(t * (7.3 + j * 1.9) + j * 2.1 + q * 1.7), a = on * Math.max(0, u - 0.35) * 0.55; return [0.36 + a + j * 0.03, 0.52 + a * 0.3, 0.26]; }); H.set(sd, { f, t: [[0.8, 0.42, 0.42], [0.93, 0.2, 0.3], [0.96, 0.1, 0.24]], s: 0.05 }); } return; }
     if (p === 'read' && this.hands.h.l && this.hands.h.r) { const H = this.hands, u = Math.sin(t * 0.7) * 0.006; this.group.updateWorldMatrix(true, false); this.twist(B.Head, 1, 0, 0, 0.16); this.twist(B.Head, 0, 1, 0, 0.07 * Math.sin(t * 1.9)); for (const [sd, q] of [['l', 1], ['r', -1]]) { const w = this.carryType === 'paper'; this.reach(B['upperarm_' + sd], B['lowerarm_' + sd], B['hand_' + sd], this.group.localToWorld(w ? _d.set(0.275 * q, 0.93 + u, 0.375) : _d.set(0.15 * q, 0.878 + u, 0.265)), 0.7 * q, -1, -0.2); H.orient(sd, w ? H.turn(sd, [-0.12 * q, 0.9, 0.38], [-0.35 * q, 0.3, -0.9]) : H.turn(sd, [-0.3 * q, 0.68, 0.73], [-0.12 * q, 0.73, -0.68])); } return; }
     const s = p === 'sew' ? Math.sin(t * 3.2) * 0.22 : 0, y = p === 'read' ? 0.28 : -0.05;
     this.aim(B.upperarm_l, B.lowerarm_l, 0.2, -0.85, 0.45, 1); this.aim(B.lowerarm_l, B.hand_l, p === 'read' ? 0.02 : -0.4, y, 1, 1);

@@ -1,9 +1,9 @@
 // What there is to do each day: step-by-step jobs, one task for the two of us, neighbours who need help over several days, and our family goals.
 // Everything happens at its real place: walk there, do the step, carry the thing to the next place. Nothing is lost if you stop in the middle.
-import { mysteryBook, clueProp } from './mysteries.js?v=300';
-import { hourNow, dayKey, dayNo, openInfo, clockText } from './clock.js?v=300';
-import { createExplore } from './explore.js?v=300';
-import { createWeekPlan } from './weekplan.js?v=300';
+import { mysteryBook, clueProp } from './mysteries.js?v=301';
+import { hourNow, dayKey, dayNo, openInfo, clockText } from './clock.js?v=301';
+import { createExplore } from './explore.js?v=301';
+import { createWeekPlan } from './weekplan.js?v=301';
 
 const SEA = ['sardine', 'mackerel', 'prawn', 'crab', 'seer', 'snapper', 'tuna'];
 const FISH_NAME = { sardine: 'sardines', mackerel: 'mackerel', prawn: 'prawns', crab: 'crabs', seer: 'seer fish', snapper: 'red snapper', tuna: 'tuna' };

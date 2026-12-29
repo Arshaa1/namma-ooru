@@ -1,11 +1,13 @@
+import { asMirror } from './mirror.js?v=301';
+import { laptop } from './laptop.js?v=301';
 import * as THREE from 'three';
-import { FURN } from './furn.js?v=300';
-import { makeTank, makeCage, makePerch } from './creatures.js?v=300';
+import { FURN } from './furn.js?v=301';
+import { makeTank, makeCage, makePerch } from './creatures.js?v=301';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
-import { pbr, solid } from './materials.js?v=300';
-import { makeShower } from './water.js?v=300';
-import { kitchen, bathroom, bed, wardrobe, curtains } from './homefit.js?v=300';
-import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=300';
+import { pbr, solid } from './materials.js?v=301';
+import { makeShower } from './water.js?v=301';
+import { kitchen, bathroom, bed, wardrobe, curtains } from './homefit.js?v=301';
+import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=301';
 
 // Two homes: 0 = the family home, 1 = our new home. Each interior is built far from the outside world, at z = OZ of that home.
 export const HOME_Z = [2000, 1945]; export let OZ = HOME_Z[0];
@@ -38,8 +40,9 @@ const PROCS = {
   bed, wardrobe,
   desk() { const g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color: 0xc9a77a, roughness: 0.7 }), d = new THREE.MeshStandardMaterial({ color: 0x3a2b1c });
     const top = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.65), w); top.position.set(0, 0.74, 0.3); g.add(top); [[-0.6, 0.05], [0.6, 0.05], [-0.6, 0.55], [0.6, 0.55]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.72, 0.06), d); l.position.set(x, 0.36, z); g.add(l); });
-    const lp = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.24), new THREE.MeshStandardMaterial({ color: 0x2a2d33 })); lp.position.set(0, 0.78, 0.3); g.add(lp); const sc = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.02), new THREE.MeshBasicMaterial({ color: 0x9fd3ff })); sc.position.set(0, 0.9, 0.42); sc.rotation.x = -0.2; g.add(sc);
-    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.42), w); ch.position.set(0, 0.45, -0.45); g.add(ch); const cb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, 0.05), w); cb.position.set(0, 0.7, -0.65); g.add(cb); [[-0.17, -0.3], [0.17, -0.3], [-0.17, -0.6], [0.17, -0.6]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.44, 0.04), d); l.position.set(x, 0.22, z); g.add(l); }); return g; },
+    const lp = laptop(); lp.position.set(0, 0.77, 0.13); g.add(lp);
+    const put = (geo, c, x, y, z, rx = 0, ry = 0) => { const o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })); o.position.set(x, y, z); o.rotation.set(rx, ry, 0); g.add(o); return o; }; put(new THREE.BoxGeometry(0.15, 0.014, 0.21), 0x9a3b34, -0.4, 0.777, 0.16, 0, 0.15); put(new THREE.CylinderGeometry(0.004, 0.004, 0.14, 6), 0x1f3f78, -0.37, 0.789, 0.15, Math.PI / 2, 0.5); put(new THREE.CylinderGeometry(0.034, 0.028, 0.085, 18), 0xf1ece0, 0.36, 0.8125, 0.22); put(new THREE.CircleGeometry(0.03, 18), 0x6b3f22, 0.36, 0.8556, 0.22, -Math.PI / 2); put(new THREE.TorusGeometry(0.022, 0.005, 8, 16), 0xf1ece0, 0.4, 0.812, 0.22);
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.42), w); ch.position.set(0, 0.45, -0.38); g.add(ch); const cb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, 0.05), w); cb.position.set(0, 0.7, -0.58); g.add(cb); [[-0.17, -0.22], [0.17, -0.22], [-0.17, -0.54], [0.17, -0.54]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.44, 0.04), d); l.position.set(x, 0.22, z); g.add(l); }); return g; },
 };
 export function instantiate(name, scale = 1) {
   if (name.startsWith('proc:')) { const node = (PROCS[name.slice(5)] || FURN[name.slice(5)])(); const bb = new THREE.Box3().setFromObject(node); const sz = bb.getSize(new THREE.Vector3()); node.scale.setScalar(scale); const p = new THREE.Group(); p.add(node); p.userData.tick = node.userData.tick; p.userData.feed = node.userData.feed; p.userData.say = node.userData.say; for (const k of ['sway', 'watch', 'toggle']) p.userData[k] = node.userData[k];
@@ -142,7 +145,7 @@ curtains(x < 0 ? g : wing, pbr('fabric', 0.6, 2, 0xf3d9c4), x, x < 0 ? 1.84 : 1.
   const room = new THREE.Group(); g.add(room);
   const jobs = [
     place('electric_stove', -2.9, -5.6, 0), // sits at end of counter
-    place('ornate_mirror_01', 0.8, 4.95, Math.PI / 2, 2.2, 1.3),
+    place('ornate_mirror_01', 0.8, 4.95, -Math.PI / 2, 2.2, 1.05).then((o) => { if (!o) return; const h = new THREE.Shape(); h.moveTo(-0.208, -0.3315); h.lineTo(0.208, -0.3315); h.lineTo(0.208, 0.1945); h.absellipse(0, 0.1945, 0.208, 0.137, 0, Math.PI); h.closePath(); const m = asMirror(new THREE.Mesh(new THREE.ShapeGeometry(h, 24))); m.position.set(0, 0.3675, -0.0035); o.add(m); }),
     place('modern_ceiling_lamp_01', -4, 0, 0, 1, 2.1),
   ];
   const ready = Promise.all(jobs);
