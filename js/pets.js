@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { sculptGoat, sculptDuck, sculptBird, sculptCat, sculptRabbit } from './beasts.js?v=278';
-import { hasAnimal, makeAnimal } from './fauna.js?v=278';
+import { sculptGoat, sculptDuck, sculptBird, sculptCat, sculptRabbit } from './beasts.js?v=279';
+import { hasAnimal, makeAnimal } from './fauna.js?v=279';
 // Cute low-poly pets built in code. Each returns a group with update(dt, speed).
 export const PETS = {
   dog:    { name: 'Dog',    price: 80, fur: 0xc98f4e, belly: 0xf1ddb8, ears: 'drop', tail: 'up',  s: 1.0 },

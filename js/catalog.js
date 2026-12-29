@@ -1,4 +1,4 @@
-import { addFurn } from './furn.js?v=278';
+import { addFurn } from './furn.js?v=279';
 // Things you can buy. model = folder in models/ (Poly Haven CC0). Sell price is half.
 export const CATALOG = {
   sofa:      { name: 'Sofa',         price: 220, model: 'sofa_02',               scale: 1.35, use: 'sit' },
@@ -26,7 +26,7 @@ export const FOOD = [
   { id: 'groceries', name: 'Groceries', desc: '3 meals to cook', price: 45 },
   { id: 'snacks',    name: 'Snack pack', desc: '5 fridge snacks', price: 20 },
 ];
-export const SELL = { meals: 15, snacks: 5 };
+export const SELL = { meals: 15, snacks: 4 };
 export const WORK_PAY = 45;
 
 // Crops grow by real time (also while the app is closed). minutes = time to ripen.

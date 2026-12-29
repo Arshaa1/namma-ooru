@@ -1,9 +1,9 @@
 // Namma Ooru Nagar: the open land east of the village, where plots are measured, sold and built on step by step.
 // Straight streets, numbered plots, fences, half-built houses, a park kept by the residents, and around it the sand, the palms, the pond and the Eidgah.
 import * as THREE from 'three';
-import { wallBoard, tr, paint, addTamil, FACE } from './boards.js?v=278';
-import { plantKind, plantMany, palmGeos, barkMat, leafMat } from './plants.js?v=278';
-import { EAST, POOL, coastZ, isWater } from './mapdata.js?v=278';
+import { wallBoard, tr, paint, addTamil, FACE } from './boards.js?v=279';
+import { plantKind, plantMany, palmGeos, barkMat, leafMat } from './plants.js?v=279';
+import { EAST, POOL, coastZ, isWater } from './mapdata.js?v=279';
 addTamil({ 'Namma Ooru Nagar': 'நம்ம ஊர் நகர்', 'Plot office': 'மனை அலுவலகம்', 'Plots for sale': 'மனைகள் விற்பனைக்கு', 'For sale': 'விற்பனைக்கு', 'Our plot': 'எங்கள் மனை', 'Sold': 'விற்றது', 'Residents\' Park': 'குடியிருப்போர் பூங்கா', 'Eidgah Prayer Ground': 'ஈத்கா தொழுகைத் திடல்', 'Marine Research Centre': 'கடல் ஆராய்ச்சி மையம்', 'Our house': 'எங்கள் வீடு', 'Rate per cent': 'ஒரு சென்ட் விலை' });
 const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const COLS = [300.8, 309.8, 318.8, 327.8, 346.2, 355.2, 364.2, 373.2], ROWS = [[81.2, 0], [98.8, Math.PI], [110.2, 0], [127.8, Math.PI]], W = 9, D = 11;

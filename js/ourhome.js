@@ -2,8 +2,8 @@
 // a blue bay with an arched window, a blue gate with gold flowers and wave-shaped sunshades.
 // Local directions: +z is the front, +x is on the right when you look at the front from outside.
 import * as THREE from 'three';
-import { HouseKit, rgb } from './houses.js?v=278';
-import { paver } from './surface.js?v=278';
+import { HouseKit, rgb } from './houses.js?v=279';
+import { paver } from './surface.js?v=279';
 
 export const OURHOME = { w: 8, d: 10.4, door: { x: -2.2, z: 7.0 }, top: 7.4 };
 const CREAM = '#f1dcbd', BROWN = '#8d6f56', WHITE = '#f3ede0', RED = '#b5473a', BLUE = '#4d86b2';

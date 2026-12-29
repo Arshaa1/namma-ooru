@@ -1,7 +1,7 @@
 // The sounds of the village around you: vehicles going past, people at the school, the market and the fair, tools, water, and the azan near a masjid.
 // Everything has a place. It is loud next to you, softer further away, and comes from the side it really is on.
-import { LANDMARKS as L, FAC } from './mapdata.js?v=278';
-import { audioCtx } from './audio.js?v=278';
+import { LANDMARKS as L, FAC } from './mapdata.js?v=279';
+import { audioCtx } from './audio.js?v=279';
 
 export const MASJIDS = ['masjid', 'jaami', 'midMasjid', 'noorMasjid', 'masjidRahman'].map((k) => L[k]);
 export const AZAN = { near: 12, far: 45 };   // metres from the masjid: full voice, silence

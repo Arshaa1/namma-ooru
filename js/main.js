@@ -1,17 +1,17 @@
-import { createChores } from './chores.js?v=278';
-import { pane, fan, closeRoom } from './homeshell.js?v=278';
-import { hourNow, dayKey, weekday, yearDay, clockText, openInfo } from './clock.js?v=278';
+import { createChores } from './chores.js?v=279';
+import { pane, fan, closeRoom } from './homeshell.js?v=279';
+import { hourNow, dayKey, weekday, yearDay, clockText, openInfo } from './clock.js?v=279';
 import * as THREE from 'three';
-import { LAND, SOILS, HOME_POS, homeAt, inBuilding, moveHomeTo, NEIGHBORS, BUILDINGS, FARM_PLOTS, buildWorld, ZONES, DRESS } from './world.js?v=278';
-import { Avatar, SKIN_TONES, HAIR_COLORS, SHIRT_COLORS } from './avatar.js?v=278';
-import { Avatar3, loadCharacters, charactersReady } from './avatar3.js?v=278';
-import { FACES, FACE_PARTS, FACE_NAMES, MADE, villager, cleanFace } from './face.js?v=278';
+import { LAND, SOILS, HOME_POS, homeAt, inBuilding, moveHomeTo, NEIGHBORS, BUILDINGS, FARM_PLOTS, buildWorld, ZONES, DRESS } from './world.js?v=279';
+import { Avatar, SKIN_TONES, HAIR_COLORS, SHIRT_COLORS } from './avatar.js?v=279';
+import { Avatar3, loadCharacters, charactersReady } from './avatar3.js?v=279';
+import { FACES, FACE_PARTS, FACE_NAMES, MADE, villager, cleanFace } from './face.js?v=279';
 const boot = window.__boot || { set() {}, done() {} }; boot.set(0.47, 'Waking up the neighbours…');
 await loadCharacters().catch((e) => console.warn('human models unavailable, using simple avatars', e));
 boot.set(0.9, 'Building the houses and roads…', 7000); await new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 30)); setTimeout(r, 250); });   // let the bar be drawn before the long work
-import { Net } from './net.js?v=278';
-import { landStep, WALK, SHORE, LANDMARKS, HOME_LOTS, isSea, isWater, nearWaterAt, OLD, oldAt, onOldBridge, coastZ, COAST, SEA, LAGOON, EAST, POOL } from './mapdata.js?v=278';
-import * as snd from './audio.js?v=278';
+import { Net } from './net.js?v=279';
+import { landStep, WALK, SHORE, LANDMARKS, HOME_LOTS, isSea, isWater, nearWaterAt, OLD, oldAt, onOldBridge, coastZ, COAST, SEA, LAGOON, EAST, POOL } from './mapdata.js?v=279';
+import * as snd from './audio.js?v=279';
 { const S = document.getElementById('settings'), mb = document.getElementById('muteBtn'), vol = snd.getVol();
   mb.onclick = () => { S.classList.remove('hidden'); };
   { const sw = document.getElementById('langSw'), show = () => sw.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.l === boardLang())); sw.querySelectorAll('button').forEach((b) => { b.onclick = () => { setBoardLang(b.dataset.l); show(); }; }); show(); }
@@ -19,87 +19,89 @@ import * as snd from './audio.js?v=278';
   [['vMaster', 'master'], ['vMusic', 'music'], ['vAmb', 'amb'], ['vSfx', 'sfx']].forEach(([id, k]) => { const el = document.getElementById(id); el.value = vol[k]; el.oninput = () => snd.setVol(k, +el.value); });
   const mu = document.getElementById('vMute'); mu.checked = snd.isMuted(); mu.onchange = () => snd.setMuted(mu.checked);
   const gq = localStorage.getItem('namma.gfx') || 'high'; document.querySelectorAll('#gfxSw button').forEach((b) => { b.classList.toggle('on', b.dataset.g === gq); b.onclick = () => { localStorage.setItem('namma.gfx', b.dataset.g); document.querySelectorAll('#gfxSw button').forEach((x) => x.classList.toggle('on', x === b)); window.__setGfx(b.dataset.g); }; }); }
-import { OURHOME } from './ourhome.js?v=278';
-import { boardMesh, setBoardLang, boardLang } from './boards.js?v=278';
-import { createTraffic } from './traffic.js?v=278';
-import { bikeKind } from './parked.js?v=278';
-import { BRANDED } from './brands.js?v=278';
-import { createFigureView } from './figureview.js?v=278';
-import { createMenuCard } from './menucard.js?v=278';
-import { createFlowers } from './flowers.js?v=278';
-import { pushSolid, solidAt } from './solids.js?v=278';
-import { keepsake } from './keepsake.js?v=278';
-import { buildHome, collide, OZ, HOME_Z, useWalls, HOME_DOOR_OUT, walls, addCollider, removeCollider, instantiate } from './home.js?v=278';
-import { buildHome2, START2, UPX } from './newhomein.js?v=278';
-import { createRadio } from './radio.js?v=278';
-import { createDiary } from './diary.js?v=278';
-import { createArtCorner } from './artcorner.js?v=278';
-import { nhAt, buildNewHome, NEWHOME, NH_DOOR, NH_GATE, NH_SIDE, NH_VISIT, NH_PET, nhRects } from './newhome.js?v=278';
-import { createMinis } from './minigames.js?v=278';
-import { makeBus, makeAuto, makeLorry, makeHatch, makeTrafficCar, makeScooter, makeBike, makeCycle } from './autos.js?v=278';
-import { createGames } from './games.js?v=278';
-import { makePet, makeGoat, makeDuck, PETS, WILD } from './pets.js?v=278';
-import { plantMesh as leafy } from './plants.js?v=278';
-import { loadFauna, faunaReady, makeAnimal } from './fauna.js?v=278';
-import { loadProps, dressWorld } from './props.js?v=278';
-import * as W from './outfits.js?v=278';
-import { buildVillage, VILLAGE, northRoadX } from './village.js?v=278';
-import { createCampfire } from './campfire.js?v=278';
-import { sculptBear } from './beasts.js?v=278';
-import { bridgeY, FOREST } from './village.js?v=278';
-import { createShade } from './shade.js?v=278';
-import { FOR_SALE, PLOTS as NG_PLOTS, STAGES, RATE, RENT, UPKEEP, DAY as NG_DAY, bill, worth, drawPlot, plotWalls } from './nagar.js?v=278';
-import { HouseKit } from './houses.js?v=278';
-import { createNightLight } from './nightlight.js?v=278';
-import { createFarCull } from './farcull.js?v=278';
-import { settleGround } from './ground.js?v=278';
-import { roam } from './roam.js?v=278';
-import { ROAD_ON } from './forestend.js?v=278';
-import { createButterflies } from './butterfly.js?v=278';
-import { createSoundscape, azanGain } from './soundscape.js?v=278';
-import { buildPrayerHall, HALL_LOOKS } from './prayerhall.js?v=278';
-import { seats as saukaiSeats } from './saukai.js?v=278';
-import { createSkyView } from './skyview.js?v=278';
-import { PAINTINGS } from './gallery.js?v=278';
-import { STORIES, openBook, openShelf } from './stories.js?v=278';
-import { THREADS, wearThread } from './dargahroom.js?v=278';
-import { createBeachEvening } from './beacheve.js?v=278';
-import { ROOMS as INSIDES, buildRoom, roomZ } from './shopinside.js?v=278';
-import { createHunt } from './hunt.js?v=278';
-import { createCab } from './cab.js?v=278';
-import { createFair } from './fair.js?v=278';
-import { createSadaqah } from './sadaqah.js?v=278';
-import { createKitchen } from './kitchen.js?v=278';
-import { createDelivery } from './delivery.js?v=278';
-import { growBed, dressGarden, buildPlayPit } from './garden.js?v=278';
-import { createSeaLife, makeEgret, makeDolphin, makeTurtle } from './sealife.js?v=278';
-import { tr as boardTr, paint as boardPaint } from './boards.js?v=278';
-import { sculptHen, sculptPigeon, sculptGull, sculptDuck } from './beasts.js?v=278';
-import { createMemories } from './memories.js?v=278';
-import { createRooftop } from './rooftop.js?v=278';
-import { createPeafowl, makePeafowl } from './peacock.js?v=278';
-import { createWildBook } from './wildbook.js?v=278';
-import { FISH, makeFish, TANK_MAX } from './creatures.js?v=278';
-import { pbr } from './materials.js?v=278';
-import { createTasks } from './tasks.js?v=278';
-import { createGround } from './drops.js?v=278';
-import { createBagUI, EAT, swipe } from './bagui.js?v=278';
-import { FRIDGES, createFridgeView } from './fridge.js?v=278';
-import { createPlacePick } from './placepick.js?v=278';
-import { setCarry, makeCarry } from './carry.js?v=278';
-import { createTalk, levelOf } from './talk.js?v=278';
-import { festivalToday } from './festivals.js?v=278';
-import { createFestivals } from './festivals.js?v=278';
-import { createVolley } from './volley.js?v=278';
-import { createEvents } from './events.js?v=278';
-import { createSportsDay, LEVELS as SLEVELS } from './sportsday.js?v=278';
-import { createCricket, LEVELS as CLEVELS } from './cricket.js?v=278';
-import { createCloud } from './cloud.js?v=278';
-import { randomPerson, createCrowd } from './people.js?v=278';
-import { createSky, weatherAt, weatherLabel, rainMs } from './sky.js?v=278';
+import { OURHOME } from './ourhome.js?v=279';
+import { boardMesh, setBoardLang, boardLang } from './boards.js?v=279';
+import { createTraffic } from './traffic.js?v=279';
+import { bikeKind } from './parked.js?v=279';
+import { BRANDED } from './brands.js?v=279';
+import { createFigureView } from './figureview.js?v=279';
+import { GOODS, SHELVES, goodsPic, picOf } from './goods.js?v=279';
+import { createReport } from './report.js?v=279';
+import { createMenuCard } from './menucard.js?v=279';
+import { createFlowers } from './flowers.js?v=279';
+import { pushSolid, solidAt } from './solids.js?v=279';
+import { keepsake } from './keepsake.js?v=279';
+import { buildHome, collide, OZ, HOME_Z, useWalls, HOME_DOOR_OUT, walls, addCollider, removeCollider, instantiate } from './home.js?v=279';
+import { buildHome2, START2, UPX } from './newhomein.js?v=279';
+import { createRadio } from './radio.js?v=279';
+import { createDiary } from './diary.js?v=279';
+import { createArtCorner } from './artcorner.js?v=279';
+import { nhAt, buildNewHome, NEWHOME, NH_DOOR, NH_GATE, NH_SIDE, NH_VISIT, NH_PET, nhRects } from './newhome.js?v=279';
+import { createMinis } from './minigames.js?v=279';
+import { makeBus, makeAuto, makeLorry, makeHatch, makeTrafficCar, makeScooter, makeBike, makeCycle } from './autos.js?v=279';
+import { createGames } from './games.js?v=279';
+import { makePet, makeGoat, makeDuck, PETS, WILD } from './pets.js?v=279';
+import { plantMesh as leafy } from './plants.js?v=279';
+import { loadFauna, faunaReady, makeAnimal } from './fauna.js?v=279';
+import { loadProps, dressWorld } from './props.js?v=279';
+import * as W from './outfits.js?v=279';
+import { buildVillage, VILLAGE, northRoadX } from './village.js?v=279';
+import { createCampfire } from './campfire.js?v=279';
+import { sculptBear } from './beasts.js?v=279';
+import { bridgeY, FOREST } from './village.js?v=279';
+import { createShade } from './shade.js?v=279';
+import { FOR_SALE, PLOTS as NG_PLOTS, STAGES, RATE, RENT, UPKEEP, DAY as NG_DAY, bill, worth, drawPlot, plotWalls } from './nagar.js?v=279';
+import { HouseKit } from './houses.js?v=279';
+import { createNightLight } from './nightlight.js?v=279';
+import { createFarCull } from './farcull.js?v=279';
+import { settleGround } from './ground.js?v=279';
+import { roam } from './roam.js?v=279';
+import { ROAD_ON } from './forestend.js?v=279';
+import { createButterflies } from './butterfly.js?v=279';
+import { createSoundscape, azanGain } from './soundscape.js?v=279';
+import { buildPrayerHall, HALL_LOOKS } from './prayerhall.js?v=279';
+import { seats as saukaiSeats } from './saukai.js?v=279';
+import { createSkyView } from './skyview.js?v=279';
+import { PAINTINGS } from './gallery.js?v=279';
+import { STORIES, openBook, openShelf } from './stories.js?v=279';
+import { THREADS, wearThread } from './dargahroom.js?v=279';
+import { createBeachEvening } from './beacheve.js?v=279';
+import { ROOMS as INSIDES, buildRoom, roomZ } from './shopinside.js?v=279';
+import { createHunt } from './hunt.js?v=279';
+import { createCab } from './cab.js?v=279';
+import { createFair } from './fair.js?v=279';
+import { createSadaqah } from './sadaqah.js?v=279';
+import { createKitchen } from './kitchen.js?v=279';
+import { createDelivery } from './delivery.js?v=279';
+import { growBed, dressGarden, buildPlayPit } from './garden.js?v=279';
+import { createSeaLife, makeEgret, makeDolphin, makeTurtle } from './sealife.js?v=279';
+import { tr as boardTr, paint as boardPaint } from './boards.js?v=279';
+import { sculptHen, sculptPigeon, sculptGull, sculptDuck } from './beasts.js?v=279';
+import { createMemories } from './memories.js?v=279';
+import { createRooftop } from './rooftop.js?v=279';
+import { createPeafowl, makePeafowl } from './peacock.js?v=279';
+import { createWildBook } from './wildbook.js?v=279';
+import { FISH, makeFish, TANK_MAX } from './creatures.js?v=279';
+import { pbr } from './materials.js?v=279';
+import { createTasks } from './tasks.js?v=279';
+import { createGround } from './drops.js?v=279';
+import { createBagUI, EAT, swipe } from './bagui.js?v=279';
+import { FRIDGES, createFridgeView } from './fridge.js?v=279';
+import { createPlacePick } from './placepick.js?v=279';
+import { setCarry, makeCarry } from './carry.js?v=279';
+import { createTalk, levelOf } from './talk.js?v=279';
+import { festivalToday } from './festivals.js?v=279';
+import { createFestivals } from './festivals.js?v=279';
+import { createVolley } from './volley.js?v=279';
+import { createEvents } from './events.js?v=279';
+import { createSportsDay, LEVELS as SLEVELS } from './sportsday.js?v=279';
+import { createCricket, LEVELS as CLEVELS } from './cricket.js?v=279';
+import { createCloud } from './cloud.js?v=279';
+import { randomPerson, createCrowd } from './people.js?v=279';
+import { createSky, weatherAt, weatherLabel, rainMs } from './sky.js?v=279';
 await loadProps().catch((e) => console.warn('house and tree models unavailable', e));
 await loadFauna().catch((e) => console.warn('animal and car models unavailable', e));
-import { VEHICLES, KMH, COOP, EGG_SELL, STALL_GOODS, WILD_ITEMS, CROPS, CATALOG, FOOD, SELL, WORK_PAY } from './catalog.js?v=278';
+import { VEHICLES, KMH, COOP, EGG_SELL, STALL_GOODS, WILD_ITEMS, CROPS, CATALOG, FOOD, SELL, WORK_PAY } from './catalog.js?v=279';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -325,7 +327,7 @@ async function setPartner(d) {
   partner = makeAvatar({ ...d, own: true }, null, d.name); partner.group.position.copy(pos); scene.add(partner.group); partnerInfo = d; if (d.name && life.partnerName !== d.name) { life.partnerName = d.name; saveLife(); updateHomeSign(); }
 }
 const net = new Net({
-  async onHello(d) { await setPartner(d); partnerTarget = null; partnerEl.textContent = d.name + ' joined'; say(d.name + ' joined the village'); if (mem) mem.hello(); diaryBook.hello(); if (artCorner && life.paints.length) artCorner.share(); if (tasks) tasks.hello(); if (ground) ground.hello(); if (kitchen) kitchen.hello(); if (wildBook) wildBook.hello(); if (artBook().me.length) net.sendAct({ k: 'art', love: artBook().me }); if (roof && life.roofT) net.sendAct({ k: 'roof', t: life.roofT, w: life.wash, p: life.pots }); net.sendAct({ k: 'hold', p: heldNow || null }); },
+  async onHello(d) { await setPartner(d); partnerTarget = null; partnerEl.textContent = d.name + ' joined'; say(d.name + ' joined the village'); if (mem) mem.hello(); diaryBook.hello(); report.hello(); if (artCorner && life.paints.length) artCorner.share(); if (tasks) tasks.hello(); if (ground) ground.hello(); if (kitchen) kitchen.hello(); if (wildBook) wildBook.hello(); if (artBook().me.length) net.sendAct({ k: 'art', love: artBook().me }); if (roof && life.roofT) net.sendAct({ k: 'roof', t: life.roofT, w: life.wash, p: life.pots }); net.sendAct({ k: 'hold', p: heldNow || null }); },
   async onLook(d) { await setPartner(d); },
   onState(m) { partnerTarget = m; },
   onEmote() { if (partner) partner.waveT = 2; },
@@ -775,7 +777,7 @@ function enterShop(id, counter) { enterRoom(() => { const R = buildRoom(id, { ma
     else if (s.tag === 'mirror') { s.label = 'Try clothes at the mirror'; s.fn = () => openWard(true); }
     else if (s.tag === 'item') { const it = CATALOG[k]; s.label = it.name + ' · ₹' + woodCost(it); s.fn = () => showDialog(it.name + '\n\n₹' + woodCost(it) + '. The van brings it to our home.\nCoins: ' + Math.round(life.coins), [{ label: 'Buy it', cls: 'primary', fn: () => buyItem(k) }, { label: 'Keep looking' }]); }
     else if (s.tag === 'pet') { const p = PETS[k], own = life.pets.includes(k); s.label = own ? 'Say hello to the ' + p.name.toLowerCase() : 'Adopt the ' + p.name.toLowerCase() + ' · ₹' + p.price; s.fn = () => showDialog(p.name + '\n\n' + (own ? 'You already have one waiting at home.' : 'Would you like to take this little one home? ₹' + p.price), [...(own ? [] : [{ label: 'Adopt', cls: 'primary', fn() { if (life.coins < p.price) return say('Not enough coins', 3000); life.coins -= p.price; life.pets.push(k); life.pet = k; saveLife(); drawNeeds(); say(p.name + ' is now with you and waits outside', 4000); } }]), { label: 'Pet it', fn: () => startBusy('Petting', 3, { pose: 'bend', onEnd() { snd.sfx.pet(k); gain('fun', 5); saveLife(); say('It likes you', 2500); } }) }, { label: 'Close' }]); }
-    else if (s.tag === 'veh') { const v = VEHICLES[k], own = life.vehicles.includes(k); s.label = v.name + (own ? ' · yours' : ' · ₹' + v.price); s.fn = () => showDialog(v.name + '\n\nTop speed ' + Math.round(v.vmax * 3.6) + ' km/h. Carries ' + v.carry + ' things. ' + v.note + '.' + (own ? '\nYou own this one.' : '\nPrice ₹' + v.price), [...(own && life.veh === k ? [] : [{ label: own ? 'Use this one' : 'Buy it', cls: 'primary', fn: () => buyVehicle(k) }]), ...(own ? [{ label: 'Sell it · ₹' + vehBack(k), fn: () => sellVehicle(k) }] : []), { label: 'Colours and all models', fn() { vehFilter = v.base; openShop('dealer'); } }, { label: 'Keep looking' }]); } };
+    else if (s.tag === 'veh') { const v = VEHICLES[k], own = life.vehicles.includes(k); s.label = v.name + (own ? ' · yours' : ' · ₹' + v.price); s.fn = () => showDialog(v.name + '\n\nTop speed ' + Math.round(v.vmax * 3.6) + ' km/h. Carries ' + v.carry + ' things. ' + v.note + '.' + (own ? '\nYou own this one.' : '\nPrice ₹' + v.price), [...(own && life.veh === k ? [] : [{ label: own ? 'Use this one' : 'Buy it', cls: 'primary', fn: () => buyVehicle(k) }]), ...(own ? [{ label: 'Sell it · ₹' + vehBack(k), fn: () => sellVehicle(k) }] : []), { label: 'Colours and all models', fn() { openShop('dealer', v.base); } }, { label: 'Keep looking' }]); } };
   if (R.show && R.show.art) { R.show.talk = (gr, t) => { speak(gr, t, 4600); const b = gr.userData.bub; b.scale.multiplyScalar(0.36); b.position.y = 1.86 + b.scale.y / 2; setTimeout(() => { b.material.map.dispose(); b.material.dispose(); }, 4900); }; if (artBook().e) R.show.paint(artBook().e); }
   R.spots.forEach(look); const push = R.spots.push.bind(R.spots); R.spots.push = (...a) => { a.forEach(look); return push(...a); }; return R; }); }
 // the students' projects: the view goes close to the model, the text tells about it
@@ -798,17 +800,17 @@ function buyItem(id) { const it = CATALOG[id], cost = it.pet ? it.price : woodCo
 const vehBack = (k) => Math.round(VEHICLES[k].price / 2), vehDeed = (k) => life.deeds.find((d) => d.id === 'veh-' + k);
 // colours: chosen when buying; painting it again later costs a little
 const PAINT_PRICE = 25, colorOf = (k) => { const c = life.vehCol && life.vehCol[k], v = VEHICLES[k]; return v.colors.includes(c) ? c : v.color; };
-function setVehColor(k, c, quiet) { if (!VEHICLES[k] || !VEHICLES[k].colors.includes(c)) return; life.vehCol = life.vehCol || {}; life.vehCol[k] = c; if (life.veh === k && !life.rent && !driving) { myVehKind = null; syncMyVeh(); } saveLife(); if (!$('shop').classList.contains('hidden')) renderShop(); if (!quiet && (vehDeed(k) || {}).owner === 'both') net.sendAct({ k: 'vehcol', id: k, col: c }); }
-function dropVehicle(k) { life.vehicles = life.vehicles.filter((q) => q !== k); life.deeds = life.deeds.filter((d) => d.id !== 'veh-' + k); if (life.rent) { if (life.rent.own === k) { life.rent.own = null; life.rent.park = null; } } else if (life.veh === k) { if (driving) stopDrive(); life.veh = null; syncMyVeh(); } clearGuide(); saveLife(); drawNeeds(); if (!$('shop').classList.contains('hidden')) renderShop(); }
+function setVehColor(k, c, quiet) { if (!VEHICLES[k] || !VEHICLES[k].colors.includes(c)) return; life.vehCol = life.vehCol || {}; life.vehCol[k] = c; if (life.veh === k && !life.rent && !driving) { myVehKind = null; syncMyVeh(); } saveLife(); menuCard.refresh(); if (!quiet && (vehDeed(k) || {}).owner === 'both') net.sendAct({ k: 'vehcol', id: k, col: c }); }
+function dropVehicle(k) { life.vehicles = life.vehicles.filter((q) => q !== k); life.deeds = life.deeds.filter((d) => d.id !== 'veh-' + k); if (life.rent) { if (life.rent.own === k) { life.rent.own = null; life.rent.park = null; } } else if (life.veh === k) { if (driving) stopDrive(); life.veh = null; syncMyVeh(); } clearGuide(); saveLife(); drawNeeds(); menuCard.refresh(); }
 function sellVehicle(k) { const v = VEHICLES[k], n = v.name, back = vehBack(k); if (!life.vehicles.includes(k)) return; const both = (vehDeed(k) || {}).owner === 'both';
   showDialog('Sell the ' + n + '?\n\n"I will give you ₹' + back + ' for it," says the dealer. That is half of the price. My boy will fetch it from where it stands.' + (both ? '\n\nIt belongs to both of you, so the money goes into the household fund.' : '') + (life.vehicles.length < 2 ? '\n\nIt is your only vehicle.' : ''), [
     { label: 'Keep it', cls: 'primary' }, { label: 'Sell it · get ₹' + back, fn() { if (!life.vehicles.includes(k)) return; const d = vehDeed(k), was = life.veh === k && !life.rent, park = Object.assign({}, life.vehPark); if (both) life.fund += back; else life.coins += back; dropVehicle(k); if (both) net.sendAct({ k: 'undeed', id: 'veh-' + k }); say('Sold for ₹' + back + (both ? '. It is in the household fund.' : ''), 3000);
-      offer('The ' + n + ' is sold for ₹' + back, 'Undo', () => { const pot = both ? life.fund : life.coins; if (life.vehicles.includes(k)) return; if (pot < back) return say('You have already spent the money. You need ₹' + back + ' to take it back.', 4000); if (both) life.fund -= back; else life.coins -= back; life.vehicles.push(k); if (d) deed(d.id, d.name, d.price, d.owner); if (was && !life.rent && !life.veh) { life.veh = k; life.vehPark = park; syncMyVeh(); } saveLife(); drawNeeds(); if (!$('shop').classList.contains('hidden')) renderShop(); say('The ' + n + ' is yours again', 2500); }, 20); } }]); }
-function buyVehicle(k) { if (life.rent) rentBack(); const v = VEHICLES[k], own = life.vehicles.includes(k), go = () => { if (!own) { life.vehicles.push(k); life.vehCol = life.vehCol || {}; life.vehCol[k] = shopCol(k); if ((vehDeed(k) || {}).owner === 'both') net.sendAct({ k: 'vehcol', id: k, col: shopCol(k) }); } life.veh = k; myVehKind = null; life.vehPark = Object.assign({}, VILLAGE.dealerLot); saveLife(); drawNeeds(); if (!$('shop').classList.contains('hidden')) renderShop(); say('Your ' + v.name + ' is waiting outside the dealer'); }; if (own) go(); else buyProp('veh-' + k, 'the ' + v.name, v.price, go); }
+      offer('The ' + n + ' is sold for ₹' + back, 'Undo', () => { const pot = both ? life.fund : life.coins; if (life.vehicles.includes(k)) return; if (pot < back) return say('You have already spent the money. You need ₹' + back + ' to take it back.', 4000); if (both) life.fund -= back; else life.coins -= back; life.vehicles.push(k); if (d) deed(d.id, d.name, d.price, d.owner); if (was && !life.rent && !life.veh) { life.veh = k; life.vehPark = park; syncMyVeh(); } saveLife(); drawNeeds(); menuCard.refresh(); say('The ' + n + ' is yours again', 2500); }, 20); } }]); }
+function buyVehicle(k) { if (life.rent) rentBack(); const v = VEHICLES[k], own = life.vehicles.includes(k), go = () => { if (!own) { life.vehicles.push(k); life.vehCol = life.vehCol || {}; life.vehCol[k] = shopCol(k); if ((vehDeed(k) || {}).owner === 'both') net.sendAct({ k: 'vehcol', id: k, col: shopCol(k) }); } life.veh = k; myVehKind = null; life.vehPark = Object.assign({}, VILLAGE.dealerLot); saveLife(); drawNeeds(); menuCard.refresh(); say('Your ' + v.name + ' is waiting outside the dealer'); }; if (own) go(); else buyProp('veh-' + k, 'the ' + v.name, v.price, go); }
 // the cartons by our door
 const BOX = { get x() { return home.box.x; }, get z() { return home.box.z; } };
 function openBox() { const ids = [...new Set(life.delivery)].slice(0, 7), go = (id) => startBusy('Opening the box', 2.2, { pose: 'bend', onEnd() { const i = life.delivery.indexOf(id); if (i < 0) return; life.delivery.splice(i, 1); saveLife(); beginPlace(id, { x: clamp(state.x + 1.4, home.bounds.x0 + 1.6, home.bounds.x1 - 1.6), z: clamp(state.z, OZ - 4, OZ + 4), box: true }); say('Choose a spot with the joystick, then tap to place it', 3500); } }); if (ids.length === 1) return go(ids[0]); showDialog('Which box shall we open?', [...ids.map((id, i) => ({ label: CATALOG[id].name, cls: i ? '' : 'primary', fn: () => go(id) })), { label: 'Later' }]); }
-function exitHall() { if (!hall) return; if (lookEnd) { lookEnd(); $('dlg').classList.add('hidden'); } pitch = 0.42; endBusy(true); snd.sfx.door(); scene.remove(hall.g); hall.free(); hall = null; if (me.tag) me.tag.visible = true; $('shop').classList.add('hidden'); roomSun(); const R = hallBack; state.x = R.x; state.z = R.z; state.ry = R.ry + Math.PI; yaw = R.yaw; setInside(false); camera.position.set(state.x + Math.sin(yaw) * 5, 4.4, state.z + Math.cos(yaw) * 5); if (tasks) tasks.refresh(); }
+function exitHall() { if (!hall) return; if (lookEnd) { lookEnd(); $('dlg').classList.add('hidden'); } pitch = 0.42; endBusy(true); snd.sfx.door(); scene.remove(hall.g); hall.free(); hall = null; if (me.tag) me.tag.visible = true; menuCard.close(); roomSun(); const R = hallBack; state.x = R.x; state.z = R.z; state.ry = R.ry + Math.PI; yaw = R.yaw; setInside(false); camera.position.set(state.x + Math.sin(yaw) * 5, 4.4, state.z + Math.cos(yaw) * 5); if (tasks) tasks.refresh(); }
 function findNear() {
   nearObj = null;
   if (nh && nh.zone && !inside) { nearObj = busy ? null : nh.near(); return; }
@@ -928,6 +930,7 @@ function handleAct(d) {
   else if (d.k === 'co') { if (tasks && typeof d.day === 'string') tasks.coMerge(d.day, d.a ? 1 : 0, d.b ? 1 : 0); }
   else if (mem && mem.acts.includes(d.k)) mem.onAct(d);
   else if (d.k === 'my') { if (tasks) tasks.myMerge(d); }
+  else if (d.k === 'rep' || d.k === 'repok') report.got(d);
   else if (d.k === 'vi') { if (tasks) tasks.visit.merge(d); }
   else if (d.k === 'roof') { if (roof) roof.apply(d); }
   else if (d.k === 'dnote') diaryBook.on(d);
@@ -967,6 +970,10 @@ const HELP = [
   ['The two of us', 'Tap Play together at the top and connect once with a code. After that the two phones find each other by themselves.\n\nEvery day there is one task with two parts. Do one part and leave the other for your partner, or do both yourself. If your partner is not online, send your part as a message from Today.'],
 ];
 function showHelp(i = 0) { const [t, tx] = HELP[i]; showDialog(t + ' (' + (i + 1) + '/' + HELP.length + ')\n\n' + tx, [i < HELP.length - 1 ? { label: 'Next', cls: 'primary', fn: () => showHelp(i + 1) } : { label: 'Let us play', cls: 'primary' }, i < HELP.length - 1 ? { label: 'Skip' } : null].filter(Boolean)); }
+// ---- report a problem: the picture is taken from the game view as it is now
+const report = createReport({ say, online: () => net.connected(), send: (d) => net.sendAct(d), shot: () => { renderer.render(scene, camera); return renderer.domElement; }, about() { const z = ZONES.slice().sort((a, b) => Math.hypot(a.x - state.x, a.z - state.z) - Math.hypot(b.x - state.x, b.z - state.z))[0], g = renderer.info.render;
+  return ['Place: ' + (hall ? 'inside ' + hall.id : inside ? 'inside a home' : 'near ' + z.name) + ' (' + state.x.toFixed(1) + ', ' + state.z.toFixed(1) + ')', 'Version ' + (window.__ver || '?') + ' · village time ' + clockText() + ' · ' + weatherLabel(weatherAt(Date.now())), (driving ? 'Driving ' + driving : passenger ? 'Riding along' : 'On foot') + ' · ' + (busy ? 'busy: ' + busy.name : 'free') + ' · ' + (net.connected() ? 'together' : 'alone') + (tasks && tasks.current && tasks.current() ? ' · task: ' + tasks.current() : ''), 'Screen ' + innerWidth + '×' + innerHeight + ' @' + devicePixelRatio + ' · ' + g.calls + ' draws, ' + Math.round(g.triangles / 1000) + 'k triangles', navigator.userAgent.slice(0, 200)]; } });
+STOPPERS.push(report.el); window.__report = report; $('reportBtn').onclick = () => { $('settings').classList.add('hidden'); report.open(); };
 $('helpBtn').onclick = () => { $('settings').classList.add('hidden'); showHelp(0); };
 if (!localStorage.getItem('namma.help')) setTimeout(() => { if (!localStorage.getItem('namma.help') && document.getElementById('hud') && !document.getElementById('hud').classList.contains('hidden')) { localStorage.setItem('namma.help', '1'); showHelp(0); } }, 5000);
 // ---- daily goals: three small things to do each day, each with a little reward ----
@@ -1123,12 +1130,12 @@ ACTIONS.placed = (o) => {
 };
 
 // shop panel
-let shopTab = 'food', shopAllow = null; const thumbs = {}; let thumbR, thumbS, thumbC;
+const thumbs = {}; let thumbR, thumbS, thumbC;
 async function thumb(id) {
   if (thumbs[id]) return thumbs[id]; const it = CATALOG[id]; const node = await instantiate(it.model, it.scale); if (!node) return '';
   if (!thumbR) {
-    thumbR = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); thumbR.setSize(160, 120); thumbS = new THREE.Scene();
-    thumbS.add(new THREE.HemisphereLight(0xffffff, 0x998877, 1.8)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(2, 4, 3); thumbS.add(d); thumbC = new THREE.PerspectiveCamera(30, 160 / 120, 0.1, 60);
+    thumbR = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); thumbR.setSize(360, 270); thumbS = new THREE.Scene();
+    thumbS.add(new THREE.HemisphereLight(0xffffff, 0x998877, 1.8)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(2, 4, 3); thumbS.add(d); thumbC = new THREE.PerspectiveCamera(30, 4 / 3, 0.1, 60);
   }
   const n2 = node.clone(true); n2.rotation.y = -0.6; thumbS.add(n2); const size = new THREE.Box3().setFromObject(n2).getSize(new THREE.Vector3()); const r = Math.max(size.x, size.y * 1.2, size.z);
   thumbC.position.set(r * 1.3, size.y * 0.75 + r * 0.35, r * 1.9); thumbC.lookAt(0, size.y * 0.45, 0); thumbR.render(thumbS, thumbC);
@@ -1138,78 +1145,55 @@ async function thumb(id) {
 const WILD_LOOK = { peacock: () => { const m = makePeafowl(true); m.userData.p.set(1); return m; }, egret: () => makeEgret('egret'), heron: () => makeEgret('heron'), dolphin: makeDolphin, turtle: () => makeTurtle(1), gull: () => sculptGull().g, pigeon: () => sculptPigeon(false).g, crow: () => sculptPigeon(true).g, duck: () => sculptDuck(false) };
 async function wildPicture(id) { const key = 'wild_' + id; if (thumbs[key]) return thumbs[key]; if (!thumbR) await thumb('sofa'); if (thumbs[key]) return thumbs[key];
   if (id === 'butterfly') { const c = document.createElement('canvas'), s = butterflies.mesh.material.map && butterflies.mesh.material.map.image; c.width = 320; c.height = 240; if (s) { const q = c.getContext('2d'); [[0, 88, 88, 0.5], [1, 235, 80, 0.42], [2, 165, 172, 0.45]].forEach(([k, x, y, z]) => { for (const m of [-1, 1]) { q.save(); q.translate(x, y); q.scale(m * z, z); q.drawImage(s, k * 176, 0, 176, 304, 0, -130, 176, 304); q.restore(); } }); } return (thumbs[key] = c.toDataURL('image/png')); }
-  const m = WILD_LOOK[id] ? WILD_LOOK[id]() : makePet(id); m.rotation.y = id === 'peacock' ? 0.25 : id === 'gull' ? 0.4 : 0.85; if (id === 'gull') m.rotation.x = 0.75; thumbS.add(m); m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), s = b.getSize(new THREE.Vector3()), o = b.getCenter(new THREE.Vector3()), r = id === 'peacock' ? 2.1 : Math.max(s.x * 0.8, s.y * 1.25, s.z * 0.55, id === 'crow' || id === 'pigeon' ? s.z * 0.95 : 0); thumbR.setSize(320, 240); thumbC.position.set(o.x, o.y + r * 0.3, o.z + r * 1.95 + (id === 'peacock' ? 0.4 : 0)); thumbC.lookAt(o.x, o.y, o.z); thumbR.render(thumbS, thumbC); thumbs[key] = thumbR.domElement.toDataURL('image/png'); thumbR.setSize(160, 120); thumbS.remove(m); return thumbs[key]; }
+  const m = WILD_LOOK[id] ? WILD_LOOK[id]() : makePet(id); m.rotation.y = id === 'peacock' ? 0.25 : id === 'gull' ? 0.4 : 0.85; if (id === 'gull') m.rotation.x = 0.75; thumbS.add(m); m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), s = b.getSize(new THREE.Vector3()), o = b.getCenter(new THREE.Vector3()), r = id === 'peacock' ? 2.1 : Math.max(s.x * 0.8, s.y * 1.25, s.z * 0.55, id === 'crow' || id === 'pigeon' ? s.z * 0.95 : 0); thumbR.setSize(320, 240); thumbC.position.set(o.x, o.y + r * 0.3, o.z + r * 1.95 + (id === 'peacock' ? 0.4 : 0)); thumbC.lookAt(o.x, o.y, o.z); thumbR.render(thumbS, thumbC); thumbs[key] = thumbR.domElement.toDataURL('image/png'); thumbR.setSize(360, 270); thumbS.remove(m); return thumbs[key]; }
 async function petThumb(k) {
   const key = 'pet_' + k; if (thumbs[key]) return thumbs[key];
   if (!thumbR) await thumb('sofa');
-  const n2 = makePet(k); n2.rotation.y = 0.7; thumbS.add(n2); thumbC.position.set(1.0, 0.8, 1.6); thumbC.lookAt(0, 0.35, 0); thumbR.render(thumbS, thumbC);
+  const n2 = makePet(k); n2.rotation.y = 0.7; thumbS.add(n2); n2.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(n2), z = b.getSize(new THREE.Vector3()), o = b.getCenter(new THREE.Vector3()), r = Math.max(z.y * 1.12, z.x * 0.85, z.z * 0.7); thumbC.near = 0.02; thumbC.updateProjectionMatrix(); thumbC.position.set(o.x + r * 0.9, o.y + r * 0.55, o.z + r * 1.95); thumbC.lookAt(o.x, o.y, o.z); thumbR.render(thumbS, thumbC); thumbC.near = 0.1; thumbC.updateProjectionMatrix();
   thumbs[key] = thumbR.domElement.toDataURL('image/png'); thumbS.remove(n2); return thumbs[key];
 }
-let vehFilter = ''; const pickCol = {}, shopCol = (k) => pickCol[k] ?? VEHICLES[k].color;
-async function vehThumb(k, col) { const id = 'veh_' + k + col; if (thumbs[id]) return thumbs[id]; if (!thumbR) await thumb('sofa'); await new Promise((r) => setTimeout(r)); if (thumbs[id]) return thumbs[id]; const n = makeCar(k, col); n.rotation.y = 0.85; thumbS.add(n); const b = new THREE.Box3().setFromObject(n), z = b.getSize(new THREE.Vector3()), r = Math.max(z.x * 0.8, z.y * 1.15); thumbC.position.set(r * 0.25, z.y * 0.62 + r * 0.42, r * 2.15); thumbC.lookAt(0, z.y * 0.46, 0); thumbR.setSize(320, 200); thumbC.aspect = 1.6; thumbC.updateProjectionMatrix(); thumbR.render(thumbS, thumbC); thumbs[id] = thumbR.domElement.toDataURL('image/png'); thumbR.setSize(160, 120); thumbC.aspect = 4 / 3; thumbC.updateProjectionMatrix(); thumbS.remove(n); n.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) { o.material.map.dispose(); o.material.dispose(); } } }); return thumbs[id]; }
-function card(o) {
-  const d = document.createElement('div'); d.className = 'item';
-  if (o.icon) { const p = document.createElement('div'); p.className = 'ph'; p.textContent = o.icon; d.appendChild(p); }
-  else if (o.swatch) { const p = document.createElement('div'); p.className = 'ph'; p.style.background = o.swatch; d.appendChild(p); }
-  else if (o.thumbPet) { const im = document.createElement('img'); d.appendChild(im); petThumb(o.thumbPet).then(u => { im.src = u; }); }
-  else if (o.thumbVeh) { const im = document.createElement('img'); im.className = 'vehpic'; im.alt = o.name; d.appendChild(im); vehThumb(...o.thumbVeh).then((u) => { im.src = u; }); }
-  else if (o.thumbId) { const im = document.createElement('img'); im.alt = o.name; d.appendChild(im); thumb(o.thumbId).then(u => { im.src = u; }); }
-  else { const p = document.createElement('div'); p.className = 'ph'; p.textContent = iconFor('', o.name); d.appendChild(p); }
-  d.insertAdjacentHTML('beforeend', `<b>${o.name}</b><small>${o.sub || ''}</small>`);
-  const b = document.createElement('button'); b.className = 'buy' + (o.alt ? ' alt' : ''); b.textContent = o.btn; b.disabled = !!o.disabled; b.onclick = o.fn; d.appendChild(b); if (o.more) { const m = document.createElement('button'); m.className = 'buy alt'; m.textContent = o.more.btn; m.onclick = o.more.fn; d.appendChild(m); } return d;
-}
+async function fishThumb(k) { const key = 'fish_' + k; if (thumbs[key]) return thumbs[key]; if (!thumbR) await thumb('sofa'); if (thumbs[key]) return thumbs[key]; const m = makeFish(k); m.rotation.y = 0.9; thumbS.add(m); m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), s = b.getSize(new THREE.Vector3()), o = b.getCenter(new THREE.Vector3()), r = Math.max(s.x, s.y * 1.2, s.z); thumbC.near = 0.005; thumbC.updateProjectionMatrix(); thumbC.position.set(o.x, o.y + r * 0.35, o.z + r * 2.1); thumbC.lookAt(o.x, o.y, o.z); thumbR.render(thumbS, thumbC); thumbs[key] = thumbR.domElement.toDataURL('image/png'); thumbC.near = 0.1; thumbC.updateProjectionMatrix(); thumbS.remove(m); return thumbs[key]; }
+const pickCol = {}, shopCol = (k) => pickCol[k] ?? VEHICLES[k].color;
+async function vehThumb(k, col) { const id = 'veh_' + k + col; if (thumbs[id]) return thumbs[id]; if (!thumbR) await thumb('sofa'); await new Promise((r) => setTimeout(r)); if (thumbs[id]) return thumbs[id]; const n = makeCar(k, col); n.rotation.y = 0.85; thumbS.add(n); const b = new THREE.Box3().setFromObject(n), z = b.getSize(new THREE.Vector3()), r = Math.max(z.x * 0.8, z.y * 1.15); thumbC.position.set(r * 0.25, z.y * 0.62 + r * 0.42, r * 2.15); thumbC.lookAt(0, z.y * 0.46, 0); thumbR.setSize(480, 360); thumbC.aspect = 4 / 3; thumbC.updateProjectionMatrix(); thumbR.render(thumbS, thumbC); thumbs[id] = thumbR.domElement.toDataURL('image/png'); thumbR.setSize(360, 270); thumbC.aspect = 4 / 3; thumbC.updateProjectionMatrix(); thumbS.remove(n); n.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) { o.material.map.dispose(); o.material.dispose(); } } }); return thumbs[id]; }
 const woodCost = (it) => Math.round(it.price * (life.perk && life.perk.wood ? 0.9 : 1));
 const FROOMS = ['Hall', 'Bedroom', 'Kitchen', 'House work', 'Decoration'], FROOM = { bed: 'Bedroom', mat: 'Bedroom', trunk: 'Bedroom', wardrobe: 'Bedroom', firepit: 'Kitchen', table: 'Kitchen', chair: 'Kitchen', basin: 'House work', plant: 'Decoration', cabinet: 'Hall' };
-function renderShop() {
-  $('shopCoins').textContent = 'Coins ' + Math.round(life.coins); drawNeeds();
-  const tabs = $('shopTabs'); tabs.innerHTML = '';
-  [['food', 'Food'], ['clothes', 'Clothes'], ['furniture', 'Furniture'], ['pets', 'Pets'], ['house', 'House'], ['cars', 'Vehicles'], ['sell', 'Sell']].filter(([k]) => !shopAllow || shopAllow.includes(k)).forEach(([k, label]) => { const b = document.createElement('button'); b.textContent = label; b.className = k === shopTab ? 'on' : ''; b.onclick = () => { shopTab = k; renderShop(); }; tabs.appendChild(b); });
-  const g = $('shopGrid'); g.innerHTML = '';
-  if (shopTab === 'food') { const lv = bagUpLevel(), cost = BAG_UP[lv]; g.appendChild(card({ icon: '🎒', name: lv >= BAG_UP.length ? 'Backpack is fully upgraded' : 'Bigger backpack (level ' + (lv + 1) + ')', sub: lv >= BAG_UP.length ? 'You can carry +' + lv * 5 + ' extra items' : '+5 carrying space · now +' + lv * 5, btn: lv >= BAG_UP.length ? 'Maxed' : 'Buy ' + cost, disabled: lv >= BAG_UP.length || life.coins < cost, fn() { life.coins -= cost; life.bagUp = lv + 1; profile.outfit.bagL = bagUpLevel(); saveProfile(); rebuildMe(); net.sendLook(helloData()); saveLife(); drawNeeds(); renderShop(); say('Your backpack is bigger now. It holds ' + (10 + bagUpLevel() * 5) + ' things.', 4000); } })); }
-  if (shopTab === 'food') g.appendChild(card({ name: 'Chicken feed', sub: COOP.feedBag + ' feedings · have ' + life.coop.feed, btn: 'Buy ' + COOP.feedPrice, disabled: life.coins < COOP.feedPrice, fn() { life.coins -= COOP.feedPrice; life.coop.feed += COOP.feedBag; saveLife(); renderShop(); } }));
-  if (shopTab === 'food') [['sling', '🪃', 'Slingshot', 'For ducks and hares in the forest', 45], ['bow', '🏹', 'Bow and arrows', 'For deer, hares and ducks in the forest', 160]].forEach(([k, icon, name, sub, p]) => { const own = life.tools[k]; g.appendChild(card({ icon, name, sub, btn: own ? 'You have one' : 'Buy ' + p, disabled: own || life.coins < p, fn() { life.coins -= p; life.tools[k] = 1; life.aimTool = k; saveLife(); drawNeeds(); renderShop(); say('Take it to the forest. You can practise at the targets near the campfire.', 4500); } })); });
-  if (shopTab === 'food') FOOD.forEach(f => g.appendChild(card({ name: f.name, sub: f.desc, btn: 'Buy ' + f.price, disabled: life.coins < f.price, fn() { const nn = f.id === 'groceries' ? 3 : 5; if (!shopRoom(nn)) return say('Not enough room in your bag (' + bagCount() + '/' + bagCap() + '). Unpack at home first.', 4000); life.coins -= f.price; bagAdd(f.id === 'groceries' ? 'meals' : 'snacks', nn); renderShop(); say('Packed in your bag. Carry it home to unpack.'); } })));
-  if (shopTab === 'food') g.appendChild(card({ icon: '🌂', name: 'Umbrella', sub: life.umb ? 'You already own one (' + (life.umb === 'bag' ? 'in your bag' : 'at home') + ')' : 'Keeps you dry in the rain. Keep it in your bag or at home.', btn: life.umb ? 'Owned' : 'Buy 25', disabled: !!life.umb || life.coins < 25, fn() { life.coins -= 25; life.umb = 'bag'; saveLife(); drawNeeds(); renderShop(); say('🌂 Umbrella is in your bag'); } }));
-  if (shopTab === 'clothes') { g.appendChild(card({ icon: '👗', name: 'Fitting room', sub: 'Try on anything and buy it. You change into your clothes at the wardrobe at home.', btn: 'Fitting room', fn() { $('shop').classList.add('hidden'); openWard(true); } })); }
-  if (shopTab === 'furniture') {
-    g.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;font-weight:700;color:#8a4a2b">Our van brings it to your home in a few minutes. On the way: ' + life.orders.length + ' · Boxes at home: ' + life.delivery.length + '</div>');
-    let room = ''; Object.entries(CATALOG).filter(([, it]) => !it.pet).map(([id, it]) => [id, it, it.room || FROOM[id] || 'Hall']).sort((a, b) => FROOMS.indexOf(a[2]) - FROOMS.indexOf(b[2]) || a[1].price - b[1].price).forEach(([id, it, r]) => { if (r !== room) { room = r; g.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;font-weight:800;color:#2f6b45;margin-top:6px">' + r + '</div>'); } g.appendChild(card({ name: it.name, thumbId: id, sub: 'Sells for ' + Math.round(it.price / 2), btn: 'Buy ' + woodCost(it), disabled: life.coins < woodCost(it),
-      fn() { buyItem(id); renderShop(); } })); });
-  }
-  if (shopTab === 'house') {
-    const perks = ['', 'The corner house of the family: hall, kitchen, bedroom with a work desk, and a bathroom with a tub.', 'The open roof room beside the blue bay becomes a proper upstairs room, with marble floors inside, flower pots and string lights. Work pays 60% more, sleep and bath fully restore.'];
-    TIERS.forEach((t, i) => { if (!i) return; const cur = life.houseTier === i, owned = life.houseTier > i;
-      g.appendChild(card({ icon: ['⛺', '🏡', '🏠'][i], name: t.name + (cur ? ' (as it is now)' : ''), sub: perks[i], swatch: ['#c9a374', '#ead2b0', '#4d86b2'][i], btn: cur ? 'Ours' : owned ? 'Built' : 'Build ' + t.cost, disabled: cur || owned || life.coins + life.fund < (t.cost || 0),
-        fn() { buyProp('home' + i, 'the upstairs room', t.cost, () => { life.houseTier = i; applyTier(); placedBy[0].forEach(updatePlacedVis); saveLife(); renderShop(); say('The upstairs room is ready. The family home has grown!', 4000); }); } })); });
-  }
-  if (shopTab === 'cars') {
-    const F = document.createElement('div'); F.className = 'vehfilter'; [['', 'All'], ['cycle', '🚲 Cycles'], ['scooter', '🛵 Scooters'], ['bike', '🏍️ Motorbikes'], ['car', '🚗 Cars']].forEach(([b, t]) => { const e = document.createElement('button'); e.textContent = t; e.className = b === vehFilter ? 'on' : ''; e.onclick = () => { vehFilter = b; renderShop(); g.scrollTop = 0; }; F.appendChild(e); }); g.appendChild(F);
-    Object.entries(VEHICLES).filter(([k, v]) => !vehFilter || v.base === vehFilter).forEach(([k, v]) => { const own = life.vehicles.includes(k), act = life.veh === k && !life.rent;
-      const c = card({ thumbVeh: [k, own ? colorOf(k) : shopCol(k)], name: v.name, sub: v.note + '<i>' + Math.round(v.vmax * 3.6) + ' km/h · carries ' + v.carry + '</i>', btn: act ? 'In use' : own ? 'Use this' : 'Buy ' + v.price, alt: own, disabled: act || (!own && life.coins + life.fund < v.price),
-        fn: () => buyVehicle(k), more: own ? { btn: 'Sell · get ' + vehBack(k), fn: () => sellVehicle(k) } : null });
-      const D = document.createElement('div'); D.className = 'vehcols'; v.colors.forEach((q) => { const e = document.createElement('button'); e.style.background = '#' + q.toString(16).padStart(6, '0'); e.setAttribute('aria-label', 'Colour ' + (v.colors.indexOf(q) + 1)); e.className = q === (own ? colorOf(k) : shopCol(k)) ? 'on' : ''; e.onclick = () => { if (!own) { pickCol[k] = q; vehThumb(k, q).then((u) => { c.querySelector('img').src = u; }); D.querySelectorAll('button').forEach((z) => z.classList.toggle('on', z === e)); return; } if (q === colorOf(k)) return; if (driving === k) return say('Get off first', 2000);
-        showDialog('Paint the ' + v.name + ' in this colour?\n\nIt costs ₹' + PAINT_PRICE + '.\nCoins: ' + Math.round(life.coins), [{ label: 'Paint it · ₹' + PAINT_PRICE, cls: 'primary', fn() { if (life.coins < PAINT_PRICE) return say('Not enough coins', 2500); life.coins -= PAINT_PRICE; setVehColor(k, q); drawNeeds(); } }, { label: 'Leave it' }]); }; D.appendChild(e); }); c.insertBefore(D, c.querySelector('.buy')); g.appendChild(c); });
-  }
-  if (shopTab === 'pets') {
-    Object.entries(CATALOG).filter(([, it]) => it.pet).forEach(([id, it]) => { const own = [...life.furniture, ...life.furn2].some((q) => q.id === id) || life.delivery.includes(id) || life.orders.some((o) => o.id === id); g.appendChild(card({ name: it.name, thumbId: id, sub: own ? 'Yours' : 'For our home', btn: own ? 'At home' : 'Bring home ' + it.price, disabled: own || life.coins < it.price,
-      fn() { buyItem(id); renderShop(); } })); });
-    if (life.tank) Object.entries(FISH).filter(([, f]) => f.price).forEach(([k, f]) => g.appendChild(card({ icon: '🐠', name: f.name, swatch: '#' + f.side.toString(16).padStart(6, '0'), sub: 'In our tank: ' + life.tank.fish.filter((q) => q === k).length + ' · ' + life.tank.fish.length + '/' + TANK_MAX, btn: 'Add ' + f.price, disabled: life.coins < f.price || life.tank.fish.length >= TANK_MAX, fn() { life.coins -= f.price; life.tank.fish.push(k); saveLife(); renderShop(); say('A ' + f.name.toLowerCase() + ' joined your tank', 2500); } })));
-    Object.entries(PETS).forEach(([k, p]) => { const own = life.pets.includes(k), act = life.pet === k;
-      g.appendChild(card({ name: p.name, thumbPet: k, sub: own ? 'Yours' : '', btn: act ? 'With you' : own ? 'Bring along' : 'Adopt ' + p.price, alt: own, disabled: act || (!own && life.coins < p.price),
-        fn() { if (!own) { life.coins -= p.price; life.pets.push(k); } life.pet = k; saveLife(); renderShop(); say(p.name + ' is now with you'); } })); });
-    g.appendChild(card({ name: 'Pet food', sub: '5 meals for your pet · have ' + life.petFood, btn: 'Buy 20', disabled: life.coins < 20, fn() { life.coins -= 20; life.petFood += 5; saveLife(); renderShop(); } }));
-    if (life.pet) g.appendChild(card({ name: 'Send pet home', sub: 'Waits for you at home; you can take it along again', btn: 'Send home', alt: true, fn() { petGoHome(); renderShop(); } }));
-  }
-  if (shopTab === 'sell') {
-    const price = (k) => k === 'meals' ? SELL.meals : k === 'snacks' ? SELL.snacks : k === 'egg' ? EGG_SELL : k === 'milk' ? 9 : CROPS[k] ? CROPS[k].sell : WILD_ITEMS[k] ? WILD_ITEMS[k].sell : 0;
-    const have = Object.keys(life.bag);
-    g.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;font-weight:700;color:#8a4a2b">You can only sell what you are carrying. Bag ' + bagCount() + '/' + bagCap() + '. Take eggs and crops from home with the Bag button.</div>');
-    have.forEach((k) => g.appendChild(card({ icon: iconFor(k), name: (BAGNAME[k] || (CROPS[k] ? CROPS[k].name : WILD_ITEMS[k] ? WILD_ITEMS[k].name : k)), sub: 'In your bag: ' + life.bag[k], btn: 'Sell all · +' + life.bag[k] * price(k), fn() { life.coins += life.bag[k] * price(k); delete life.bag[k]; saveLife(); renderShop(); } })));
-    if (!have.length) g.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;color:#5a665e">Your bag is empty.</div>');
-    g.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;font-size:13px;color:#5a665e">To sell furniture, stand next to it at home and tap its name.</div>');
-  }
-}
-$('shopTabs').classList.add('seg');
+// ---- the shops as picture lists. Each function gives the shelves of one kind of shop: name, price, picture and what can be done
+const pay = (n) => { if (life.coins < n) { say('Not enough coins', 3000); return false; } life.coins -= n; drawNeeds(); saveLife(); return true; }, poor = (n) => life.coins < n;
+const FEEL = { food: 'fills you', energy: 'gives energy', clean: 'makes you fresh', fun: 'cheers you up', love: 'brings you closer' }, feels = (fx) => { const t = Object.entries(fx).sort((a, b) => b[1] - a[1]).map(([k]) => FEEL[k]).join(', '); return t[0].toUpperCase() + t.slice(1) + '.'; };
+function goodsItem(id, shop) { const g = GOODS[id], o = { n: g.n, cost: '₹' + g.price, img: goodsPic(id), sub: g.kind === 'bag' ? '+' + g.c + ' ' + g.k : '', about: g.say + (g.fx ? ' ' + feels(g.fx) : '') };
+  if (g.kind === 'eat') { eatChoice(shop, g.n, g.price, g.fx, (b) => { o.buttons = b.filter((x) => x.fn).map((x) => /bag|parcel/i.test(x.label) ? { ...x, off: poor(g.price) } : { ...x, leave: 1, off: poor(g.price) }); }); return o; }
+  const buy = (n) => ({ label: (n > 1 ? 'Buy ' + n : 'Buy it') + ' · ₹' + g.price * n, cls: n > 1 ? '' : 'primary', off: poor(g.price * n), fn() { if (g.kind === 'bag' && !shopRoom(g.c * n)) return say('Not enough room in your bag (' + bagCount() + '/' + bagCap() + '). Unpack at home first.', 4000); if (!pay(g.price * n)) return; if (g.kind === 'bag') { bagAdd(g.k, g.c * n); say(g.n + ' packed in your bag', 3000); } else { Object.entries(g.fx).forEach(([k, v]) => gain(k, v)); saveLife(); drawNeeds(); say(g.done, 3500); } } });
+  o.buttons = g.kind === 'bag' ? [buy(1), buy(2)] : [buy(1)]; return o; }
+function shelf(id) { const S = SHELVES[id]; menuCard.list(() => ({ t: S.t, say: S.say, look: S.look, parts: Object.entries(S.parts).map(([h, ids]) => ({ h, items: ids.map((k) => goodsItem(k, S.t)) })) })); }
+const ONCE = (o, own, price, done) => Object.assign(o, { cost: own ? 'Yours' : '₹' + price, tag: own ? 'Yours' : '', off: own, buttons: own ? [] : [{ label: 'Buy it · ₹' + price, cls: 'primary', off: poor(price), fn() { if (pay(price)) done(); } }] });
+const SHOP_PARTS = {
+  food: () => { const lv = bagUpLevel(), top = lv >= BAG_UP.length;
+    return [{ h: '🧺 For our kitchen', items: ['groceries', 'rice', 'veg', 'eggs', 'snacks', 'jam'].map((k) => goodsItem(k)) },
+      { h: '🍞 Something to eat', items: ['bread', 'biscuits', 'banana', 'milk'].map((k) => goodsItem(k, 'Village store')) },
+      { h: '🎒 Useful things', items: [
+        { ...ONCE({ n: top ? 'Backpack, largest size' : 'Bigger backpack', img: picOf('backpack'), sub: 'Now +' + lv * 5 + ' places', about: top ? 'Yours is the largest one there is.' : 'Five more places in your backpack. It holds ' + (10 + lv * 5) + ' things now.' }, top, BAG_UP[lv], () => { life.bagUp = lv + 1; profile.outfit.bagL = bagUpLevel(); saveProfile(); rebuildMe(); net.sendLook(helloData()); saveLife(); say('Your backpack is bigger now. It holds ' + (10 + bagUpLevel() * 5) + ' things.', 4000); }) },
+        ONCE({ n: 'Umbrella', img: picOf('umbrella'), about: life.umb ? 'Yours is ' + (life.umb === 'bag' ? 'in your bag.' : 'at home.') : 'Keeps you dry in the rain. Keep it in your bag or at home.' }, !!life.umb, 25, () => { life.umb = 'bag'; saveLife(); say('The umbrella is in your bag', 3000); }),
+        { n: 'Chicken feed', cost: '₹' + COOP.feedPrice, img: picOf('feed'), sub: 'At home: ' + life.coop.feed, about: 'Enough for ' + COOP.feedBag + ' feedings. Happy hens lay more eggs.', buttons: [{ label: 'Buy it · ₹' + COOP.feedPrice, cls: 'primary', off: poor(COOP.feedPrice), fn() { if (!pay(COOP.feedPrice)) return; life.coop.feed += COOP.feedBag; saveLife(); say('Chicken feed for ' + COOP.feedBag + ' feedings', 3000); } }] }, goodsItem('soap'), goodsItem('candles')] },
+      { h: '🏹 For the forest', items: [['sling', 'Slingshot', 'For ducks and hares in the forest.', 45], ['bow', 'Bow and arrows', 'For deer, hares and ducks in the forest.', 160]].map(([k, n, about, p]) => ONCE({ n, img: picOf(k), about: about + ' You can practise at the targets near the campfire.' }, !!life.tools[k], p, () => { life.tools[k] = 1; life.aimTool = k; saveLife(); say('Take it to the forest. You can practise at the targets near the campfire.', 4500); })) }]; },
+  sell: () => { const price = (k) => k === 'meals' ? SELL.meals : k === 'snacks' ? SELL.snacks : k === 'egg' ? EGG_SELL : k === 'milk' ? 9 : CROPS[k] ? CROPS[k].sell : WILD_ITEMS[k] ? WILD_ITEMS[k].sell : 0, P = { meals: 'groceries', snacks: 'snacks', egg: 'eggs', milk: 'milk', banana: 'banana' }, have = Object.keys(life.bag).filter((k) => life.bag[k] > 0);
+    const sell = (k, n) => { n = Math.min(n, life.bag[k] || 0); if (!n) return; life.coins += n * price(k); life.bag[k] -= n; if (!life.bag[k]) delete life.bag[k]; saveLife(); drawNeeds(); say('Sold for ₹' + n * price(k), 2500); };
+    return [{ k: 'sell', h: '💰 Sell from my bag', note: have.length ? 'Only what you carry. Bag ' + bagCount() + '/' + bagCap() + '. To sell furniture, stand next to it at home and tap its name.' : 'Your bag is empty. Bring eggs, fish and crops from home with the Bag button.', items: have.map((k) => { const n = life.bag[k], name = BAGNAME[k] || (CROPS[k] ? CROPS[k].name : WILD_ITEMS[k] ? WILD_ITEMS[k].name : k); return { key: 'sell_' + k, n: name, cost: '₹' + price(k) + ' each', tag: '× ' + n, ...(P[k] ? { img: picOf(P[k]) } : { icon: iconFor(k) }), about: 'You carry ' + n + '. The store pays ₹' + price(k) + ' for one.', buttons: [{ label: 'Sell all · +₹' + n * price(k), cls: 'primary', fn: () => sell(k, n) }, ...(n > 1 ? [{ label: 'Sell one · +₹' + price(k), fn: () => sell(k, 1) }] : [])] }; }) }]; },
+  furniture: () => { const way = life.orders.length, box = life.delivery.length, all = Object.entries(CATALOG).filter(([, it]) => !it.pet), icon = { Hall: '🛋️', Bedroom: '🛏️', Kitchen: '🍳', 'House work': '🧺', Decoration: '🪴' };
+    return FROOMS.map((r) => ({ h: icon[r] + ' ' + r, items: all.filter(([id, it]) => (it.room || FROOM[id] || 'Hall') === r).sort((a, b) => a[1].price - b[1].price).map(([id, it]) => { const c = woodCost(it), n = [...life.furniture, ...life.furn2].filter((q) => q.id === id).length + life.delivery.filter((q) => q === id).length + life.orders.filter((q) => q.id === id).length; return { key: id, n: it.name, cost: '₹' + c, tag: n ? 'We have ' + n : '', pic: () => thumb(id), about: 'Our van brings it home in a few minutes.' + (n ? ' We already have ' + n + '.' : '') + ' You can sell it again for ₹' + Math.round(it.price / 2) + '.', buttons: [{ label: 'Buy it · ₹' + c, cls: 'primary', off: poor(c), fn: () => buyItem(id) }] }; }) })).filter((q) => q.items.length).map((q, i) => (i || !(way + box) ? q : { ...q, note: 'On the way to our home: ' + way + '. Boxes waiting at home: ' + box + '.' })); },
+  pets: () => { const T = life.tank, full = T && T.fish.length >= TANK_MAX;
+    return [{ h: '🐾 A new friend', items: Object.entries(PETS).map(([k, p]) => { const own = life.pets.includes(k), act = life.pet === k; return { key: 'pet_' + k, n: p.name, cost: own ? 'Yours' : '₹' + p.price, tag: act ? 'With you' : own ? 'At home' : '', pic: () => petThumb(k), about: own ? 'Part of the family.' : 'Follows you everywhere and is never lost.', buttons: act ? [{ label: 'Send home', fn: petGoHome }] : [{ label: own ? 'Bring along' : 'Adopt · ₹' + p.price, cls: 'primary', off: !own && poor(p.price), fn() { if (!own) { if (!pay(p.price)) return; life.pets.push(k); } life.pet = k; saveLife(); say(p.name + ' is now with you', 3000); } }] }; }) },
+      { h: '🍖 Food and homes', items: [{ n: 'Pet food', cost: '₹20', img: picOf('petfood'), sub: 'At home: ' + life.petFood, about: '5 meals for your pet.', buttons: [{ label: 'Buy it · ₹20', cls: 'primary', off: poor(20), fn() { if (!pay(20)) return; life.petFood += 5; saveLife(); say('5 pet meals', 2500); } }] },
+        ...Object.entries(CATALOG).filter(([, it]) => it.pet).map(([id, it]) => { const own = [...life.furniture, ...life.furn2].some((q) => q.id === id) || life.delivery.includes(id) || life.orders.some((o) => o.id === id); return { key: id, n: it.name, cost: own ? 'Yours' : '₹' + it.price, tag: own ? 'Yours' : '', pic: () => thumb(id), about: 'The van brings it to our home.', buttons: own ? [] : [{ label: 'Bring it home · ₹' + it.price, cls: 'primary', off: poor(it.price), fn: () => buyItem(id) }] }; })] },
+      ...(T ? [{ h: '🐠 For our fish tank', note: 'In our tank: ' + T.fish.length + ' of ' + TANK_MAX, items: Object.entries(FISH).filter(([, f]) => f.price).map(([k, f]) => ({ key: 'fish_' + k, n: f.name, cost: '₹' + f.price, tag: T.fish.includes(k) ? '× ' + T.fish.filter((q) => q === k).length : '', pic: () => fishThumb(k), about: full ? 'The tank is full.' : 'Swims home to our tank at once.', buttons: [{ label: 'Buy it · ₹' + f.price, cls: 'primary', off: full || poor(f.price), fn() { if (T.fish.length >= TANK_MAX || !pay(f.price)) return; T.fish.push(k); saveLife(); say('A ' + f.name.toLowerCase() + ' joined your tank', 2500); } }] })) }] : [])]; },
+  house: () => { const perks = ['', 'The corner house of the family: hall, kitchen, bedroom with a work desk, and a bathroom with a tub.', 'The open roof room beside the blue bay becomes a proper upstairs room, with marble floors inside, flower pots and string lights. Work pays 60% more, sleep and bath fully restore.'];
+    return [{ h: '🏡 Our family home', items: TIERS.map((t, i) => { const own = life.houseTier >= i; return i && { key: 'tier' + i, n: t.name, cost: own ? 'Ours' : '₹' + t.cost, tag: life.houseTier === i ? 'As it is now' : own ? 'Built' : '', img: picOf('home' + i), about: perks[i], buttons: own ? [] : [{ label: 'Build it · ₹' + t.cost, cls: 'primary', off: life.coins + life.fund < t.cost, fn() { buyProp('home' + i, 'the upstairs room', t.cost, () => { life.houseTier = i; applyTier(); placedBy[0].forEach(updatePlacedVis); saveLife(); menuCard.refresh(); say('The upstairs room is ready. The family home has grown!', 4000); }); } }] }; }).filter(Boolean) }]; },
+  cars: () => [['cycle', '🚲 Cycles'], ['scooter', '🛵 Scooters'], ['bike', '🏍️ Motorbikes'], ['car', '🚗 Cars']].map(([b, h]) => ({ k: b, h, items: Object.entries(VEHICLES).filter(([, v]) => v.base === b).sort((p, q) => p[1].price - q[1].price).map(([k, v]) => { const own = life.vehicles.includes(k), act = life.veh === k && !life.rent;
+    return { key: k, n: v.name, cost: own ? 'Yours' : '₹' + v.price, tag: act ? 'In use' : own ? 'Yours' : '', sub: Math.round(v.vmax * 3.6) + ' km/h · carries ' + v.carry, about: v.note + '. Top speed ' + Math.round(v.vmax * 3.6) + ' km/h, carries ' + v.carry + ' things.', pic: () => vehThumb(k, own ? colorOf(k) : shopCol(k)),
+      cols: v.colors.map((q) => ({ c: '#' + q.toString(16).padStart(6, '0'), on: q === (own ? colorOf(k) : shopCol(k)), fn() { if (!own) { pickCol[k] = q; return true; } if (q === colorOf(k)) return false; if (driving === k) { say('Get off first', 2000); return false; }
+        showDialog('Paint the ' + v.name + ' in this colour?\n\nIt costs ₹' + PAINT_PRICE + '.\nCoins: ' + Math.round(life.coins), [{ label: 'Paint it · ₹' + PAINT_PRICE, cls: 'primary', fn() { if (pay(PAINT_PRICE)) setVehColor(k, q); } }, { label: 'Leave it' }]); return false; } })),
+      buttons: own ? [...(act ? [] : [{ label: 'Use this one', cls: 'primary', fn: () => buyVehicle(k) }]), { label: 'Sell it · get ₹' + vehBack(k), fn: () => sellVehicle(k) }] : [{ label: 'Buy it · ₹' + v.price, cls: 'primary', off: life.coins + life.fund < v.price, fn: () => buyVehicle(k) }] }; }) })),
+};
+const SHOP_LOOK = { store: ['The village store', 'For the kitchen, the house and the road.', ['#7a4a18', '#ffd98a', '#fdf7ea']], furniture: ['Furniture shop', 'Good wood, made to last. We deliver.', ['#5f3a1e', '#f0c98a', '#fbf5ea']], pets: ['Pet shop', 'Every one of them looks for a home.', ['#2c6b4f', '#ffe08a', '#f7fbf4']], dealer: ['Vehicle dealer', 'Choose a colour and drive away.', ['#1f3f66', '#ffd24a', '#f5f8fb']], builder: ['Builder', 'A good wall starts with good people.', ['#7a3f22', '#f7cf9a', '#fcf6ee']] };
 // what a day of work brings, and one big thing to save for
 const WISHES = () => [...Object.entries(VEHICLES).filter(([k]) => !life.vehicles.includes(k)).map(([, v]) => [v.name, v.price]), ...LAND.map((l, k) => ['Farm land ' + (k + 1), l.price, landOwned(k)]).filter((q) => !q[2]).slice(0, 1), ...FOR_SALE.filter((p) => !ngOwned(p)).slice(0, 1).map((p) => ['Plot ' + p.n + ' in Namma Ooru Nagar', bill(p).total]), ...(life.houseTier < 2 ? [['Upstairs room', TIERS[2].cost]] : [])].sort((a, b) => a[1] - b[1]);
 function moneyHelp() {
@@ -1221,7 +1205,7 @@ $('coins').onclick = () => { if (!me) return; const s = life.stall || {}, deeds 
 $('bagBtn').onclick = () => { if (!busy && !placing) bagUI.open(); };
 ACTIONS.unbox = openBox; ACTIONS.roomUse = (o) => { const s = o.s; state.ry = Math.atan2(s.x - state.x, s.z - state.z); me.group.rotation.y = state.ry; if (s.fn) s.fn(); };
 $('placeBtn').onclick = () => { if (!life.delivery.length || placing) return; const id = life.delivery.shift(); saveLife(); beginPlace(id, { x: clamp(state.x + 1.2, home.bounds.x0 + 1.6, home.bounds.x1 - 1.6), z: clamp(state.z, OZ - 4, OZ + 4), refund: CATALOG[id].price }); say('Choose a spot, then tap to place it'); };
-function openShop(id) { const sh = VILLAGE.shops.find((s) => s.id === id); if (!sh) return; shopAllow = sh.tabs; shopTab = sh.tabs[0]; $('shop').querySelector('.shophead b').textContent = sh.name; $('shop').classList.remove('hidden'); renderShop(); }
+function openShop(id, at) { const sh = VILLAGE.shops.find((s) => s.id === id); if (!sh) return; if (id === 'clothes') return openWard(true); const Q = SHOP_LOOK[id]; menuCard.list(() => ({ t: Q[0], say: Q[1], look: Q[2], start: at, parts: sh.tabs.flatMap((t) => SHOP_PARTS[t]()) })); }
 ACTIONS.shop = (o) => { if (!shut('s_store', 'The shop')) roomFor('x_' + o.kind, () => openShop(o.kind))(); };
 // ---- property: every big purchase has an owner (just me, or both of us from the household fund) and a deed ----
 life.fund = life.fund || 0; life.deeds = life.deeds || [];
@@ -1318,7 +1302,7 @@ function templeVisit() { startBusy('Visiting quietly', 7, { pose: 'sit', onEnd()
 // the village places you can walk up to and use
 const eatAt = (name, items, extra = []) => showDialog(name + '\n\nWhat will you have? Coins now: ' + Math.round(life.coins), [...extra, ...items.map(([t, price, fx]) => ({ label: t + ' · ₹' + price, fn: () => eatChoice(name, t, price, fx) })), { label: 'Leave' }]);
 // the printed menu card with a photo of every dish
-const menuCard = createMenuCard({ coins: () => life.coins, day: () => dayKey() }); STOPPERS.push(menuCard.el); window.__card = menuCard;
+const menuCard = createMenuCard({ coins: () => life.coins, day: () => dayKey() }); STOPPERS.push(menuCard.el); window.__card = menuCard; window.__shelf = shelf; window.__openShop = (id, at) => openShop(id, at);
 function eatMenu(id, extra = []) { menuCard.open(id, extra, eatChoice); }
 const lookFor = (t) => /dosa|egg|omel|uthap/i.test(t) ? 2 : /biryani|fried rice|noodle/i.test(t) ? 7 : /chicken|parotta|mutton|fish|prawn/i.test(t) ? 1 : 0;
 function eatChoice(name, t, price, fx, show) {
@@ -1356,8 +1340,8 @@ const LM_ACT = {
   pinW: { label: 'Rest at Rose Corner', fn() { const back = { x: state.x, z: state.z }; faceTo(LANDMARKS.pinW.x, LANDMARKS.pinW.z - 2.2, 0); startBusy('Resting at Rose Corner', 8, { pose: 'sit', y: 0.06, cleanup() { state.x = back.x; state.z = back.z; }, onEnd() { gain('love', 5); gain('fun', 6); gain('energy', 4); saveLife(); drawNeeds(); say('The roses smell lovely.', 3500); } }); } },
   pinE: { label: 'Rest at Palm Corner', fn() { const back = { x: state.x, z: state.z }; faceTo(LANDMARKS.pinE.x, LANDMARKS.pinE.z - 2.2, 0); startBusy('Resting at Palm Corner', 8, { pose: 'sit', y: 0.06, cleanup() { state.x = back.x; state.z = back.z; }, onEnd() { gain('love', 5); gain('fun', 6); gain('energy', 4); saveLife(); drawNeeds(); say('A cool breeze through the palms.', 3500); } }); } }, pakkir: { label: 'Visit the Dargah', fn() { threadMenu(); } },
   saukai: { label: 'Sit in the Saukai', fn: () => saukaiSit() },
-  arRahman: { label: 'AR Rahman Super Market', fn() { eatAt('🛒 AR Rahman Super Market', [['Biscuits and juice', 10, { food: 14, fun: 3 }], ['Fresh bread and banana', 8, { food: 16 }], ['Cold lassi', 12, { energy: 8, fun: 4 }]]); } },
-  friendz: { label: 'FriendZ Super Market', fn() { eatAt('🛒 FriendZ Super Market', [['Chips and soda', 12, { food: 12, fun: 6 }], ['Sandwich', 15, { food: 24 }], ['Ice cream', 10, { fun: 8, energy: 3 }]]); } },
+  arRahman: { label: 'AR Rahman Super Market', fn() { shelf('arRahman'); } },
+  friendz: { label: 'FriendZ Super Market', fn() { shelf('friendz'); } },
   maStore: { label: 'M.A Store', fn() { showDialog('M.A Store\n\nThe shutter is down. A paper note says: temporarily closed.', [{ label: 'OK' }]); } },
   alMadina: { label: 'Al-Madina Agencies', fn() { showDialog('Al-Madina Agencies\n\n"We supply the village shops," says the owner. "Come back when you have a shop to stock."', [{ label: 'OK' }]); } },
   busStation: { label: 'Bus station', fn() { showDialog('🚌 Namma Ooru Bus Station\n\nBuses go to '+BUS_STOPS.filter((p) => p.name !== 'Bus station').map((p) => p.name).join(', ')+'. ₹3 a ride.', [{ label: 'Take the bus', cls: 'primary', fn: () => cab.bus() }, { label: 'Rest on the bench', fn() { const L = LANDMARKS.busStation, back = { x: state.x, z: state.z }, c = Math.cos(L.ry), s = Math.sin(L.ry); faceTo(L.x - c - 3.4 * s, L.z + s - 3.4 * c, L.ry); startBusy('Waiting at the bus stop', 8, { pose: 'sit', y: 0.1, cleanup() { state.x = back.x; state.z = back.z; }, onEnd() { gain('fun', 5); gain('energy', 4); saveLife(); say('A quiet moment in the shade, watching people come and go.', 4000); } }); } }, { label: 'Close' }]); } },
@@ -1378,8 +1362,6 @@ const LM_ACT = {
 // our diary: little moments the couple shared, kept on this phone
 function diaryAdd(text) { diaryBook.add(text); }
 function chowkRest() { const L = LANDMARKS.chowk, B = [[-5.8, -4.2, 0], [5.8, -4.2, 0], [-5.8, 4.2, Math.PI], [5.8, 4.2, Math.PI]].map(([x, z, ry]) => ({ x: L.x + x, z: L.z + z, ry })).sort((a, b) => Math.hypot(a.x - state.x, a.z - state.z) - Math.hypot(b.x - state.x, b.z - state.z))[0], back = { x: state.x, z: state.z }, p = partner && partner.group.position, side = p && Math.hypot(p.x - B.x, p.z - B.z) < 0.7 ? (p.x > B.x ? -0.45 : 0.45) : 0; faceTo(B.x + side, B.z, B.ry); startBusy('Resting at Namma Chowk', 8, { pose: 'sit', cleanup() { state.x = back.x; state.z = back.z; }, onEnd() { gain('fun', 8); gain('energy', 6); saveLife(); say('That was a nice rest.', 3000); } }); }
-// buy a small thing that helps one or two needs
-const shopAt = (title, items, extra = []) => showDialog(title + '\n\nCoins: ' + Math.round(life.coins), [...items.map(([t, price, fx, done], i) => ({ label: t + ' · ₹' + price, cls: i ? '' : 'primary', fn() { if (life.coins < price) return say('Not enough coins', 3000); life.coins -= price; Object.entries(fx).forEach(([k, v]) => gain(k, v)); saveLife(); drawNeeds(); say(done || 'Bought: ' + t, 3500); } })), ...extra, { label: 'Leave' }]);
 const quiet = (title, text, act, secs, done, fx) => showDialog(title + '\n\n' + text, [{ label: act, cls: 'primary', fn: () => startBusy(act, secs, { pose: 'sit', onEnd() { Object.entries(fx).forEach(([k, v]) => gain(k, v)); saveLife(); drawNeeds(); say(done, 3800); } }) }, { label: 'Leave' }]);
 const graveVisit = { label: 'Kabristan: stand and pray', fn() { startBusy('Praying for those who rest here', 6, { onEnd() { gain('love', 4); saveLife(); drawNeeds(); say('A quiet dua for everyone who rests here.', 3800); } }); } };
 // ---- the library: story books you can really read. The page is kept, and both phones know which ones the other has finished
@@ -1407,17 +1389,17 @@ Object.assign(LM_ACT, {
     { label: 'Put ₹50 in the fund', cls: 'primary', fn() { if (life.coins < 50) return say('Not enough in your pocket'); life.coins -= 50; life.fund += 50; saveLife(); drawNeeds(); LM_ACT.bank.fn(); } }, { label: 'Put ₹200 in the fund', fn() { if (life.coins < 200) return say('Not enough in your pocket'); life.coins -= 200; life.fund += 200; saveLife(); drawNeeds(); LM_ACT.bank.fn(); } },
     { label: 'Take ₹50 from the fund', fn() { if (life.fund < 50) return say('The fund has less than ₹50'); life.fund -= 50; life.coins += 50; saveLife(); drawNeeds(); LM_ACT.bank.fn(); } }, { label: 'Leave' }]); } },
   atm: { label: 'ATM', fn() { showDialog('🏧 ATM\n\nHousehold fund: ₹' + Math.round(life.fund), [{ label: 'Take out ₹20', cls: 'primary', fn() { if (life.fund < 20) return say('The fund has less than ₹20'); life.fund -= 20; life.coins += 20; saveLife(); drawNeeds(); say('₹20 in your pocket', 2800); } }, { label: 'Take out ₹100', fn() { if (life.fund < 100) return say('The fund has less than ₹100'); life.fund -= 100; life.coins += 100; saveLife(); drawNeeds(); say('₹100 in your pocket', 2800); } }, { label: 'Leave' }]); } },
-  staar: { label: 'Staar Medicals', fn() { shopAt('💊 Staar Medicals', [['Glucose drink', 10, { energy: 18 }, 'You feel fresher'], ['Soap and shampoo', 12, { clean: 22 }, 'Fresh and clean'], ['Vitamin tablets', 15, { energy: 14, food: 8 }]]); } },
-  akheel: { label: 'Akheel Medical', fn() { shopAt('💊 Akheel Medical', [['Glucose drink', 10, { energy: 18 }, 'You feel fresher'], ['Pain balm', 8, { energy: 10, fun: 3 }, 'That feels better'], ['Cough syrup', 14, { energy: 15 }]]); } },
+  staar: { label: 'Staar Medicals', fn() { shelf('staar'); } },
+  akheel: { label: 'Akheel Medical', fn() { shelf('akheel'); } },
   library: { label: 'Government Library', fn() { showDialog('Government Library\n\nFans turn slowly and pages rustle. "Quiet please," smiles the librarian.', [{ label: 'Choose a story book', cls: 'primary', fn: bookMenu }, { label: 'Put the books back in order (earn ₹12)', fn: () => doJob('library', 10, 'Sorting books', 12, 'The librarian is grateful') }, { label: 'Leave' }]); } },
-  rifa: { label: 'Rifa Fancy Store', fn() { shopAt('🎀 Rifa Fancy Store', [['Glass bangles', 12, { love: 8, fun: 4 }, 'The bangles tinkle softly'], ['Hair clips and ribbon', 8, { love: 5, fun: 4 }], ['Attar perfume', 20, { love: 10, clean: 8 }, 'A lovely fragrance']]); } },
+  rifa: { label: 'Rifa Fancy Store', fn() { shelf('rifa'); } },
   muhasirin: { label: 'Muhasirin Fast Food', fn() { eatMenu('muhasirin'); } },
   siruthai: { label: 'Siruthai Unavagam', fn() { eatMenu('siruthai'); } },
-  aqsa: { label: 'AQSA Super Market', fn() { eatAt('🛒 AQSA Super Market', [['Dates packet', 15, { food: 18, energy: 6 }], ['Milk and bun', 10, { food: 17 }], ['Rose milk', 9, { energy: 6, fun: 5 }]]); } },
-  bsnl: { label: 'BSNL Store', fn() { shopAt('📱 BSNL Store', [['Recharge and call the family', 10, { love: 7, fun: 6 }, 'It was good to hear everyone\'s voice'], ['Phone cover', 12, { fun: 6 }]]); } },
-  nanban: { label: 'Nanban Store', fn() { eatAt('🏪 Nanban Store', [['Murukku', 6, { food: 9, fun: 3 }], ['Peanut candy', 4, { food: 6, fun: 4 }], ['Buttermilk', 5, { energy: 8 }]]); } },
-  sabari: { label: 'Sabari Vasanth Store', fn() { eatAt('🏪 Sabari Vasanth Store', [['Biscuits', 5, { food: 9 }], ['Tender coconut', 12, { energy: 12, food: 5 }], ['Candles and matches', 6, { fun: 3 }]]); } },
-  azar: { label: 'Azar Store', fn() { eatAt('🏪 Azar Store', [['Bun and jam', 8, { food: 15 }], ['Tea', 6, { energy: 9, food: 3 }], ['Banana', 3, { food: 7 }]]); } },
+  aqsa: { label: 'AQSA Super Market', fn() { shelf('aqsa'); } },
+  bsnl: { label: 'BSNL Store', fn() { shelf('bsnl'); } },
+  nanban: { label: 'Nanban Store', fn() { shelf('nanban'); } },
+  sabari: { label: 'Sabari Vasanth Store', fn() { shelf('sabari'); } },
+  azar: { label: 'Azar Store', fn() { shelf('azar'); } },
   akFatima: { label: 'AK Fatima Collection', fn() { showDialog('👗 AK Fatima Collection\n\nSarees, salwars and kurtas in every colour. "Clothes for the whole family," says the lady at the counter.', [{ label: 'Look at the new clothes', cls: 'primary', fn: () => { gain('fun', 4); saveLife(); drawNeeds(); const z = ZONES.find((q) => q.id === 's_clothes'); showDialog('The fitting room is at our Clothes shop near the bus station. Shall the arrow show the way?', [{ label: 'Yes, guide me', cls: 'primary', fn() { if (z) setGuide({ name: z.name, x: z.spawn[0], z: z.spawn[1] }); } }, { label: 'Not now' }]); } }, { label: 'Fold cloth for an hour (earn ₹12)', fn: () => doJob('cloth', 10, 'Folding cloth', 12, 'She packs a small sweet for you') }, { label: 'Leave' }]); } },
   sangam: { label: 'Ilaignar Munnetra Sangam', fn() { quiet('🤝 Ilaignar Munnetra Sangam', 'The youth club plans the next beach cleaning. Tea is on the stove.', 'Sit with the youth club', 8, 'Good company and big plans for the village.', { fun: 9, love: 2 }); } },
   girls: { label: 'Girls High School', fn() { showDialog('🏫 Girls High School\n\nThe teacher could use a hand with the library shelf.', [{ label: 'Help the teacher (earn ₹12)', cls: 'primary', fn: () => doJob('girls', 10, 'Helping the teacher', 12 + (life.perk && life.perk.school ? 6 : 0), 'The teacher thanks you') }, { label: 'Leave' }]); } },
@@ -1438,7 +1420,6 @@ ACTIONS.playpit = () => startBusy('Playing with the children', 8, { pose: 'dance
 ACTIONS.hall = () => games.hall();
 ACTIONS.stage = () => showDialog('🎶 Village Stage\n\nSongs, poems and school plays happen here. The boards are free now.', [{ label: 'Dance on the stage', cls: 'primary', fn: () => stageShow('Dancing on the stage', 'dance', 'The village claps along!') }, { label: 'Say a poem', fn: () => stageShow('Saying a poem', 'talk', 'It went quiet, and then everyone clapped.') }, { label: 'Not now' }]);
 function stageShow(name, pose, end) { const B = VILLAGE.boxing; faceTo(B.x, B.z + 0.6, 0); startBusy(name, 10, { pose, y: 0.44, onEnd() { state.x = B.door.x; state.z = B.door.z; gain('fun', 18); gain('energy', -6); if (partnerNear()) gain('love', 8); saveLife(); say(end, 3500); }, cleanup() { state.x = B.door.x; state.z = B.door.z; } }); }
-$('shopClose').onclick = () => $('shop').classList.add('hidden');
 
 // ---------- pets ----------
 let petGone = null, myPet = null, myPetKind = null, partnerPet = null, partnerPetKind = null;

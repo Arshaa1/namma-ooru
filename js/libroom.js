@@ -1,8 +1,8 @@
 // The reading hall of the library: tall wooden book cases with section names, reading tables with green lamps,
 // a stand with the story books, a newspaper desk, the librarian's desk and a corner for the little ones.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=278';
-import { STORIES, coverOf } from './stories.js?v=278';
+import { Fit } from './homefit.js?v=279';
+import { STORIES, coverOf } from './stories.js?v=279';
 const PI = Math.PI, W1 = 0x7a4c2a, W2 = 0x5c3820, W3 = 0x94663a, BACKS = [0x7a2f28, 0x2c4a6b, 0x3c6046, 0xb08a4a, 0x553a5a, 0xd2c3a0, 0x8a5a34, 0x2a3440, 0x4a7a7a, 0xa8553a, 0x6a6a3c, 0xe4dcc6];
 export function libraryRoom({ g, Z, X, D, H, own, at, solid, spot, board, seats, person, rand }) {
   const f = new Fit(), r = rand;

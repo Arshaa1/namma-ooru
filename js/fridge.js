@@ -1,6 +1,6 @@
 // A fridge that really opens: a hollow cabinet with glass shelves, a crisper, a lamp, doors on hinges, and the food we own standing inside.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=278';
+import { Fit } from './homefit.js?v=279';
 export const FRIDGES = [];   // the ones built into our kitchens
 const lit = new Map();
 // inside, the lamp shines on everything

@@ -3,12 +3,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=278';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=279';
 
-import { villagerBody, softBrows, relaxClips } from './bodyfit.js?v=278';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=278';
-import { farPerson } from './lod.js?v=278';
-import { MOVES, move, rest } from './moves.js?v=278';
+import { villagerBody, softBrows, relaxClips } from './bodyfit.js?v=279';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=279';
+import { farPerson } from './lod.js?v=279';
+import { MOVES, move, rest } from './moves.js?v=279';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -16,7 +16,7 @@ let assets = null, loading = null;
 export function charactersReady() { return !!assets; }
 export function loadCharacters() {
   if (loading) return loading;
-  const L = new GLTFLoader(), load = (n) => new Promise((res, rej) => L.load(DIR + n + '.glb?v=278', res, undefined, rej));
+  const L = new GLTFLoader(), load = (n) => new Promise((res, rej) => L.load(DIR + n + '.glb?v=279', res, undefined, rej));
   const names = ['man', 'woman', 'animations', 'hair/Hair_Long', 'hair/Hair_Buns', 'hair/Hair_SimpleParted', 'hair/Hair_Buzzed', 'hair/Hair_BuzzedFemale'];
   loading = Promise.all([...names.map(load), loadHairPics()]).then((g) => {
     assets = { man: g[0], woman: g[1], clips: g[2].animations, hair: { long: g[3], buns: g[4], parted: g[5], buzzed: g[6], buzzedF: g[7] } };
