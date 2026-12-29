@@ -1,6 +1,6 @@
 // What the small shops sell: every article with its own picture, and which shop keeps it on the shelf.
 // kind 'eat' is eaten or packed, 'use' works at once, 'bag' goes into our bag for the kitchen at home.
-const V = '282', eat = (n, price, fx, pic, say) => ({ n, price, fx, pic, say, kind: 'eat' }), use = (n, price, fx, done, say) => ({ n, price, fx, done, say, kind: 'use' }), bag = (n, price, k, c, say) => ({ n, price, k, c, say, kind: 'bag' });
+const V = '283', eat = (n, price, fx, pic, say) => ({ n, price, fx, pic, say, kind: 'eat' }), use = (n, price, fx, done, say) => ({ n, price, fx, done, say, kind: 'use' }), bag = (n, price, k, c, say) => ({ n, price, k, c, say, kind: 'bag' });
 export const GOODS = {
   biscuits: eat('Biscuits', 5, { food: 9 }, 0, 'Crisp and golden. Good with tea.'),
   bread: eat('Fresh bread', 8, { food: 15 }, 0, 'Still warm from the oven.'),

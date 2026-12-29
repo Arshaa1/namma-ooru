@@ -1,6 +1,6 @@
 // Things people carry in their hands: a tea tray, a parcel, a bundle of net... Built in the avatar's own frame (z forward, y up).
 import * as THREE from 'three';
-import { bowMesh, slingMesh } from './hunt.js?v=282';
+import { bowMesh, slingMesh } from './hunt.js?v=283';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
 const cache = {};
 const mat = (c, o) => cache[c + JSON.stringify(o || 0)] || (cache[c + JSON.stringify(o || 0)] = M(c, o));
@@ -64,6 +64,6 @@ export function setCarry(av, type) {
     // it hangs straight down from the hand, however the arm swings
     for (const o of [m, b]) { const y = o.position.y; o.frustumCulled = false; if (h) o.onBeforeRender = () => { h.getWorldPosition(P); Q.makeRotationY(av.group.rotation.y); M4.makeTranslation(P.x, P.y + y - 0.03, P.z); o.matrixWorld.multiplyMatrices(M4, Q); }; else o.position.set(0.3, 0.8 + y, 0.03); g.add(o); } av.carryObj = g; av.group.add(g); return; }
   if (type === 'bow' || type === 'sling') { av.carryObj = type === 'bow' ? bowMesh() : slingMesh(); av.carryObj.position.set(0.03, 1.47, type === 'bow' ? 0.76 : 0.68); if (type === 'sling') av.carryObj.scale.setScalar(1.2); av.group.add(av.carryObj); return; }
-  if (type === 'cup') { av.carryObj = makeCarry('cup'); const h = av.bones && av.bones.hand_r; if (h) { av.carryObj.position.set(0, 0, 0); h.updateWorldMatrix(true, false); const k = 1 / h.getWorldScale(new THREE.Vector3()).x; av.carryObj.scale.setScalar(k); av.carryObj.position.set(0.0, 0.09 * k, 0.04 * k); h.add(av.carryObj); } else av.group.add(av.carryObj); return; }
+  if (type === 'cup') { av.carryObj = makeCarry('cup'); const h = av.bones && av.bones.hand_r; if (h) { av.carryObj.position.set(0, 0, 0); h.updateWorldMatrix(true, false); const k = 1 / h.getWorldScale(new THREE.Vector3()).x; av.carryObj.scale.setScalar(k); if (!av.hands || !av.hands.inPalm('r', av.carryObj, 0.047, 0.082)) av.carryObj.position.set(0.0, 0.09 * k, 0.04 * k); h.add(av.carryObj); } else av.group.add(av.carryObj); return; }
   if (type === 'meal') { av.carryObj = new THREE.Group(); av.carryObj.add(makeCarry('plate'), makeCarry('stool')); } else { av.carryObj = makeCarry(type); av.carryArms = av.carryObj.userData.arms; } av.group.add(av.carryObj);
 }

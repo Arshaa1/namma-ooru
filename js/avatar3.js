@@ -3,12 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=282';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=283';
+import { HairSwing } from './hairswing.js?v=283';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=283';
 
-import { villagerBody, softBrows, relaxClips } from './bodyfit.js?v=282';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=282';
-import { farPerson } from './lod.js?v=282';
-import { MOVES, move, rest } from './moves.js?v=282';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=283';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=283';
+import { farPerson } from './lod.js?v=283';
+import { MOVES, move, rest } from './moves.js?v=283';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -18,7 +20,7 @@ export function loadCharacters() {
   if (loading) return loading;
   const L = new GLTFLoader(), load = (n) => new Promise((res, rej) => L.load(DIR + n + '.glb?m=2', res, undefined, rej));
   const names = ['man', 'woman', 'animations', 'hair/Hair_Long', 'hair/Hair_Buns', 'hair/Hair_SimpleParted', 'hair/Hair_Buzzed', 'hair/Hair_BuzzedFemale'];
-  loading = Promise.all([...names.map(load), loadHairPics()]).then((g) => {
+  loading = Promise.all([...names.map(load), loadHairPics(), fetch(DIR + 'bodies.bin?m=1').then((r) => { if (!r.ok) throw new Error('bodies ' + r.status); return r.arrayBuffer(); }).then(readBodies)]).then((g) => {
     assets = { man: g[0], woman: g[1], clips: g[2].animations, hair: { long: g[3], buns: g[4], parted: g[5], buzzed: g[6], buzzedF: g[7] } };
     [g[0], g[1]].forEach((q) => q.scene.traverse((o) => { if (o.isMesh && /eyebrow/i.test(o.name)) softBrows(o.geometry); })); relaxClips(assets.clips, g[0].scene);
     return assets;
@@ -34,6 +36,17 @@ const CLIPS = ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Sitting
 // making a person takes a moment, so only one is made at a time and the picture never stops
 let lastBuilt = 0; const mayBuild = (gap) => performance.now() - lastBuilt > gap, built = () => { lastBuilt = performance.now(); };
 // a hair model made for the woman's head on a man (1), or the other way round (-1)
+// a mouthful of rice and curry pressed together by the fingertips: many grains, never a ball
+let lump = null; function morsel() { if (lump) return lump; const P = [], N = [], C = [], c = new THREE.Color(), e = new THREE.Euler(), m = new THREE.Matrix4(); let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let k = 0; k < 46; k++) { const g = new THREE.OctahedronGeometry(0.0023, 0), a = r() * 6.28, h = r() * 2 - 1, q = 0.0088 * Math.cbrt(0.35 + 0.65 * r()), w = Math.sqrt(1 - h * h); m.makeRotationFromEuler(e.set(r() * 6, r() * 6, r() * 6)); g.scale(0.8, 0.8, 1.9); g.applyMatrix4(m); g.translate(Math.cos(a) * w * q * 1.25, h * q * 0.75, Math.sin(a) * w * q); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); c.set(r() < 0.3 ? '#c98a3c' : r() < 0.12 ? '#6d8a3a' : '#f4ead2'); for (let i = 0; i < g.attributes.position.count; i++) C.push(c.r, c.g, c.b); }
+  lump = new THREE.BufferGeometry(); lump.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); lump.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); lump.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return lump; }
+const jaws = new WeakMap(); function jawOf(g, her) { const b = g.userData.base || g; let a = jaws.get(b); if (a) return a; const P = b.attributes.position, L = her ? 1.582 : 1.6239, A = new Float32Array(P.count * 2), ss = (p, q, x) => { const t = Math.min(1, Math.max(0, (x - p) / (q - p))); return t * t * (3 - 2 * t); };
+  // lips touch and overlap: which points belong to the lower one is followed along the surface, starting at the chin
+  const key = (i) => Math.round(P.getX(i) * 5e3) + '_' + Math.round(P.getY(i) * 5e3) + '_' + Math.round(P.getZ(i) * 5e3), mid = (i) => Math.abs(P.getX(i)) < 0.027 && P.getZ(i) > 0.05 && Math.abs(P.getY(i) - L) < 0.013, rim = (i) => P.getZ(i) < 0.0715 && P.getZ(i) > 0.05 && Math.abs(L - P.getY(i)) < 0.0012 && Math.abs(P.getX(i)) < 0.04, corner = (i) => Math.abs(P.getX(i)) > 0.02 && Math.abs(P.getY(i) - L) < 0.0045, I = b.index, nb = new Map(), low = new Set(), todo = [];
+  for (let t = 0; t < I.count; t += 3) { const q = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (!q.some(mid)) continue; for (const a of q) { const k = key(a), n = nb.get(k) || nb.set(k, { i: a, s: new Set() }).get(k); for (const c of q) if (c !== a) n.s.add(key(c)); } }
+  for (const [k, n] of nb) if (mid(n.i) && P.getY(n.i) < L - 0.0055) { low.add(k); todo.push(k); } while (todo.length) { const n = nb.get(todo.pop()); if (rim(n.i) || corner(n.i)) continue; for (const k of n.s) { const m = nb.get(k); if (m && mid(m.i) && !low.has(k)) { low.add(k); todo.push(k); } } }
+  const joined = (n) => { let c = 0, o = 0; for (const k of n.s) { const m = nb.get(k); if (!m || rim(m.i)) continue; o++; if (low.has(k)) c++; } return c * 2 > o; }, down = (i) => { const n = nb.get(key(i)); return n && (rim(i) ? joined(n) : low.has(key(i))); };
+  for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), y = P.getY(i), z = P.getZ(i), d = her && (mid(i) || rim(i)) && !(corner(i) && !rim(i)) ? (down(i) ? Math.max(0.0004, L - y) : -0.0004) : L - y; if (z < 0.01 || Math.abs(d) > 0.1) continue; if (rim(i)) A[i * 2 + 1] = ss(her ? 0.0235 : 0.029, her ? 0.02 : 0.024, x); if (d <= 0) continue; const lip = Math.max(0, 1 - (x / (her ? 0.024 : 0.028)) ** 2), chin = ss(0.075, 0.035, x), k = ss(0.004, 0.022, d); A[i * 2] = (lip * (1 - k) + chin * k) * ss(0.075, 0.045, d) * ss(0.015, 0.05, z); }
+  a = new THREE.BufferAttribute(A, 2); jaws.set(b, a); return a; }
 const partFit = new Map(), hairFit = new WeakMap(); function fitHair(g, move) { if (!move) return g; let c = hairFit.get(g); if (!c) { c = g.clone(); const k = move > 0 ? 1.05 : 0.985, y0 = move > 0 ? 1.65 : 1.69; c.translate(0, -y0, 0.012); c.scale(k, k, k); c.translate(0, y0 + move * 0.043, -0.012 + (move > 0 ? 0.004 : -0.004)); hairFit.set(g, c); } return c; }
 const SEATED = new Set(['sit', 'eat', 'read', 'sew', 'talk2']);
 const STEP = { Walk_Loop: 0, Jog_Fwd_Loop: 0.95, Sprint_Loop: 0.85 };   // where the left foot is furthest in front, so the clips mix in step
@@ -56,7 +69,8 @@ export class Avatar3 {
       if (o.isBone) bones[o.name] = o;
       if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material = o.material.clone(); if (o.isSkinnedMesh && /superhero/i.test(o.name)) bodyMesh = o; if (/eyebrow/i.test(o.name)) o.material.color.set(hair); else if (/eye/i.test(o.name)) { o.material.roughness = 0.14; o.material.metalness = 0; o.material.roughnessMap = o.material.metalnessMap = null; } }
     });
-    this.bones = bones; this.restF = rest(bones); if (!kid) for (const s of ['l', 'r']) if (bones['hand_' + s]) bones['hand_' + s].scale.setScalar(1.08); this.bodyMesh = bodyMesh; this.plain = villagerBody(bodyMesh.geometry, bodyMesh.skeleton.bones, woman, girth, kid, strong); src.traverse((o) => { if (o.isMesh && /^eyes/i.test(o.name)) this.eyeM = o; else if (o.isMesh && /eyebrow/i.test(o.name)) this.browM = o; }); this.eyeG = this.eyeM && this.eyeM.geometry; this.browG = this.browM && this.browM.geometry; this.shapeFace();
+    // a hand is about a tenth of the height, the middle finger a little shorter than the palm
+    this.bones = bones; this.restF = rest(bones); this.hands = new Hands(this); if (!kid) for (const s of ['l', 'r']) if (bones['hand_' + s]) { bones['hand_' + s].scale.setScalar(woman ? 0.99 : 0.95); for (const f of ['index', 'middle', 'ring', 'pinky', 'thumb']) if (bones[f + '_01_' + s]) bones[f + '_01_' + s].scale.setScalar(f === 'thumb' ? 0.92 : 0.88); } this.bodyMesh = bodyMesh; softWrist(bodyMesh.geometry, bodyMesh.skeleton.bones); this.plain = villagerBody(bodyMesh.geometry, bodyMesh.skeleton.bones, woman, girth, kid, strong); src.traverse((o) => { if (o.isMesh && /^eyes/i.test(o.name)) this.eyeM = o; else if (o.isMesh && /eyebrow/i.test(o.name)) this.browM = o; }); this.eyeG = this.eyeM && this.eyeM.geometry; this.browG = this.browM && this.browM.geometry; this.shapeFace();
     this.setSkin(skin);
     const host = bodyMesh.parent;
     this.host = host; this.hairMeshes = []; this.layers = [];
@@ -89,10 +103,10 @@ export class Avatar3 {
   // long robes hide the legs underneath, so a swinging thigh can never poke through the cloth
   setLegCut(v) {
     const mat = this.bodyMesh.material; if (!mat.userData.cut) {
-      mat.userData.foot = { value: -9 }; mat.userData.cut = { value: new THREE.Vector2(0, 0) }; mat.onBeforeCompile = (sh) => { sh.uniforms.uCut = mat.userData.cut; sh.uniforms.uFoot = mat.userData.foot;
-        sh.vertexShader = 'varying vec3 vBp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp = position;');
-        sh.fragmentShader = 'varying vec3 vBp; uniform vec2 uCut; uniform float uFoot;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vBp.y > uCut.x && vBp.y < uCut.y && abs(vBp.x) < 0.26 || vBp.y < uFoot) discard;'); };
-      mat.customProgramCacheKey = () => 'legcut'; mat.needsUpdate = true; }
+      mat.userData.foot = { value: -9 }; mat.userData.jaw = { value: 0 }; mat.userData.cut = { value: new THREE.Vector2(0, 0) }; mat.onBeforeCompile = (sh) => { sh.uniforms.uCut = mat.userData.cut; sh.uniforms.uFoot = mat.userData.foot; sh.uniforms.uJaw = mat.userData.jaw;
+        sh.vertexShader = 'varying vec3 vBp; varying float vIn; attribute vec2 aJaw; uniform float uJaw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp = position; vIn = aJaw.y * uJaw; transformed.y -= aJaw.x * uJaw * 0.016; transformed.z -= aJaw.x * uJaw * 0.005;');
+        sh.fragmentShader = 'varying vec3 vBp; varying float vIn; uniform vec2 uCut; uniform float uFoot;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (vBp.y > uCut.x && vBp.y < uCut.y && abs(vBp.x) < 0.26 || vBp.y < uFoot) discard;').replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.012, 0.012), smoothstep(0.02, 0.2, vIn));'); };
+      mat.customProgramCacheKey = () => 'legcutj'; mat.needsUpdate = true; }
     v ? mat.userData.cut.value.set(v[0], v[1]) : mat.userData.cut.value.set(0, 0);
   }
   setOutfit(o) {
@@ -117,6 +131,8 @@ export class Avatar3 {
     if (!hide && !flat && !model && !/^(bald|thin)$/.test(style)) { const hl = hairlineOn(body, this.plain, hc, woman ? 0 : 0.043); if (hl) { this.host.add(hl); this.hairFx.push(hl); } }
     if (o.flo && !veiled && !hide && !flat) flowerHair(body, o.flo, style, [body, ...this.hairMeshes, ...this.hairFx, ...this.layers.filter((m) => !(this.bagMeshes || []).includes(m))]).forEach((m) => { this.host.add(m); this.hairMeshes.push(m); });
     
+    { const n = nails(body, this.skin || '#c98f6a', (woman ? 'w' : 'm') + (this.opts.kid ? 'k' : '')); this.host.add(n); this.hairFx.push(n); }
+    const sw = this.swing = new HairSwing((/pony/.test(style) ? 1.68 : 1.6) + (woman ? 0 : 0.043), /pony/.test(style) ? 0.33 : style === 'long' ? 0.36 : 0.5); this.hairMeshes.forEach((m) => sw.dress(m));
     beardOn(body, this.plain, o.beard, bc, this.opts.face, woman ? 0 : 0.043, rigid).forEach((m) => { this.host.add(m); this.hairFx.push(m); });
   }
 
@@ -159,6 +175,7 @@ export class Avatar3 {
   // empty hands hang with the palm to the leg and the thumb in front
   restHands(dt, on) {
     this.handK = (this.handK || 0) + ((on ? 1 : 0) - (this.handK || 0)) * Math.min(1, dt * 7); if (this.handK < 0.02) return; const B = this.bones, Q = this.handQ = [];
+    for (const [s, sg] of [['l', 1], ['r', -1]]) { const b = B['upperarm_' + s]; if (b) { Q.push([b, b.quaternion.clone()]); this.twist(b, 0, 0, 1, sg * (this.woman ? 0.075 : 0.095) * this.handK); } }
     for (const [s, sg] of [['l', -1], ['r', 1]]) for (const [n, c, a] of [['lowerarm_', 'hand_', 0.3], ['hand_', 'index_01_', 0.2]]) { const b = B[n + s], ch = B[c + s]; if (!b || !ch) continue; Q.push([b, b.quaternion.clone()]); _d.copy(ch.position); if (n === 'hand_' && B['ring_01_' + s]) _d.add(B['ring_01_' + s].position); b.quaternion.multiply(_q.setFromAxisAngle(_d.normalize(), sg * a * this.handK)); }
     for (const s of ['l', 'r']) { const b = B['thumb_01_' + s], c = B['thumb_02_' + s], i = B['index_01_' + s], j = B['index_02_' + s]; if (!b || !c || !i || !j) continue; Q.push([b, b.quaternion.clone()]); _a.copy(c.position).normalize().applyQuaternion(b.quaternion); _b.copy(j.position).normalize().applyQuaternion(i.quaternion); _pq.identity().slerp(_q.setFromUnitVectors(_a, _b), 0.5 * this.handK); b.quaternion.premultiply(_pq); }
   }
@@ -182,7 +199,7 @@ export class Avatar3 {
     if (this.act.Idle_Talking_Loop) this.act.Idle_Talking_Loop.timeScale = p === 'angry' ? 2.1 : 1;
     for (const n in STEP) { const a = this.act[n]; if (a) { a.timeScale = 0; a.time = ((this.step + STEP[n]) % 1) * a.getClip().duration; } }
     this.act.Idle_Loop.timeScale = p === 'sleep' ? 0.25 : 1;
-    if (this.handQ) for (const [b, q] of this.handQ) b.quaternion.copy(q); this.handQ = null;
+    this.hands.back(); if (this.handQ) for (const [b, q] of this.handQ) b.quaternion.copy(q); this.handQ = null;
     this.mixer.update(dt);
     const b = this.body; b.rotation.set(this.stoop || 0, 0, 0); b.position.set(0, 0, 0); { const q = p && SEATED.has(p) ? 1 : 0; this.sitK = p || this.sitK === undefined ? q : this.sitK * Math.max(0, 1 - dt * 7); if (this.sitK > 0.01) b.position.z = 0.27 * this.sitK; const C = this.bodyMesh && this.bodyMesh.material.userData.cut, L = this.outfit && !this.isFar && C && C.value; if (L && L.y > 0.5 && L.x < 0.45) { const up = q || p === 'ride'; if (up && L.x < 0.4) { this.cut0 = L.x; L.x = 0.42; } else if (!up && L.x === 0.42 && this.cut0 !== undefined) L.x = this.cut0; } }   // the clip sits a little behind the spot: bring the hips over the middle of the seat
     if (!this.isFar) this.skirts(!!p && (SEATED.has(p) || p === 'ride'));
@@ -203,8 +220,15 @@ export class Avatar3 {
     if (p === 'eat' || p === 'read' || p === 'sew') this.lapPose(p, this.poseT);
     if (p === 'ride') this.ridePose(dt);
     if (!p && this.carryArms === 'two') this.carryPose(); else if (!p && (this.carryArms === 'hip' || this.carryArms === 'down' || this.carryArms === 'head' || this.carryArms === 'sweep')) this.holdPose(this.carryArms); else if (!p && this.rainArm) this.rainPose(this.rainArm);
+    if (!this.isFar) this.holding(p);
+    if (this.swing && !this.isFar) this.swing.step(dt, this.bones.Head, this.group.rotation.y, p === 'sleep', this.seat && !(this.seat.veh.userData.rig || {}).two ? 0.08 : 1);
     if (p === 'fall') { const k = Math.min(1, this.poseT * 4), up = Math.max(0, Math.min(1, (this.poseT - 2.2) * 2.5)); b.rotation.x = -1.45 * k * (1 - up); b.position.y = 0.1 * k * (1 - up); }
   }
+  // the fingers close round what we hold; the hair follows the head
+  holding(p) { const H = this.hands, h = p && HOLDS[p], c = !p && this.carryArms; if (h) { if (p === 'sit') for (const [n, a] of [['lowerarm_l', -0.13], ['lowerarm_r', -0.06]]) { H.keep(this.bones[n]); this.twist(this.bones[n], 1, 0, 0, a); } if (h[0]) H.set('l', h[0]); if (h[1]) H.set('r', h[1]); }
+    else if (c === 'two') for (const [s, q] of [['l', 1], ['r', -1]]) { H.orient(s, H.turn(s, [-0.3 * q, 0.1, 1], [-0.45 * q, 1, 0])); H.set(s, 'scoop'); } else if (c === 'down' || c === 'sweep') H.set('r', 'grip'); else if (c === 'hip') H.set('l', 'scoop'); else if (c === 'head') H.set('r', 'cup'); else if (!p && (this.carryType === 'pbag' || this.carryType === 'balloon')) H.set('r', 'grip');
+    let j = 0; if (p === 'eat') { const c = (this.poseT % 2.6) / 2.6; j = c < 0.42 ? Math.sin(Math.min(1, Math.max(0, (c - 0.18) / 0.24)) * Math.PI) : c < 0.92 ? 0.17 * (0.5 - 0.5 * Math.cos(this.poseT * 11)) : 0; } else if (p === 'drink') { const c = (this.poseT % 2.8) / 2.8; j = c > 0.18 && c < 0.7 ? 0.3 : 0; } else if (p === 'talk' || p === 'talk2' || p === 'angry') { const t = this.poseT; j = Math.max(0, Math.sin(t * 9.1) * 0.5 + Math.sin(t * 14.7 + 1) * 0.35) * (Math.sin(t * 1.3) > -0.5 ? 0.5 : 0); } else if (p === 'laugh') j = 0.55 + 0.2 * Math.sin(this.poseT * 13); this.jawV = (this.jawV || 0) + (j - (this.jawV || 0)) * 0.5; this.jaw(this.jawV < 0.01 ? 0 : this.jawV);
+    if (this.bite && p !== 'eat') this.bite.visible = false; }
   // long cloth bends at the knees when we sit
   skirts(on) { if (this.skirtOn === on) return; this.skirtOn = on; for (const m of this.layers) if (m.userData.skins) { const a = m.userData.skins[on ? 1 : 0]; m.geometry.setAttribute('skinIndex', a[0]); m.geometry.setAttribute('skinWeight', a[1]); } }
   // chairs are made for one height: a shorter or taller person still sits on the seat, with the feet on the floor
@@ -220,7 +244,7 @@ export class Avatar3 {
   // two-bone reach: a-b-c so that c arrives at the point w, bending towards the direction (px, py, pz) of the avatar
   reach(a, b, c, w, px, py, pz, k = 1) { a.updateWorldMatrix(true, true); const A = a.getWorldPosition(new THREE.Vector3()), Bp = b.getWorldPosition(new THREE.Vector3()), Cp = c.getWorldPosition(new THREE.Vector3()), l1 = A.distanceTo(Bp), l2 = Bp.distanceTo(Cp), n = w.clone().sub(A), D = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(n.length(), (l1 + l2) * 0.997)); n.normalize(); const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); this.group.updateWorldMatrix(true, false); _m.extractRotation(this.group.matrixWorld); const p = new THREE.Vector3(px, py, pz).applyMatrix4(_m); p.addScaledVector(n, -p.dot(n)).normalize(); this.aimAt(a, b, A.clone().addScaledVector(n, x).addScaledVector(p, h), k); this.aimAt(b, c, A.clone().addScaledVector(n, D), k); }
   // closes the fingers round a grip (worked out once, then kept)
-  fist(s, amt) { const B = this.bones, F = this.curl || (this.curl = {}); if (!F[s]) { const L = F[s] = []; for (const f of ['index', 'middle', 'ring', 'pinky']) for (const n of ['01', '02', '03']) { const b = B[f + '_' + n + '_' + s]; if (b) L.push([b, n === '01' ? 0.75 : 1.05]); } } _d.set(1, 0, 0); for (const [b, a] of F[s]) { b.quaternion.multiply(_q.setFromAxisAngle(_d, a * amt * (this.curlSign || 1))); } }
+fist(s, amt) { this.hands.set(s, 'grip', Math.min(1, amt)); }
   ridePose(dt) { const R = this.seat, cabs = R && R.veh.userData.cab, rig = R && (cabs && /^back/.test(R.role) ? cabs[+R.role[4]] : R.veh.userData.rig); if (!rig) return; const B = this.bones, veh = R.veh, back = R.role !== 'driver', side = back && rig.two && this.sideways(), V = (o, dx = 0, dy = 0, dz = 0) => { const v = new THREE.Vector3(dx, dy, dz); return o.isObject3D ? o.localToWorld(v) : veh.localToWorld(v.set(o[0] + dx, o[1] + dy, o[2] + dz)); };
     veh.updateWorldMatrix(true, true); R.t += dt; const u = Math.min(1, R.t / 0.8), e = u * u * (3 - 2 * u), v = Math.hypot(veh.position.x - R.px, veh.position.z - R.pz) / Math.max(dt, 0.001); R.px = veh.position.x; R.pz = veh.position.z; R.stand += ((v < 0.35 ? 1 : 0) - R.stand) * Math.min(1, dt * 7);
     this.body.rotation.x = back ? (rig.two ? 0.04 : rig.tilt) : rig.tilt * (1 - 0.6 * R.stand * (rig.two || 0)); const sc = this.group.scale.y, sp = back ? rig.pillion : rig.seat, T = V(sp, 0, 0.075 * sc, 0);
@@ -259,11 +283,15 @@ export class Avatar3 {
   // seated: eating by hand (plate held in the left), reading a paper, or sewing in the lap
   lapPose(p, t) { const B = this.bones;
     if (p === 'eat') { const c = (t % 2.6) / 2.6, u = c < 0.35 ? c / 0.35 : c < 0.55 ? 1 : c < 0.8 ? 1 - (c - 0.55) / 0.25 : 0, k = u * u * (3 - 2 * u);
-      this.aim(B.upperarm_l, B.lowerarm_l, 0.12, -0.9, 0.35, 1); this.aim(B.lowerarm_l, B.hand_l, -0.35, -0.02, 1, 1);
-      // the right hand goes from the plate to the mouth and back; the head bows a little to meet it
-      this.twist(B.Head, 1, 0, 0, 0.1 + 0.08 * k); this.group.updateWorldMatrix(true, false); B.Head.updateWorldMatrix(true, false);
-      const h = this.group.worldToLocal(B.Head.getWorldPosition(new THREE.Vector3())), w = new THREE.Vector3(h.x - 0.1 + 0.035 * k, h.y - 0.36 + 0.3 * k, h.z + 0.3 - 0.06 * k); this.group.localToWorld(w);
-      this.reach(B.upperarm_r, B.lowerarm_r, B.hand_r, w, -0.7, -1, -0.1); return; }
+      const H = this.hands, D = new THREE.Vector3(), at = (sd, x, y, z, px) => this.reach(B['upperarm_' + sd], B['lowerarm_' + sd], B['hand_' + sd], this.group.localToWorld(D.set(x, y, z)), px, -1, -0.1);
+      // the left hand holds the plate from below, or rests on the knee when the plate is on a table
+      const lap = /dish|^l(roast|fish)$|^(plate|meal)$/.test(this.carryType || ''); this.group.updateWorldMatrix(true, false); at('l', lap ? 0.19 : 0.17, lap ? 0.655 : 0.63, 0.3, 0.7); H.orient('l', lap ? H.turn('l', [-0.7, -0.05, 0.75], [0, 1, 0]) : H.turn('l', [-0.15, -0.3, 1], [0, -1, -0.3])); H.set('l', lap ? 'scoop' : 'relax');
+      // the fingertips gather the food on the plate, turn over on the way up and push it into the mouth with the thumb; the head bows to meet them
+      this.twist(B.Head, 1, 0, 0, 0.1 + 0.1 * k); B.Head.updateWorldMatrix(true, false); const h = this.group.worldToLocal(B.Head.getWorldPosition(new THREE.Vector3())), Q = this.eatQ || (this.eatQ = [H.turn('r', [0.2, -0.85, 0.5], [0.1, -0.5, -0.9]), H.turn('r', [0.95, 0.05, 0.1], [0.1, -0.1, -1]), H.turn('r', [0.62, 0.4, -0.66], [-0.3, 0.9, 0.2])]);
+      const q = k < 0.5 ? Q[0].clone().slerp(Q[1], k * 2) : Q[1].clone().slerp(Q[2], k * 2 - 1), stir = c < 0.08 || c > 0.8, lips = this.mouth(0.008).clone().add(D.set(0, -0.008, 0)), shut = c > 0.55 && c < 0.8 ? 0.45 : stir ? 0.6 + 0.4 * Math.sin(t * 13) ** 2 : 1, tip = new THREE.Vector3(0.02 + (stir ? Math.sin(t * 13) * 0.02 * (1 - k) : 0), lap ? 0.705 : 0.805, lap ? 0.43 : 0.45).lerp(lips, k); tip.y -= Math.sin(k * Math.PI) * 0.03; tip.z += Math.sin(k * Math.PI) * 0.07;
+      // where the gathered fingertips are, seen from the wrist: so they really meet the food and the lips
+      H.set('r', blend(blend('scoop', 'food', shut), 'offer', k)); const tp = H.tips('r'), w = H.wristFor('r', q, tp); at('r', tip.x - w.x, tip.y - w.y, tip.z - w.z, -0.6); H.orient('r', q);
+      if (!this.bite) { this.bite = new THREE.Mesh(morsel(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })); this.bite.userData.live = true; H.h.r.hand.add(this.bite); this.bite.scale.setScalar(1 / H.h.r.hand.getWorldScale(D).x); } this.bite.position.copy(tp); this.bite.visible = c > 0.04 && c < 0.5; return; }
     const s = p === 'sew' ? Math.sin(t * 3.2) * 0.22 : 0, y = p === 'read' ? 0.28 : -0.05;
     this.aim(B.upperarm_l, B.lowerarm_l, 0.2, -0.85, 0.45, 1); this.aim(B.lowerarm_l, B.hand_l, p === 'read' ? 0.02 : -0.4, y, 1, 1);
     this.aim(B.upperarm_r, B.lowerarm_r, -0.2, -0.85, 0.45, 1); this.aim(B.lowerarm_r, B.hand_r, (p === 'read' ? -0.02 : 0.4) - s, y + Math.max(0, s), 1, 1); }
@@ -288,7 +316,15 @@ export class Avatar3 {
   // cutting on a board: the left hand holds, the right hand goes up and down with the knife
   chopPose(t) { const B = this.bones, k = Math.abs(Math.sin(t * 7)) * 0.16; this.body.rotation.x = 0.16; this.aim(B.upperarm_r, B.lowerarm_r, -0.15, -0.85, 0.45, 1); this.aim(B.lowerarm_r, B.hand_r, 0.18, -0.2 + k, 1, 1); this.aim(B.upperarm_l, B.lowerarm_l, 0.18, -0.85, 0.45, 1); this.aim(B.lowerarm_l, B.hand_l, -0.3, -0.12, 1, 1); this.twist(B.neck_01, 1, 0, 0, 0.25); }
   // a glass or bottle in the right hand, lifted to the mouth and lowered again
-  drinkPose(t) { const B = this.bones, c = (t % 2.4) / 2.4, u = c < 0.25 ? c / 0.25 : c < 0.65 ? 1 : c < 0.85 ? 1 - (c - 0.65) / 0.2 : 0, k = u * u * (3 - 2 * u); this.aim(B.upperarm_r, B.lowerarm_r, -0.35 - 0.15 * k, -0.9 + 0.35 * k, 0.35 + 0.15 * k, 1); this.aim(B.lowerarm_r, B.hand_r, 0.35 + 0.1 * k, 0.05 + 1.1 * k, 1 - 0.55 * k, 1); this.twist(B.Head, 1, 0, 0, -0.18 * k); }
+  // the mouth opens to eat, to drink and to speak: 0 shut, 1 wide. The lower lip and the chin go down, the inside is dark
+  jaw(v) { const M = this.bodyMesh, u = M && M.material.userData.jaw; if (!u) return; if (v > 0.01 && !M.geometry.attributes.aJaw) M.geometry.setAttribute('aJaw', jawOf(M.geometry, this.woman)); u.value = v; }
+  // the point between the lips, in the person's own space
+  mouth(out = 0) { const M = this.bodyMesh, P = M.geometry.attributes.position; if (this.lipI === undefined) { let b = 9; const y = this.woman ? 1.601 : 1.644; for (let i = 0; i < P.count; i++) { const z = P.getZ(i); if (z < 0.05) continue; const d = Math.abs(P.getX(i)) + Math.abs(P.getY(i) - y) - z * 0.25; if (d < b) { b = d; this.lipI = i; } } } const v = this.lipV || (this.lipV = new THREE.Vector3()); M.skeleton.update(); M.getVertexPosition(this.lipI, v); v.applyMatrix4(M.matrixWorld); this.group.worldToLocal(v); v.y -= 0.013; v.z += out; return v; }
+  drinkPose(t) { const B = this.bones, H = this.hands, c = (t % 2.8) / 2.8, u = c < 0.25 ? c / 0.25 : c < 0.65 ? 1 : c < 0.85 ? 1 - (c - 0.65) / 0.2 : 0, k = u * u * (3 - 2 * u), tilt = Math.max(0, Math.min(1, (c - 0.22) / 0.2)) * (c < 0.65 ? 1 : k);
+    this.twist(B.Head, 1, 0, 0, -0.16 * tilt); this.group.updateWorldMatrix(true, false); B.Head.updateWorldMatrix(true, false); const D = new THREE.Vector3(), h = this.group.worldToLocal(B.Head.getWorldPosition(new THREE.Vector3())), a = 0.25 + 0.75 * tilt;
+    // the hand comes from the side: the glass stands between thumb and fingers, the rim goes to the lips
+    const q = H.turn('r', [0.45, 0.05, 0.9], [0.9, 0, -0.45]).slerp(H.turn('r', [0.9, 0.26, -0.1], [0.12, -Math.sin(a), -Math.cos(a)]), k), f = new THREE.Vector3(1, 0, 0).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), n = new THREE.Vector3(0, 0, 1).applyQuaternion(q); if (up.y < 0) up.negate();
+    const cup = new THREE.Vector3(h.x - 0.13, h.y - 0.36, h.z + 0.34).lerp(D.copy(this.mouth(0.012)).addScaledVector(up, -0.05).clone().add(D.set(0, 0, 0.035 * (1 - tilt * 0.6))), k), w = cup.addScaledVector(f, -0.082).addScaledVector(H.palmSide('r', n), -0.047); this.reach(B.upperarm_r, B.lowerarm_r, B.hand_r, this.group.localToWorld(w), -0.45, -1, 0); H.orient('r', q); H.set('r', 'cup'); }
   // throwing a net: wind up over the shoulder, a wide throw with both arms, then hold the line
   netPose(t) { const B = this.bones, w = Math.min(1, t / 0.45), f = Math.max(0, Math.min(1, (t - 0.5) / 0.28)), e = f * f * (3 - 2 * f), a = w * (1 - e); this.body.rotation.y = 0.55 * -a + 0.25 * e; this.body.rotation.x = -0.1 * a + 0.22 * e; for (const [q, m] of [['l', 1], ['r', -1]]) { this.aim(B['upperarm_' + q], B['lowerarm_' + q], 0.4 * m - 0.45 * a, 0.35 * a - 0.35 * e - 0.4 * (1 - a - e), 0.9 * e - 0.35 * a + 0.3, 1); this.aim(B['lowerarm_' + q], B['hand_' + q], 0.1 * m - 0.35 * a, 0.55 * a + 0.05, 1 * e - 0.5 * a + 0.35, 1); } }
   applyPose(dt) {
@@ -308,10 +344,7 @@ export class Avatar3 {
     this.twist(B.neck_01, 0, 0, 1, 0.2 * sd * k); this.twist(B.Head, 0, 1, 0, p === 'kiss' ? 0.28 * sd * k : 0.1 * sd * k);
   }
 
-  wave(t) {
-    const B = this.bones;
-    this.aim(B.upperarm_r, B.lowerarm_r, -0.75, 0.55, 0.25, 0.9);
-    this.aim(B.lowerarm_r, B.hand_r, -0.25 + Math.sin(t * 12) * 0.6, 0.95, 0.1, 0.9);
-  }
+  wave(t) { const B = this.bones, H = this.hands, a = Math.sin(t * 9);
+    this.aim(B.upperarm_r, B.lowerarm_r, -0.8, 0.12, 0.35, 0.95); this.aim(B.lowerarm_r, B.hand_r, -0.12 + a * 0.3, 0.95, 0.22, 0.95); H.orient('r', H.turn('r', [-0.05 + a * 0.5, 1, 0.08], [0, -0.1, 1])); H.set('r', 'open'); }
   endWave() {}
 }

@@ -33,36 +33,30 @@ export function weldNormals(t, q, index = t.index) {
   for (let v = 0; v < t.m; v++) { const l = Math.hypot(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]) || 1; N[v * 3] /= l; N[v * 3 + 1] /= l; N[v * 3 + 2] /= l; }
   return N;
 }
-const gauss = (x, c, w) => Math.exp(-((x - c) * (x - c)) / (2 * w * w));
+// The figures themselves: real human shapes (made with MakeHuman, CC0) laid onto the points of the character meshes, so the skin picture,
+// the bones, the faces and the hands stay as they are. One file holds for the man and the woman: medium, slim, fuller, heavy, strong, child.
+const SHAPES = ['g1', 'g0', 'g2', 'g3', 'fit', 'kid'], FIG = {};
+export function readBodies(buf) {
+  const D = new DataView(buf); let at = 48;
+  ['man', 'woman'].forEach((s, w) => { const m = D.getUint32(w * 24, true), o = FIG[s] = { m }; let cur = new Float32Array(m * 3), q = new Int16Array(buf, at, m * 3); at += m * 6;
+    for (let c = 0; c < 3; c++) for (let v = 0; v < m; v++) cur[v * 3 + c] = q[c * m + v] / 16000; o.g1 = cur;
+    for (let k = 1; k < 6; k++) { const st = D.getFloat32(w * 24 + k * 4, true), d = new Int8Array(buf, at, m * 3), p = new Float32Array(m * 3); at += m * 3; for (let c = 0; c < 3; c++) for (let v = 0; v < m; v++) p[v * 3 + c] = o.g1[v * 3 + c] + d[c * m + v] * st; o[SHAPES[k]] = p; } });
+}
 
-// build: 0 slim, 1 medium, 2 heavier with a belly, anything between or a little beyond. strong: broad shoulders and firm arms. child: narrow shoulders and a flat, straight body
-const between = (a, g) => { const i = g < 1 ? 0 : g < 2 ? 1 : 2; return a[i] + (a[i + 1] - a[i]) * (g - i); };
+// build: 0 slim, 1 medium, 2 fuller, 3 heavy, or anything between. strong: broad shoulders and firm arms
 const cache = new Map();
 export function villagerBody(geo, bones, woman, build = 1, child = false, strong = false) {
   const key = (woman ? 'w' : 'm') + build + (child ? 'c' : '') + (strong ? 's' : ''); if (cache.has(key)) return cache.get(key);
-  const t = topology(geo, bones), ARM = t.arm, up = t.dh * 0.85, P = geo.attributes.position, N0 = geo.attributes.normal, R = t.reg, q = weldPoints(t, P), mask = new Float32Array(t.m), soft = new Float32Array(t.m);
-  for (let v = 0; v < t.m; v++) { const keep = Math.max(R.head[v], R.neck[v] * 0.8, R.hand[v], R.foot[v]); mask[v] = 0.55 * Math.max(0, 1 - keep); const y = q[v * 3 + 1], z = q[v * 3 + 2]; soft[v] = R.torso[v] * (z > -0.02 ? 1 : 0.4) * gauss(y, 1.28 + up, 0.1) * 0.6; }
-  smooth(t, q, mask, strong ? (woman ? 6 : 3) : 9); smooth(t, q, soft, woman || child ? 60 : strong ? 6 : 26);
-  const st = strong ? 1 : 0, pick = (kid, three, firm) => child ? kid : between(three, build) * (1 - 0.75 * st) + Math.max(firm, between(three, build)) * 0.75 * st;
-  const armU = pick(0.7, woman ? [0.74, 0.81, 0.92, 1.08] : [0.76, 0.86, 0.95, 1.08], woman ? 0.9 : 1.15), armL = pick(0.76, woman ? [0.86, 0.93, 1, 1.1] : [0.88, 0.96, 1.02, 1.12], woman ? 1 : 1.12), wx = pick(0.8, woman ? [0.88, 0.94, 1.03, 1.2] : [0.92, 1.0, 1.06, 1.2], woman ? 0.99 : 1.14), wz = pick(0.84, [0.86, 0.93, 1.06, 1.26], woman ? 0.96 : 1.08), th = pick(0.76, [0.8, 0.86, 0.97, 1.12], woman ? 0.92 : 1), hip = pick(0.84, woman ? [0.86, 0.92, 1.02, 1.2] : [0.88, 0.94, 1.04, 1.2], woman ? 0.92 : 0.95), belly = child ? 0 : between([0, 0.012, 0.075, 0.125], build) * (woman ? 0.7 : 1) * (1 - 0.45 * st);
-  for (let v = 0; v < t.m; v++) { const i = v * 3; let x = q[i], y = q[i + 1], z = q[i + 2]; const ua = R.uarm[v], la = R.larm[v], to = R.torso[v], pe = R.pelvis[v], tg = R.thigh[v], ca = R.calf[v];
-    const ka = 1 - ua * (1 - armU) - la * (1 - armL) * (1 - R.hand[v]); y = ARM.y + (y - ARM.y) * (ua + la > 0.3 ? ka : 1); z = ARM.z + (z - ARM.z) * (ua + la > 0.3 ? ka : 1);
-    if (to > 0) { const k = to * (1 - R.neck[v]) * (1 - ua) * (y > 1.38 + up ? Math.max(0, 1 - (y - 1.38 - up) / 0.08) : 1); x *= 1 - k * (1 - wx); z = -0.03 + (z + 0.03) * (1 - k * (1 - wz)); }
-    if (!woman && !child && R.neck[v] > 0 && R.head[v] < 0.5) x *= 1 + 0.09 * R.neck[v];   // a sturdy neck
-    if (pe + tg > 0) { const k = Math.min(1, pe + tg * 0.6); x *= 1 - k * (1 - hip); z = -0.02 + (z + 0.02) * (1 - k * (1 - hip)); }
-    if (tg + ca > 0.3) { const s = Math.sign(q[i]) || 1, cx = s * (0.1 + (0.9 - y) * 0.03), k = tg * th + ca * (th + 0.06) + Math.max(0, 1 - tg - ca), kk = Math.min(1, k); x = cx + (x - cx) * kk; z = -0.02 + (z + 0.02) * kk; }
-    if (!child && to + pe > 0.2 && ua < 0.4) { const c = woman ? 1.13 : 1.1 + up * 0.5, w = between(woman ? [0.15, 0.14, 0.08, 0.02] : [0.05, 0.05, 0.01, 0], build), k = w * gauss(y, c, 0.075) * (1 - ua); x *= 1 - k; z = -0.03 + (z + 0.03) * (1 - k * 0.5); }   // a natural waist
-    if (belly && y > 0.85 && y < 1.35) { const b = gauss(y, 1.06, 0.09); if (z > -0.03) z += belly * b * Math.max(0, 1 - Math.abs(x) / 0.2); x *= 1 + belly * b * 1.3; }
-    q[i] = x; q[i + 1] = y; q[i + 2] = z; }
-  if (woman && !child) { // a grown woman's natural figure: soft bust, waist, hips and seat, all flowing into each other
-    const B = between([0.044, 0.054, 0.062, 0.07], build) * (1 - 0.2 * st), S = between([0.036, 0.043, 0.048, 0.054], build), W = between([0.13, 0.14, 0.12, 0.09], build), yb = 1.255 + up;
-    for (let v = 0; v < t.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2], arm = Math.min(1, R.uarm[v] * 1.6), pe = Math.min(1, R.pelvis[v] + R.thigh[v] + R.torso[v]);
-      if (R.torso[v] > 0.2 && z > -0.02) q[i + 2] += B * (1 - arm) * Math.min(1, (z + 0.02) / 0.06) * Math.exp(-(((y - yb) / (y > yb ? 0.085 : 0.058)) ** 2) / 2) * (0.25 + 0.75 * gauss(ax, 0.075, 0.045));
-      if (pe > 0.3 && y > 0.6) { const h = gauss(y, 0.9, 0.085) * (1 - arm); q[i] *= 1 + W * h; if (z < -0.02) q[i + 2] -= S * (1 - arm) * Math.min(1, (-0.02 - z) / 0.06) * gauss(y, 0.905, 0.066) * (0.45 + 0.55 * gauss(ax, 0.075, 0.05)); } } }
-  smooth(t, q, mask, 2);
+  const t = topology(geo, bones), N0 = geo.attributes.normal, R = t.reg, F = FIG[woman ? 'woman' : 'man'], q = weldPoints(t, geo.attributes.position), g3 = Math.max(0, Math.min(3, build)), i0 = Math.min(2, Math.floor(g3)), A = child ? F.kid : F['g' + i0], B = child ? F.kid : F['g' + (i0 + 1)], f = g3 - i0, st = strong && !child ? 0.8 : 0;
+  if (!t.set) { t.set = 1; let y = 0, z = 0, c = 0; for (let v = 0; v < t.m; v++) if (Math.abs(Math.abs(F.g1[v * 3]) - 0.4) < 0.1) { y += F.g1[v * 3 + 1]; z += F.g1[v * 3 + 2]; c++; } t.arm = { y: y / c, z: z / c }; }
+  const mask = new Float32Array(t.m);
+  for (let v = 0; v < t.m; v++) { mask[v] = Math.min(1, 1.6 * Math.max(0, 1 - Math.max(R.head[v] * 1.6, R.hand[v], R.foot[v])));
+    for (let c = 0; c < 3; c++) { const i = v * 3 + c, p = A[i] + (B[i] - A[i]) * f; q[i] = p + (F.fit[i] + (p - F.g1[i]) * 0.5 - p) * st; } }
+  if (child) for (let v = 0; v < t.m; v++) { const i = v * 3, a = Math.min(1, R.uarm[v] + R.larm[v]) * (1 - R.hand[v]), b = Math.min(1, R.torso[v] + R.pelvis[v]) * (1 - R.neck[v]) * (1 - R.head[v]); q[i] *= 1 - 0.1 * b * (1 - R.uarm[v]); q[i + 1] = t.arm.y + (q[i + 1] - t.arm.y) * (1 - 0.2 * a); q[i + 2] = t.arm.z + (q[i + 2] - t.arm.z) * (1 - 0.2 * a); }   // children have thin arms and a narrow chest
+  if (woman) for (let v = 0; v < t.m; v++) { const i = v * 3, ax = Math.abs(q[i]), h = q[i + 1] - t.arm.y; if (ax < 0.08 || ax > 0.4 || R.neck[v] > 0.3) continue; const k = Math.exp(-(((ax - 0.175) / (ax < 0.175 ? 0.045 : 0.11)) ** 2)); if (h > 0) q[i + 1] -= h * 0.5 * k; q[i + 2] = t.arm.z + (q[i + 2] - t.arm.z) * (1 - 0.1 * k * R.uarm[v]); }   // soft, sloping shoulders
   const N = weldNormals(t, q), pos = new Float32Array(t.n * 3), nor = new Float32Array(t.n * 3);
-  for (let i = 0; i < t.n; i++) { const v = t.id[i] * 3, k = Math.min(1, mask[t.id[i]] * 2.4); for (let c = 0; c < 3; c++) { pos[i * 3 + c] = q[v + c]; nor[i * 3 + c] = N0.getComponent(i, c) * (1 - k) + N[v + c] * k; } }
-  const g = geo.clone(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.userData = { base: geo, wide: child ? 0 : Math.max(0, build - 1) * 0.055 + st * 0.07 }; g.boundingSphere = null; cache.set(key, g); return g;
+  for (let i = 0; i < t.n; i++) { const v = t.id[i] * 3, k = mask[t.id[i]]; for (let c = 0; c < 3; c++) { pos[i * 3 + c] = q[v + c]; nor[i * 3 + c] = N0.getComponent(i, c) * (1 - k) + N[v + c] * k; } }
+  const g = geo.clone(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.userData = { base: geo, wide: child ? 0 : Math.max(0, build - 1) * 0.055 + (strong ? 0.07 : 0) }; g.boundingSphere = null; cache.set(key, g); return g;
 }
 // takes the angry slant out of the eyebrows
 export function softBrows(geo) {
@@ -85,4 +79,18 @@ export function relaxClips(clips, model) {
     c.tracks.forEach((t) => { if (!/\.quaternion$/.test(t.name)) return; const bn = t.name.replace(/\.quaternion$/, '').replace(/^.*[\/\]]/, ''), a = adj[bn], v = t.values;
       if (a) for (let i = 0; i < v.length; i += 4) { q.set(v[i], v[i + 1], v[i + 2], v[i + 3]).premultiply(a); v[i] = q.x; v[i + 1] = q.y; v[i + 2] = q.z; v[i + 3] = q.w; }
       else if (/^(index|middle|pinky|ring|thumb)_0[123]/.test(bn) && bones[bn]) { r.copy(bones[bn].quaternion); for (let i = 0; i < v.length; i += 4) { q.set(v[i], v[i + 1], v[i + 2], v[i + 3]).slerp(r, bn[0] === 't' ? Math.min(0.85, calm + 0.2) : calm); v[i] = q.x; v[i + 1] = q.y; v[i + 2] = q.z; v[i + 3] = q.w; } } }); });
+  clips.forEach((c) => { const k = { Idle_Loop: [0.74, 0.8], Idle_Talking_Loop: [0.62, 0.72], Walk_Loop: [0.45, 0] }[c.name]; if (k && !c.userData_up) { c.userData_up = true; standUp(c, bones, model, k[0], k[1]); } });
+}
+// people stand upright: the back and the knees go most of the way to straight, and the feet stay where they were on the ground
+function standUp(c, bones, model, back, legs) {
+  const T = {}; c.tracks.forEach((t) => { const m = /([^\/.\]]+)\.(quaternion|position)$/.exec(t.name); if (m) T[m[1] + '.' + m[2][0]] = t; });
+  const rest = new Map(), names = Object.keys(bones).filter((n) => /spine|pelvis|neck|Head|thigh|calf|foot|root|clavicle|upperarm|lowerarm/.test(n)); names.forEach((n) => rest.set(n, [bones[n].quaternion.clone(), bones[n].position.clone()]));
+  const pt = T['pelvis.p'], f = new THREE.Vector3(), g = new THREE.Vector3(), q = new THREE.Quaternion(), low = [], at = (t) => { names.forEach((n) => { if (T[n + '.q']) { const v = (T[n + '.q'].I ||= T[n + '.q'].createInterpolant(new Float32Array(4))).evaluate(t); bones[n].quaternion.fromArray(v).normalize(); } if (T[n + '.p']) bones[n].position.fromArray((T[n + '.p'].J ||= T[n + '.p'].createInterpolant(new Float32Array(3))).evaluate(t)); }); model.updateMatrixWorld(true); bones.foot_l.getWorldPosition(f); bones.foot_r.getWorldPosition(g); return new THREE.Vector3((f.x + g.x) / 2, Math.min(f.y, g.y), (f.z + g.z) / 2); };
+  if (pt) for (const t of pt.times) low.push(at(t));
+  const arms = !/Talking/.test(c.name) ? [['upperarm_l', -0.12], ['upperarm_r', 0.12], ['lowerarm_l', 0.07], ['lowerarm_r', -0.07]].filter(([n]) => T[n + '.q']).map(([n, a]) => { const e = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), a); return [n, T[n + '.q'], Array.from(T[n + '.q'].times, (t) => { at(t); return bones[n].getWorldQuaternion(new THREE.Quaternion()).premultiply(e); })]; }) : [];   // the arms keep hanging straight down, the elbows close to the body
+  names.forEach((n) => { const k = /thigh|calf|foot/.test(n) ? legs : /neck|Head/.test(n) ? back * 0.8 : /spine|pelvis/.test(n) ? back : 0, t = T[n + '.q']; if (!k || !t) return; const v = t.values, r = rest.get(n)[0]; for (let i = 0; i < v.length; i += 4) { q.set(v[i], v[i + 1], v[i + 2], v[i + 3]).slerp(r, k); v[i] = q.x; v[i + 1] = q.y; v[i + 2] = q.z; v[i + 3] = q.w; } });
+  for (const [n, a] of [['clavicle_l', -0.06], ['clavicle_r', 0.06]]) { const t = T[n + '.q']; if (!t) continue; const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), a), pw = bones[n].parent.getWorldQuaternion(new THREE.Quaternion()), k = pw.clone().invert().multiply(turn).multiply(pw), v = t.values; for (let i = 0; i < v.length; i += 4) { q.set(v[i], v[i + 1], v[i + 2], v[i + 3]).premultiply(k); v[i] = q.x; v[i + 1] = q.y; v[i + 2] = q.z; v[i + 3] = q.w; } }   // relaxed shoulders
+  if (pt) { const mv = Array.from(pt.times, (t, i) => { const d = low[i].sub(at(t)); if (!legs) d.set(0, 0, 0); return d.applyQuaternion(bones.pelvis.parent.getWorldQuaternion(q).invert()); }); mv.forEach((d, i) => { pt.values[i * 3] += d.x; pt.values[i * 3 + 1] += d.y; pt.values[i * 3 + 2] += d.z; }); }
+  arms.forEach(([n, t, w]) => { const o = w.map((k, i) => { at(t.times[i]); return bones[n].parent.getWorldQuaternion(q).invert().multiply(k).toArray(); }); o.forEach((k, i) => t.values.set(k, i * 4)); });
+  c.tracks.forEach((t) => { delete t.I; delete t.J; }); names.forEach((n) => { bones[n].quaternion.copy(rest.get(n)[0]); bones[n].position.copy(rest.get(n)[1]); }); model.updateMatrixWorld(true);
 }

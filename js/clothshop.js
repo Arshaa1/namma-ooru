@@ -1,7 +1,7 @@
 // The clothes shops as a picture list. Every photo is taken of our own figure wearing that very piece, so what we see is what we get.
 import * as THREE from 'three';
-import * as W from './outfits.js?v=282';
-import { HANDBAG } from './wearables.js?v=282';
+import * as W from './outfits.js?v=283';
+import { HANDBAG } from './wearables.js?v=283';
 const HERS = new Set('full:saree full:silk full:abaya full:abayae full:salwar full:patiala full:anarkali bottom:longskirt bottom:palazzo top:sleeveless head:veil head:hijab head:khimar shoes:flat shoes:jutti bag:bucket bag:tote bag:round bag:satchel shawl:shawl'.split(' '));
 const HIS = new Set('full:kandura full:suit full:vetti full:sherwani bottom:dhoti bottom:lungi head:topi head:turban head:ghutra'.split(' '));
 const PARTS = [['full', '👗 Whole outfits'], ['top', '👕 Shirts and tops'], ['bottom', '👖 For the legs'], ['shoes', '👞 Footwear'], ['head', '🧢 For the head'], ['glasses', '🕶️ Glasses'], ['bag', '🎒 Bags'], ['shawl', '🧣 Shawls']];

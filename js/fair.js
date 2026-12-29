@@ -1,8 +1,8 @@
 // Perunnal Kadai: the Eid fair on the sand at the west end of the beach. It stands only on fair days, and is built the first time somebody comes near.
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=282';
-import { makeBike } from './autos.js?v=282';
-import { hijri } from './festivals.js?v=282';
+import { HouseKit } from './houses.js?v=283';
+import { makeBike } from './autos.js?v=283';
+import { hijri } from './festivals.js?v=283';
 const PREVIEW = ['2026-12-28', '2027-01-10'], GATE = { x: -39.6, z: 236 }, WHEEL = { x: -55, z: 265.4, R: 8.2, hub: 11.1, n: 12, T: 46 }, PEA = { x: -46.6, z: 253, r: 2.75, n: 6 }, KID = { x: -57.6, z: 251.6, r: 2.75, n: 8 }, TRA = { x: -67.4, z: 251.4, r: 3.0 }, SLI = { x: -72, z: 262.4 };
 const RIDES = { wheel: { n: 'Giant Wheel', icon: '🎡', p: 10, dur: WHEEL.T, busy: 'On the giant wheel', at: [-55, 260.9] }, pea: { n: 'Peacock Round', icon: '🦚', p: 5, dur: 26, busy: 'Riding the peacock', at: [-50.9, 255.2] }, tramp: { n: 'Trampoline', icon: '🤸', p: 5, dur: 15, busy: 'Jumping', at: [-67.4, 247.1] }, slide: { n: 'Bouncy Slide', icon: '🛝', p: 5, dur: 10, busy: 'On the bouncy slide', at: [-66.4, 262.4] } };
 const STALLS = [
