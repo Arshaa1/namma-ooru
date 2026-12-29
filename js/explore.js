@@ -1,7 +1,7 @@
 // The places of our village: one place to visit each day with a small, real reason to go there, and a book that remembers where we have been.
 // A visit has two parts. Together each of us does one of them, alone we do both. Nothing is lost on a day without a visit.
-import { dayKey, openInfo } from './clock.js?v=288';
-import { placeIcon, placeShort } from './placepick.js?v=288';
+import { dayKey, openInfo } from './clock.js?v=289';
+import { placeIcon, placeShort } from './placepick.js?v=289';
 
 const NAME = { lm_gmid: 'Kabristan, Middle Street', lm_gsw: 'Kabristan by the west shore', v_beach: 'Jetty and beach' };
 const MAX = 3;   // visits with a reward in one day

@@ -1,7 +1,7 @@
 // More furniture and household things, drawn in code. Each builder returns a group standing on the floor, front towards +z.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=288';
-import { buildFridge } from './fridge.js?v=288';
+import { Fit } from './homefit.js?v=289';
+import { buildFridge } from './fridge.js?v=289';
 const TK = 0x7a4a28, DK = 0x4f2f1a, LT = 0xb98452, ST = 0xcfd4d7, BR = 0xd0a048, CR = 0xf4ecdc;
 const ball = (f, k, r, c, x, y, z, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 16, 12); g.scale(sx, sy, sz); return f.put(k, g, c, x, y, z); };
 const legs = (f, w, d, h, c, r = 0.025, top = r) => { for (const a of [-1, 1]) for (const b of [-1, 1]) f.cyl('satin', r, h, c, a * w, h / 2, b * d, top); };

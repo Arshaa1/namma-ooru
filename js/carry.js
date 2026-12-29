@@ -1,6 +1,6 @@
 // Things people carry in their hands: a tea tray, a parcel, a bundle of net... Built in the avatar's own frame (z forward, y up).
 import * as THREE from 'three';
-import { bowMesh, slingMesh } from './hunt.js?v=288';
+import { bowMesh, slingMesh } from './hunt.js?v=289';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
 const cache = {};
 const mat = (c, o) => cache[c + JSON.stringify(o || 0)] || (cache[c + JSON.stringify(o || 0)] = M(c, o));
@@ -28,6 +28,10 @@ export function makeCarry(type) {
   else if (type === 'net') { const m = mat(0x4f8f9a, { roughness: 1 }); for (let k = 0; k < 6; k++) add(new THREE.TorusGeometry(0.13 + (k % 3) * 0.022, 0.032, 6, 18), m, (k % 2 - 0.5) * 0.05, 0.02 + k * 0.034, 0, Math.PI / 2 + (k % 3 - 1) * 0.14, 0, k); for (let k = 0; k < 7; k++) add(new THREE.SphereGeometry(0.024, 8, 6), mat(0xf2efe2), Math.cos(k) * 0.17, 0.1 + (k % 3) * 0.04, Math.sin(k) * 0.17); }
   else if (type === 'pot') { cyl(0.15, 0.17, 0xb9bdc2, 0, 0.085, 0, 0.16, steel); cyl(0.165, 0.02, 0xd4d8db, 0, 0.18, 0, 0.16, steel); add(new THREE.SphereGeometry(0.02, 8, 6), mat(0x333333), 0, 0.2, 0); }
   else if (type === 'tiffin') { for (let k = 0; k < 3; k++) { cyl(0.085, 0.075, 0xc4c8cc, 0, 0.04 + k * 0.08, 0, 0.085, steel); } add(new THREE.TorusGeometry(0.08, 0.008, 6, 18, Math.PI), mat(0xc4c8cc, steel), 0, 0.28, 0); }
+  else if (type === 'muram' || type === 'peas') { // the flat cane tray in the lap, with rice or with pea pods and peas
+    const peas = type === 'peas'; cyl(0.19, 0.012, 0xb98a4e, 0, 0, 0, 0.17); const rim = add(new THREE.TorusGeometry(0.188, 0.011, 6, 24), mat(0x9a6d38), 0, 0.012, 0); rim.rotation.x = Math.PI / 2;
+    add(new THREE.SphereGeometry(peas ? 0.07 : 0.13, 14, 8, 0, 7, 0, 1.57), mat(peas ? 0x74a83c : 0xf6f0df), peas ? 0.07 : 0, 0.006, 0).scale.y = peas ? 0.4 : 0.22; if (peas) for (let i = 0; i < 9; i++) { const q = add(new THREE.SphereGeometry(0.012, 7, 5), mat(i % 2 ? 0x5d9434 : 0x82b04a), -0.07 + (i % 3) * 0.02, 0.012 + i * 0.002, -0.06 + i * 0.014); q.scale.x = 3.6; q.rotation.y = i * 1.3; } }
+  else if (type === 'wood') { const q = add(new THREE.CylinderGeometry(0.045, 0.055, 0.26, 10), mat(0x9c6a3a), 0, 0.03, 0); q.rotation.z = Math.PI / 2; add(new THREE.SphereGeometry(0.055, 12, 8), mat(0xb98350), 0.12, 0.04, 0); }
   else if (type === 'plate') { cyl(0.13, 0.014, 0xd5d9dc, 0, 0, 0, 0.15, steel); add(new THREE.SphereGeometry(0.075, 14, 8, 0, 7, 0, 1.57), mat(0xfbf7ea), -0.02, 0.008, 0).scale.y = 0.55; add(new THREE.SphereGeometry(0.036, 10, 6), mat(0xc05a24), 0.07, 0.01, 0.03).scale.y = 0.45; add(new THREE.SphereGeometry(0.03, 10, 6), mat(0x4d8a35), 0.045, 0.01, -0.06).scale.y = 0.45; }
   else if (type === 'stool') { const m = mat(0xc23b32, { roughness: 0.45 }); add(new THREE.CylinderGeometry(0.17, 0.15, 0.04, 20), m, 0, 0.45, 0); for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2 + 0.785; add(new THREE.CylinderGeometry(0.018, 0.022, 0.45, 8), m, Math.cos(a) * 0.14, 0.225, Math.sin(a) * 0.14); } }
   else if (type === 'mat') add(new THREE.CylinderGeometry(0.075, 0.075, 0.75, 14), mat(0xc79a52), 0, 0.06, 0, 0, 0, Math.PI / 2), [-0.24, 0, 0.24].forEach((x) => add(new THREE.CylinderGeometry(0.078, 0.078, 0.035, 14), mat(0xb03a34), x, 0.06, 0, 0, 0, Math.PI / 2));

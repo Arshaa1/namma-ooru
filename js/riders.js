@@ -1,7 +1,7 @@
 // Drivers, riders and passengers: from far away the light figure of the vehicle, close by a real person of the village in the same seat
 // and with the same colour of shirt. Each one is made when we first come near and kept for the next time.
 import * as THREE from 'three';
-import { COLORS } from './outfits.js?v=288';
+import { COLORS } from './outfits.js?v=289';
 const RGB = COLORS.map((c) => new THREE.Color(c)), T = new THREE.Color(), nearest = (hex) => { T.set(hex); let b = 0, bd = 9; RGB.forEach((c, i) => { const d = (c.r - T.r) ** 2 + (c.g - T.g) ** 2 + (c.b - T.b) ** 2; if (d < bd) { bd = d; b = i; } }); return b; };
 function helmet(hex) { const g = new THREE.Group(), s = new THREE.SphereGeometry(0.142, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.68), p = s.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (z > 0.03 && y < 0.045) p.setXYZ(i, x * (x > 0 ? 1 : 1), 0.045, z); p.setZ(i, p.getZ(i) * 1.1); } s.computeVertexNormals(); const shell = new THREE.Mesh(s, new THREE.MeshStandardMaterial({ color: hex, roughness: 0.25, metalness: 0.1, side: THREE.DoubleSide })), v = new THREE.Mesh(new THREE.SphereGeometry(0.149, 20, 8, Math.PI * 0.18, Math.PI * 0.64, Math.PI * 0.42, Math.PI * 0.2), new THREE.MeshStandardMaterial({ color: 0x1a2228, roughness: 0.08, transparent: true, opacity: 0.42, side: THREE.DoubleSide })); v.scale.z = 1.1; g.add(shell, v); shell.castShadow = true; return g; }
 export function createRiders(c) {
