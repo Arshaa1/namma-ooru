@@ -1,8 +1,8 @@
 // A painting for our living room: the two of us with a flock of small parrots. Drawn here stroke by stroke, faces left soft and plain on purpose.
 import * as THREE from 'three';
 const X0 = 27, Y0 = 440, W = 1046, H = 1900;
-export function paintParrots(px = 768) {
-  const c = document.createElement('canvas'), k = px / W; c.width = px; c.height = Math.round(H * k); const q = c.getContext('2d'); q.scale(k, k); q.translate(-X0, -Y0); q.lineCap = q.lineJoin = 'round';
+export function paintParrots(px = 768, c = document.createElement('canvas')) {
+  const k = px / W; c.width = px; c.height = Math.round(H * k); const q = c.getContext('2d'); q.scale(k, k); q.translate(-X0, -Y0); q.lineCap = q.lineJoin = 'round';
   let sd = 11; const r = (a, b) => { sd = (sd * 16807) % 2147483647; return a + (sd / 2147483647) * (b - a); };
   // closed smooth shape through the points
   const path = (P, open) => { q.beginPath(); const n = P.length, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (open) { q.moveTo(...P[0]); for (let i = 1; i < n - 1; i++) q.quadraticCurveTo(...P[i], ...(i === n - 2 ? P[n - 1] : m(P[i], P[i + 1]))); if (n === 2) q.lineTo(...P[1]); } else { q.moveTo(...m(P[n - 1], P[0])); for (let i = 0; i < n; i++) q.quadraticCurveTo(...P[i], ...m(P[i], P[(i + 1) % n])); q.closePath(); } };
@@ -64,7 +64,9 @@ export function paintParrots(px = 768) {
 }
 // framed, with a mount and a small brass lamp above. The front faces +z.
 export function keepsake(h = 1.5) {
-  const g = new THREE.Group(), w = h * W / H, t = new THREE.CanvasTexture(paintParrots()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const wood = new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.45 }), gold = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.35, metalness: 0.7 }), m = 0.075, f = 0.06, B = (x, y, z, a, b, d, mt) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, d), mt); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  // painted a moment after the start, so nobody waits for it
+  setTimeout(() => { paintParrots(768, cv); t.needsUpdate = true; }, 1500);
+  const g = new THREE.Group(), w = h * W / H, cv = Object.assign(document.createElement('canvas'), { width: 768, height: Math.round(768 / W * H) }), t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const wood = new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.45 }), gold = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.35, metalness: 0.7 }), m = 0.075, f = 0.06, B = (x, y, z, a, b, d, mt) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, d), mt); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
   B(0, 0, 0.012, w + m * 2, h + m * 2, 0.02, new THREE.MeshStandardMaterial({ color: 0xf4eee0, roughness: 0.9 })); for (const s of [-1, 1]) { B(s * (w / 2 + m + f / 2), 0, 0.03, f, h + m * 2 + f * 2, 0.06, wood); B(0, s * (h / 2 + m + f / 2), 0.03, w + m * 2 + f * 2, f, 0.06, wood); B(s * (w / 2 + 0.006), 0, 0.026, 0.012, h + 0.024, 0.012, gold); B(0, s * (h / 2 + 0.006), 0.026, w + 0.024, 0.012, 0.012, gold); }
   const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.16 })); p.position.z = 0.026; g.add(p);
   const y = h / 2 + m + f; B(0, y + 0.03, 0.06, 0.02, 0.06, 0.1, gold); B(0, y + 0.06, 0.12, w * 0.5, 0.03, 0.04, gold); return g;

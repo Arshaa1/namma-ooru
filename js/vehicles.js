@@ -1,6 +1,6 @@
 // The fishing boat of the village. Road vehicles are in autos.js.
 import * as THREE from 'three';
-import { compact } from './bake.js?v=279';
+import { compact } from './bake.js?v=280';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.15 }, o));
 const add = (g, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; g.add(m); return m; };
 // A Gulf of Mannar country boat (vallam): lofted planked hull with a raised bow, painted sheer band, thwarts, nets, floats and oars.

@@ -3,12 +3,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=279';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=280';
 
-import { villagerBody, softBrows, relaxClips } from './bodyfit.js?v=279';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=279';
-import { farPerson } from './lod.js?v=279';
-import { MOVES, move, rest } from './moves.js?v=279';
+import { villagerBody, softBrows, relaxClips } from './bodyfit.js?v=280';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=280';
+import { farPerson } from './lod.js?v=280';
+import { MOVES, move, rest } from './moves.js?v=280';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -16,7 +16,7 @@ let assets = null, loading = null;
 export function charactersReady() { return !!assets; }
 export function loadCharacters() {
   if (loading) return loading;
-  const L = new GLTFLoader(), load = (n) => new Promise((res, rej) => L.load(DIR + n + '.glb?v=279', res, undefined, rej));
+  const L = new GLTFLoader(), load = (n) => new Promise((res, rej) => L.load(DIR + n + '.glb?m=2', res, undefined, rej));
   const names = ['man', 'woman', 'animations', 'hair/Hair_Long', 'hair/Hair_Buns', 'hair/Hair_SimpleParted', 'hair/Hair_Buzzed', 'hair/Hair_BuzzedFemale'];
   loading = Promise.all([...names.map(load), loadHairPics()]).then((g) => {
     assets = { man: g[0], woman: g[1], clips: g[2].animations, hair: { long: g[3], buns: g[4], parted: g[5], buzzed: g[6], buzzedF: g[7] } };
@@ -39,7 +39,7 @@ const SEATED = new Set(['sit', 'eat', 'read', 'sew', 'talk2']);
 const STEP = { Walk_Loop: 0, Jog_Fwd_Loop: 0.95, Sprint_Loop: 0.85 };   // where the left foot is furthest in front, so the clips mix in step
 export class Avatar3 {
   constructor({ skin = '#e0ac82', hair = '#3b2a20', outfit = null, longHair = false, build = 0, name = '', scale = 1, kid = false, girth = 1, strong = false, face = null, ready = false, fit = false, lazy = false } = {}) {
-    this.group = new THREE.Group();
+    this.group = new THREE.Group(); this.group.userData.av = this;
     this.step = Math.random(); this.style = { swing: (Math.random() - 0.35) * 0.09, sway: Math.random() * 0.035, lean: (Math.random() - 0.3) * 0.05, r: 0.35 + Math.random() * 0.4, t: Math.random() * 20 }; this.walk = 0; this.speed = 0; this.waveT = 0; this.pose = null; this.poseT = 0; this.kissSide = 1;
     this.body = new THREE.Group(); this.group.add(this.body);
     this.arm = 0; this.head = 0; this.woman = build === 1; this.skin = skin; this.lazy = lazy; this.opts = { skin, hair, outfit, longHair, build, scale, kid, girth, strong, face: cleanFace(face), ready }; this.fit = fit && scale !== 1;
@@ -81,7 +81,8 @@ export class Avatar3 {
   // detailed up close, one light mesh further off; d = distance from the camera
   lod(d) {
     if (!this.mixer) return; if (!this.far) { if (!mayBuild(20)) return; this.far = farPerson(this); this.host.add(this.far); this.isFar = null; built(); }
-    const own = this.outfit && /^c\d\d$/.test(this.outfit.full || '') ? 3.4 : 1, want = this.isFar ? d > 13 * own : d > 15 * own;   // the dress collection keeps its pallu and borders much further if (want === this.isFar) return; this.isFar = want; this.far.material = want ? this.far.userData.farMat : this.far.userData.ghost;
+    const own = this.outfit && /^c\d\d$/.test(this.outfit.full || '') ? 3.4 : 1, want = this.isFar ? d > 16 * own : d > 18.5 * own;   // the dress collection keeps its pallu and borders much further
+    if (want === this.isFar) return; this.isFar = want; this.far.material = want ? this.far.userData.farMat : this.far.userData.ghost;
     this.model.traverse((o) => { if (o.isMesh && o !== this.far) { o.visible = !want && !(this.bagOff && this.bagMeshes && this.bagMeshes.includes(o)); o.castShadow = false; } });
   }
 

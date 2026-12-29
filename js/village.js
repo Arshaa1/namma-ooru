@@ -1,33 +1,33 @@
 // A coastal Tamil-style village, laid out from a hand-traced street plan, mirrored and renamed
 // so that it feels familiar but is not the real address. Sits east of the main world, reached by a road.
-import { makeFishingBoat } from './vehicles.js?v=279';
-import { buildForestEnd } from './forestend.js?v=279';
-import { parkBikes } from './parked.js?v=279';
-import { makeBus, makeAmbulance } from './autos.js?v=279';
-import { bakeStatic, compact } from './bake.js?v=279';
-import { earth, grit, paver } from './surface.js?v=279';
-import { hangFlag, flagTime, flagWet } from './flag.js?v=279';
-import { buildRahman, rahmanY } from './rahman.js?v=279';
-import { buildFountain } from './fountain.js?v=279';
-import { makeSea, waterMat } from './sky.js?v=279';
-import { houseBoards, shopTrades } from './housenames.js?v=279';
-import { buildChathiram, buildChurch, dressStage } from './oldhalls.js?v=279';
-import { buildNagar } from './nagar.js?v=279';
-import { buildNooks } from './nooks.js?v=279';
-import { buildDargah, buildSaukai, buildSlab } from './saukai.js?v=279';
-import { buildGallery } from './gallery.js?v=279';
-import { buildMarine } from './marine.js?v=279';
-import { EAST, coastSown, LANDMARKS, landmarkPlots, ROAD_NET, COAST, LAGOON, LAGOON_BANK, coastZ, SHORE, FAC, isWater, OLD, oldAt, oldBridgeY } from './mapdata.js?v=279';
-import { courtThings } from './court.js?v=279';
-import { buildOldBridge } from './oldbridge.js?v=279';
-import { HOMES, MORE_HOMES, PALMS, AFTER_HOMES, AFTER_PALMS, NEIGH } from './layout.js?v=279';
-import { createPlaces } from './places.js?v=279';
-import { finishBoards, wallBoard, boardMesh } from './boards.js?v=279';
+import { makeFishingBoat } from './vehicles.js?v=280';
+import { buildForestEnd } from './forestend.js?v=280';
+import { parkBikes } from './parked.js?v=280';
+import { makeBus, makeAmbulance } from './autos.js?v=280';
+import { bakeStatic, compact } from './bake.js?v=280';
+import { earth, grit, paver } from './surface.js?v=280';
+import { hangFlag, flagTime, flagWet } from './flag.js?v=280';
+import { buildRahman, rahmanY } from './rahman.js?v=280';
+import { buildFountain } from './fountain.js?v=280';
+import { makeSea, waterMat } from './sky.js?v=280';
+import { houseBoards, shopTrades } from './housenames.js?v=280';
+import { buildChathiram, buildChurch, dressStage } from './oldhalls.js?v=280';
+import { buildNagar } from './nagar.js?v=280';
+import { buildNooks } from './nooks.js?v=280';
+import { buildDargah, buildSaukai, buildSlab } from './saukai.js?v=280';
+import { buildGallery } from './gallery.js?v=280';
+import { buildMarine } from './marine.js?v=280';
+import { EAST, coastSown, LANDMARKS, landmarkPlots, ROAD_NET, COAST, LAGOON, LAGOON_BANK, coastZ, SHORE, FAC, isWater, OLD, oldAt, oldBridgeY } from './mapdata.js?v=280';
+import { courtThings } from './court.js?v=280';
+import { buildOldBridge } from './oldbridge.js?v=280';
+import { HOMES, MORE_HOMES, PALMS, AFTER_HOMES, AFTER_PALMS, NEIGH } from './layout.js?v=280';
+import { createPlaces } from './places.js?v=280';
+import { finishBoards, wallBoard, boardMesh } from './boards.js?v=280';
 import * as THREE from 'three';
-import { BUILDINGS, DRESS, NEIGHBORS, inBuilding } from './world.js?v=279';
-import { HouseKit, homeGlow } from './houses.js?v=279';
-import { palmGeos, leafMat, barkMat, plantMany, plantKind, plantTime } from './plants.js?v=279';
-import { buildPark } from './people.js?v=279';
+import { BUILDINGS, DRESS, NEIGHBORS, inBuilding } from './world.js?v=280';
+import { HouseKit, homeGlow } from './houses.js?v=280';
+import { palmGeos, leafMat, barkMat, plantMany, plantKind, plantTime } from './plants.js?v=280';
+import { buildPark } from './people.js?v=280';
 
 export const VX = 200;                      // village centre x
 export const BRIDGE = { x: 172, z0: -198, z1: -124, w: 7, h: 1.5 };
@@ -117,7 +117,9 @@ export function buildVillage(scene, addCollidingBox) {
   const offs = (pts, d) => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; return [p[0] - dz * d, p[1] + dx * d]; });
   const fine = (pts, step) => { const o = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 1; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return o; };
   const DRAWN = [...ROADS, ...EAST];   // the streets in the east are drawn like all others; traffic stays on the old net
-  const onOther = (p, me) => DRAWN.some((q) => q !== me && q.pts.some((a, i) => { const b = q.pts[i + 1]; if (!b) return false; const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t) < q.w / 2 + 0.45; }));
+  // each stretch of road knows the box it lies in, so far ones are passed over at once
+  const BOX = new Map(DRAWN.map((q) => [q, q.pts.map((a, i) => { const b = q.pts[i + 1], m = q.w / 2 + 0.46; return b && [Math.min(a[0], b[0]) - m, Math.max(a[0], b[0]) + m, Math.min(a[1], b[1]) - m, Math.max(a[1], b[1]) + m]; })]));
+  const onOther = (p, me) => DRAWN.some((q) => q !== me && q.pts.some((a, i) => { const b = q.pts[i + 1]; if (!b) return false; const B = BOX.get(q)[i]; if (p[0] < B[0] || p[0] > B[1] || p[1] < B[2] || p[1] > B[3]) return false; const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t) < q.w / 2 + 0.45; }));
   const onOld = (p) => { const q = oldAt(p[0], p[1]); return !!q && Math.abs(q.d) < 4.5 && q.s > OLD.a && q.s < OLD.b; };
   DRAWN.forEach((r, i) => { if (i === OLD.road) { const f = fine(r.pts, 0.5), k = f.findIndex(onOld); rg.push(ribbon(f.slice(0, k + 2), r.w, 0.05)); } else rg.push(ribbon(r.pts, r.w, 0.05)); if (r.w >= 6) [-1, 1].forEach((s) => { let run = []; const flush = () => { if (run.length > 1) lg.push(ribbon(run, 1.1, 0.058)); run = []; }; fine(offs(r.pts, s * (r.w / 2 + 0.55)), 0.8).forEach((p) => (onOther(p, r) ? flush() : run.push(p))); flush(); }); });
   const roadMesh = new THREE.Mesh(mergeGeos(rg), earth(new THREE.MeshLambertMaterial({ color: 0x585d63, side: THREE.DoubleSide }), 'road')); roadMesh.receiveShadow = true; g.add(roadMesh);
@@ -171,7 +173,10 @@ export function buildVillage(scene, addCollidingBox) {
   g.add(new THREE.Mesh(mergeGeos(lines), new THREE.MeshBasicMaterial({ color: 0xe8e1c0, side: THREE.DoubleSide })));
   // main road segments for distance tests
   const segs = []; ROADS.forEach((r) => { for (let i = 0; i < r.pts.length - 1; i++) segs.push({ a: r.pts[i], b: r.pts[i + 1], w: r.w }); });
-  const near = (x, z) => { let best = 1e9, bs = null, bt = 0, px = 0, pz = 0; for (const s of segs) { const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], l2 = dx * dx + dz * dz || 1; let t = ((x - s.a[0]) * dx + (z - s.a[1]) * dz) / l2; t = Math.max(0, Math.min(1, t)); const d = Math.hypot(x - (s.a[0] + dx * t), z - (s.a[1] + dz * t)) - s.w / 2; if (d < best) { best = d; bs = s; bt = t; px = s.a[0] + dx * t; pz = s.a[1] + dz * t; } } return { d: best, s: bs, t: bt, px, pz }; };
+  segs.forEach((s) => { s.x0 = Math.min(s.a[0], s.b[0]) - s.w / 2; s.x1 = Math.max(s.a[0], s.b[0]) + s.w / 2; s.z0 = Math.min(s.a[1], s.b[1]) - s.w / 2; s.z1 = Math.max(s.a[1], s.b[1]) + s.w / 2; s.dx = s.b[0] - s.a[0]; s.dz = s.b[1] - s.a[1]; s.l2 = s.dx * s.dx + s.dz * s.dz || 1; });
+  let hint = null; const along = (s, x, z) => Math.max(0, Math.min(1, ((x - s.a[0]) * s.dx + (z - s.a[1]) * s.dz) / s.l2)), gap = (s, t, x, z) => Math.hypot(x - (s.a[0] + s.dx * t), z - (s.a[1] + s.dz * t)) - s.w / 2;
+  // the road found last time is mostly the answer again: nothing whose box lies further away needs a closer look
+  const near = (x, z) => { let best = 1e9, bs = null, bt = 0, cap = hint ? gap(hint, along(hint, x, z), x, z) + 1e-6 : 1e9; for (const s of segs) { if (s.x0 - x > cap || x - s.x1 > cap || s.z0 - z > cap || z - s.z1 > cap) continue; const t = along(s, x, z), d = gap(s, t, x, z); if (d < best) { best = d; bs = s; bt = t; if (d < cap) cap = d + 1e-6; } } hint = bs; return { d: best, s: bs, t: bt, px: bs.a[0] + bs.dx * bt, pz: bs.a[1] + bs.dz * bt }; };
 
   // landmarks keep an area clear
   const keep = [ [SPOTS.play, 13], [SPOTS.health, 10], [SPOTS.masjid, 9], [SPOTS.seaside, 8], [POND, 20], [FISHP, 17]];

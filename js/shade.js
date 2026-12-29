@@ -5,7 +5,7 @@ import * as THREE from 'three';
   if (c.includes(a)) THREE.ShaderChunk[k] = c.replace('float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', 'float phi = 0.6;').replace(a, 'vec2 edge = abs( shadowCoord.xy - 0.5 ); shadowIntensity *= 1.0 - smoothstep( 0.4, 0.49, max( edge.x, edge.y ) );\n\t\t\t' + a); }
 const LEVEL = [null, { size: 1024, half: 24, every: 3 }, { size: 2048, half: 30, every: 2 }];
 export function createShade({ sun, scene, renderer }) {
-  const key = 'namma.shadow', saved = +(localStorage.getItem(key) ?? -1), low = () => (localStorage.getItem('namma.gfx') || 'high') === 'low';
+  const key = 'namma.shadow', saved = +(localStorage.getItem(key) ?? -1), low = () => /low|eco/.test(localStorage.getItem('namma.gfx'));
   let level = saved >= 0 ? saved : low() ? 1 : 2, n = 0, slow = 0, seen = 0, first = 0; const D = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), C = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), P = sun.shadow;
   scene.add(sun.target); P.bias = -0.0006; P.normalBias = 0.035; P.radius = 1.6;
   function set(l) { level = l; const L = LEVEL[l]; sun.castShadow = !!L; if (P.map) { P.map.dispose(); P.map = null; } if (!L) return; P.mapSize.set(L.size, L.size); Object.assign(P.camera, { left: -L.half, right: L.half, top: L.half, bottom: -L.half, near: 1, far: 190 }); P.camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true; }

@@ -1,7 +1,7 @@
 // Animated animals and cars from the CC0 model packs (Quaternius animals, Kenney Car Kit).
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
-import { softenModel, sculptSheep, sculptBoar } from './beasts.js?v=279';
+import { softenModel, sculptSheep, sculptBoar } from './beasts.js?v=280';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
 
 // kind -> model file, body length in metres, clip names (missing clips fall back to a gentle bob)
@@ -28,7 +28,7 @@ export function loadFauna() {
   if (loading) return loading;
   const L = new GLTFLoader(), load = (u) => new Promise((res, rej) => L.load(u, res, undefined, rej));
   const jobs = [...new Set(Object.values(MODELS).map((m) => 'animals/' + m.f))];
-  loading = Promise.all(jobs.map((j) => load('./models/' + j + '.glb').then((g) => { store[j] = g; }))).then(() => { ok = true; });
+  loading = Promise.all(jobs.map((j) => load('./models/' + j + '.glb?m=2').then((g) => { store[j] = g; }))).then(() => { ok = true; });
   return loading;
 }
 

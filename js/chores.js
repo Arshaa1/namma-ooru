@@ -1,7 +1,7 @@
 // Small daily work around the streets: women and men who sweep in front of their door in the morning and before sunset, and people who carry water home from the well.
-import { randomPerson } from './people.js?v=279';
-import { setCarry } from './carry.js?v=279';
-import { NOOKS } from './nooks.js?v=279';
+import { randomPerson } from './people.js?v=280';
+import { setCarry } from './carry.js?v=280';
+import { NOOKS } from './nooks.js?v=280';
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const SWEEP = [[5.6, 8.8], [16, 18]], WATER = [[6, 9.4], [15.6, 18.2]], on = (T, h) => T.some(([a, b]) => h >= a && h < b);
