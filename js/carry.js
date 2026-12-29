@@ -1,6 +1,6 @@
 // Things people carry in their hands: a tea tray, a parcel, a bundle of net... Built in the avatar's own frame (z forward, y up).
 import * as THREE from 'three';
-import { bowMesh, slingMesh } from './hunt.js?v=290';
+import { bowMesh, slingMesh } from './hunt.js?v=291';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
 const cache = {};
 const mat = (c, o) => cache[c + JSON.stringify(o || 0)] || (cache[c + JSON.stringify(o || 0)] = M(c, o));
@@ -52,9 +52,11 @@ export function makeCarry(type) {
     // the water: fine drops that fall in a bow, and the earth getting dark where they land
     const N = 54, W = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0042, 6, 5), new THREE.MeshStandardMaterial({ color: 0xcfeaf5, roughness: 0.05, transparent: true, opacity: 0.82, emissive: 0x6f98a8, emissiveIntensity: 0.35 }), N); W.frustumCulled = false; W.visible = false; const wet = new THREE.Mesh(new THREE.CircleGeometry(0.24, 26), new THREE.MeshBasicMaterial({ color: 0x20150a, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); wet.rotation.x = -Math.PI / 2; wet.visible = false; g.userData.water = W; g.userData.wet = wet; }
   else if (type === 'bucket') { cyl(0.1, 0.22, 0x2f7fc0, 0, 0, 0, 0.135, { roughness: 0.4 }); cyl(0.12, 0.01, 0x8fc6dd, 0, 0.095, 0, 0.12, { roughness: 0.1 }); add(new THREE.TorusGeometry(0.13, 0.006, 5, 18, Math.PI), mat(0xd0d4d8, steel), 0, 0.1, 0); }
+  else if (type === 'grain') { cyl(0.05, 0.045, 0xc4c8cc, 0, 0, 0, 0.068, steel); add(new THREE.SphereGeometry(0.062, 14, 6, 0, 7, 0, 1.57), mat(0xd9b45c), 0, 0.016, 0).scale.y = 0.35;
+    const S = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0034, 5, 4), mat(0xe0bd66), 16), M4 = new THREE.Matrix4(); S.frustumCulled = false; S.instanceMatrix.setUsage(THREE.DynamicDrawUsage); S.onBeforeRender = () => { const t = performance.now() / 1000; for (let i = 0; i < 16; i++) { const u = (t * 1.6 + i * 0.618) % 1; S.setMatrixAt(i, M4.makeTranslation(-0.17 + 0.03 * Math.sin(i * 9), -0.16 - 0.3 * u * u, 0.25 + 0.03 * Math.cos(i * 7) + 0.05 * u)); } S.instanceMatrix.needsUpdate = true; }; g.add(S); }
   else if (type === 'paper') { const a = box(0.3, 0.42, 0.004, 0xf3efe2, -0.144, 0.1, 0.02), b = box(0.3, 0.42, 0.004, 0xeeeadc, 0.144, 0.1, 0.02); a.rotation.y = 0.3; b.rotation.y = -0.3; for (let k = 0; k < 5; k++) [-0.15, 0.15].forEach((x) => { const l = box(0.22, 0.012, 0.002, 0x777777, x, 0.24 - k * 0.07, 0.014); l.rotation.y = x < 0 ? 0.3 : -0.3; }); }
   else box(0.3, 0.2, 0.25, 0xb98a58, 0, 0.1, 0);
-  const one = { broom: [-0.3, 0.78, 0.08], can: [-0.3, 0.78, 0.05], bucket: [-0.3, 0.56, 0.05], tiffin: [-0.3, 0.42, 0.08], kudam: [0.27, 0.94, 0.03], load: [0, 1.74, 0.0], shopbag: [-0.3, 0.62, 0.05], balloon: [0, 0, 0] }[type];
+  const one = { broom: [-0.3, 0.78, 0.08], can: [-0.3, 0.78, 0.05], grain: [0.12, 1.045, 0.31], bucket: [-0.3, 0.56, 0.05], tiffin: [-0.3, 0.42, 0.08], kudam: [0.27, 0.94, 0.03], load: [0, 1.74, 0.0], shopbag: [-0.3, 0.62, 0.05], balloon: [0, 0, 0] }[type];
   if (type === 'stool') g.position.set(0, 0, -0.06); else if (type.startsWith('dish')) g.position.set(-0.02, 0.775, 0.44); else if (type === 'skewer') g.position.set(0, 1.0, 0.36); else if (type === 'plate') g.position.set(0.02, 0.66, 0.42); else if (one) g.position.set(...one); else g.position.set(0, 1.0, 0.4);
   g.userData.arms = type === 'plate' || type.startsWith('dish') || type === 'stool' ? null : one ? ({ broom: 'down', can: 'down', kudam: 'hip', load: 'head', shopbag: 'down', bucket: 'down', tiffin: 'down', balloon: 'down' }[type] || null) : 'two';
   if (type === 'paper') g.position.z = 0.36;

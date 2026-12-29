@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { FURN } from './furn.js?v=290';
-import { makeTank, makeCage, makePerch } from './creatures.js?v=290';
+import { FURN } from './furn.js?v=291';
+import { makeTank, makeCage, makePerch } from './creatures.js?v=291';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
-import { pbr, solid } from './materials.js?v=290';
-import { kitchen, bathroom, bed, wardrobe, curtains } from './homefit.js?v=290';
-import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=290';
+import { pbr, solid } from './materials.js?v=291';
+import { makeShower } from './water.js?v=291';
+import { kitchen, bathroom, bed, wardrobe, curtains } from './homefit.js?v=291';
+import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=291';
 
 // Two homes: 0 = the family home, 1 = our new home. Each interior is built far from the outside world, at z = OZ of that home.
 export const HOME_Z = [2000, 1945]; export let OZ = HOME_Z[0];
@@ -112,7 +113,7 @@ curtains(x < 0 ? g : wing, pbr('fabric', 0.6, 2, 0xf3d9c4), x, x < 0 ? 1.84 : 1.
   bathroom(wing, OZ);
   wall(4.8, 7.9, OZ + 0.1, OZ + 1.4);
   // shower with curtain
-  const curtain = box(1.5, 2.0, 0.03, pbr('fabric', 1, 1, 0x9fd3ff), 2.2, 1.2, 1.58); curtain.userData.curtain = true; curtain.visible = false; g.userData.curtain = curtain;
+  const curtain = makeShower({ x0: 1.46, x1: 2.95, z0: OZ + 0.18, z1: OZ + 1.6, head: [2.2, 2.14, OZ + 0.6] }); (target || g).add(curtain); g.userData.curtain = curtain;
   wall(1.4, 3.0, OZ + 0.1, OZ + 1.7);
   wall(1.2, 2.1, OZ + 4.3, OZ + 5.1);
   wall(7.45, 7.95, OZ + 3.1, OZ + 4.3);   // the wash stand on the side wall, clear of the doorway
@@ -179,7 +180,7 @@ curtains(x < 0 ? g : wing, pbr('fabric', 0.6, 2, 0xf3d9c4), x, x < 0 ? 1.84 : 1.
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, Hh, 6), new THREE.MeshStandardMaterial({ color: 0x7a5a38 })); pole.position.set(TX, Hh / 2, TZ + D); tent.add(pole); const rd = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 2 * D), new THREE.MeshStandardMaterial({ color: 0x7a5a38 })); rd.position.set(TX, Hh, TZ); tent.add(rd);
   }
   const tick = (dt, hour, camY, night = 0) => { viewTime(hour); shell.shaft.forEach((m) => { m.visible = camY < H; }); upper.visible = camY < H; shell.lime.emissiveIntensity = 0.5 - night * 0.24; fans.forEach((f, i) => { f.visible = camY < H - 0.05 && (i < 2 || api.tier > 0); if (f.visible) f.userData.hub.rotation.y -= dt * 7; }); };
-  const api = { tick, group: g, lights, objects, ready, curtain, walls, bounds, tier: 0, room, i: 0, z: OZ, door: HOME_DOOR_IN, box: { x: -7.05, z: OZ + 2.35 }, bath: { x: 2.2, z: OZ + 0.95, out: [3.4, OZ + 2.6] }, spots: { kitchen: { x: -2.9, z: OZ - 4.4 }, floor: { x: -3.5, z: OZ + 1.5 }, sink: { x: -4.6, z: OZ - 4.5 } }, view: { x0: -8, x1: 8, z0: OZ - 6, z1: OZ + 6, part: 1, gaps: [[-3.9, -2.1], [2.1, 3.9]] } };
+  const api = { tick, taps: [[-5.49, 1.17, OZ - 5.72, 0.94, -5.49, OZ - 5.2, Math.PI], [7.78, 1.08, OZ + 3.7, 0.86, 7.24, OZ + 3.7, Math.PI / 2]], group: g, lights, objects, ready, curtain, walls, bounds, tier: 0, room, i: 0, z: OZ, door: HOME_DOOR_IN, box: { x: -7.05, z: OZ + 2.35 }, bath: { x: 2.2, z: OZ + 0.95, out: [3.4, OZ + 2.6] }, spots: { kitchen: { x: -2.9, z: OZ - 4.4 }, floor: { x: -3.5, z: OZ + 1.5 }, sink: { x: -4.6, z: OZ - 4.5 } }, view: { x0: -8, x1: 8, z0: OZ - 6, z1: OZ + 6, part: 1, gaps: [[-3.9, -2.1], [2.1, 3.9]] } };
   api.setTier = (t) => {
     api.tier = t; const built = t >= 1; wing.visible = built; seal.visible = false; site.visible = false; room.visible = built; tent.visible = !built;
     Object.assign(bounds, built ? { x0: -7.6, x1: 7.6, z0: OZ - 5.6, z1: OZ + 5.6 } : { x0: -7.7, x1: -3.3, z0: OZ - 0.1, z1: OZ + 4.9 });

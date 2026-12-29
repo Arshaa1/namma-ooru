@@ -1,11 +1,12 @@
 // Inside our new home: one big bright hall with an open kitchen, a bedroom, a bathroom with a rain shower, and a cosy room upstairs
 // that opens onto the terrace. It gives the same answers as the family home (home.js), so cooking, sleeping and bathing work alike.
 import * as THREE from 'three';
-import { HOME_Z, addCollider } from './home.js?v=290';
-import { pbr, solid } from './materials.js?v=290';
-import { Fit, curtains } from './homefit.js?v=290';
-import { buildFridge, FRIDGES } from './fridge.js?v=290';
-import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=290';
+import { HOME_Z, addCollider } from './home.js?v=291';
+import { pbr, solid } from './materials.js?v=291';
+import { makeShower } from './water.js?v=291';
+import { Fit, curtains } from './homefit.js?v=291';
+import { buildFridge, FRIDGES } from './fridge.js?v=291';
+import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=291';
 
 export const UPX = 40;   // the upstairs room stands 40 m to the side
 export function buildHome2(scene) {
@@ -73,7 +74,7 @@ export function buildHome2(scene) {
     // toilet on the far side, towel ladder, basket, mat
     f.soft('china', 0.46, 0.4, 0.2, 0.04, W, -5.2, 0.62, 6.32); f.turn('china', [[0.001, 0.2], [0.1, 0.0], [0.13, 0.02], [0.15, 0.2], [0.21, 0.38], [0.2, 0.41], [0.15, 0.4], [0.05, 0.22], [0.001, 0.22]], W, -5.2, 0, 5.92, 0.9, 1.25); f.turn('satin', [[0.13, 0.41], [0.21, 0.41], [0.215, 0.43], [0.13, 0.43]], 0xf2f2ee, -5.2, 0, 5.92, 0.9, 1.25); for (const e of [-0.24, 0.24]) f.cyl('satin', 0.018, 1.7, 0x8a5f3f, -6.6 + e, 0.85, 6.3, 0.018, -0.12); for (let k = 0; k < 4; k++) { f.cyl('satin', 0.013, 0.48, 0x8a5f3f, -6.6, 0.45 + k * 0.36, 6.255 + k * 0.043, 0.013, 0, 0, Math.PI / 2, 8); if (k % 2) f.soft('matt', 0.4, 0.5, 0.04, 0.015, k > 1 ? 0xe2b45c : 0x7fb4b0, -6.6, 0.25 + k * 0.36, 6.23 + k * 0.043); } f.turn('matt', [[0, 0], [0.2, 0], [0.24, 0.42], [0.22, 0.42], [0.18, 0.02], [0, 0.02]], 0xb98a55, -7.6, 0, 6.05); f.soft('matt', 1.0, 0.03, 0.62, 0.012, 0xe2b45c, -6.9, 0.02, 2.3);
     f.done(room).position.z = OZ; const m = new THREE.Mesh(new THREE.CircleGeometry(0.4, 40), new THREE.MeshStandardMaterial({ color: 0xc4d3da, metalness: 0.55, roughness: 0.12, emissive: 0x55656c, emissiveIntensity: 0.6 })); m.rotation.y = Math.PI / 2; m.position.set(-9.46, 1.68, OZ + z); room.add(m); wall(-9.5, -7.7, 0.6, 2.1); wall(-9.5, -8.9, 3.5, 5.1); wall(-5.55, -4.85, 5.4, 6.5); wall(-7.9, -6.2, 6.0, 6.5); }
-  const curtain = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.0, 0.03), pbr('fabric', 1, 1, 0xe2f0ec)); curtain.position.set(-8.62, 1.1, OZ + 2.08); curtain.visible = false; g.add(curtain);
+  const curtain = makeShower({ x0: -9.48, x1: -7.74, z0: OZ + 0.62, z1: OZ + 2.08, head: [-8.72, 2.2, OZ + 1.3] }); g.add(curtain);
   // bedroom: a rug and two lamps on the wall
   { const f = new Fit(); f.soft('matt', 3.0, 0.02, 2.0, 0.008, 0xd9c7a2, -7.4, 0.012, -4.2); f.soft('matt', 2.8, 0.022, 1.8, 0.008, 0xefe6d2, -7.4, 0.013, -4.2); for (const x of [-8.75, -6.05]) { f.soft('satin', 0.46, 0.44, 0.38, 0.02, 0x8a5f3f, x, 0.26, -6.22); f.box('steel', 0.1, 0.012, 0.02, 0xc9a24a, x, 0.3, -6.02); f.turn('china', [[0, 0], [0.07, 0], [0.05, 0.1], [0.02, 0.2], [0, 0.2]], 0x2f7f82, x, 0.48, -6.24); f.turn('satin', [[0.13, 0], [0.09, 0.2]], 0xfff1cf, x, 0.66, -6.24); } f.done(room).position.z = OZ; }
 
@@ -108,9 +109,9 @@ export function buildHome2(scene) {
     { id: 'nhdown', label: 'Go down', x: UPX - 2.6, z: OZ + 2.2, r: 1.1 }, { id: 'nhterr', label: 'Go out to the terrace', x: UPX + 3.9, z: OZ + 0.9, r: 1.3 }, { id: 'winseat', label: 'Sit at the window and read', x: UPX + 0.6, z: OZ - 2.4, r: 1.2 }, { id: 'daybed', label: 'Rest on the day bed', x: UPX - 3.1, z: OZ - 1.1, r: 1.0 },
   ];
   const DOWN = { x0: -9.3, x1: 9.3, z0: OZ - 6.3, z1: OZ + 6.3 }, UPB = { x0: U.x0 + 0.2, x1: U.x1 - 0.2, z0: U.z0 + 0.2, z1: U.z1 - 0.2 }, bounds = Object.assign({}, DOWN), VD = { x0: X0, x1: X1, z0: OZ + Z0, z1: OZ + Z1, part: PX, gaps: [[-3.3, -1.7], [2.5, 4.1]] }, VU = { x0: U.x0, x1: U.x1, z0: U.z0, z1: U.z1 };
-  let sway = 0, ang = 0; const api = { up3: up, group: g, lights, objects, ready: Promise.resolve(), curtain, bounds, tier: 2, room, i: 1, z: OZ, up: false, door: { x: 2.4, z: OZ + 5.4 }, box: { x: 3.9, z: OZ + 5.3 }, bath: { x: -8.62, z: OZ + 1.35, out: [-6.9, OZ + 1.9] }, spots: { kitchen: { x: 4.7, z: OZ - 4.95 }, floor: { x: 1.8, z: OZ + 2.6 }, sink: { x: 6.3, z: OZ - 5.0 } }, view: VD, wide: 1.2, setTier() {}, sway(v) { sway = v; },
+  let sway = 0, swayT = 0, ang = 0; const api = { up3: up, group: g, lights, objects, ready: Promise.resolve(), curtain, taps: [[-9.24, 1.17, OZ + 4.3, 0.9, -8.76, OZ + 4.3, -Math.PI / 2], [6.3, 1.18, OZ - 6.18, 0.945, 6.3, OZ - 5.68, Math.PI]], swingSeat: { o: swing, y: -2.325, z: -0.12, xs: [-0.36, 0.36], rope: 0.74, amp: 0.15, go() { swayT = performance.now(); } }, bounds, tier: 2, room, i: 1, z: OZ, up: false, door: { x: 2.4, z: OZ + 5.4 }, box: { x: 3.9, z: OZ + 5.3 }, bath: { x: -8.62, z: OZ + 1.35, out: [-6.9, OZ + 1.9] }, spots: { kitchen: { x: 4.7, z: OZ - 4.95 }, floor: { x: 1.8, z: OZ + 2.6 }, sink: { x: 6.3, z: OZ - 5.0 } }, view: VD, wide: 1.2, setTier() {}, sway(v) { sway = v; },
     level(v) { api.up = !!v; Object.assign(bounds, v ? UPB : DOWN); api.view = v ? VU : VD; up.visible = !!v; lights.forEach((l, i) => { l.visible = (i === 5) === !!v; }); },
-    tick(dt, hour, camY, night = 0) { viewTime(hour); (shell.shaft || []).forEach((m) => { m.visible = camY < H; }); upper.visible = camY < H; shell.lime.emissiveIntensity = sh2.lime.emissiveIntensity = 0.52 - night * 0.24; fans.forEach((f) => { f.visible = camY < H - 0.05; if (f.visible) f.userData.hub.rotation.y -= dt * 7; }); const t = performance.now() / 1000; ang += ((sway ? Math.sin(t * 1.6) * 0.09 : 0) - ang) * Math.min(1, dt * 4); swing.rotation.x = ang; } };
+    tick(dt, hour, camY, night = 0) { viewTime(hour); (shell.shaft || []).forEach((m) => { m.visible = camY < H; }); upper.visible = camY < H; shell.lime.emissiveIntensity = sh2.lime.emissiveIntensity = 0.52 - night * 0.24; fans.forEach((f) => { f.visible = camY < H - 0.05; if (f.visible) f.userData.hub.rotation.y -= dt * 7; }); const t = performance.now() / 1000; ang += ((sway || performance.now() - swayT < 400 ? Math.sin(t * 1.6) * 0.15 : 0) - ang) * Math.min(1, dt * 3); swing.rotation.x = ang; } };
   api.level(false); return api;
 }
 // what stands in the new home on the first day (all of it can be moved, sold or packed)

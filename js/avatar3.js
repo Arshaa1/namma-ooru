@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=290';
-import { HairSwing } from './hairswing.js?v=290';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=290';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=291';
+import { HairSwing } from './hairswing.js?v=291';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=291';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=290';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=290';
-import { farPerson } from './lod.js?v=290';
-import { MOVES, move, rest, trunk } from './moves.js?v=290';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=291';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=291';
+import { farPerson } from './lod.js?v=291';
+import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=291';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -229,17 +229,18 @@ export class Avatar3 {
     if (p === 'eat' || p === 'read' || p === 'sew') this.lapPose(p, this.poseT);
     if (p === 'ride') this.ridePose(dt);
     if (!p && this.carryArms === 'two') this.carryPose(); else if (!p && (this.carryArms === 'hip' || this.carryArms === 'down' || this.carryArms === 'head')) this.holdPose(this.carryArms); else if (!p && this.rainArm) this.rainPose(this.rainArm);
-    if (!this.isFar) this.holding(p);
+    if (!this.isFar) this.holding(p); if (this.onSw && p === 'sit') onSwing(this, this.onSw);
     if (this.carryType === 'broom' && this.carryObj) this.broomHold(p); else if (this.carryType === 'can' && this.carryObj) this.canHold(p, dt);
     if (this.swing && !this.isFar) this.swing.step(dt, this.bones.Head, this.group.rotation.y, p === 'sleep', this.seat && !(this.seat.veh.userData.rig || {}).two ? 0.08 : 1);
     if (p === 'fall') { const k = Math.min(1, this.poseT * 4), up = Math.max(0, Math.min(1, (this.poseT - 2.2) * 2.5)); b.rotation.x = -1.45 * k * (1 - up); b.position.y = 0.1 * k * (1 - up); }
   }
   // the watering can hangs from the hand; while watering it tips forward and the water runs out of the rose
   canHold(p, dt) { const B = this.bones, o = this.carryObj, on = p === 'water', { water: W, wet } = o.userData; if (!this.isFar) this.hands.orient('r', this.hands.turn('r', on ? [0.25, -0.9, 0.35] : [0.05, -1, 0.12], [1, 0.2, 0])); this.group.updateWorldMatrix(true, false); B.hand_r.updateWorldMatrix(true, true); o.position.copy(this.group.worldToLocal(B.middle_01_r.getWorldPosition(_a))).add(_b.set(0.012, -0.022, 0));
-    const k = on ? Math.min(1, Math.max(0, (this.poseT - 0.45) / 0.5)) : 0, a = 0.62 * k * k * (3 - 2 * k); o.rotation.set(a, on ? 0.18 : 0, 0); W.visible = wet.visible = k > 0.95 && !this.isFar; if (!W.visible) { this.wetT = 0; return; }
-    this.wetT = (this.wetT || 0) + dt; const Y = new THREE.Vector3(0, -0.03, 0.378).applyEuler(o.rotation).add(o.position), D = new THREE.Vector3(0, 0.12, 1).normalize().applyEuler(o.rotation), v = 0.85, fall = (Math.sqrt((D.y * v) ** 2 + 19.6 * Math.max(0.05, Y.y - 0.02)) + D.y * v) / 9.8, S = this.poseT;
-    for (let i = 0; i < W.count; i++) { const r1 = Math.sin(i * 12.99) * 0.5, r2 = Math.sin(i * 78.23) * 0.5, u = ((S / fall) + i * 0.618) % 1, e = u * fall, w = 1 + r2 * 0.25; _a.set(Y.x + (D.x * v * w + r1 * 0.2) * e + r1 * 0.045, Math.max(0.015, Y.y + D.y * v * e - 4.9 * e * e + r2 * 0.03), Y.z + D.z * v * w * e); _d.set(D.x * v, D.y * v - 9.8 * e, D.z * v); const L = _d.length(); _q.setFromUnitVectors(_b.set(0, 1, 0), _d.multiplyScalar(1 / L)); W.setMatrixAt(i, _m.compose(_a, _q, _b.set(1, 1.4 + L * 1.1, 1))); } W.instanceMatrix.needsUpdate = true;
-    const z = Y.z + D.z * v * fall, x = Y.x + D.x * v * fall; if (this.wetT < 0.05 + dt) wet.position.set(x, 0.014, z); else wet.position.lerp(_a.set(x, 0.014, z), Math.min(1, dt * 1.5)); const g = Math.min(1, this.wetT / 3.5); wet.scale.set(0.5 + 0.7 * g, 0.4 + 0.5 * g, 1); wet.material.opacity = 0.36 * g; }
+    const k = on ? Math.min(1, Math.max(0, (this.poseT - 0.45) / 0.5)) : 0, a = 0.62 * k * k * (3 - 2 * k); { let yw = on ? 0.18 : 0; if (on && this.pourAt) { _d.copy(this.pourAt); this.group.worldToLocal(_d); yw = Math.max(-0.9, Math.min(0.9, Math.atan2(_d.x - o.position.x, _d.z - o.position.z))) * Math.min(1, this.poseT * 2.5); } o.rotation.set(a, yw, 0, 'YXZ'); } W.visible = wet.visible = k > 0.95 && !this.isFar; if (!W.visible) { this.wetT = 0; return; }
+    this.wetT = (this.wetT || 0) + dt; const Y = new THREE.Vector3(0, -0.03, 0.378).applyEuler(o.rotation).add(o.position), D = new THREE.Vector3(0, 0.12, 1).normalize().applyEuler(o.rotation), S = this.poseT; let v = 0.85, fall = (Math.sqrt((D.y * v) ** 2 + 19.6 * Math.max(0.05, Y.y - 0.02)) + D.y * v) / 9.8, floor = 0.002;
+    if (this.pourAt) { const T = this.group.worldToLocal(this.pourAt.clone()), d = Math.max(0.06, Math.hypot(T.x - Y.x, T.z - Y.z)), e = 0.12; floor = T.y; fall = Math.sqrt(Math.max(0.02, d * e + Y.y - T.y) / 4.9); v = d / fall; D.set((T.x - Y.x) / d, e, (T.z - Y.z) / d); }   // the water is aimed: it lands on the soil of this plant
+    for (let i = 0; i < W.count; i++) { const r1 = Math.sin(i * 12.99) * 0.5, r2 = Math.sin(i * 78.23) * 0.5, u = ((S / fall) + i * 0.618) % 1, e = u * fall, w = 1 + r2 * 0.25; _a.set(Y.x + (D.x * v * w + r1 * 0.2) * e + r1 * 0.045, Math.max(floor + 0.013, Y.y + D.y * v * e - 4.9 * e * e + r2 * 0.03), Y.z + D.z * v * w * e); _d.set(D.x * v, D.y * v - 9.8 * e, D.z * v); const L = _d.length(); _q.setFromUnitVectors(_b.set(0, 1, 0), _d.multiplyScalar(1 / L)); W.setMatrixAt(i, _m.compose(_a, _q, _b.set(1, 1.4 + L * 1.1, 1))); } W.instanceMatrix.needsUpdate = true;
+    const z = Y.z + D.z * v * fall, x = Y.x + D.x * v * fall; if (this.wetT < 0.05 + dt) wet.position.set(x, floor + 0.012, z); else wet.position.lerp(_a.set(x, floor + 0.012, z), Math.min(1, dt * 1.5)); const g = Math.min(1, this.wetT / 3.5); if (this.pourAt && floor > 0.1) wet.scale.setScalar(0.4 + 0.25 * g); else wet.scale.set(0.5 + 0.7 * g, 0.4 + 0.5 * g, 1); wet.material.opacity = 0.36 * g; }
   // the broom stays in the fist; while sweeping its tips brush over the ground from side to side, a little behind the hand
   broomHold(p) { const B = this.bones, o = this.carryObj, on = p === 'sweep'; if (on && !this.isFar) this.hands.orient('r', this.hands.turn('r', [0.25, -0.35, 1], [1, 0.1, -0.2])); this.group.updateWorldMatrix(true, false); B.hand_r.updateWorldMatrix(true, true); const w = this.group.worldToLocal(B.middle_01_r.getWorldPosition(_a)); o.position.copy(w).add(_b.set(0.012, -0.012, 0));
     if (on) { const s = this.poseT * 3.4 - 0.55, f = 0.62 * Math.sin(s) - 0.12, L = 0.76, h = Math.min(L, Math.max(0.1, o.position.y - 0.012 - 0.05 * Math.max(0, -Math.cos(s)))), r = Math.sqrt(L * L - h * h); _b.set(Math.sin(f) * r, -h, Math.cos(f) * r).normalize(); } else _b.set(-0.06, -1, 0.3).normalize();

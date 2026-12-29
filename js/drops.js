@@ -1,7 +1,7 @@
 // Things put down on the ground or on the floor at home. They stay where we left them, can be picked up again and are never lost.
 import * as THREE from 'three';
-import { Fit } from './homefit.js?v=290';
-import { foodModel } from './fridge.js?v=290';
+import { Fit } from './homefit.js?v=291';
+import { foodModel } from './fridge.js?v=291';
 const pack = () => { const f = new Fit(), C = 0x2f4a78, D = 0x223757; f.soft('matt', 0.3, 0.36, 0.17, 0.05, C, 0, 0.19, 0); f.soft('matt', 0.23, 0.17, 0.05, 0.02, D, 0, 0.13, 0.1); f.soft('matt', 0.28, 0.1, 0.16, 0.045, D, 0, 0.35, 0.01); f.box('steel', 0.04, 0.012, 0.01, 0xcfd4d7, 0, 0.21, 0.128); f.put('matt', new THREE.TorusGeometry(0.035, 0.009, 6, 14, Math.PI), D, 0, 0.4, 0); for (const e of [-1, 1]) f.tube('matt', [[e * 0.08, 0.36, -0.08], [e * 0.1, 0.22, -0.13], [e * 0.09, 0.05, -0.08]], 0.013, D); return f.done(new THREE.Group()); };
 const packet = () => { const f = new Fit(); f.soft('matt', 0.2, 0.13, 0.15, 0.025, 0xc9a26c, 0, 0.065, 0); f.box('matt', 0.204, 0.012, 0.025, 0xb0402e, 0, 0.127, 0); f.box('matt', 0.025, 0.134, 0.154, 0xb0402e, 0, 0.067, 0); return f.done(new THREE.Group()); };
 const logs = () => { const f = new Fit(); [[-0.05, 0.04], [0.05, 0.04], [0, 0.11]].forEach(([x, y], i) => { f.cyl('matt', 0.045, 0.42, 0x7a5436, x, y, 0, 0.042, Math.PI / 2, i * 0.08); f.cyl('matt', 0.036, 0.424, 0xd2a878, x, y, 0, 0.034, Math.PI / 2, i * 0.08); }); return f.done(new THREE.Group()); };

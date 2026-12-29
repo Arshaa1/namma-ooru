@@ -1,7 +1,8 @@
 // Realistic greenery without any image files: one picture sheet of leaves is painted once at start, and every palm, tree, shrub,
 // banana, flower bed and grass tuft is made of leafy cards cut out of it. Shapes only: where plants stand is decided elsewhere.
 import * as THREE from 'three';
-import { grit } from './surface.js?v=290';
+import { grit } from './surface.js?v=291';
+export const MEAT = { value: 0 };   // how far away from the eye we stand
 
 const W = 2048, H = 1024, CELL = { frond: [0, 0, 1024, 256], banana: [1024, 0, 1024, 256], leaf: [0, 256, 512, 512], broad: [512, 256, 512, 512], bloom: [1024, 256, 512, 512], needle: [1536, 256, 512, 512], grass: [0, 768, 512, 256], marigold: [512, 768, 256, 256], hibiscus: [768, 768, 256, 256], jasmine: [1024, 768, 256, 256], reed: [1280, 768, 512, 256], fan: [1792, 768, 256, 256] };
 const rng = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -47,7 +48,7 @@ let lm = null;
 export function leafMat() {
   if (lm) return lm; lm = new THREE.MeshLambertMaterial({ map: leafSheet(), alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true });
   lm.onBeforeCompile = (sh) => { sh.uniforms.uT = uT;
-    sh.vertexShader = 'attribute float sway; uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.uniforms.uMe = MEAT; sh.vertexShader = 'attribute float sway; uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec4 o = vec4(0.0, 0.0, 0.0, 1.0);
       #ifdef USE_INSTANCING
         o = instanceMatrix * o;
@@ -55,10 +56,10 @@ export function leafMat() {
         o = modelMatrix * o; float ph = o.x * 0.31 + o.z * 0.23 + position.x * 1.7 + position.z * 1.3, gust = 0.55 + 0.45 * sin(uT * 0.37 + o.x * 0.02);
         transformed += sway * gust * vec3(sin(uT * 1.3 + ph), 0.45 * sin(uT * 1.9 + ph * 1.4), cos(uT * 1.1 + ph)); }`);
     // the leaf cards are lit as one rounded crown, and thin leaves do not melt away far off
-    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
-      .replace('#include <alphatest_fragment>', `{ float q = length(vViewPosition); float ax = length(vViewPosition.xy) / max(0.1, abs(vViewPosition.z)); if (q < 5.6 && ax < 0.3 && fract(37.3 * fract(dot(gl_FragCoord.yx, vec2(0.0671, 0.00584)))) > smoothstep(0.14, 0.3, ax) + 0.12) discard; if (q < 3.4 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) > (q - 1.3) / 2.1) discard; }   // leaves right in front of the eye give way
+    sh.fragmentShader = 'uniform float uMe;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
+      .replace('#include <alphatest_fragment>', `{ float q = length(vViewPosition); float ax = length(vViewPosition.xy) / max(0.1, abs(vViewPosition.z)); if (q < uMe - 0.45 && ax < 0.2 && fract(37.3 * fract(dot(gl_FragCoord.yx, vec2(0.0671, 0.00584)))) > smoothstep(0.1, 0.2, ax) + 0.12) discard; if (q < 1.0 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) > (q - 0.35) / 0.65) discard; }   // only leaves between the eye and us, or right on the eye, give way; plants beside and behind us stay whole
       { vec2 a = dFdx(vMapUv) * vec2(${W}.0, ${H}.0), b = dFdy(vMapUv) * vec2(${W}.0, ${H}.0); float mip = max(0.0, 0.5 * log2(max(dot(a, a), dot(b, b)))); diffuseColor.a *= 1.0 + mip * (vMapUv.y < 0.25 && vMapUv.x < 0.5 ? 0.1 : 0.17); }\n#include <alphatest_fragment>`); };
-  lm.customProgramCacheKey = () => 'leaf3'; return lm;
+  lm.customProgramCacheKey = () => 'leaf4'; return lm;
 }
 // ---- building blocks ----
 class Mesher { constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.s = []; this.i = []; }
