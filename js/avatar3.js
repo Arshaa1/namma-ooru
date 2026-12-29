@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=295';
-import { HairSwing } from './hairswing.js?v=295';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=295';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=296';
+import { HairSwing } from './hairswing.js?v=296';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=296';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=295';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=295';
-import { farPerson } from './lod.js?v=295';
-import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=295';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=296';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=296';
+import { farPerson } from './lod.js?v=296';
+import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=296';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -160,7 +160,7 @@ export class Avatar3 {
   setPose(p, side = 1) { if (this.pose === p && this.kissSide === side) return; this.pose = p; this.poseT = 0; this.kissSide = side; }
 
   // point a limb (bone -> child) along a direction given in the avatar's own frame (x = its left, y up, z forward)
-  aim(bone, child, dx, dy, dz, k) {
+  aim(bone, child, dx, dy, dz, k) { this.keepBone(bone);
     this.group.updateWorldMatrix(true, false); bone.updateWorldMatrix(true, true);
     _m.extractRotation(this.group.matrixWorld); _d.set(dx, dy, dz).normalize().applyMatrix4(_m);
     bone.getWorldPosition(_a); child.getWorldPosition(_b); _b.sub(_a).normalize();
@@ -233,7 +233,8 @@ export class Avatar3 {
     if (p === 'pray' || p === 'kneel') this.prayPose(this.poseT, p === 'kneel');
     if (p === 'sitpray') this.sitPray(this.poseT);
     this.spread(p === 'ground' || p === 'pray' || p === 'kneel' || p === 'squat' || p === 'turnspit');
-    if (p === 'eat' || p === 'read' || p === 'sew') this.lapPose(p, this.poseT);
+    if (p === 'eat' || p === 'nibble' || p === 'read' || p === 'sew') this.lapPose(p, this.poseT);
+    if (p === 'munch') this.drinkPose(this.poseT, true); this.toolHold(p);
     if (p === 'ride') this.ridePose(dt);
     if (!p && this.carryArms === 'two') this.carryPose(); else if (!p && (this.carryArms === 'hip' || this.carryArms === 'down' || this.carryArms === 'head')) this.holdPose(this.carryArms); else if (!p && this.rainArm) this.rainPose(this.rainArm);
     if (!this.isFar) this.holding(p); if (this.onSw && p === 'sit') onSwing(this, this.onSw);
@@ -255,8 +256,8 @@ export class Avatar3 {
   // the fingers close round what we hold; the hair follows the head
   holding(p) { const H = this.hands, h = p && HOLDS[p], c = !p && this.carryArms; if (h) { if (p === 'sit') for (const [n, a] of [['lowerarm_l', -0.13], ['lowerarm_r', -0.06]]) { H.keep(this.bones[n]); this.twist(this.bones[n], 1, 0, 0, a); } if (h[0]) H.set('l', h[0]); if (h[1]) H.set('r', h[1]); if (p === 'pray') { const t = this.poseT % 50, u = Math.max(0, Math.min(1, (t - 37.2) / 0.6)) - Math.max(0, Math.min(1, (t - 44.6) / 0.8)); if (u > 0) H.set('r', 'point', u); /* one finger raised in the last sitting */ } if (p === 'sweep' && this.carryType === 'bucket' && this.carryObj) { const B = this.bones; B.hand_r.updateWorldMatrix(true, true); this.carryObj.position.copy(this.group.worldToLocal(B.middle_01_r.getWorldPosition(_a))).add(_b.set(0, -0.245, 0)); } }
     else if (c === 'two') for (const [s, q] of [['l', 1], ['r', -1]]) { H.orient(s, H.turn(s, [-0.2 * q, 0.02, 1], [-0.05 * q, 1, 0])); H.set(s, 'palm'); } else if (c === 'down') H.set('r', 'grip'); else if (c === 'hip') H.set('l', 'scoop'); else if (c === 'head') H.set('r', 'cup'); else if (!p && (this.carryType === 'pbag' || this.carryType === 'balloon')) H.set('r', 'grip');
-    let j = 0; if (p === 'eat') { const c = (this.poseT % 2.6) / 2.6; j = c < 0.42 ? Math.sin(Math.min(1, Math.max(0, (c - 0.18) / 0.24)) * Math.PI) : c < 0.92 ? 0.17 * (0.5 - 0.5 * Math.cos(this.poseT * 11)) : 0; } else if (p === 'drink') { const c = (this.poseT % 2.8) / 2.8; j = c > 0.18 && c < 0.7 ? 0.3 : 0; } else if (p === 'talk' || p === 'talk2' || p === 'angry') { const t = this.poseT; j = Math.max(0, Math.sin(t * 9.1) * 0.5 + Math.sin(t * 14.7 + 1) * 0.35) * (Math.sin(t * 1.3) > -0.5 ? 0.5 : 0); } else if (p === 'laugh') j = 0.55 + 0.2 * Math.sin(this.poseT * 13); this.jawV = (this.jawV || 0) + (j - (this.jawV || 0)) * 0.5; this.jaw(this.jawV < 0.01 ? 0 : this.jawV);
-    if (this.bite && p !== 'eat') this.bite.visible = false; }
+    let j = 0; if (p === 'eat' || p === 'nibble') { const c = (this.poseT % 2.6) / 2.6; j = c < 0.42 ? Math.sin(Math.min(1, Math.max(0, (c - 0.18) / 0.24)) * Math.PI) : c < 0.92 ? 0.17 * (0.5 - 0.5 * Math.cos(this.poseT * 11)) : 0; } else if (p === 'munch') { const c = (this.poseT % 2.8) / 2.8; j = c > 0.2 && c < 0.42 ? 0.9 : c > 0.5 ? 0.17 * (0.5 - 0.5 * Math.cos(this.poseT * 11)) : 0; } else if (p === 'drink') { const c = (this.poseT % 2.8) / 2.8; j = c > 0.18 && c < 0.7 ? 0.3 : 0; } else if (p === 'talk' || p === 'talk2' || p === 'angry') { const t = this.poseT; j = Math.max(0, Math.sin(t * 9.1) * 0.5 + Math.sin(t * 14.7 + 1) * 0.35) * (Math.sin(t * 1.3) > -0.5 ? 0.5 : 0); } else if (p === 'laugh') j = 0.55 + 0.2 * Math.sin(this.poseT * 13); this.jawV = (this.jawV || 0) + (j - (this.jawV || 0)) * 0.5; this.jaw(this.jawV < 0.01 ? 0 : this.jawV);
+    if (this.bite && p !== 'eat' && p !== 'nibble') this.bite.visible = false; }
   // long cloth bends at the knees when we sit
   // in a masjid, and for every prayer, the shoes are off
   shoesOff(on) { on = !!on; if (this.unshod === on) return; this.unshod = on; for (const m of this.layers) if (m.userData.shoe) m.visible = !on; const f = this.bodyMesh && this.bodyMesh.material.userData.foot; if (f && this.footCut !== undefined) f.value = on ? -9 : this.footCut; }
@@ -285,7 +286,9 @@ export class Avatar3 {
     this.skirtW = w; return Math.max(0, Math.min(0.2, (w - 0.2) / 0.55));
   }
   sideways() { const o = this.outfit || {}; return this.woman && (/^(saree|silk|abaya|abayae|anarkali|c(?!06|09|16|24)\d\d)$/.test(o.full) || (!o.full && o.bottom === 'longskirt')); }
-  aimAt(bone, child, w, k = 1) { bone.updateWorldMatrix(true, true); bone.getWorldPosition(_a); child.getWorldPosition(_b); _b.sub(_a).normalize(); _d.copy(w).sub(_a).normalize(); _q.setFromUnitVectors(_b, _d); bone.parent.getWorldQuaternion(_pq); _t.copy(bone.quaternion).premultiply(_pq).premultiply(_q).premultiply(_pq.invert()); bone.quaternion.slerp(_t, k); bone.updateMatrixWorld(true); }
+  // a bone we turn goes back before the next frame: a clip that stands still (sitting legs!) does not write it again, so the turns would add up
+  keepBone(b) { if (!this.kept) this.kept = new Map(); if (!this.kept.has(b)) this.kept.set(b, b.quaternion.clone()); }
+  aimAt(bone, child, w, k = 1) { this.keepBone(bone); bone.updateWorldMatrix(true, true); bone.getWorldPosition(_a); child.getWorldPosition(_b); _b.sub(_a).normalize(); _d.copy(w).sub(_a).normalize(); _q.setFromUnitVectors(_b, _d); bone.parent.getWorldQuaternion(_pq); _t.copy(bone.quaternion).premultiply(_pq).premultiply(_q).premultiply(_pq.invert()); bone.quaternion.slerp(_t, k); bone.updateMatrixWorld(true); }
   // two-bone reach: a-b-c so that c arrives at the point w, bending towards the direction (px, py, pz) of the avatar
   reach(a, b, c, w, px, py, pz, k = 1) { a.updateWorldMatrix(true, true); const A = a.getWorldPosition(new THREE.Vector3()), Bp = b.getWorldPosition(new THREE.Vector3()), Cp = c.getWorldPosition(new THREE.Vector3()), l1 = A.distanceTo(Bp), l2 = Bp.distanceTo(Cp), n = w.clone().sub(A), D = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(n.length(), (l1 + l2) * 0.997)); n.normalize(); const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); this.group.updateWorldMatrix(true, false); _m.extractRotation(this.group.matrixWorld); const p = new THREE.Vector3(px, py, pz).applyMatrix4(_m); p.addScaledVector(n, -p.dot(n)).normalize(); this.aimAt(a, b, A.clone().addScaledVector(n, x).addScaledVector(p, h), k); this.aimAt(b, c, A.clone().addScaledVector(n, D), k); }
   // closes the fingers round a grip (worked out once, then kept)
@@ -341,13 +344,17 @@ fist(s, amt) { this.hands.set(s, 'grip', Math.min(1, amt)); }
   carryPose() { const B = this.bones, h = this.carryHold; if (h && this.hands.h.l) { this.group.updateWorldMatrix(true, false); for (const [s, q] of [['l', 1], ['r', -1]]) this.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], this.group.localToWorld(_d.set(h.x * q, h.y - 0.024, h.z - 0.1)), 0.55 * q, -1, -0.5); return; } for (const [s, q] of [['l', 1], ['r', -1]]) { this.aim(B['upperarm_' + s], B['lowerarm_' + s], 0.2 * q, -0.95, 0.12, 1); this.aim(B['lowerarm_' + s], B['hand_' + s], -0.16 * q, 0.02, 1, 1); } }
   // seated: eating by hand (plate held in the left), reading a paper, or sewing in the lap
   lapPose(p, t) { const B = this.bones;
-    if (p === 'eat') { const c = (t % 2.6) / 2.6, u = c < 0.35 ? c / 0.35 : c < 0.55 ? 1 : c < 0.8 ? 1 - (c - 0.55) / 0.25 : 0, k = u * u * (3 - 2 * u);
+    if (p === 'eat' && this.carryType === 'cup') { if (this.bite) this.bite.visible = false; return this.drinkPose(t); }
+    if (p === 'eat' || p === 'nibble') { const c = (t % 2.6) / 2.6, u = c < 0.35 ? c / 0.35 : c < 0.55 ? 1 : c < 0.8 ? 1 - (c - 0.55) / 0.25 : 0, k = u * u * (3 - 2 * u);
       const H = this.hands, D = new THREE.Vector3(), at = (sd, x, y, z, px) => this.reach(B['upperarm_' + sd], B['lowerarm_' + sd], B['hand_' + sd], this.group.localToWorld(D.set(x, y, z)), px, -1, -0.1);
       // the left hand holds the plate from below, or rests on the knee when the plate is on a table
-      const lap = /dish|^l(roast|fish)$|^(plate|meal)$/.test(this.carryType || ''); this.group.updateWorldMatrix(true, false); at('l', lap ? 0.19 : 0.17, lap ? 0.655 : 0.63, 0.3, 0.7); H.orient('l', lap ? H.turn('l', [-0.7, -0.05, 0.75], [0, 1, 0]) : H.turn('l', [-0.15, -0.3, 1], [0, -1, -0.3])); H.set('l', lap ? 'scoop' : 'relax');
+      const T = this.carryType || '', o = this.carryObj, sc = this.group.scale.y, up = this.fit ? 0.46 * (1 - sc) / sc : 0, st = p === 'nibble', lap = /^[ml]dish|^l(roast|fish)$|^(plate|meal)$/.test(T), S = new THREE.Vector3(0.02, lap ? 0.705 + up : (/^[th]dish/.test(T) ? 0.87 : 0.805) / sc, lap ? 0.43 : 0.45 / sc); this.group.updateWorldMatrix(true, false);
+      if (st) { const cone = o && o.userData.inHand; if (cone) { at('l', 0.13, 1.09, 0.2, 0.5); H.orient('l', H.turn('l', [-0.5, 0.05, 0.86], [-0.86, 0, -0.5])); H.set('l', 'cup'); this.group.worldToLocal(o.localToWorld(S.set(0, 0.075, 0))); } else { at('l', 0.17, 1.075, 0.2, 0.7); S.set(0.07, 1.145, 0.33); } }
+      else at('l', lap ? 0.19 : 0.17, (lap ? 0.655 : 0.63) + up, 0.3, 0.7);
+      if (!st || !o || !o.userData.inHand) H.orient('l', lap || st ? H.turn('l', [-0.7, -0.05, 0.75], [0, 1, 0]) : H.turn('l', [-0.15, -0.3, 1], [0, -1, -0.3])); if (!st || !o || !o.userData.inHand) H.set('l', lap || st ? 'scoop' : 'relax');
       // the fingertips gather the food on the plate, turn over on the way up and push it into the mouth with the thumb; the head bows to meet them
       this.twist(B.Head, 1, 0, 0, 0.1 + 0.1 * k); B.Head.updateWorldMatrix(true, false); const h = this.group.worldToLocal(B.Head.getWorldPosition(new THREE.Vector3())), Q = this.eatQ || (this.eatQ = [H.turn('r', [0.2, -0.85, 0.5], [0.1, -0.5, -0.9]), H.turn('r', [0.95, 0.05, 0.1], [0.1, -0.1, -1]), H.turn('r', [0.62, 0.4, -0.66], [-0.3, 0.9, 0.2])]);
-      const q = k < 0.5 ? Q[0].clone().slerp(Q[1], k * 2) : Q[1].clone().slerp(Q[2], k * 2 - 1), stir = c < 0.08 || c > 0.8, lips = this.mouth(0.008).clone().add(D.set(0, -0.008, 0)), shut = c > 0.55 && c < 0.8 ? 0.45 : stir ? 0.6 + 0.4 * Math.sin(t * 13) ** 2 : 1, tip = new THREE.Vector3(0.02 + (stir ? Math.sin(t * 13) * 0.02 * (1 - k) : 0), lap ? 0.705 : 0.805, lap ? 0.43 : 0.45).lerp(lips, k); tip.y -= Math.sin(k * Math.PI) * 0.03; tip.z += Math.sin(k * Math.PI) * 0.07;
+      const q = k < 0.5 ? Q[0].clone().slerp(Q[1], k * 2) : Q[1].clone().slerp(Q[2], k * 2 - 1), stir = c < 0.08 || c > 0.8, lips = this.mouth(0.008).clone().add(D.set(0, -0.008, 0)), shut = c > 0.55 && c < 0.8 ? 0.45 : stir ? 0.6 + 0.4 * Math.sin(t * 13) ** 2 : 1, tip = S.clone().add(D.set(stir ? Math.sin(t * 13) * (st ? 0.01 : 0.02) * (1 - k) : 0, 0, 0)).lerp(lips, k); tip.y -= Math.sin(k * Math.PI) * 0.03; tip.z += Math.sin(k * Math.PI) * 0.07;
       // where the gathered fingertips are, seen from the wrist: so they really meet the food and the lips
       H.set('r', blend(blend('scoop', 'food', shut), 'offer', k)); const tp = H.tips('r'), w = H.wristFor('r', q, tp); at('r', tip.x - w.x, tip.y - w.y, tip.z - w.z, -0.6); H.orient('r', q);
       if (!this.bite) { this.bite = new THREE.Mesh(morsel(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })); this.bite.userData.live = true; H.h.r.hand.add(this.bite); this.bite.scale.setScalar(1 / H.h.r.hand.getWorldScale(D).x); } this.bite.position.copy(tp); this.bite.visible = c > 0.04 && c < 0.5; return; }
@@ -370,24 +377,35 @@ fist(s, amt) { this.hands.set(s, 'grip', Math.min(1, amt)); }
     this.aim(B.upperarm_r, B.lowerarm_r, -0.2, 0.1 + pull, 0.8, 1); this.aim(B.lowerarm_r, B.hand_r, -0.1, 0.75 + pull, 0.65, 1);
     this.aim(B.upperarm_l, B.lowerarm_l, 0.25, -0.2, 0.8, 1); this.aim(B.lowerarm_l, B.hand_l, 0.05, 0.4, 0.8, 1);
   }
+  // the pot, ladle and board stand where they really stand: the hands go to them
+  toolHold(p) { const on = (p === 'cook' || p === 'chop') && this.pourAt && !this.isFar; if (this.tool && (!on || this.tool.userData.k !== p)) { this.tool.removeFromParent(); this.tool.traverse((o) => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); this.tool = null; } if (!on) return;
+    if (!this.tool) { const g = this.tool = new THREE.Group(), M = (c, m) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: m }), add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; g.add(o); return o; }; g.userData.k = p; g.userData.live = true;
+      if (p === 'cook') { add(new THREE.CylinderGeometry(0.006, 0.006, 0.36, 8), M(0xc4c8cc, 0.8), -0.13); add(new THREE.SphereGeometry(0.036, 12, 8, 0, 6.3, 1.57, 1.57), M(0xc4c8cc, 0.8), -0.29).material.side = THREE.DoubleSide; } else { add(new THREE.BoxGeometry(0.022, 0.12, 0.03), M(0x4a2c18, 0), 0); add(new THREE.BoxGeometry(0.003, 0.17, 0.042), M(0xd5dade, 0.75), 0.145); } this.group.add(g); }
+    const B = this.bones, g = this.tool; B.hand_r.updateWorldMatrix(true, true); g.position.copy(this.group.worldToLocal(B.middle_01_r.getWorldPosition(_a))).add(_b.set(0.02, -0.015, 0.015)); if (p === 'cook') _b.copy(this.toolTo).sub(g.position).normalize().negate(); else _b.set(0.75, -0.1, 0.65).normalize(); g.quaternion.setFromUnitVectors(_d.set(0, 1, 0), _b); }
   cookPose(t) {
     // stirring a pot: right hand circles over it, left hand steadies the rim, leaning over the fire
-    const B = this.bones, s = t * 5.5; this.plant(0.2);
+    const B = this.bones, s = t * 5.5; if (this.pourAt) { const H = this.hands, a = t * 3.2; this.plant(0.1); this.group.updateWorldMatrix(true, false); const P = this.group.worldToLocal(this.pourAt.clone()), sc = this.group.scale.y, k = 1 / sc, D = new THREE.Vector3(), at = (sd, x, y, z, px) => this.reach(B['upperarm_' + sd], B['lowerarm_' + sd], B['hand_' + sd], this.group.localToWorld(D.set(x, y, z)), px, -1, -0.2);
+      this.toolTo = new THREE.Vector3(P.x - 0.02 + 0.06 * Math.cos(a), P.y + 0.1 * k, P.z + 0.06 * Math.sin(a)); this.twist(B.neck_01, 1, 0, 0, 0.2);
+      at('l', P.x + 0.225 * k, P.y + 0.13 * k, P.z - 0.1 * k, 0.6); H.orient('l', H.turn('l', [-0.25, 0.1, 1], [-0.5, -0.85, 0])); H.set('l', 'cup');
+      at('r', P.x - 0.09 * k + 0.05 * Math.cos(a), P.y + 0.37 * k, P.z - 0.12 * k + 0.05 * Math.sin(a), -0.7); H.orient('r', H.turn('r', [0.35, -0.25, 1], [1, 0.1, -0.3])); return; }
+    this.plant(0.2);
     this.aim(B.upperarm_r, B.lowerarm_r, -0.18 + 0.14 * Math.cos(s), -0.55, 0.75 + 0.14 * Math.sin(s), 1); this.aim(B.lowerarm_r, B.hand_r, -0.1 + 0.25 * Math.cos(s), -0.5, 0.9, 1);
     this.aim(B.upperarm_l, B.lowerarm_l, 0.2, -0.6, 0.75, 1); this.aim(B.lowerarm_l, B.hand_l, 0.05, -0.35, 0.95, 1);
   }
   // cutting on a board: the left hand holds, the right hand goes up and down with the knife
-  chopPose(t) { const B = this.bones, k = Math.abs(Math.sin(t * 7)) * 0.16; this.plant(0.16); this.aim(B.upperarm_r, B.lowerarm_r, -0.15, -0.85, 0.45, 1); this.aim(B.lowerarm_r, B.hand_r, 0.18, -0.2 + k, 1, 1); this.aim(B.upperarm_l, B.lowerarm_l, 0.18, -0.85, 0.45, 1); this.aim(B.lowerarm_l, B.hand_l, -0.3, -0.12, 1, 1); this.twist(B.neck_01, 1, 0, 0, 0.25); }
+  chopPose(t) { const B = this.bones, k = Math.abs(Math.sin(t * 7)) * 0.16; if (this.pourAt) { const H = this.hands; this.plant(0.1); this.group.updateWorldMatrix(true, false); const P = this.group.worldToLocal(this.pourAt.clone()), D = new THREE.Vector3(), at = (sd, x, y, z, px) => this.reach(B['upperarm_' + sd], B['lowerarm_' + sd], B['hand_' + sd], this.group.localToWorld(D.set(x, y, z)), px, -1, -0.2); this.twist(B.neck_01, 1, 0, 0, 0.28);
+      at('l', P.x + 0.13, P.y + 0.09, P.z - 0.1, 0.6); H.orient('l', H.turn('l', [-0.55, -0.35, 0.8], [-0.2, -1, -0.2])); at('r', P.x - 0.19, P.y + 0.075 + k * 0.45, P.z - 0.12, -0.7); H.orient('r', H.turn('r', [0.75, -0.25, 0.65], [0.3, -1, 0])); return; }
+    this.plant(0.16); this.aim(B.upperarm_r, B.lowerarm_r, -0.15, -0.85, 0.45, 1); this.aim(B.lowerarm_r, B.hand_r, 0.18, -0.2 + k, 1, 1); this.aim(B.upperarm_l, B.lowerarm_l, 0.18, -0.85, 0.45, 1); this.aim(B.lowerarm_l, B.hand_l, -0.3, -0.12, 1, 1); this.twist(B.neck_01, 1, 0, 0, 0.25); }
   // a glass or bottle in the right hand, lifted to the mouth and lowered again
   // the mouth opens to eat, to drink and to speak: 0 shut, 1 wide. The lower lip and the chin go down, the inside is dark
   jaw(v) { const M = this.bodyMesh, u = M && M.material.userData.jaw; if (!u) return; if (v > 0.01 && !M.geometry.attributes.aJaw) M.geometry.setAttribute('aJaw', jawOf(M.geometry, this.woman)); u.value = v; }
   // the point between the lips, in the person's own space
   mouth(out = 0) { const M = this.bodyMesh, P = M.geometry.attributes.position; if (this.lipI === undefined) { let b = 9; const y = this.woman ? 1.601 : 1.644; for (let i = 0; i < P.count; i++) { const z = P.getZ(i); if (z < 0.05) continue; const d = Math.abs(P.getX(i)) + Math.abs(P.getY(i) - y) - z * 0.25; if (d < b) { b = d; this.lipI = i; } } } const v = this.lipV || (this.lipV = new THREE.Vector3()); M.skeleton.update(); M.getVertexPosition(this.lipI, v); v.applyMatrix4(M.matrixWorld); this.group.worldToLocal(v); v.y -= 0.013; v.z += out; return v; }
-  drinkPose(t) { const B = this.bones, H = this.hands, c = (t % 2.8) / 2.8, u = c < 0.25 ? c / 0.25 : c < 0.65 ? 1 : c < 0.85 ? 1 - (c - 0.65) / 0.2 : 0, k = u * u * (3 - 2 * u), tilt = Math.max(0, Math.min(1, (c - 0.22) / 0.2)) * (c < 0.65 ? 1 : k);
+  drinkPose(t, dry) { const B = this.bones, H = this.hands, c = (t % 2.8) / 2.8, u = c < 0.25 ? c / 0.25 : c < 0.65 ? 1 : c < 0.85 ? 1 - (c - 0.65) / 0.2 : 0, k = u * u * (3 - 2 * u), tilt = Math.max(0, Math.min(1, (c - 0.22) / 0.2)) * (c < 0.65 ? 1 : k) * (dry ? 0 : 1);   // dry: a fruit in the hand instead of a glass
     this.twist(B.Head, 1, 0, 0, -0.16 * tilt); this.group.updateWorldMatrix(true, false); B.Head.updateWorldMatrix(true, false); const D = new THREE.Vector3(), h = this.group.worldToLocal(B.Head.getWorldPosition(new THREE.Vector3())), a = 0.25 + 0.75 * tilt;
     // the hand comes from the side: the glass stands between thumb and fingers, the rim goes to the lips
     const q = H.turn('r', [0.45, 0.05, 0.9], [0.9, 0, -0.45]).slerp(H.turn('r', [0.9, 0.26, -0.1], [0.12, -Math.sin(a), -Math.cos(a)]), k), f = new THREE.Vector3(1, 0, 0).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), n = new THREE.Vector3(0, 0, 1).applyQuaternion(q); if (up.y < 0) up.negate();
-    const cup = new THREE.Vector3(h.x - 0.13, h.y - 0.36, h.z + 0.34).lerp(D.copy(this.mouth(0.012)).addScaledVector(up, -0.05).clone().add(D.set(0, 0, 0.035 * (1 - tilt * 0.6))), k), w = cup.addScaledVector(f, -0.082).addScaledVector(H.palmSide('r', n), -0.047); this.reach(B.upperarm_r, B.lowerarm_r, B.hand_r, this.group.localToWorld(w), -0.45, -1, 0); H.orient('r', q); H.set('r', 'cup'); }
+    const cup = new THREE.Vector3(h.x - 0.13, h.y - 0.36, h.z + 0.34).lerp(D.copy(this.mouth(0.012)).addScaledVector(up, dry ? (/banana|carrot/.test(this.carryType || '') ? -0.085 : -0.01) : -0.05).clone().add(D.set(0, 0, 0.035 * (1 - tilt * 0.6))), k), w = cup.addScaledVector(f, -0.082).addScaledVector(H.palmSide('r', n), -0.047); this.reach(B.upperarm_r, B.lowerarm_r, B.hand_r, this.group.localToWorld(w), -0.45, -1, 0); H.orient('r', q); H.set('r', 'cup'); }
   // throwing a net: wind up over the shoulder, a wide throw with both arms, then hold the line
   netPose(t) { const B = this.bones, w = Math.min(1, t / 0.45), f = Math.max(0, Math.min(1, (t - 0.5) / 0.28)), e = f * f * (3 - 2 * f), a = w * (1 - e); this.plant(-0.1 * a + 0.22 * e, 0.55 * -a + 0.25 * e, { L: [0.13, 0, 0.16], R: [-0.13, 0, -0.14] }); for (const [q, m] of [['l', 1], ['r', -1]]) { this.aim(B['upperarm_' + q], B['lowerarm_' + q], 0.4 * m - 0.45 * a, 0.35 * a - 0.35 * e - 0.4 * (1 - a - e), 0.9 * e - 0.35 * a + 0.3, 1); this.aim(B['lowerarm_' + q], B['hand_' + q], 0.1 * m - 0.35 * a, 0.55 * a + 0.05, 1 * e - 0.5 * a + 0.35, 1); } }
   applyPose(dt) {

@@ -1,6 +1,6 @@
 // The menu card of an eating place: a printed card with a photo of every dish. Tap a dish to see it larger and to order it.
 // The pictures (img/food) are our own: every dish was modelled and lit like a studio photo.
-import { MENUS, PHOTO, special } from './menus.js?v=295';
+import { MENUS, PHOTO, special } from './menus.js?v=296';
 const V = '283', LOOK = { siruthai: ['#1f5a34', '#f4c542', '#fffdf2'], hotel: ['#7a1f1c', '#f2c14e', '#fff9ee'], muhasirin: ['#a8331a', '#ffd23f', '#fffaf0'], poohari: ['#5a3a1e', '#e9b44c', '#fdf6e6'] };
 const MEAT = /chicken|mutton|fish|prawn|egg|omelette|shawarma|bucket/i, esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const photoOf = (t) => (PHOTO[t] ? 'img/food/' + PHOTO[t] + '.webp?v=' + V : '');

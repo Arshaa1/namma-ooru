@@ -1,9 +1,9 @@
 // What there is to do each day: step-by-step jobs, one task for the two of us, neighbours who need help over several days, and our family goals.
 // Everything happens at its real place: walk there, do the step, carry the thing to the next place. Nothing is lost if you stop in the middle.
-import { mysteryBook, clueProp } from './mysteries.js?v=295';
-import { hourNow, dayKey, dayNo, openInfo, clockText } from './clock.js?v=295';
-import { createExplore } from './explore.js?v=295';
-import { createWeekPlan } from './weekplan.js?v=295';
+import { mysteryBook, clueProp } from './mysteries.js?v=296';
+import { hourNow, dayKey, dayNo, openInfo, clockText } from './clock.js?v=296';
+import { createExplore } from './explore.js?v=296';
+import { createWeekPlan } from './weekplan.js?v=296';
 
 const SEA = ['sardine', 'mackerel', 'prawn', 'crab', 'seer', 'snapper', 'tuna'];
 const FISH_NAME = { sardine: 'sardines', mackerel: 'mackerel', prawn: 'prawns', crab: 'crabs', seer: 'seer fish', snapper: 'red snapper', tuna: 'tuna' };
@@ -204,10 +204,10 @@ export function createTasks(c) {
     if (s.run) return s.run(d, () => finish(q, s));
     const go = () => { if (s.many) { d.got = (d.got | 0) | (1 << p.k); if (s.one) s.one(d, p); if (points(q, s).length) { if (q.kind === 'week') wk.send(); c.saveLife(); refresh(); point(q, true); return; } } if (s.feast) c.feast(false); finish(q, s); };
     if (s.feast) c.feast(true); c.state.ry = Math.atan2(p.x - c.state.x, p.z - c.state.z) || c.state.ry;
-    if (s.busy) { const stand = s.home && (s.busy[2] === 'cook' || s.busy[2] === 'wash'), K = s.busy[2] === 'cook' ? KITCHEN : SINK, hob = { x: K.x, z: K.z - 0.98 };
+    if (s.busy) { const stand = s.home && (s.busy[2] === 'cook' || s.busy[2] === 'wash'), K = s.busy[2] === 'cook' ? KITCHEN : SINK, H = s.busy[2] === 'cook' && stand && c.hob(), hob = H || { x: K.x, y: 0.95, z: K.z - 0.98 };
       // at the stove or the sink we stand right in front of it and look at it
-      if (stand) c.faceTo(K.x, K.z - 0.42, Math.PI); if (stand && s.busy[2] === 'cook') c.showPot(hob, 1, 6);
-      c.startBusy(s.busy[0], s.busy[1], { keep: !!s.hold, ground: s.ground, pose: s.busy[2], prop: s.tool, tick: s.busy[2] === 'cook' && c.where() === 'home' ? (dt) => { if (Math.random() < dt * 5) c.steam(hob.x, 1.2, hob.z); } : undefined, cleanup() { if (stand && s.busy[2] === 'cook') c.clearPot(); refresh(); if (s.feast) c.feast(false); }, onEnd: go }); } else go();
+      if (H) c.faceTo(H.sx, H.sz, Math.PI); else if (stand) c.faceTo(K.x, K.z - 0.42, Math.PI); if (stand && s.busy[2] === 'cook') c.showPot(hob, 1, 6);
+      c.startBusy(s.busy[0], s.busy[1], { keep: !!s.hold, ground: s.ground, pose: s.busy[2], at: H ? [H.x, H.y, H.z] : undefined, prop: s.tool, tick: s.busy[2] === 'cook' && c.where() === 'home' ? (dt) => { if (Math.random() < dt * 5) c.steam(hob.x, hob.y + 0.2, hob.z); } : undefined, cleanup() { if (stand && s.busy[2] === 'cook') c.clearPot(); refresh(); if (s.feast) c.feast(false); }, onEnd: go }); } else go();
   }
   function finish(q, s) {
     if (q.kind === 'week' && (q.r.done || q.steps[q.r.i] !== s)) return refresh(); // the partner was quicker with the same step
@@ -289,7 +289,7 @@ export function createTasks(c) {
   const feastOpen = () => helped() >= 5 && !L.feastDone;
   function feastMenu() { const n = L.feast || 0, bag = (L.bag.meals || 0);
     if (n < 10) return c.showDialog('A feast for the whole village\n\nMeals ready: ' + n + ' of 10\nCook at home, carry the meals here in your bag.', [{ label: bag ? 'Leave ' + Math.min(bag, 10 - n) + ' meals here' : 'No meals in your bag', cls: 'primary', fn() { const k = Math.min(bag, 10 - n); if (!k) return; L.feast = n + k; L.bag.meals -= k; if (!L.bag.meals) delete L.bag.meals; c.saveLife(); c.drawNeeds(); c.say('Meals ready for the feast: ' + L.feast + ' of 10', 4000); } }, { label: 'Later' }]);
-    c.showDialog('Everything is ready!\n\nTen meals, clean mats and the whole street on its way.', [{ label: 'Start the feast', cls: 'primary', fn() { c.feast(true); c.startBusy('Feast with the whole village', 16, { pose: 'eat', cleanup: () => c.feast(false), onEnd() { L.feastDone = dayKey(); c.gain('food', 80); c.gain('fun', 40); c.gain('love', 30); c.NEIGHBORS.forEach((q) => { L.rel[q.name] = Math.min(100, (L.rel[q.name] || 0) + 10); }); c.diary('We fed the whole village at the Chathiram'); c.saveLife(); c.hearts(); checkGoals(); c.showDialog('The whole village ate together\n\nYusuf told his dolphin story again. Farzu fell asleep on a mat. Nobody wanted to go home.\nThis is your village now.', [{ label: 'Alhamdulillah', cls: 'primary' }]); } }); } }, { label: 'Not yet' }]); }
+    c.showDialog('Everything is ready!\n\nTen meals, clean mats and the whole street on its way.', [{ label: 'Start the feast', cls: 'primary', fn() { c.feast(true); c.startBusy('Feast with the whole village', 16, { pose: 'eat', prop: 'mdish7', cleanup: () => c.feast(false), onEnd() { L.feastDone = dayKey(); c.gain('food', 80); c.gain('fun', 40); c.gain('love', 30); c.NEIGHBORS.forEach((q) => { L.rel[q.name] = Math.min(100, (L.rel[q.name] || 0) + 10); }); c.diary('We fed the whole village at the Chathiram'); c.saveLife(); c.hearts(); checkGoals(); c.showDialog('The whole village ate together\n\nYusuf told his dolphin story again. Farzu fell asleep on a mat. Nobody wanted to go home.\nThis is your village now.', [{ label: 'Alhamdulillah', cls: 'primary' }]); } }); } }, { label: 'Not yet' }]); }
 
   // ================= the "Today" panel =================
   let tab = 'today'; const el = () => document.getElementById('day');
