@@ -1,8 +1,8 @@
 // A varied population: adults of different looks and dress, elders, children, pedestrians, and a play area.
 import * as THREE from 'three';
-import { earth } from './surface.js?v=277';
-import { MOVES } from './moves.js?v=277';
-import { defaultOutfit } from './outfits.js?v=277';
+import { earth } from './surface.js?v=278';
+import { MOVES } from './moves.js?v=278';
+import { defaultOutfit } from './outfits.js?v=278';
 
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const O = (x) => Object.assign(defaultOutfit(0), x);

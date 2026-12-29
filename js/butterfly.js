@@ -1,7 +1,7 @@
 // Butterflies of the south Indian garden. Real wing shapes, painted wings with a different underside, a furry body with feelers.
 // They flutter in short bursts, glide, come down on a real flower, open and close the wings, and leave when you come too close.
 import * as THREE from 'three';
-import { FLOWERS } from './plants.js?v=277';
+import { FLOWERS } from './plants.js?v=278';
 
 // fore wing and hind wing outlines, root at 0,0; x goes out, y goes to the head
 const FORE = [[0, 0.1], [0.3, 0.36], [0.62, 0.6], [0.88, 0.72], [0.98, 0.7], [1.0, 0.6], [0.93, 0.42], [0.86, 0.22], [0.8, 0.02], [0.6, -0.03], [0.3, -0.03], [0.02, -0.02]];

@@ -1,6 +1,6 @@
 // Things people carry in their hands: a tea tray, a parcel, a bundle of net... Built in the avatar's own frame (z forward, y up).
 import * as THREE from 'three';
-import { bowMesh, slingMesh } from './hunt.js?v=277';
+import { bowMesh, slingMesh } from './hunt.js?v=278';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
 const cache = {};
 const mat = (c, o) => cache[c + JSON.stringify(o || 0)] || (cache[c + JSON.stringify(o || 0)] = M(c, o));

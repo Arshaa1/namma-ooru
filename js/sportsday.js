@@ -1,5 +1,5 @@
 // Village Sports Day: three events (100 m sprint, tug of war, sack race) against villagers. Places earn points, points earn a medal.
-import { dayKey } from './clock.js?v=277';
+import { dayKey } from './clock.js?v=278';
 import * as THREE from 'three';
 
 export const DAY = { x0: 184, x1: 284, lanes: [-123, -120.2, -117, -113.6], tug: { x: 234, z: -110 } };
