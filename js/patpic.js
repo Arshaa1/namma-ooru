@@ -1,0 +1,17 @@
+// Little cloth pictures for the pattern buttons in the wardrobe and the fitting room.
+const cache = new Map(), S = 88;
+export function patPic(i, a, b) {
+  const key = i + a + b; if (cache.has(key)) return cache.get(key);
+  const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.fillStyle = a; x.fillRect(0, 0, S, S); x.fillStyle = x.strokeStyle = b;
+  const dot = (u, v, r) => { x.beginPath(); x.arc(u, v, r, 0, 6.3); x.fill(); }, grid = (n, f) => { const d = S / n; for (let p = -1; p <= n; p++) for (let q = -1; q <= n; q++) f((p + 0.5) * d, (q + 0.5 + (p & 1) * 0.5) * d, p, q); }, bars = (n, w, k, up) => { x.globalAlpha = k; for (let q = 0; q < n; q++) up ? x.fillRect((q + 0.3) * S / n, 0, w, S) : x.fillRect(0, (q + 0.3) * S / n, S, w); x.globalAlpha = 1; };
+  const petal = (u, v, r, n, k) => { for (let q = 0; q < n; q++) { const t = q / n * 6.283; dot(u + Math.cos(t) * r, v + Math.sin(t) * r, r * k); } }, leaf = (u, v, L, t) => { x.save(); x.translate(u, v); x.rotate(t); x.beginPath(); x.ellipse(0, 0, L, L * 0.38, 0, 0, 6.3); x.fill(); x.restore(); };
+  if (i === 1) bars(7, 6, 0.85, 1); else if (i === 2) bars(4, 11, 1, 0); else if (i === 3) { bars(5, 6, 0.55, 1); bars(5, 6, 0.55, 0); } else if (i === 4) grid(5, (u, v) => dot(u, v, 4)); else if (i === 5) bars(9, 1.8, 0.85, 1);
+  else if (i === 6) { bars(3, 11, 0.45, 1); bars(3, 11, 0.45, 0); bars(3, 2, 1, 1); bars(3, 2, 1, 0); } else if (i === 7) grid(3, (u, v) => { petal(u, v, 6, 5, 0.72); x.fillStyle = a; dot(u, v, 3); x.fillStyle = b; }); else if (i === 8) grid(4, (u, v, p, q) => leaf(u, v, 9, p * 1.9 + q * 2.7));
+  else if (i === 9) grid(3, (u, v) => { dot(u, v + 2, 8); dot(u + 5, v - 6, 5); x.fillStyle = a; dot(u, v + 2, 3.5); x.fillStyle = b; }); else if (i === 10) { bars(2, 18, 0.5, 1); bars(2, 18, 0.5, 0); x.fillStyle = '#ccb780'; bars(2, 3, 1, 1); bars(2, 3, 1, 0); }
+  else if (i === 11) grid(2, (u, v) => { x.lineWidth = 5; for (const r of [20, 9]) { x.beginPath(); x.moveTo(u - r, v); x.lineTo(u, v - r); x.lineTo(u + r, v); x.lineTo(u, v + r); x.closePath(); x.stroke(); } }); else if (i === 12) grid(3, (u, v, p, q) => { if ((p + q) & 1) { petal(u, v, 8, 8, 0.3); dot(u, v, 3); } else { x.lineWidth = 2.5; x.beginPath(); x.arc(u, v, 7, 0, 6.3); x.stroke(); dot(u, v, 2.5); } });
+  else if (i === 13) grid(2, (u, v) => { petal(u, v, 8, 6, 0.75); leaf(u + 17, v + 8, 7, 0.7); leaf(u - 16, v - 9, 7, 0.7); x.strokeStyle = a; x.lineWidth = 1.8; for (const r of [3, 7]) { x.beginPath(); x.arc(u, v, r, 0.4, 5.2); x.stroke(); } }); else if (i === 14) { x.globalAlpha = 0.35; dot(26, 30, 22); dot(64, 62, 20); x.globalAlpha = 1; x.lineWidth = 2; grid(5, (u, v, p, q) => { if ((p * 3 + q) % 4) { x.beginPath(); x.arc(u, v, 4.5, 0, 6.3); x.stroke(); } }); }
+  const u = 'url(' + c.toDataURL() + ')'; cache.set(key, u); return u;
+}
+const lum = (h) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; }, far = (a, b) => { const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16); return Math.abs((p >> 16) - (q >> 16)) + Math.abs(((p >> 8) & 255) - ((q >> 8) & 255)) + Math.abs((p & 255) - (q & 255)); };
+// a pattern in the colour of its own cloth cannot be seen: then take one that stands out
+export const seenOn = (COL, base, i) => far(COL[base], COL[i]) >= 110 ? i : lum(COL[base]) > 0.55 ? 9 : 6;

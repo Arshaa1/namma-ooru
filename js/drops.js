@@ -1,0 +1,35 @@
+// Things put down on the ground or on the floor at home. They stay where we left them, can be picked up again and are never lost.
+import * as THREE from 'three';
+import { Fit } from './homefit.js?v=277';
+import { foodModel } from './fridge.js?v=277';
+const pack = () => { const f = new Fit(), C = 0x2f4a78, D = 0x223757; f.soft('matt', 0.3, 0.36, 0.17, 0.05, C, 0, 0.19, 0); f.soft('matt', 0.23, 0.17, 0.05, 0.02, D, 0, 0.13, 0.1); f.soft('matt', 0.28, 0.1, 0.16, 0.045, D, 0, 0.35, 0.01); f.box('steel', 0.04, 0.012, 0.01, 0xcfd4d7, 0, 0.21, 0.128); f.put('matt', new THREE.TorusGeometry(0.035, 0.009, 6, 14, Math.PI), D, 0, 0.4, 0); for (const e of [-1, 1]) f.tube('matt', [[e * 0.08, 0.36, -0.08], [e * 0.1, 0.22, -0.13], [e * 0.09, 0.05, -0.08]], 0.013, D); return f.done(new THREE.Group()); };
+const packet = () => { const f = new Fit(); f.soft('matt', 0.2, 0.13, 0.15, 0.025, 0xc9a26c, 0, 0.065, 0); f.box('matt', 0.204, 0.012, 0.025, 0xb0402e, 0, 0.127, 0); f.box('matt', 0.025, 0.134, 0.154, 0xb0402e, 0, 0.067, 0); return f.done(new THREE.Group()); };
+const logs = () => { const f = new Fit(); [[-0.05, 0.04], [0.05, 0.04], [0, 0.11]].forEach(([x, y], i) => { f.cyl('matt', 0.045, 0.42, 0x7a5436, x, y, 0, 0.042, Math.PI / 2, i * 0.08); f.cyl('matt', 0.036, 0.424, 0xd2a878, x, y, 0, 0.034, Math.PI / 2, i * 0.08); }); return f.done(new THREE.Group()); };
+const one = (k) => { if (k === 'wood') return logs(); const g = foodModel(k); if (!g) return packet(); g.scale.setScalar(1.45); return g; };
+export function createGround(c) {
+  const L = c.life; L.drops = (Array.isArray(L.drops) ? L.drops : []).filter((d) => d && Number.isFinite(d.x) && Number.isFinite(d.z) && (d.pack || d.n > 0)); const S = c.state, shown = new Map(); let id = L.drops.reduce((m, d) => Math.max(m, d.i || 0), 0);
+  // what our partner has put down is shown to us too. Picking it up asks their phone first, and nothing is counted as gone until both phones know it
+  let mate = [], tellT = 0; L.dropOut = Array.isArray(L.dropOut) ? L.dropOut : []; L.dropIn = Array.isArray(L.dropIn) ? L.dropIn : [];
+  const tell = () => { clearTimeout(tellT); tellT = setTimeout(() => c.send({ k: 'drops', l: L.drops.map(({ i, x, y, z, r, k, n, pack }) => ({ i, x, y, z, r, k, n, pack })) }), 150); };
+  function ask(d, n = 999) { const m = Math.min(n, d.n, c.room()); if (m < 1) return 0; c.send({ k: 'dropGet', i: d.i, n: m }); return m; }
+  function act(d) {
+    if (d.k === 'drops') { mate.forEach(wipe); mate = (Array.isArray(d.l) ? d.l : []).slice(0, 30).filter((q) => q && [q.x, q.z].every(Number.isFinite) && (q.pack || (c.known(q.k) && q.n > 0))).map((q) => ({ mate: 1, i: q.i, x: q.x, y: Number.isFinite(q.y) ? q.y : 0, z: q.z, r: Number.isFinite(q.r) ? q.r : 0, k: q.k, n: q.pack ? 1 : Math.min(999, q.n | 0), pack: q.pack ? 1 : 0, items: {} })); mate.forEach(show); }
+    else if (d.k === 'dropGet') { const q = L.drops.find((o) => o.i === d.i && !o.pack), m = q ? Math.min(q.n, d.n | 0) : 0; if (m < 1) return tell(); const out = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), i: q.k, n: m }; L.dropOut.push(out); q.n -= m; if (q.n < 1) remove(q); else show(q); c.save(); c.send({ k: 'dropGot', ...out }); }
+    else if (d.k === 'dropGot') { if (typeof d.id !== 'string' || !c.known(d.i) || !(d.n > 0)) return; c.send({ k: 'dropAck', id: d.id }); if (L.dropIn.includes(d.id)) return; L.dropIn = [...L.dropIn, d.id].slice(-40); const n = Math.min(999, d.n | 0), m = Math.min(n, Math.max(0, c.room())); if (m) L.bag[d.i] = (L.bag[d.i] || 0) + m; if (n > m) c.homeSet(d.i, c.homeGet(d.i) + n - m); c.save(); c.draw(); c.say('Picked up what ' + c.name() + ' had put down', 2500); }
+    else if (d.k === 'dropAck') { L.dropOut = L.dropOut.filter((o) => o.id !== d.id); c.save(); } }
+  const hello = () => { tell(); L.dropOut.forEach((o) => c.send({ k: 'dropGot', ...o })); };
+  const wipe = (d) => { const g = shown.get(d); if (g) { g.removeFromParent(); g.traverse((o) => o.geometry && o.geometry.dispose()); shown.delete(d); } };
+  function show(d) { wipe(d); if (!d.mate) tell(); const g = new THREE.Group(); if (d.pack) g.add(pack()); else for (let i = 0; i < Math.min(3, d.n); i++) { const m = one(d.k); m.position.set([0, 0.17, -0.12][i], 0, [0, 0.07, 0.17][i]); m.rotation.y = i * 1.3; g.add(m); } g.position.set(d.x, d.y || 0, d.z); g.rotation.y = d.r || 0; g.userData.live = true; c.scene.add(g); shown.set(d, g); }
+  // a day later somebody kind has carried it home for us
+  function kind() { let n = 0; for (const d of L.drops.slice()) if (Date.now() - d.t > 864e5) { put(d); remove(d); n++; } if (n) { c.save(); setTimeout(() => c.say('A neighbour found the things you had put down and brought them to your home.', 5000), 6000); } }
+  const put = (d) => { if (d.pack) { for (const k in d.items) c.homeSet(k, c.homeGet(k) + d.items[k]); L.pack = 'home'; } else c.homeSet(d.k, c.homeGet(d.k) + d.n); };
+  const remove = (d) => { wipe(d); tell(); L.drops = L.drops.filter((q) => q !== d); };
+  const spot = () => { const q = { x: S.x + Math.sin(S.ry) * 0.75, z: S.z + Math.cos(S.ry) * 0.75 }; c.fit(q); if (Math.hypot(q.x - S.x, q.z - S.z) > 1) { q.x = S.x; q.z = S.z; } let k = 0; while (L.drops.some((d) => Math.hypot(d.x - q.x, d.z - q.z) < 0.32) && k++ < 8) { q.x += Math.cos(k * 2.4) * 0.3; q.z += Math.sin(k * 2.4) * 0.3; c.fit(q); } return q; };
+  function drop(k, n) { if (n < 1) return false; const near = L.drops.find((d) => d.k === k && Math.hypot(d.x - S.x, d.z - S.z) < 2 && Math.abs((d.y || 0) - S.y) < 0.6); if (near) { near.n += n; near.t = Date.now(); show(near); return true; } if (L.drops.length >= 30) { c.say('Too many things are lying about already. Pick some up first.', 3500); return false; } const q = spot(), d = { i: ++id, x: +q.x.toFixed(2), y: +S.y.toFixed(2), z: +q.z.toFixed(2), r: +(Math.random() * 6).toFixed(2), k, n, t: Date.now() }; L.drops.push(d); show(d); return true; }
+  function dropPack(items) { const q = spot(), d = { i: ++id, pack: 1, x: +q.x.toFixed(2), y: +S.y.toFixed(2), z: +q.z.toFixed(2), r: S.ry + Math.PI, items, t: Date.now() }; L.drops.push(d); L.pack = 'ground'; show(d); }
+  const around = (r = 3) => [...L.drops, ...mate.filter((d) => !d.pack && c.on())].filter((d) => Math.hypot(d.x - S.x, d.z - S.z) < r && Math.abs((d.y || 0) - S.y) < 1).sort((a, b) => Math.hypot(a.x - S.x, a.z - S.z) - Math.hypot(b.x - S.x, b.z - S.z));
+  // take n of it (or as many as we can carry); gives back how many
+  function pick(d, n = 999) { if (d.mate) return ask(d, n); if (!L.drops.includes(d)) return 0; if (d.pack) { L.pack = 'on'; for (const k in d.items) L.bag[k] = (L.bag[k] || 0) + d.items[k]; remove(d); return 1; } const m = Math.min(n, d.n, c.room()); if (m < 1) return 0; L.bag[d.k] = (L.bag[d.k] || 0) + m; d.n -= m; if (d.n < 1) remove(d); else show(d); return m; }
+  L.drops.forEach(show); if (L.pack === 'ground' && !L.drops.some((d) => d.pack)) L.pack = 'on'; kind();
+  return { act, hello, ask, drop, dropPack, around, pick, packAt: () => L.drops.find((d) => d.pack) };
+}
