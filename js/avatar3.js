@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=287';
-import { HairSwing } from './hairswing.js?v=287';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=287';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=288';
+import { HairSwing } from './hairswing.js?v=288';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=288';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=287';
-import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=287';
-import { farPerson } from './lod.js?v=287';
-import { MOVES, move, rest, trunk } from './moves.js?v=287';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=288';
+import { cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics } from './face.js?v=288';
+import { farPerson } from './lod.js?v=288';
+import { MOVES, move, rest, trunk } from './moves.js?v=288';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -35,6 +35,7 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3
 const CLIPS = ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Sitting_Idle_Loop', 'Sitting_Talking_Loop', 'Dance_Loop', 'Idle_Talking_Loop'];
 // making a person takes a moment, so only one is made at a time and the picture never stops
 let lastBuilt = 0; const mayBuild = (gap) => performance.now() - lastBuilt > gap, built = () => { lastBuilt = performance.now(); };
+export const crowdPace = { gap: 70 };   // the pause between two new people; longer while we drive fast
 // a hair model made for the woman's head on a man (1), or the other way round (-1)
 // a mouthful of rice and curry pressed together by the fingertips: many grains, never a ball
 let lump = null; function morsel() { if (lump) return lump; const P = [], N = [], C = [], c = new THREE.Color(), e = new THREE.Euler(), m = new THREE.Matrix4(); let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let k = 0; k < 46; k++) { const g = new THREE.OctahedronGeometry(0.0023, 0), a = r() * 6.28, h = r() * 2 - 1, q = 0.0088 * Math.cbrt(0.35 + 0.65 * r()), w = Math.sqrt(1 - h * h); m.makeRotationFromEuler(e.set(r() * 6, r() * 6, r() * 6)); g.scale(0.8, 0.8, 1.9); g.applyMatrix4(m); g.translate(Math.cos(a) * w * q * 1.25, h * q * 0.75, Math.sin(a) * w * q); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); c.set(r() < 0.3 ? '#c98a3c' : r() < 0.12 ? '#6d8a3a' : '#f4ead2'); for (let i = 0; i < g.attributes.position.count; i++) C.push(c.r, c.g, c.b); }
@@ -63,6 +64,8 @@ export class Avatar3 {
     this.setName(name, kid ? scale : 1);
     if (!lazy) this.build();   // people of the village are only made when we come near them
   }
+  // a villager is made in three short steps on three different pictures, so that nobody feels it
+  buildNext() { if (!this.half) { this.half = 1; this.build(); this.model.visible = false; } else if (this.half === 1) { this.half = 2; this.setOutfit(this.opts.outfit || defaultOutfit(0)); } else { this.half = 0; this.buildHair(this.outfit, this.hideHair); this.model.visible = true; } }
   build() {
     const { skin, hair, outfit, longHair, build, kid, girth, strong } = this.opts, woman = build === 1, src = cloneSkinned((woman ? assets.woman : assets.man).scene);
     this.body.add(src); this.model = src;
@@ -83,7 +86,7 @@ export class Avatar3 {
       const c = assets.clips.find((k) => k.name === n); if (!c) continue; const a = this.mixer.clipAction(c); a.play(); a.setEffectiveWeight(n === 'Idle_Loop' ? 1 : 0); this.act[n] = a;
     }
     this.w = {}; for (const n of CLIPS) this.w[n] = n === 'Idle_Loop' ? 1 : 0;
-    this.setOutfit(outfit || defaultOutfit(0));
+    if (!this.half) this.setOutfit(outfit || defaultOutfit(0));
     if (kid && bones.Head) bones.Head.scale.setScalar(1.28);
   }
   shapeFace() { const f = this.opts.face, dh = this.woman ? 0 : 0.043; if (this.bodyMesh.geometry.userData.own) this.bodyMesh.geometry.dispose(); const g = this.bodyMesh.geometry = faceBody(this.plain, this.bodyMesh.skeleton.bones, f, !f || this.opts.ready); if (f && !this.opts.ready) g.userData.own = 1;
@@ -92,11 +95,11 @@ export class Avatar3 {
   // another face; quick = while a slider moves (clothes and scarf stay as they are)
   setFace(f, quick) { this.opts.face = cleanFace(f); if (!this.mixer) return; this.shapeFace(); if (quick) { if (this.far) { this.dropFar(); this.isFar = false; this.model.traverse((m) => { if (m.isMesh) m.visible = true; }); } this.buildHair(this.outfit, this.hideHair); } else this.setOutfit(this.outfit); }
   // gives the memory back when nobody has been near for a while
-  free() { if (!this.mixer) return; this.mixer.stopAllAction(); this.mixer = null; this.act = {}; this.dropFar(); const sk = new Set(); this.model.traverse((o) => { if (o.skeleton) sk.add(o.skeleton); }); [...this.layers, ...this.hairMeshes].forEach((o) => { if (o.skeleton) sk.add(o.skeleton); }); sk.forEach((k) => k.dispose()); [...this.layers, ...this.hairMeshes, ...this.hairFx].forEach((m) => { if (!m.userData.shared) m.geometry.dispose(); m.material.dispose(); }); this.body.remove(this.model); this.layers = []; this.hairMeshes = []; this.hairFx = []; this.isFar = false; }
+  free() { if (!this.mixer) return; this.half = 0; this.mixer.stopAllAction(); this.mixer = null; this.act = {}; this.dropFar(); const sk = new Set(); this.model.traverse((o) => { if (o.skeleton) sk.add(o.skeleton); }); [...this.layers, ...this.hairMeshes].forEach((o) => { if (o.skeleton) sk.add(o.skeleton); }); sk.forEach((k) => k.dispose()); [...this.layers, ...this.hairMeshes, ...this.hairFx].forEach((m) => { if (!m.userData.shared) m.geometry.dispose(); m.material.dispose(); }); this.body.remove(this.model); this.layers = []; this.hairMeshes = []; this.hairFx = []; this.isFar = false; }
   dropFar() { if (this.far) { this.host.remove(this.far); this.far.geometry.dispose(); this.far = null; } }
   // detailed up close, one light mesh further off; d = distance from the camera
   lod(d) {
-    if (!this.mixer) return; if (!this.far) { if (!mayBuild(20)) return; this.far = farPerson(this); this.host.add(this.far); this.isFar = null; built(); }
+    if (!this.mixer || this.half) return; if (!this.far) { if (!mayBuild(24)) return; this.far = farPerson(this); this.host.add(this.far); this.isFar = null; built(); }
     const own = this.outfit && /^[cn]\d\d$/.test(this.outfit.full || '') ? 3.4 : 1, want = this.isFar ? d > 16 * own : d > 18.5 * own;   // the dress collection keeps its pallu and borders much further
     if (want === this.isFar) return; this.isFar = want; this.far.material = want ? this.far.userData.farMat : this.far.userData.ghost;
     this.model.traverse((o) => { if (o.isMesh && o !== this.far) { o.visible = !want && !(this.bagOff && this.bagMeshes && this.bagMeshes.includes(o)); o.castShadow = false; } });
@@ -112,10 +115,10 @@ export class Avatar3 {
     v ? mat.userData.cut.value.set(v[0], v[1]) : mat.userData.cut.value.set(0, 0);
   }
   setOutfit(o) {
-    this.opts.outfit = o; if (!this.mixer) return; if (this.far) { this.dropFar(); this.isFar = false; this.model.traverse((m) => { if (m.isMesh) m.visible = true; }); }
+    this.opts.outfit = o; if (!this.mixer || this.half === 1) return; if (this.far) { this.dropFar(); this.isFar = false; this.model.traverse((m) => { if (m.isMesh) m.visible = true; }); }
     this.layers.forEach((m) => { this.host.remove(m); m.geometry.dispose(); }); this.layers = [];
     const r = buildOutfit(this.bodyMesh, o); this.setLegCut(r.legCut || 0); this.bodyMesh.material.userData.bare.value.set(BASE_SKIN.r, BASE_SKIN.g, BASE_SKIN.b, r.bare || 0);   // an open back shows plain skin
-    r.layers.forEach((m) => { this.host.add(m); this.layers.push(m); }); this.skirtOn = false; this.footCut = r.footCut; this.unshod = undefined; this.shoesOff(this.shoeless); this.bodyMesh.material.userData.foot.value = this.unshod ? -9 : r.footCut; this.bagMeshes = r.bag; r.bag.forEach((m) => { m.visible = !this.bagOff; this.host.add(m); this.layers.push(m); }); this.outfit = o; this.brim = r.brim; this.hideHair = r.hideHair; this.buildHair(o, r.hideHair);
+    r.layers.forEach((m) => { this.host.add(m); this.layers.push(m); }); this.skirtOn = false; this.footCut = r.footCut; this.unshod = undefined; this.shoesOff(this.shoeless); this.bodyMesh.material.userData.foot.value = this.unshod ? -9 : r.footCut; this.bagMeshes = r.bag; r.bag.forEach((m) => { m.visible = !this.bagOff; this.host.add(m); this.layers.push(m); }); this.outfit = o; this.brim = r.brim; this.hideHair = r.hideHair; if (this.half !== 2) this.buildHair(o, r.hideHair);
   }
 
   // the bag comes off at home, in the masjid and in the car
@@ -189,7 +192,7 @@ export class Avatar3 {
     if (B.neck_01 && this.speed < 0.7) { S.t += dt; const q = Math.sin(S.t * S.r), k = Math.max(0, Math.abs(q) - 0.55) / 0.45; this.twist(B.neck_01, 0, 1, 0, Math.sign(q) * k * k * (3 - 2 * k) * 0.5 * go); }
   }
   update(dt, speed) {
-    if (!this.mixer) { if (!this.lazy || !mayBuild(70)) return; this.build(); built(); }
+    if (!this.mixer || this.half) { if (!this.lazy || !mayBuild(this.half ? 24 : crowdPace.gap)) return; this.buildNext(); built(); if (this.half) return; }
     if (this.isFar) { this.acc += dt; if (this.acc < 0.045) return; dt = this.acc; this.acc = 0; }   // far people move in slightly bigger steps
     this.speed += (speed - this.speed) * Math.min(1, dt * 10); const p = this.pose; let s = this.speed;
     // nobody glides: whoever is moved over the ground without a pose takes steps

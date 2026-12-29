@@ -1,6 +1,7 @@
 // The fire in the forest clearing: a ring of field stones, burning wood with real looking flames and sparks, a spit on two forked sticks
 // to turn the meat on, and thick logs around it that people sit on.
 import * as THREE from 'three';
+import { FIREGLOW } from './nightlight.js?v=288';
 const PI = Math.PI;
 export function createCampfire({ group, x: FX, z: FZ, solids, spawn }) {
   const G = new THREE.Group(); G.position.set(FX, 0, FZ); group.add(G); let sd = 77; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -48,13 +49,13 @@ export function createCampfire({ group, x: FX, z: FZ, solids, spawn }) {
   solids.push({ x: FX, z: FZ, r: 0.85 });
   // spare firewood beside the ring
   for (let k = 0; k < 6; k++) { const o = add(new THREE.CylinderGeometry(0.05, 0.055, 0.6, 9), [barkM, endM, endM], -1.25 - (k % 3) * 0.105 + (k > 2 ? 0.05 : 0), 0.055 + (k > 2 ? 0.09 : 0), -0.85); o.rotation.set(PI / 2, 0, (r() - 0.5) * 0.14); }
-  const light = new THREE.PointLight(0xff8a35, 13, 15, 2); light.position.set(0, 1.05, 0); light.name = 'fireLight'; G.add(light);
+  const light = { intensity: 0 }, at = new THREE.Vector3(FX, 0, FZ);
   let roast = null, boost = 0, smoke = 0;
   const near = (px, pz, used) => seats.filter((s) => !used || !used(s)).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz))[0];
   return { G, light, seats, seat: near, cook: { x: FX + 1.36, z: FZ, ry: -PI / 2 }, feed() { boost = 1; },
     // put it on the spit; it browns while it turns
     start(kind, dur) { const fish = kind !== 'meat'; roast = { t: 0, dur, fish }; roastG.visible = !fish; fishG.visible = fish; bar.rotation.x = 0; }, stop() { roast = null; roastG.visible = fishG.visible = false; }, on: () => !!roast,
-    update(dt, t, dark, close) { fU.t.value = t % 600; boost = Math.max(0, boost - dt * 0.12); fU.k.value = (0.74 + Math.sin(t * 2.3) * 0.05 + Math.sin(t * 5.1) * 0.03) * (roast ? 0.78 : 1) * (1 + boost * 0.35); light.visible = dark; light.intensity = 12 + Math.sin(t * 11) * 1.6 + Math.sin(t * 23.7) * 1.1 + boost * 5; light.position.x = Math.sin(t * 7) * 0.05; coalM.emissiveIntensity = 0.75 + Math.sin(t * 3.1) * 0.25;
+    update(dt, t, dark, close) { fU.t.value = t % 600; boost = Math.max(0, boost - dt * 0.12); fU.k.value = (0.74 + Math.sin(t * 2.3) * 0.05 + Math.sin(t * 5.1) * 0.03) * (roast ? 0.78 : 1) * (1 + boost * 0.35); light.intensity = dark ? 12 + Math.sin(t * 11) * 1.6 + Math.sin(t * 23.7) * 1.1 + boost * 5 : 0; if (dark) G.getWorldPosition(at); FIREGLOW.set(at.x + Math.sin(t * 7) * 0.05, at.y + 1.05, at.z, light.intensity * 0.34); coalM.emissiveIntensity = 0.75 + Math.sin(t * 3.1) * 0.25;
       if (!close) return; for (let i = 0; i < NS; i++) { const q = sv[i]; q.t -= dt; if (q.t <= 0) { q.t = 0.8 + Math.random() * 1.6; q.v = 0.7 + Math.random() * 0.8; q.a = Math.random() * 6.28; sp[i * 3] = (Math.random() - 0.5) * 0.4; sp[i * 3 + 1] = 0.3; sp[i * 3 + 2] = (Math.random() - 0.5) * 0.4; } sp[i * 3 + 1] += q.v * dt; sp[i * 3] += Math.sin(t * 4 + q.a) * dt * 0.25; sp[i * 3 + 2] += Math.cos(t * 3 + q.a) * dt * 0.25; } sg.attributes.position.needsUpdate = true;
       smoke -= dt; if (smoke <= 0) { smoke = 0.55; spawn('steam', FX, 1.35, FZ, 0.55, 2.4, 0.34); }
       if (roast) { roast.t += dt; bar.rotation.x += dt * 1.7; const k = Math.min(1, roast.t / roast.dur), e = k * k * (3 - 2 * k); meatM.color.copy(roast.fish ? RAWF : RAW).lerp(roast.fish ? DONEF : DONE, e); fat.color.set(roast.fish ? 0x3a2414 : 0xcdb48c).lerp(DONE, e * 0.8); meatM.roughness = 0.5 - e * 0.16; if (roast.t > roast.dur + 6) this.stop(); } } };

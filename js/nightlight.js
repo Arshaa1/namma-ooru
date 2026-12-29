@@ -6,12 +6,14 @@ const N = 512, X0 = -80, Z0 = -130, SX = 500, SZ = 480, data = new Uint8Array(N 
 const tex = new THREE.DataTexture(data, N, N); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
 const V4 = (a, b, c, d) => new THREE.Vector4(a, b, c, d), share = (o) => { o.clone = () => o; return o; };   // one value for all materials
 const BOX = share(V4(X0, Z0, 1 / SX, 1 / SZ)), K = share(V4(0, 0, 0, 0)), HEAD = share(V4(0, 0, 0, 1)); share(tex);
+export const FIREGLOW = share(V4(0, 1.05, 0, 0));   // the camp fire: place and strength. A real lamp that is switched on and off would make the phone build every material anew
 for (const k of ['lambert', 'phong', 'toon', 'standard', 'physical']) { const L = THREE.ShaderLib[k]; if (!L || !L.fragmentShader.includes('#include <lights_fragment_end>')) continue;
-  Object.assign(L.uniforms, { nlMap: { value: tex }, nlBox: { value: BOX }, nlK: { value: K }, nlHead: { value: HEAD } });
-  L.fragmentShader = L.fragmentShader.replace('void main() {', 'uniform sampler2D nlMap; uniform vec4 nlBox, nlK, nlHead;\nvoid main() {').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-	if (nlK.x + nlK.w > 0.001) { mat3 nlR = mat3(viewMatrix); vec3 nlW = (-vViewPosition - viewMatrix[3].xyz) * nlR, nlN = normal * nlR, nlS = vec3(0.0);
+  Object.assign(L.uniforms, { nlMap: { value: tex }, nlBox: { value: BOX }, nlK: { value: K }, nlHead: { value: HEAD }, nlFire: { value: FIREGLOW } });
+  L.fragmentShader = L.fragmentShader.replace('void main() {', 'uniform sampler2D nlMap; uniform vec4 nlBox, nlK, nlHead, nlFire;\nvoid main() {').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+	if (nlK.x + nlK.w + nlFire.w > 0.001) { mat3 nlR = mat3(viewMatrix); vec3 nlW = (-vViewPosition - viewMatrix[3].xyz) * nlR, nlN = normal * nlR, nlS = vec3(0.0);
 		if (nlK.x > 0.001) { vec3 nlM = texture2D(nlMap, (nlW.xz + nlN.xz * 1.5 - nlBox.xy) * nlBox.zw).rgb * nlK.xyz; nlS = (nlM.r * vec3(1.0, 0.75, 0.43) + nlM.g * vec3(1.0, 0.92, 0.76) + nlM.b * vec3(1.0, 0.7, 0.38)) * (1.0 - smoothstep(2.6, 6.4, nlW.y)) * (0.7 + 0.3 * nlN.y) * (1.0 - smoothstep(2.3, 3.0, nlW.y) * smoothstep(0.2, 0.7, nlN.y)); }
 		if (nlK.w > 0.001) { vec2 nlD = nlW.xz - nlHead.xy; float nlA = dot(nlD, nlHead.zw), nlC = (nlD.x * nlHead.w - nlD.y * nlHead.z) / (0.75 + max(nlA, 0.0) * 0.3); nlS += vec3(1.0, 0.95, 0.82) * nlK.w * smoothstep(0.1, 2.2, nlA) * exp(-max(nlA, 0.0) * 0.085) * exp(-nlC * nlC) * (1.0 - smoothstep(0.9, 2.6 + nlA * 0.08, nlW.y)) * (0.55 + 0.45 * max(nlN.y, -dot(nlN.xz, nlHead.zw))); }
+		if (nlFire.w > 0.001) { vec3 nlF = nlFire.xyz - nlW; float nlL = length(nlF), nlQ = max(0.0, 1.0 - nlL / 15.0); nlS += vec3(1.0, 0.25, 0.036) * nlFire.w * nlQ * nlQ / max(1.0, nlL * nlL * 0.6) * max(0.0, dot(nlN, nlF) / max(nlL, 0.01)); }
 		reflectedLight.indirectDiffuse += nlS * diffuseColor.rgb; }`); }
 export function createNightLight({ scene, lights, buildings, inBuilding }) {
   // lights: { x, z, r (reach), i (strength), ch (0 lamp, 1 shop, 2 door), y (height of the lamp, for the glow round it) }

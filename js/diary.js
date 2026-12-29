@@ -1,6 +1,6 @@
 // Our diary: a real book. Each day has its heading, each memory a small painted picture (or the photo we took), and we can write our own lines.
 // Visits and gifts of one day are told together, so the pages do not repeat themselves.
-import { R, wash, dabs, line, poly, palm, flower, paintUpTo } from './artcorner.js?v=287';
+import { R, wash, dabs, line, poly, palm, flower, paintUpTo } from './artcorner.js?v=288';
 const IST = 19800000, DAY = 86400000, dayOf = (t) => Math.floor((t + IST) / DAY), fmtDay = (t) => new Date(t + IST).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }), fmtTime = (t) => new Date(t + IST).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).toLowerCase();
 const W = 480, H = 360, oval = (x, c, X, Y, a, b, r = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(X, Y, a, b, r, 0, 7); x.fill(); };
 const paper = (x, r, a, b) => { wash(x, 0, 360, a, b, r); };
