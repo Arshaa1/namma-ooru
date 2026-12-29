@@ -1,18 +1,19 @@
 // Rooms you can walk into: shops, eating places, offices, the library, the clinic and class rooms.
 // Every room is built when you step in and thrown away when you leave. Goods stand on shelves, a person waits at the counter,
 // and the things for sale can be looked at from close by.
-import { boardLines, FULL } from './menus.js?v=280';
-import { photoOf } from './menucard.js?v=280';
+import { WORK, workRoom } from './workrooms.js?v=281';
+import { boardLines, FULL } from './menus.js?v=281';
+import { photoOf } from './menucard.js?v=281';
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=280';
-import { boardMesh } from './boards.js?v=280';
-import { createWaiter } from './waiter.js?v=280';
-import { galleryRoom } from './gallery.js?v=280';
-import { libraryRoom } from './libroom.js?v=280';
-import { dargahRoom } from './dargahroom.js?v=280';
-import { studentProjects } from './projects.js?v=280';
-import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=280';
-import { pane as viewPane, viewTime } from './homeshell.js?v=280';
+import { HouseKit } from './houses.js?v=281';
+import { boardMesh } from './boards.js?v=281';
+import { createWaiter } from './waiter.js?v=281';
+import { galleryRoom } from './gallery.js?v=281';
+import { libraryRoom } from './libroom.js?v=281';
+import { dargahRoom } from './dargahroom.js?v=281';
+import { studentProjects } from './projects.js?v=281';
+import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=281';
+import { pane as viewPane, viewTime } from './homeshell.js?v=281';
 
 export const ROOMS = {
   x_store: { t: 'market', name: 'Village store', wall: '#f0dfb4', bg: '#8a3b12', w: 11, d: 9, produce: 1 },
@@ -45,6 +46,7 @@ export const ROOMS = {
   church: { t: 'church', name: 'Church', wall: '#f4f1e8', bg: '#4a3a6a', w: 9.4, d: 13 },
   gallery: { t: 'gallery', name: 'Namma Ooru Art Gallery', wall: '#f3efe6', bg: '#27606b', w: 16, d: 11, floor: 'wood', lady: 1 },
   pakkir: { t: 'dargah', name: 'Pakkir Appa Dargah', wall: '#dff0cf', bg: '#1f7a45', w: 7.4, d: 10 },
+  ...WORK,
 };
 const IDS = Object.keys(ROOMS);
 export const roomZ = (id) => 2320 + IDS.indexOf(id) * 40;
@@ -65,7 +67,7 @@ function goodsSheet() {
 }
 const CLOTHS = ['#b3261f', '#1f5fa0', '#e0a030', '#2f7a4a', '#7a2f6a', '#e8d9b8', '#d8567a', '#1f2f4a', '#4aa0a0', '#f0ead8', '#8a4a1f', '#6a8f2a'];
 
-export function buildRoom(id, { makeAvatar, randomPerson, mulberry, hour, instantiate, makePet, makeVehicle, stands = [], catalog = {}, spots = [] }) {
+export function buildRoom(id, { makeAvatar, randomPerson, mulberry, hour, instantiate, makePet, makeVehicle, stands = [], catalog = {}, spots = [], roads = [], prices = null }) {
   const O = ROOMS[id], Z = roomZ(id), X = O.w / 2, D = O.d / 2, H = O.t === 'church' ? 4.6 : 3.3, g = new THREE.Group(), K = new HouseKit(), walls = [], people = [], pets = [], fans = [], drop = [], boards = [], seats = [], r = mulberry(id.length * 977 + IDS.indexOf(id) * 31 + 5); let alive = true, puff = null, waiter = null, show = null, extra = null; const fits = (E) => { const eo = E.done(g); eo.position.z = Z; eo.traverse((o) => o.isMesh && own(o.geometry)); };
   K.at(0, Z, 0); let F = { x: 0, z: 0, ry: 0 };
   const at = (x, z, ry = 0) => { F = { x, z, ry }; K.at(x, Z + z, ry); }, B = (x, y, z, w, h, d, c, sk = '') => K.box(x, y, z, w, h, d, c, sk);
@@ -195,6 +197,8 @@ export function buildRoom(id, { makeAvatar, randomPerson, mulberry, hour, instan
   } else if (T === 'gallery') {
     buy = 'Speak to the guide'; cx = 4.9; cz = 2.9; table(cx, cz, 0, 1.6, 0.6, '#a8763f', 0); keeper(cx, cz - 0.75, 0, { head: 'hijab', headC: 6, hair: 'auto' });
     show = galleryRoom({ g, Z, X, D, H, own, at, solid, spot, plane, visitor: (kind, sex, seed) => { const d = randomPerson(mulberry(5200 + seed * 131), kind, sex), av = makeAvatar(d, null, ''); g.add(av.group); people.push(av); av.poseT = seed; return av; } }); puff = show.tick;
+  } else if (T === 'work') {
+    buy = O.buy; seats.length = 0; const R = workRoom(id, { g, Z, X, D, H, own, at, solid, spot, board, seats, person, poster, shelf, rand: r, roads, prices, name: O.name }); cx = R.cx; cz = R.cz; puff = R.tick; fits(R.f);
   } else if (T === 'dargah') {
     buy = 'Speak to the attendant'; cx = 1.75; cz = -2.0; seats.length = 0; show = null; const R = dargahRoom({ g, Z, X, D, H, own, at, solid, spot, board, person, rand: r, hour }); extra = R; puff = R.tick;
   } else if (T === 'church') {

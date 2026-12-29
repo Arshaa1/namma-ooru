@@ -1,20 +1,22 @@
-import './fastmatrix.js?v=280';
-import { createThin } from './thin.js?v=280';
-import { createPace } from './pace.js?v=280';
-import { createChores } from './chores.js?v=280';
-import { pane, fan, closeRoom } from './homeshell.js?v=280';
-import { hourNow, dayKey, weekday, yearDay, clockText, openInfo } from './clock.js?v=280';
+import './fastmatrix.js?v=281';
+import { createThin } from './thin.js?v=281';
+import { createWorkDo } from './workdo.js?v=281';
+import { createClothShop } from './clothshop.js?v=281';
+import { createPace } from './pace.js?v=281';
+import { createChores } from './chores.js?v=281';
+import { pane, fan, closeRoom } from './homeshell.js?v=281';
+import { hourNow, dayKey, weekday, yearDay, clockText, openInfo } from './clock.js?v=281';
 import * as THREE from 'three';
-import { LAND, SOILS, HOME_POS, homeAt, inBuilding, moveHomeTo, NEIGHBORS, BUILDINGS, FARM_PLOTS, buildWorld, ZONES, DRESS } from './world.js?v=280';
-import { Avatar, SKIN_TONES, HAIR_COLORS, SHIRT_COLORS } from './avatar.js?v=280';
-import { Avatar3, loadCharacters, charactersReady } from './avatar3.js?v=280';
-import { FACES, FACE_PARTS, FACE_NAMES, MADE, villager, cleanFace } from './face.js?v=280';
+import { LAND, SOILS, HOME_POS, homeAt, inBuilding, moveHomeTo, NEIGHBORS, BUILDINGS, FARM_PLOTS, buildWorld, ZONES, DRESS } from './world.js?v=281';
+import { Avatar, SKIN_TONES, HAIR_COLORS, SHIRT_COLORS } from './avatar.js?v=281';
+import { Avatar3, loadCharacters, charactersReady } from './avatar3.js?v=281';
+import { FACES, FACE_PARTS, FACE_NAMES, MADE, villager, cleanFace } from './face.js?v=281';
 const boot = window.__boot || { set() {}, done() {} }; boot.set(0.47, 'Waking up the neighbours…');
 await loadCharacters().catch((e) => console.warn('human models unavailable, using simple avatars', e));
 boot.set(0.9, 'Building the houses and roads…', 7000); await new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 30)); setTimeout(r, 250); });   // let the bar be drawn before the long work
-import { Net } from './net.js?v=280';
-import { landStep, WALK, SHORE, LANDMARKS, HOME_LOTS, isSea, isWater, nearWaterAt, OLD, oldAt, onOldBridge, coastZ, COAST, SEA, LAGOON, EAST, POOL } from './mapdata.js?v=280';
-import * as snd from './audio.js?v=280';
+import { Net } from './net.js?v=281';
+import { landStep, WALK, SHORE, LANDMARKS, HOME_LOTS, isSea, isWater, nearWaterAt, OLD, oldAt, onOldBridge, coastZ, COAST, SEA, LAGOON, EAST, POOL } from './mapdata.js?v=281';
+import * as snd from './audio.js?v=281';
 { const S = document.getElementById('settings'), mb = document.getElementById('muteBtn'), vol = snd.getVol();
   mb.onclick = () => { S.classList.remove('hidden'); };
   { const sw = document.getElementById('langSw'), show = () => sw.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.l === boardLang())); sw.querySelectorAll('button').forEach((b) => { b.onclick = () => { setBoardLang(b.dataset.l); show(); }; }); show(); }
@@ -22,89 +24,89 @@ import * as snd from './audio.js?v=280';
   [['vMaster', 'master'], ['vMusic', 'music'], ['vAmb', 'amb'], ['vSfx', 'sfx']].forEach(([id, k]) => { const el = document.getElementById(id); el.value = vol[k]; el.oninput = () => snd.setVol(k, +el.value); });
   const mu = document.getElementById('vMute'); mu.checked = snd.isMuted(); mu.onchange = () => snd.setMuted(mu.checked);
   const gq = localStorage.getItem('namma.gfx') || 'high'; document.querySelectorAll('#gfxSw button').forEach((b) => { b.classList.toggle('on', b.dataset.g === gq); b.onclick = () => { localStorage.setItem('namma.gfx', b.dataset.g); document.querySelectorAll('#gfxSw button').forEach((x) => x.classList.toggle('on', x === b)); window.__setGfx(b.dataset.g); }; }); }
-import { OURHOME } from './ourhome.js?v=280';
-import { boardMesh, setBoardLang, boardLang } from './boards.js?v=280';
-import { createTraffic } from './traffic.js?v=280';
-import { bikeKind } from './parked.js?v=280';
-import { BRANDED } from './brands.js?v=280';
-import { createFigureView } from './figureview.js?v=280';
-import { GOODS, SHELVES, goodsPic, picOf } from './goods.js?v=280';
-import { createReport } from './report.js?v=280';
-import { createMenuCard } from './menucard.js?v=280';
-import { createFlowers } from './flowers.js?v=280';
-import { pushSolid, solidAt } from './solids.js?v=280';
-import { keepsake } from './keepsake.js?v=280';
-import { buildHome, collide, OZ, HOME_Z, useWalls, HOME_DOOR_OUT, walls, addCollider, removeCollider, instantiate } from './home.js?v=280';
-import { buildHome2, START2, UPX } from './newhomein.js?v=280';
-import { createRadio } from './radio.js?v=280';
-import { createDiary } from './diary.js?v=280';
-import { createArtCorner } from './artcorner.js?v=280';
-import { nhAt, buildNewHome, NEWHOME, NH_DOOR, NH_GATE, NH_SIDE, NH_VISIT, NH_PET, nhRects } from './newhome.js?v=280';
-import { createMinis } from './minigames.js?v=280';
-import { makeBus, makeAuto, makeLorry, makeHatch, makeTrafficCar, makeScooter, makeBike, makeCycle } from './autos.js?v=280';
-import { createGames } from './games.js?v=280';
-import { makePet, makeGoat, makeDuck, PETS, WILD } from './pets.js?v=280';
-import { plantMesh as leafy } from './plants.js?v=280';
-import { loadFauna, faunaReady, makeAnimal } from './fauna.js?v=280';
-import { loadProps, dressWorld } from './props.js?v=280';
-import * as W from './outfits.js?v=280';
-import { buildVillage, VILLAGE, northRoadX } from './village.js?v=280';
-import { createCampfire } from './campfire.js?v=280';
-import { sculptBear } from './beasts.js?v=280';
-import { bridgeY, FOREST } from './village.js?v=280';
-import { createShade } from './shade.js?v=280';
-import { FOR_SALE, PLOTS as NG_PLOTS, STAGES, RATE, RENT, UPKEEP, DAY as NG_DAY, bill, worth, drawPlot, plotWalls } from './nagar.js?v=280';
-import { HouseKit } from './houses.js?v=280';
-import { createNightLight } from './nightlight.js?v=280';
-import { createFarCull } from './farcull.js?v=280';
-import { settleGround } from './ground.js?v=280';
-import { roam } from './roam.js?v=280';
-import { ROAD_ON } from './forestend.js?v=280';
-import { createButterflies } from './butterfly.js?v=280';
-import { createSoundscape, azanGain } from './soundscape.js?v=280';
-import { buildPrayerHall, HALL_LOOKS } from './prayerhall.js?v=280';
-import { seats as saukaiSeats } from './saukai.js?v=280';
-import { createSkyView } from './skyview.js?v=280';
-import { PAINTINGS } from './gallery.js?v=280';
-import { STORIES, openBook, openShelf } from './stories.js?v=280';
-import { THREADS, wearThread } from './dargahroom.js?v=280';
-import { createBeachEvening } from './beacheve.js?v=280';
-import { ROOMS as INSIDES, buildRoom, roomZ } from './shopinside.js?v=280';
-import { createHunt } from './hunt.js?v=280';
-import { createCab } from './cab.js?v=280';
-import { createFair } from './fair.js?v=280';
-import { createSadaqah } from './sadaqah.js?v=280';
-import { createKitchen } from './kitchen.js?v=280';
-import { createDelivery } from './delivery.js?v=280';
-import { growBed, dressGarden, buildPlayPit } from './garden.js?v=280';
-import { createSeaLife, makeEgret, makeDolphin, makeTurtle } from './sealife.js?v=280';
-import { tr as boardTr, paint as boardPaint } from './boards.js?v=280';
-import { sculptHen, sculptPigeon, sculptGull, sculptDuck } from './beasts.js?v=280';
-import { createMemories } from './memories.js?v=280';
-import { createRooftop } from './rooftop.js?v=280';
-import { createPeafowl, makePeafowl } from './peacock.js?v=280';
-import { createWildBook } from './wildbook.js?v=280';
-import { FISH, makeFish, TANK_MAX } from './creatures.js?v=280';
-import { pbr } from './materials.js?v=280';
-import { createTasks } from './tasks.js?v=280';
-import { createGround } from './drops.js?v=280';
-import { createBagUI, EAT, swipe } from './bagui.js?v=280';
-import { FRIDGES, createFridgeView } from './fridge.js?v=280';
-import { createPlacePick } from './placepick.js?v=280';
-import { setCarry, makeCarry } from './carry.js?v=280';
-import { createTalk, levelOf } from './talk.js?v=280';
-import { festivalToday } from './festivals.js?v=280';
-import { createFestivals } from './festivals.js?v=280';
-import { createVolley } from './volley.js?v=280';
-import { createEvents } from './events.js?v=280';
-import { createSportsDay, LEVELS as SLEVELS } from './sportsday.js?v=280';
-import { createCricket, LEVELS as CLEVELS } from './cricket.js?v=280';
-import { createCloud } from './cloud.js?v=280';
-import { randomPerson, createCrowd } from './people.js?v=280';
-import { createSky, weatherAt, weatherLabel, rainMs } from './sky.js?v=280';
+import { OURHOME } from './ourhome.js?v=281';
+import { boardMesh, setBoardLang, boardLang } from './boards.js?v=281';
+import { createTraffic } from './traffic.js?v=281';
+import { bikeKind } from './parked.js?v=281';
+import { BRANDED } from './brands.js?v=281';
+import { createFigureView } from './figureview.js?v=281';
+import { GOODS, SHELVES, goodsPic, picOf } from './goods.js?v=281';
+import { createReport } from './report.js?v=281';
+import { createMenuCard } from './menucard.js?v=281';
+import { createFlowers } from './flowers.js?v=281';
+import { pushSolid, solidAt } from './solids.js?v=281';
+import { keepsake } from './keepsake.js?v=281';
+import { buildHome, collide, OZ, HOME_Z, useWalls, HOME_DOOR_OUT, walls, addCollider, removeCollider, instantiate } from './home.js?v=281';
+import { buildHome2, START2, UPX } from './newhomein.js?v=281';
+import { createRadio } from './radio.js?v=281';
+import { createDiary } from './diary.js?v=281';
+import { createArtCorner } from './artcorner.js?v=281';
+import { nhAt, buildNewHome, NEWHOME, NH_DOOR, NH_GATE, NH_SIDE, NH_VISIT, NH_PET, nhRects } from './newhome.js?v=281';
+import { createMinis } from './minigames.js?v=281';
+import { makeBus, makeAuto, makeLorry, makeHatch, makeTrafficCar, makeScooter, makeBike, makeCycle } from './autos.js?v=281';
+import { createGames } from './games.js?v=281';
+import { makePet, makeGoat, makeDuck, PETS, WILD } from './pets.js?v=281';
+import { plantMesh as leafy } from './plants.js?v=281';
+import { loadFauna, faunaReady, makeAnimal } from './fauna.js?v=281';
+import { loadProps, dressWorld } from './props.js?v=281';
+import * as W from './outfits.js?v=281';
+import { buildVillage, VILLAGE, northRoadX } from './village.js?v=281';
+import { createCampfire } from './campfire.js?v=281';
+import { sculptBear } from './beasts.js?v=281';
+import { bridgeY, FOREST } from './village.js?v=281';
+import { createShade } from './shade.js?v=281';
+import { FOR_SALE, PLOTS as NG_PLOTS, STAGES, RATE, RENT, UPKEEP, DAY as NG_DAY, bill, worth, drawPlot, plotWalls } from './nagar.js?v=281';
+import { HouseKit } from './houses.js?v=281';
+import { createNightLight } from './nightlight.js?v=281';
+import { createFarCull } from './farcull.js?v=281';
+import { settleGround } from './ground.js?v=281';
+import { roam } from './roam.js?v=281';
+import { ROAD_ON } from './forestend.js?v=281';
+import { createButterflies } from './butterfly.js?v=281';
+import { createSoundscape, azanGain } from './soundscape.js?v=281';
+import { buildPrayerHall, HALL_LOOKS } from './prayerhall.js?v=281';
+import { seats as saukaiSeats } from './saukai.js?v=281';
+import { createSkyView } from './skyview.js?v=281';
+import { PAINTINGS } from './gallery.js?v=281';
+import { STORIES, openBook, openShelf } from './stories.js?v=281';
+import { THREADS, wearThread } from './dargahroom.js?v=281';
+import { createBeachEvening } from './beacheve.js?v=281';
+import { ROOMS as INSIDES, buildRoom, roomZ } from './shopinside.js?v=281';
+import { createHunt } from './hunt.js?v=281';
+import { createCab } from './cab.js?v=281';
+import { createFair } from './fair.js?v=281';
+import { createSadaqah } from './sadaqah.js?v=281';
+import { createKitchen } from './kitchen.js?v=281';
+import { createDelivery } from './delivery.js?v=281';
+import { growBed, dressGarden, buildPlayPit } from './garden.js?v=281';
+import { createSeaLife, makeEgret, makeDolphin, makeTurtle } from './sealife.js?v=281';
+import { tr as boardTr, paint as boardPaint } from './boards.js?v=281';
+import { sculptHen, sculptPigeon, sculptGull, sculptDuck } from './beasts.js?v=281';
+import { createMemories } from './memories.js?v=281';
+import { createRooftop } from './rooftop.js?v=281';
+import { createPeafowl, makePeafowl } from './peacock.js?v=281';
+import { createWildBook } from './wildbook.js?v=281';
+import { FISH, makeFish, TANK_MAX } from './creatures.js?v=281';
+import { pbr } from './materials.js?v=281';
+import { createTasks } from './tasks.js?v=281';
+import { createGround } from './drops.js?v=281';
+import { createBagUI, EAT, swipe } from './bagui.js?v=281';
+import { FRIDGES, createFridgeView } from './fridge.js?v=281';
+import { createPlacePick } from './placepick.js?v=281';
+import { setCarry, makeCarry } from './carry.js?v=281';
+import { createTalk, levelOf } from './talk.js?v=281';
+import { festivalToday } from './festivals.js?v=281';
+import { createFestivals } from './festivals.js?v=281';
+import { createVolley } from './volley.js?v=281';
+import { createEvents } from './events.js?v=281';
+import { createSportsDay, LEVELS as SLEVELS } from './sportsday.js?v=281';
+import { createCricket, LEVELS as CLEVELS } from './cricket.js?v=281';
+import { createCloud } from './cloud.js?v=281';
+import { randomPerson, createCrowd } from './people.js?v=281';
+import { createSky, weatherAt, weatherLabel, rainMs } from './sky.js?v=281';
 await loadProps().catch((e) => console.warn('house and tree models unavailable', e));
 await loadFauna().catch((e) => console.warn('animal and car models unavailable', e));
-import { VEHICLES, KMH, COOP, EGG_SELL, STALL_GOODS, WILD_ITEMS, CROPS, CATALOG, FOOD, SELL, WORK_PAY } from './catalog.js?v=280';
+import { VEHICLES, KMH, COOP, EGG_SELL, STALL_GOODS, WILD_ITEMS, CROPS, CATALOG, FOOD, SELL, WORK_PAY } from './catalog.js?v=281';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -717,8 +719,8 @@ function openWard(shop) {
   ward.seen = ''; ward.face = cleanFace(profile.face) || {}; ward.pics = null; if (ward.av) ward.s.remove(ward.av.group); ward.pv = JSON.parse(JSON.stringify(profile.outfit)); ward.av = makeAvatar(Object.assign({}, profile, { outfit: ward.pv, own: true }), null, ''); ward.s.add(ward.av.group); renderWard(); let last = performance.now();
   cancelAnimationFrame(ward.raf); const loop = (n) => { ward.raf = requestAnimationFrame(loop); const dt = Math.min(0.05, (n - last) / 1000); last = n; const cv = $('wardCv'), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== w * 2 || cv.height !== h * 2) { ward.r.setPixelRatio(2); ward.r.setSize(w, h, false); ward.c.aspect = w / h; ward.c.updateProjectionMatrix(); } ward.v.update(dt, ward.av.group, ward.c); ward.av.update(dt, 0); if (ward.pics) facePic(); ward.r.render(ward.s, ward.c); }; ward.raf = requestAnimationFrame(loop);
 }
-function closeWard() { $('ward').classList.add('hidden'); cancelAnimationFrame(ward.raf); if (ward.shop) { ward.shop = false; saveLife(); drawNeeds(); return say('Clothes you bought are in your wardrobe at home. Change into them there.', 4500); } for (const s of Object.keys(W.ITEMS)) if (!ownsItem(s, ward.pv[s] ?? '')) ward.pv[s] = profile.outfit[s]; profile.outfit = ward.pv; profile.face = cleanFace(ward.face); profile.outfit.bagL = bagUpLevel(); saveProfile(); saveLife(); rebuildMe(); net.sendLook(helloData()); }
-function wear(slot, id) { ward.pv[slot] = id; ward.av.setOutfit(ward.pv); renderWard(); }
+function closeWard() { $('ward').classList.add('hidden'); cancelAnimationFrame(ward.raf); if (ward.shop) { ward.shop = false; saveLife(); drawNeeds(); if (ward.back) { ward.back = 0; return clothShop.again(); } return say('Clothes you bought are in your wardrobe at home. Change into them there.', 4500); } for (const s of Object.keys(W.ITEMS)) if (!ownsItem(s, ward.pv[s] ?? '')) ward.pv[s] = profile.outfit[s]; profile.outfit = ward.pv; profile.face = cleanFace(ward.face); profile.outfit.bagL = bagUpLevel(); saveProfile(); saveLife(); rebuildMe(); net.sendLook(helloData()); }
+function wear(slot, id) { ward.pv[slot] = id; if (!ward.shop && life.dyed && life.dyed[slot + ':' + id] !== undefined) { ward.pv[COLKEY[slot]] = life.dyed[slot + ':' + id]; delete life.dyed[slot + ':' + id]; }   /* the colour chosen in the shop, the first time it is worn */ ward.av.setOutfit(ward.pv); renderWard(); }
 // one small picture of a ready-made face per frame, drawn with the player's own skin, hair and scarf
 function facePic() {
   const q = ward.pics.shift(), av = ward.av; if (!q || ward.tab !== 'face' || !av.mixer) { ward.pics = null; return; } if (!ward.pics.length) ward.pics = null;
@@ -772,11 +774,11 @@ function enterHall(look = 'rahman') { if (typeof look !== 'string') look = 'rahm
 const CATALOG_LIVE = Object.create({ __life: life });
 // the showroom shows other models every day
 function showStands() { const d = Math.floor((Date.now() + 19800000) / 86400000), of = (b) => Object.keys(VEHICLES).filter((k) => VEHICLES[k].base === b), at = (b, i) => { const L = of(b); return L[(d + i) % L.length]; }; return [at('cycle', 0), at('cycle', 1), at('scooter', 0), at('scooter', 1), at('bike', 0), at('bike', 1), at('bike', 2), at('car', 0), at('car', 2), at('car', 4)]; }
-function enterShop(id, counter) { enterRoom(() => { const R = buildRoom(id, { makeAvatar, randomPerson, mulberry, hour: hourNow, instantiate, makePet, catalog: Object.assign(CATALOG_LIVE, CATALOG), makeVehicle: (k) => makeCar(k, colorOf(k)), stands: showStands() });
+function enterShop(id, counter) { enterRoom(() => { const R = buildRoom(id, { makeAvatar, randomPerson, mulberry, hour: hourNow, instantiate, makePet, catalog: Object.assign(CATALOG_LIVE, CATALOG), makeVehicle: (k) => makeCar(k, colorOf(k)), stands: showStands(), roads: VILLAGE.roads, prices: id === 'meenavar' ? ['sardine', 'mackerel', 'seer', 'prawn', 'crab'].map((k) => WILD_ITEMS[k].name + '   ₹' + Math.round(WILD_ITEMS[k].sell * tasks.fishRate())) : null });
   const look = (s) => { const k = s.key;
     if (s.tag === 'counter') s.fn = counter; else if (s.tag === 'goods') { s.label = 'Take from the shelf'; s.fn = counter; } else if (s.tag === 'books') { s.label = 'Choose a book'; s.fn = counter; }
     else if (s.tag === 'cold') { s.label = 'Cold drink · ₹8'; s.fn = () => { if (life.coins < 8) return say('Not enough coins', 3000); life.coins -= 8; startBusy('Having a cold drink', 4, { pose: 'drink', prop: 'cup', onEnd() { gain('energy', 6); gain('fun', 3); saveLife(); drawNeeds(); say('Ice cold. Just right in this heat.', 3000); } }); }; }
-    else if (s.tag === 'lib') s.fn = LIB[k]; else if (s.tag === 'drg') s.fn = DRG[k];
+    else if (s.tag === 'lib') s.fn = LIB[k]; else if (s.tag === 'drg') s.fn = DRG[k]; else if (s.tag === 'work') s.fn = WORKDO[k];
     else if (s.tag === 'project') s.fn = () => lookProject(s.key); else if (s.tag === 'easel') s.fn = paintMenu;
     else if (s.tag === 'mirror') { s.label = 'Try clothes at the mirror'; s.fn = () => openWard(true); }
     else if (s.tag === 'item') { const it = CATALOG[k]; s.label = it.name + ' · ₹' + woodCost(it); s.fn = () => showDialog(it.name + '\n\n₹' + woodCost(it) + '. The van brings it to our home.\nCoins: ' + Math.round(life.coins), [{ label: 'Buy it', cls: 'primary', fn: () => buyItem(k) }, { label: 'Keep looking' }]); }
@@ -1209,7 +1211,7 @@ $('coins').onclick = () => { if (!me) return; const s = life.stall || {}, deeds 
 $('bagBtn').onclick = () => { if (!busy && !placing) bagUI.open(); };
 ACTIONS.unbox = openBox; ACTIONS.roomUse = (o) => { const s = o.s; state.ry = Math.atan2(s.x - state.x, s.z - state.z); me.group.rotation.y = state.ry; if (s.fn) s.fn(); };
 $('placeBtn').onclick = () => { if (!life.delivery.length || placing) return; const id = life.delivery.shift(); saveLife(); beginPlace(id, { x: clamp(state.x + 1.2, home.bounds.x0 + 1.6, home.bounds.x1 - 1.6), z: clamp(state.z, OZ - 4, OZ + 4), refund: CATALOG[id].price }); say('Choose a spot, then tap to place it'); };
-function openShop(id, at) { const sh = VILLAGE.shops.find((s) => s.id === id); if (!sh) return; if (id === 'clothes') return openWard(true); const Q = SHOP_LOOK[id]; menuCard.list(() => ({ t: Q[0], say: Q[1], look: Q[2], start: at, parts: sh.tabs.flatMap((t) => SHOP_PARTS[t]()) })); }
+function openShop(id, at) { const sh = VILLAGE.shops.find((s) => s.id === id); if (!sh) return; if (id === 'clothes') return clothShop.open(); const Q = SHOP_LOOK[id]; menuCard.list(() => ({ t: Q[0], say: Q[1], look: Q[2], start: at, parts: sh.tabs.flatMap((t) => SHOP_PARTS[t]()) })); }
 ACTIONS.shop = (o) => { if (!shut('s_store', 'The shop')) roomFor('x_' + o.kind, () => openShop(o.kind))(); };
 // ---- property: every big purchase has an owner (just me, or both of us from the household fund) and a deed ----
 life.fund = life.fund || 0; life.deeds = life.deeds || [];
@@ -1307,6 +1309,9 @@ function templeVisit() { startBusy('Visiting quietly', 7, { pose: 'sit', onEnd()
 const eatAt = (name, items, extra = []) => showDialog(name + '\n\nWhat will you have? Coins now: ' + Math.round(life.coins), [...extra, ...items.map(([t, price, fx]) => ({ label: t + ' · ₹' + price, fn: () => eatChoice(name, t, price, fx) })), { label: 'Leave' }]);
 // the printed menu card with a photo of every dish
 const menuCard = createMenuCard({ coins: () => life.coins, day: () => dayKey() }); STOPPERS.push(menuCard.el); window.__card = menuCard; window.__shelf = shelf; window.__openShop = (id, at) => openShop(id, at);
+const clothShop = createClothShop({ card: menuCard, look: () => profile, colKey: COLKEY, coins: () => life.coins, pay, say, owns: ownsItem, make: (outfit) => makeAvatar(Object.assign({}, profile, { outfit, own: true }), null, ''),
+  bought: (slot, id) => { life.wardrobe.push(slot + ':' + id); saveLife(); drawNeeds(); }, keepColor(ck, slot, id, col) { (life.dyed ||= {})[slot + ':' + id] = col; saveLife(); },
+  fit(slot, id, col) { openWard(true); ward.back = 1; if (slot) { ward.tab = slot; if (col) ward.pv[col[0]] = col[1]; if (slot === 'top' || slot === 'bottom') ward.pv.full = ''; wear(slot, id); } } }); window.__cloth = clothShop;
 function eatMenu(id, extra = []) { menuCard.open(id, extra, eatChoice); }
 const lookFor = (t) => /dosa|egg|omel|uthap/i.test(t) ? 2 : /biryani|fried rice|noodle/i.test(t) ? 7 : /chicken|parotta|mutton|fish|prawn/i.test(t) ? 1 : 0;
 function eatChoice(name, t, price, fx, show) {
@@ -1347,9 +1352,9 @@ const LM_ACT = {
   arRahman: { label: 'AR Rahman Super Market', fn() { shelf('arRahman'); } },
   friendz: { label: 'FriendZ Super Market', fn() { shelf('friendz'); } },
   maStore: { label: 'M.A Store', fn() { showDialog('M.A Store\n\nThe shutter is down. A paper note says: temporarily closed.', [{ label: 'OK' }]); } },
-  alMadina: { label: 'Al-Madina Agencies', fn() { showDialog('Al-Madina Agencies\n\n"We supply the village shops," says the owner. "Come back when you have a shop to stock."', [{ label: 'OK' }]); } },
+  alMadina: { label: 'Al-Madina Agencies', fn: () => WORKDO.wholesale() },
   busStation: { label: 'Bus station', fn() { showDialog('🚌 Namma Ooru Bus Station\n\nBuses go to '+BUS_STOPS.filter((p) => p.name !== 'Bus station').map((p) => p.name).join(', ')+'. ₹3 a ride.', [{ label: 'Take the bus', cls: 'primary', fn: () => cab.bus() }, { label: 'Rest on the bench', fn() { const L = LANDMARKS.busStation, back = { x: state.x, z: state.z }, c = Math.cos(L.ry), s = Math.sin(L.ry); faceTo(L.x - c - 3.4 * s, L.z + s - 3.4 * c, L.ry); startBusy('Waiting at the bus stop', 8, { pose: 'sit', y: 0.1, cleanup() { state.x = back.x; state.z = back.z; }, onEnd() { gain('fun', 5); gain('energy', 4); saveLife(); say('A quiet moment in the shade, watching people come and go.', 4000); } }); } }, { label: 'Close' }]); } },
-  panchayat: { label: 'Village office notice board', fn: () => newsMenu() },
+  panchayat: { label: 'Grama Nirvaga Office', fn: () => WORKDO.clerk() },
   primary: { label: 'Government Primary School', fn() { showDialog('Government Primary School\n\n' + (openInfo('girls').open ? 'The children are at their lessons. The teacher waves from the window.' : 'The gate is locked. School is Monday to Friday, 9 am to 4 pm.'), [{ label: 'OK' }]); } },
   meenavar: { label: 'Meenavar Sangam', fn() { const FK = ['sardine', 'mackerel', 'prawn', 'crab', 'seer', 'snapper', 'tuna', 'shell', 'pearl'], fr = tasks.fishRate(), rate = (k) => Math.round(WILD_ITEMS[k].sell * (k === 'shell' || k === 'pearl' ? 1.1 : fr)); let n = 0, c = 0; FK.forEach((k) => { const q = life.bag[k] || 0; n += q; c += q * rate(k); });
     showDialog('Namma Ooru Meenavar Sangam\n\n"Fresh fish at dawn, and at night when the boats come home, brings the best price," says the secretary.\n🕔 4 to 9 am and 7 pm to 2 am: best · 9 am to 1 pm: good · afternoon: normal\nToday\'s rate now: ×' + fr.toFixed(2) + (n ? '\n\nYou carry ' + n + ' fish and shells, worth ₹' + c + ' here.' : '\n\nCatch fish at the jetty, then bring them here in your bag.'), n ? [{ label: 'Sell all · +' + c, cls: 'primary', fn() { FK.forEach((k) => { delete life.bag[k]; }); life.coins += c; trackGoal('sell'); saveLife(); drawNeeds(); say('The Sangam paid you ₹' + c + '. Alhamdulillah!', 3500); } }, { label: 'Not now' }] : [{ label: 'OK' }]); } },
@@ -1384,6 +1389,8 @@ function threadMenu() { const tie = (c, gift) => { faceTo(hall ? 1.55 : state.x,
   showDialog('The attendant\n\n"Welcome. Sit as long as you like. Shall I tie a thread on your wrist?"', [{ label: wrist() ? 'Change my thread' : 'Yes, tie a thread', cls: 'primary', fn: () => pick(false) }, { label: 'Take one for my partner', fn: () => pick(true) }, ...(wrist() ? [{ label: 'Take my thread off', fn() { life.thread = null; wearThread(me, null); sendThread(); saveLife(); say('The thread is untied.', 2500); } }] : []), { label: 'Thank you' }]); }
 const partnerHere = () => !!(partner && Math.abs(partner.group.position.z - state.z) < 16 && Math.abs(partner.group.position.x - state.x) < 14);
 const oncePer = (k, f) => { const d = dayKey(); life.dargah = life.dargah || {}; if (life.dargah[k] !== d) { life.dargah[k] = d; f(); } };
+// the working rooms: what can be done at each spot
+const WORKDO = createWorkDo({ life: () => life, say, startBusy, gain, saveLife, drawNeeds, showDialog, doJob, faceTo, oncePer: (k, f) => oncePer(k, f), diaryAdd, news: () => newsMenu(), weather: (t = Date.now()) => weatherLabel(weatherAt(t)), hall: () => hall, state, zones: () => ZONES, village: { homes: 595 }, card: () => menuCard, goods: (k, o) => goodsItem(k, o), pic: goodsPic, homeGet: (k) => homeGet(k), homeSet: (k, n) => homeSet(k, n), pay: (n) => pay(n), fishRate: () => tasks.fishRate(), partnerHere: () => partnerHere(), setGuide: (z) => setGuide(z), });
 const DRG = { thread: threadMenu,
   sit() { faceTo(-2.35, hall.Z + 1.9, Math.PI); startBusy('Sitting quietly', 9, { pose: 'kneel', onEnd() { gain('energy', 7); gain('love', partnerHere() ? 6 : 2); saveLife(); drawNeeds(); say('It is cool and quiet. Your heart feels lighter.', 3800); } }); },
   flowers() { faceTo(0, hall.Z + 1.0, Math.PI); startBusy('Flowers and a quiet Fatiha', 8, { pose: 'pray', onEnd() { if (hall && hall.extra) hall.extra.flowers(); oncePer('fl', () => gain('love', 5)); gain('energy', 3); saveLife(); drawNeeds(); say('Rose petals on the green cloth, and a prayer for everyone you love.', 4200); } }); },
@@ -1404,8 +1411,8 @@ Object.assign(LM_ACT, {
   nanban: { label: 'Nanban Store', fn() { shelf('nanban'); } },
   sabari: { label: 'Sabari Vasanth Store', fn() { shelf('sabari'); } },
   azar: { label: 'Azar Store', fn() { shelf('azar'); } },
-  akFatima: { label: 'AK Fatima Collection', fn() { showDialog('👗 AK Fatima Collection\n\nSarees, salwars and kurtas in every colour. "Clothes for the whole family," says the lady at the counter.', [{ label: 'Look at the new clothes', cls: 'primary', fn: () => { gain('fun', 4); saveLife(); drawNeeds(); const z = ZONES.find((q) => q.id === 's_clothes'); showDialog('The fitting room is at our Clothes shop near the bus station. Shall the arrow show the way?', [{ label: 'Yes, guide me', cls: 'primary', fn() { if (z) setGuide({ name: z.name, x: z.spawn[0], z: z.spawn[1] }); } }, { label: 'Not now' }]); } }, { label: 'Fold cloth for an hour (earn ₹12)', fn: () => doJob('cloth', 10, 'Folding cloth', 12, 'She packs a small sweet for you') }, { label: 'Leave' }]); } },
-  sangam: { label: 'Ilaignar Munnetra Sangam', fn() { quiet('🤝 Ilaignar Munnetra Sangam', 'The youth club plans the next beach cleaning. Tea is on the stove.', 'Sit with the youth club', 8, 'Good company and big plans for the village.', { fun: 9, love: 2 }); } },
+  akFatima: { label: 'AK Fatima Collection', fn() { showDialog('👗 AK Fatima Collection\n\nSarees, salwars and kurtas in every colour. "Clothes for the whole family," says the lady at the counter.', [{ label: 'Look at the new clothes', cls: 'primary', fn: () => { gain('fun', 4); saveLife(); drawNeeds(); clothShop.open({ t: 'AK Fatima Collection', say: 'Clothes for the whole family.', look: ['#4a2f7a', '#ffd98a', '#faf7ff'], only: ['full:saree', 'full:silk', 'full:salwar', 'full:patiala', 'full:anarkali', 'full:abaya', 'full:abayae', 'full:kandura', 'full:vetti', 'full:sherwani', 'top:kurta', 'bottom:palazzo', 'bottom:dhoti', 'bottom:lungi', 'head:hijab', 'head:khimar', 'head:topi', 'head:turban', 'shawl:shawl'] }); } }, { label: 'Fold cloth for an hour (earn ₹12)', fn: () => doJob('cloth', 10, 'Folding cloth', 12, 'She packs a small sweet for you') }, { label: 'Leave' }]); } },
+  sangam: { label: 'Ilaignar Munnetra Sangam', fn: () => WORKDO.club() },
   girls: { label: 'Girls High School', fn() { showDialog('🏫 Girls High School\n\nThe teacher could use a hand with the library shelf.', [{ label: 'Help the teacher (earn ₹12)', cls: 'primary', fn: () => doJob('girls', 10, 'Helping the teacher', 12 + (life.perk && life.perk.school ? 6 : 0), 'The teacher thanks you') }, { label: 'Leave' }]); } },
   sakthiN: { label: 'Visit the temple', fn: templeVisit }, sriSakthi: { label: 'Visit the temple', fn: templeVisit }, kaliamman: { label: 'Visit the temple', fn: templeVisit },
   graveSW: graveVisit, graveMid: graveVisit, graveNE: graveVisit,

@@ -1,7 +1,7 @@
 // Things we wear that are not cloth: hair made to fit the head, glasses, ghutra, footwear and the bag on the back.
 // Everything is measured on the body itself, so it fits a man, a woman and a child.
 import * as THREE from 'three';
-import { topology, weldPoints } from './bodyfit.js?v=280';
+import { topology, weldPoints } from './bodyfit.js?v=281';
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const bix = (sk, n) => sk.bones.findIndex((b) => b.name === n);

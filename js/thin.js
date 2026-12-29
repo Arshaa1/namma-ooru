@@ -2,7 +2,7 @@
 // screen: not those behind us, not those lost in the haze, not specks smaller than a dot. Nothing is removed: the full groups stay
 // untouched for every other part of the game, the short lists are put in only while the picture is drawn.
 import * as THREE from 'three';
-import { still } from './fastmatrix.js?v=280';
+import { still } from './fastmatrix.js?v=281';
 const CELL = 16, SHADE = 46;
 export function createThin(scene, camera) {
   const cells = new Map(), all = new Map(), M = new THREE.Matrix4(), S = new THREE.Sphere(), F = new THREE.Frustum(), PM = new THREE.Matrix4(), dir = new THREE.Vector3(), oldD = new THREE.Vector3(9, 0, 0), oldP = new THREE.Vector3(1e9, 0, 0); let age = 1e9, list = [], fogWas = 0, beings = [], lodT = 0, kept = 0, total = 0;
@@ -34,7 +34,8 @@ export function createThin(scene, camera) {
   const fits = (o) => o.isInstancedMesh && o.count > 1 && !o.morphTexture && o.instanceMatrix.usage === THREE.StaticDrawUsage && !Object.values(o.geometry.attributes).some((a) => a.isInstancedBufferAttribute);
   const moved = (r) => { const a = r.w, b = r.o.matrixWorld.elements; for (let i = 0; i < 16; i++) if (a[i] !== b[i]) return true; return false; };
   // people and animals: `skin` meshes are never left out by the engine itself, so whole persons are left out here
-  const root = (o) => { let a = o, b = o; while (a.parent && a.parent !== scene) { b = a; a = a.parent; } return a.userData.herd ? b : a; };
+  // one person or one animal, never the room or the crowd they are standing in: those have their own place at 0, 0, 0 far away from it
+  const root = (o) => { for (let a = o; a && a !== scene; a = a.parent) if (a.userData.av) return a; const e = o.matrixWorld.elements; let b = o; for (let a = o.parent; a && a !== scene; a = a.parent) { const w = a.matrixWorld.elements; if (a.userData.herd || (!w[12] && !w[14]) || Math.hypot(w[12] - e[12], w[14] - e[14]) > 4) break; b = a; } return b; };
   function collect() { const seen = new Set(), who = new Set(); scene.traverse((o) => { if (o.isSkinnedMesh && !o.frustumCulled) who.add(root(o)); if (!o.isInstancedMesh) { if (!o.userData.fine && parts(o)) { o.userData.fine = 1; todo.push(o); } return; } seen.add(o); if (!all.has(o) && fits(o)) all.set(o, prep(o, { edits: 0 })); }); for (const o of all.keys()) if (!seen.has(o)) all.delete(o); list = [...all.values()].filter((r) => !r.alive); total = list.reduce((a, r) => a + r.n, 0); beings = [...who]; }
   function look() { lookParts();
     const f = scene.fog, far = f ? f.far : 1e9, P = camera.position; F.setFromProjectionMatrix(PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const [R, L, , , , N] = F.planes;
