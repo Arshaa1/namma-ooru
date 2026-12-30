@@ -12,23 +12,65 @@ const HIP = table([[0.8, 0], [0.9, 0.014], [0.94, 0.036], [0.98, 0.054], [1.02, 
 // the seat of a grown woman: two full round forms set into the back of the hips. Works on the finer mesh of herfine.js, as its last step there.
 // Every point of the back that lies inside one of the two eggs goes straight out from its middle to its skin: so the round hangs a little over the fold
 // where the thigh begins, and the two meet in a thin line. melt: how softly the egg runs into the body, above and outside (soft: the fold fades out to the side), below and inside (firm)
-const EGG = { x: 0.08, y: 0.914, z: -0.066, in: 0.0785, out: 0.104, up: 0.14, down: 0.077, deep: 0.112, soft: 0.34, firm: 0.1 };
+const EGG = { x: 0.08, y: 0.93, z: -0.066, in: 0.082, out: 0.1, up: 0.126, deep: 0.1035, soft: 0.34, firm: 0.07 };
+// the height of the fold by distance from the middle: a flat round bow, higher at the middle line, running out upwards at the side
+const FOLD = table([[0.008, 0.86], [0.025, 0.855], [0.05, 0.846], [0.078, 0.8415], [0.105, 0.843], [0.13, 0.854], [0.15, 0.873], [0.168, 0.898], [0.19, 0.93]]);
 export function herSeat(T, q, k, smooth) { const M = new Float32Array(T.m), B = EGG;
+  const H = new Float32Array(22).fill(0); for (let v = 0; v < T.m; v++) { const b = Math.round(Math.abs(q[v * 3]) * 100), y = q[v * 3 + 1]; if (b < 22 && y > 0.795 && y < 0.83) H[b] = Math.min(H[b], q[v * 3 + 2]); } for (let r = 0; r < 3; r++) for (let b = 1; b < 21; b++) H[b] = (H[b - 1] + 2 * H[b] + H[b + 1]) / 4;   // how far back the thigh lies under the fold
+  const down = (ax, X, e) => { const f = Math.min(20.9, ax * 100), b = Math.floor(f), Z = H[b] * (1 - f + b) + H[b + 1] * (f - b) - 0.004 - B.z; return (B.y - FOLD(ax)) / Math.max(0.3, 1 - Math.abs(X / (X < 0 ? B.in : B.out)) ** e - Math.abs(Z / B.deep) ** e) ** (1 / e); };   // so deep that the round meets the thigh on the line of the fold
   for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; if (z > 0 && y > 0.84 && y < 1.06 && ax < 0.2) q[i + 2] += k * sm(0.01, 0.04, z) * (0.0095 * G(y, 0.994, 0.03) * G(ax, 0.07, 0.06) - 0.003 * G(y, 0.942, 0.018) * G(ax, 0.1, 0.045));   // the bend of the hip in front is no notch
     if (y < 0.78 || y > 1.09 || z > -0.03 || ax > 0.2) continue; const back = sm(-0.03, -0.07, z) * k, X = ax - B.x, Y = y - B.y, Z = z - B.z;
-    const u = Math.hypot(X / (X < 0 ? B.in : B.out), Y / (Y > 0 ? B.up : B.down), Z / B.deep) || 1, low = Math.max(sm(0.01, -0.03, Y) * (1 - sm(0.0, 0.065, X)), sm(-0.02, -0.055, X) * (1 - sm(0.05, 0.11, Y))), e = B.soft + (B.firm - B.soft) * low;
-    const h = Math.min(1, Math.max(0, 0.5 + (1 - u) / (2 * e))), g = 1 + ((u + (1 - u) * h + e * h * (1 - h) * 0.5) / u - 1) * back;
-    if (g > 1) { q[i] = Math.sign(q[i] || 1) * Math.max(Math.min(ax, 0.001), B.x + X * g); q[i + 1] = B.y + Y * g; q[i + 2] = B.z + Z * g; } M[v] = 0.35 * back * (1 - 0.6 * low) * sm(0.8, 0.83, y) * (1 - sm(1.05, 1.08, y)) * (1 - sm(0.16, 0.19, ax)); }
-  smooth(T, q, M, 2); }
+    const e0 = 2 + 0.7 * sm(0, -0.045, X) * (1 - sm(0.0, 0.08, Y)), u = (Math.abs(X / (X < 0 ? B.in : B.out)) ** e0 + Math.abs(Y / (Y > 0 ? B.up : down(ax, X, e0))) ** e0 + Math.abs(Z / B.deep) ** e0) ** (1 / e0) || 1, low = Math.max(sm(0.01, -0.03, Y) * (1 - sm(0.035, 0.085, X)), sm(-0.02, -0.055, X) * (1 - sm(0.05, 0.11, Y))), e = B.soft + (B.firm - B.soft) * low;
+    const h = Math.min(1, Math.max(0, 0.5 + (1 - u) / (2 * e))), g = 1 + ((u + (1 - u) * h + e * h * (1 - h) * 0.5) / u - 1) * back * (1 - 0.8 * sm(0.115, 0.165, ax) * sm(0.03, -0.03, Y));
+    if (g > 1) { q[i] = Math.sign(q[i] || 1) * Math.max(Math.min(ax, 0.001), B.x + X * g); q[i + 1] = B.y + Y * g; q[i + 2] = B.z + Z * g; } M[v] = (0.35 + 0.3 * sm(0.1, 0.14, ax)) * back * (1 - 0.6 * low) * sm(0.8, 0.83, y) * (1 - sm(1.05, 1.08, y)) * (1 - sm(0.18, 0.2, ax)); }
+  smooth(T, q, M, 4); }
 // the small forms on the finer mesh: line of the spine, shoulder blades, a soft lower belly, kneecaps
 export function herForms(T, q, k) {
   let X = 0, n = 0; for (let v = 0; v < T.m; v++) { const y = q[v * 3 + 1]; if (y > 0.51 && y < 0.56) { X += Math.abs(q[v * 3]); n++; } } X = n ? X / n : 0.11;
   for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; let d = 0;
     if (z < -0.03 && y > 1.0 && y < 1.46 && ax < 0.17) { const b = sm(-0.03, -0.06, z); d += b * (0.0052 * G(ax, 0, 0.013) - 0.003 * G(ax, 0.034, 0.017)) * sm(1.0, 1.07, y) * (1 - 0.5 * sm(1.2, 1.28, y)) * (1 - sm(1.38, 1.45, y));
       const edge = 0.062 + 0.1 * Math.max(0, 1.36 - y); d += b * sm(1.24, 1.29, y) * (1 - sm(1.38, 1.43, y)) * (0.0035 * G(ax, edge - 0.016, 0.012) - 0.0045 * G(ax, edge + 0.018, 0.022)); }   // blade: its inner edge stands out, a hollow beside it
+    if (z < -0.03 && y > 0.99 && y < 1.12) d += sm(-0.03, -0.06, z) * 0.0026 * G(ax, 0.042, 0.013) * G(y, 1.054, 0.015);   // the two dimples of the lower back
     if (z > 0.02 && y > 0.9 && y < 1.2 && ax < 0.16) { const f = sm(0.02, 0.06, z); d += f * (0.0075 * G(y, 1.035, 0.05) * G(ax, 0, 0.075) - 0.0022 * G(y, 1.1, 0.022) * G(ax, 0, 0.012) - 0.0012 * sm(1.09, 1.13, y) * G(ax, 0, 0.014)); }   // belly, navel, the line above it
     if (y > 0.44 && y < 0.62 && z > -0.045) { const f = sm(-0.045, -0.015, z), x = ax - X; d += f * (0.0042 * G(y, 0.54, 0.022) * G(x, 0, 0.021) - 0.0022 * G(y, 0.54, 0.03) * (G(x, 0.036, 0.011) + G(x, -0.036, 0.011)) - 0.0024 * G(y, 0.505, 0.012) * (G(x, 0.02, 0.012) + G(x, -0.02, 0.012)) + 0.0022 * G(y, 0.482, 0.012) * G(x, 0, 0.013) - 0.0012 * G(y, 0.577, 0.016) * G(x, 0, 0.022)); }   // kneecap, hollows beside and below it
     q[i + 2] += d * k; } }
+// the outline of the user's reference picture (tools/body/outline.py compares the two): millimetres outward (+) or inward (-), a row every 3 cm of height,
+// by the direction the skin faces: front, front corner, side, back corner, back, and the inside of the leg
+const LINE = { from: 0.45, step: 0.03, dir: [0, 55, 90, 125, 180], mm: [
+  /*LINE*/
+  [0.6, 0.3, -0.1, -0.7, -0.7, 0.0],
+  [0.9, 0.5, -0.1, -1.0, -1.0, 0.0],
+  [2.8, 2.1, 0.2, -0.9, -0.6, 0.0],
+  [2.8, 3.9, 0.5, -0.4, 0.8, 0.2],
+  [4.8, 4.3, 0.7, 0.0, 1.9, 0.3],
+  [4.6, 4.6, 1.6, 1.1, 2.6, -0.2],
+  [3.9, 6.3, 3.7, 3.1, 3.6, -1.4],
+  [4.1, 8.0, 5.7, 5.1, 5.4, -2.5],
+  [4.3, 8.8, 7.3, 6.9, 7.3, -3.4],
+  [4.6, 9.0, 8.3, 8.1, 8.7, -4.2],
+  [5.1, 8.7, 9.2, 9.0, 11.0, -3.9],
+  [3.9, 7.6, 9.0, 9.3, 10.5, -3.3],
+  [-0.2, 4.2, 7.7, 10.1, 8.5, -4.0],
+  [-3.2, 1.3, 5.5, 10.1, 6.3, -5.5],
+  [-1.2, 0.8, 3.1, 10.3, 4.0, -3.1],
+  [1.7, 1.5, 1.4, 9.6, 1.8, -1.2],
+  [2.5, 2.3, -1.0, 3.4, -0.1, -0.4],
+  [5.0, 3.5, -5.3, -3.3, 0.3, 0.0],
+  [9.9, 4.7, -7.1, -7.5, -0.4, 0.0],
+  [8.4, 8.0, -4.1, -6.2, -1.3, 0.0],
+  [5.8, 14.1, 2.0, -2.9, 0.7, 0.0],
+  [3.6, 16.7, 6.0, -3.7, 2.3, 0.0],
+  [2.2, 13.3, 5.5, -6.9, 5.3, 0.0],
+  [2.6, 9.5, 4.0, -7.2, 7.4, 0.0],
+  [1.7, 6.4, 2.7, -4.8, 5.0, 0.0],
+  [0.5, 2.0, 0.8, -1.5, 1.6, 0.0],
+  /*END*/] };
+export function herLine(T, q, k, normals) { const { from, step, dir, mm } = LINE, n = mm.length; if (!n) return; let N = normals(T, q);
+  for (let r = 0; r < 4; r++) { const A = N.slice(); for (let v = 0; v < T.m; v++) { const y = q[v * 3 + 1]; if (y < 0.4 || y > 1.3) continue; for (let j = T.start[v]; j < T.start[v + 1]; j++) for (let c = 0; c < 3; c++) A[v * 3 + c] += N[T.list[j] * 3 + c]; const l = Math.hypot(A[v * 3], A[v * 3 + 1], A[v * 3 + 2]) || 1; for (let c = 0; c < 3; c++) A[v * 3 + c] /= l; } N = A; }   // faces of a small area, not of one point
+  const row = (b, c) => (b < 0 || b >= n ? 0 : mm[b][c]), at = (y, c) => { const f = (y - from) / step, b = Math.floor(f), t = f - b, p0 = row(b - 1, c), p1 = row(b, c), p2 = row(b + 1, c), p3 = row(b + 2, c); return p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0))); };
+  for (let v = 0; v < T.m; v++) { const i = v * 3, y = q[i + 1]; if (y < from - step || y > from + n * step) continue; const s = q[i] < 0 ? -1 : 1, nx = N[i] * s, nz = N[i + 2], h = Math.hypot(nx, nz); if (h < 0.05) continue; const w = Math.atan2(Math.abs(nx), nz) * 57.2958; let d;
+    if (nx >= 0) { let b = 0; while (b < 3 && w > dir[b + 1]) b++; const t = sm(dir[b], dir[b + 1], w); d = at(y, b) * (1 - t) + at(y, b + 1) * t; } else { const t = w < 90 ? sm(0, 90, w) : sm(180, 90, w); d = at(y, w < 90 ? 0 : 4) * (1 - t) + at(y, 5) * t; }
+    d *= 0.001 * k; q[i] = s * Math.max(Math.min(Math.abs(q[i]), 0.001), Math.abs(q[i]) + nx * d); q[i + 2] += nz * d; } }
 // the bend of the hip in front: the pull of thigh and pelvis passes over in one soft stretch, so no step shows when she stands
 export function herBend(T, q, o) { const SI = o.attributes.skinIndex, SW = o.attributes.skinWeight, on = [], W = new Map(), at = (v) => W.get(v);
   for (let v = 0; v < T.m; v++) { const y = q[v * 3 + 1]; if (y > 0.82 && y < 1.1 && q[v * 3 + 2] > -0.03 && Math.abs(q[v * 3]) < 0.22) { on.push(v); W.set(v, null); } }
