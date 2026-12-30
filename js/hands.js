@@ -1,6 +1,6 @@
 // Hands: how the fingers and the thumb stand for each thing we do, and how the wrist turns. Directions are worked out from the bones once, so the same shapes fit everybody.
 import * as THREE from 'three';
-import { TOES } from './herlimbs.js?v=305';
+import { TOES, toeForm } from './herlimbs.js?v=305';
 const FN = ['index', 'middle', 'ring', 'pinky'], V = () => new THREE.Vector3(), Qn = () => new THREE.Quaternion(), _q = Qn(), _p = Qn(), _t = Qn(), _w = Qn(), _a = V(), _b = V(), _m = new THREE.Matrix4();
 const all = (a, b, c) => [[a, b, c], [a * 1.03, b * 1.02, c], [a * 1.06, b * 1.04, c], [a * 1.1, b * 1.06, c]];
 // f: bend of the three joints of the four fingers. t: where the three thumb bones point (along the hand, to the index side, to the palm). s: how far the fingers stand apart
@@ -25,7 +25,7 @@ const pick = (s) => typeof s === 'string' ? SHAPES[s] : s;
 export const blend = (a, b, k) => { a = pick(a); b = pick(b); return { f: lerp(a.f, b.f, k), t: lerp(a.t, b.t, k), s: lerp(a.s, b.s, k) }; };
 
 export class Hands {
-  constructor(av) { this.av = av; this.was = []; this.h = {}; for (const s of ['l', 'r']) this.h[s] = this.learn(s); }
+  constructor(av) { this.av = av; this.was = []; this.moved = []; this.h = {}; for (const s of ['l', 'r']) this.h[s] = this.learn(s); }
   learn(s) {
     const B = this.av.bones, hand = B['hand_' + s], one = B['index_01_' + s], pk = B['pinky_01_' + s], mid = B['middle_01_' + s]; if (!hand || !one || !pk || !mid || !B['thumb_03_' + s]) return null;
     const rest = this.av.restF, m = mid.position.clone().normalize(), n = one.position.clone().sub(pk.position).cross(m).multiplyScalar(s === 'l' ? -1 : 1).normalize(), i = one.position.clone().sub(pk.position).normalize(); i.addScaledVector(m, -i.dot(m)).normalize(); n.crossVectors(m, i).multiplyScalar(s === 'l' ? 1 : -1).normalize();
@@ -35,12 +35,13 @@ export class Hands {
     return L;
   }
   // everything goes back before the clips play again
-  back() { for (const [b, q] of this.was) b.quaternion.copy(q); this.was.length = 0; }
+  back() { for (const [b, q] of this.was) b.quaternion.copy(q); this.was.length = 0; for (const [b, p] of this.moved) b.position.copy(p); this.moved.length = 0; }
   keep(b) { this.was.push([b, b.quaternion.clone()]); }
   // give the hand s a shape (a name or the result of blend)
   set(s, shape, k = 1) {
-    const L = this.h[s]; if (!L) return; const S = pick(shape);
-    L.f.forEach((row, j) => row.forEach((o, i) => { this.keep(o.b); _t.copy(o.r); if (!i && S.s) _t.multiply(_q.setFromAxisAngle(o.z, S.s * (1 - j) * L.sg)); _t.multiply(_q.setFromAxisAngle(o.x, S.f[j][i])); o.b.quaternion.slerp(_t, k); }));
+    const L = this.h[s]; if (!L) return; const S = pick(shape), her = this.av.grown, soft = her && S !== SHAPES.point ? Math.max(0, 1 - S.f[1][0] / 0.3) : 0;   // open hands of the grown woman are never stiff
+    if (her) for (const j of [2, 3]) { const b = L.f[j][0].b; if (!this.moved.some((e) => e[0] === b)) this.moved.push([b, b.position.clone()]); const p = this.moved.find((e) => e[0] === b)[1]; b.position.copy(p).addScaledVector(L.n, k * CUP[j - 2] * (0.25 + 0.75 * Math.min(1, S.f[j][0] / 0.9))); }   // the palm closes to a hollow: the side of the little finger comes forward
+    L.f.forEach((row, j) => row.forEach((o, i) => { this.keep(o.b); _t.copy(o.r); if (!i && S.s) _t.multiply(_q.setFromAxisAngle(o.z, S.s * (1 - j) * L.sg)); _t.multiply(_q.setFromAxisAngle(o.x, S.f[j][i] + soft * EASE[i] * (0.7 + 0.4 * j))); o.b.quaternion.slerp(_t, k); }));
     _p.identity(); L.t.forEach((o, i) => { this.keep(o.b); const v = S.t[i]; _a.set(0, 0, 0).addScaledVector(L.m, v[0]).addScaledVector(L.i, v[1]).addScaledVector(L.n, v[2]).normalize(); _b.copy(o.d).applyQuaternion(o.H); _w.setFromUnitVectors(_b, _a).multiply(o.H); _t.copy(_p).invert().multiply(_w); o.b.quaternion.slerp(_t, k); _p.copy(_w); });
   }
   // a turn of the hand from two directions of the person: where the fingers point and where the palm looks
@@ -64,7 +65,7 @@ export class Hands {
 // which hands close round something while we do a thing: [left, right]
 export const HOLDS = { jab: ['fist', 'fist'], punch: ['fist', 'fist'], punch2: ['fist', 'fist'], cross: ['fist', 'fist'], upper: ['fist', 'fist'], guard: ['fist', 'fist'], playfight: ['fist', 'fist'], hammer: ['grip', 'grip'], sweep: ['grip', 'grip'], aarti: ['grip', 'cup'], bath: ['cup', 'cup'], offer: ['scoop', 'scoop'], water: [null, 'grip'], preach: ['open', 'open'], draw: ['grip', 'grip'], husk: ['cup', 'cup'], bow: ['grip', 'pinch'], sling: ['grip', 'pinch'], climb: ['cup', 'cup'],
   turnspit: ['relax', 'grip'], squat: ['cup', 'pinch'], pick: ['pinch', 'pinch'], pickmid: ['cup', 'cup'], pluck: ['cup', 'cup'], bend: ['pinch', 'pinch'], wash: ['relax', 'relax'], feed: ['cup', 'pinch'], fish: ['grip', 'grip'], kite: ['pinch', 'pinch'], cook: [null, 'grip'], chop: ['cup', 'grip'], sew: ['pinch', 'pinch'], read: ['page', 'page'], pray: ['flat', 'flat'], kneel: ['flat', 'flat'], cheer: ['open', 'open'], ground: ['knee', 'knee'], sit: ['knee', 'knee'], dua: ['scoop', 'scoop'], net: ['grip', 'grip'], hug: ['scoop', 'scoop'], vspike: [null, 'open'], vset: ['open', 'open'], vdig: ['cup', 'cup'], catch: ['scoop', 'scoop'], five: [null, 'open'] };
-const TURN = 0.94;
+const TURN = 0.94, EASE = [0.05, 0.11, 0.06], CUP = [0.0028, 0.0065];
 // the skin of the wrist: it passes softly from the forearm to the hand over a hand's width, so a bent wrist stays round
 export function softWrist(geo, bones) {
   if (geo.userData.wrist) return; geo.userData.wrist = 1; const P = geo.attributes.position, I = geo.attributes.skinIndex, W = geo.attributes.skinWeight, id = (n) => bones.findIndex((b) => b.name === n), ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -89,11 +90,10 @@ export function nails(body, skin, key) {
         nor.push(up.x + x.x * u * 0.7 + d.x * (v - 0.4) * 0.3, up.y + x.y * u * 0.7 + d.y * (v - 0.4) * 0.3, up.z + x.z * u * 0.7 + d.z * (v - 0.4) * 0.3); si.push(b, 0, 0, 0); sw.push(1, 0, 0, 0); if (i < nu && j < nv) { const k = base + j * (nu + 1) + i, o = nu + 1; ix.push(k, k + o, k + 1, k + 1, k + o, k + o + 1); } }
     }
     if (key === 'w') { // the grown woman has toenails too, each one laid on its toe
-      const T = []; for (let t = 0; t < IX.count; t += 3) { const q = [IX.getX(t), IX.getX(t + 1), IX.getX(t + 2)]; if (q.every((i) => P.getY(i) < 0.05 && P.getZ(i) > 0.03)) T.push(q); }
-      for (const s of [1, -1]) for (const [tx, tz, w, l] of TOES) { const base = pos.length / 3, nu = 6, nv = 6; let last = 0.02, b = 0, bd = 9; for (const q of T) for (const i of q) { const e = (P.getX(i) - s * tx) ** 2 + (P.getZ(i) - tz) ** 2 - P.getY(i) * 0.001; if (P.getX(i) * s > 0 && e < bd) { bd = e; b = i; } }   // it moves with the skin under it
-       
+      const F = toeForm(), P = F.attributes.position, X = F.index, T = []; for (let t = 0; t < X.count; t += 3) T.push([X.getX(t), X.getX(t + 1), X.getX(t + 2)]);
+      for (const s of [1, -1]) for (const [tx, tz, w, l] of TOES) { const base = pos.length / 3, nu = 6, nv = 6; const bl = bi('ball_' + (s > 0 ? 'l' : 'r')); let last = 0.02;
         for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu * 2 - 1, v = j / nv, r = Math.sqrt(Math.max(0, 1 - Math.pow(v < 0.4 ? (0.4 - v) / 0.4 : 0, 2.4))) * (v > 0.8 ? 1 - (v - 0.8) * 0.6 : 1); H.set(s * (tx + u * w * Math.max(0.12, r)), 0.06, tz + l * (v * 2 - 1)); ray.origin.copy(H); ray.direction.set(0, -1, 0); let best = 9; for (const q of T) { A.fromBufferAttribute(P, q[0]); B.fromBufferAttribute(P, q[1]); C.fromBufferAttribute(P, q[2]); if (ray.intersectTriangle(A, B, C, false, _a)) best = Math.min(best, _a.distanceTo(H)); }
-          const y = best < 9 ? 0.06 - best : last; last = y; pos.push(H.x, y + 0.0006 * (1 - u * u * 0.6), H.z); nor.push(s * u * 0.6, 1, (v - 0.3) * 0.5); for (let k = 0; k < 4; k++) { si.push(SI.getComponent(b, k)); sw.push(SW.getComponent(b, k)); } if (i < nu && j < nv) { const k = base + j * (nu + 1) + i, o = nu + 1; if (s > 0) ix.push(k, k + o, k + 1, k + 1, k + o, k + o + 1); else ix.push(k, k + 1, k + o, k + 1, k + o + 1, k + o); } } } }
+          const y = best < 9 ? 0.06 - best : last; last = y; pos.push(H.x, y + 0.0006 * (1 - u * u * 0.6), H.z); nor.push(s * u * 0.6, 1, (v - 0.3) * 0.5); { const k = Math.min(1, Math.max(0, (H.z - 0.04) / 0.044)), e = k * k * (3 - 2 * k); si.push(bl, bi('foot_' + (s > 0 ? 'l' : 'r')), 0, 0); sw.push(e, 1 - e, 0, 0); } if (i < nu && j < nv) { const k = base + j * (nu + 1) + i, o = nu + 1; if (s > 0) ix.push(k, k + o, k + 1, k + 1, k + o, k + o + 1); else ix.push(k, k + 1, k + o, k + 1, k + o + 1, k + o); } } } }
     g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(ix); plates.set(key, g);
   }
   const m = new THREE.SkinnedMesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(skin).lerp(new THREE.Color('#ffd6cb'), 0.62), roughness: 0.3 })); m.bind(sk, body.bindMatrix); m.frustumCulled = false; m.userData.small = m.userData.shared = true; return m;
