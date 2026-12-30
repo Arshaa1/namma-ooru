@@ -85,6 +85,12 @@ Next, after the OK, one picture sheet and one commit per group: sarees, long dre
 - Second round the same day ("still face is not perfect"): the upper lip stood 4 mm over the lower one and the corners of the mouth lay 4 to 5 mm too deep, like a child's. Now new lips, corners, groove under the nose, finer nose, ears nearer to the head (`tools/face/grown.py`, `models/characters/face_g.bin`), her own skin picture with natural lips, a real fold of the upper lid and no baby blush (`tools/face/grownpaint.py`, `img/face_g.webp`, `face_gn.webp`), calmer white of the eyes, hair thin at the roots. Finer net at lips and nose (20830 points). Girls and men: no pixel different.
 - Still open: the hijab leaves a small gap at her slimmer jaw (picture from the front, her left side), to do with the dresses. Not checked yet: face sliders at their ends, far-away version, eating and drinking poses, speed on the phone (20830 points now, 16995 before).
 
+## Her head fitted to the reference sheet of the user (30 Dec 2026), WAITING FOR OK
+- `tools/face/blender/`: `fit_face.py` (Blender, no window), `face_ref.png`, `face_preview.png` (clay: front, three quarter, side), README. The game is not changed by this yet.
+- Average distance to the reference, before → after: side outline 4.7 → 0.8 mm, jaw 4.8 → 0.6 mm, three quarter 2.6 → 0.9 mm. Chin 9 mm shorter, nose wings 24 → 34 mm. Eyelid edges 0.0 mm changed, ears 0.02 mm, neck 0, no triangle turned over, left and right within 0.5 mm.
+- Known: ears are protected, so they are not fitted (in the reference they sit about 10 mm further back). Largest error of the side outline 2.3 mm at the root of the nose.
+- Next, only after OK: put the shape into `face_g.bin`, all checks of the face again, then the skin.
+
 ## Reports from the user, for later (30 Dec 2026, seen in version 305). NOT now: first the body and the face, 100%
 - [ ] Scooter: the hands do not hold the handlebar, there is a gap (both hands float above and beside the grips). Seen near Green Leaf Plants (216.6, 146.4), the rider in the green dress.
 - [ ] Sleeping: the eyes stay open, they have to be closed. A comfortable sleeping position instead of lying stiff on the back like a dead body; also the head lies in the gap between the two pillows, it belongs on a pillow. Seen in the home, on the bed.

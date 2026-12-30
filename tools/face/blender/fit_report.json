@@ -1,0 +1,132 @@
+{
+ "before": {
+  "profile": [
+   4.73,
+   10.31
+  ],
+  "three_quarter": [
+   2.57,
+   5.83
+  ],
+  "jaw": [
+   4.78,
+   9.33
+  ]
+ },
+ "after marks": {
+  "profile": [
+   4.05,
+   9.63
+  ],
+  "three_quarter": [
+   3.41,
+   5.68
+  ],
+  "jaw": [
+   4.55,
+   8.83
+  ]
+ },
+ "round 1": {
+  "profile": [
+   2.12,
+   5.45
+  ],
+  "three_quarter": [
+   2.15,
+   4.06
+  ],
+  "jaw": [
+   2.33,
+   4.62
+  ]
+ },
+ "round 2": {
+  "profile": [
+   0.95,
+   2.33
+  ],
+  "three_quarter": [
+   1.43,
+   3.35
+  ],
+  "jaw": [
+   0.92,
+   1.62
+  ]
+ },
+ "round 3": {
+  "profile": [
+   0.85,
+   2.32
+  ],
+  "three_quarter": [
+   1.08,
+   3.03
+  ],
+  "jaw": [
+   0.63,
+   1.12
+  ]
+ },
+ "round 4": {
+  "profile": [
+   0.82,
+   2.31
+  ],
+  "three_quarter": [
+   0.97,
+   2.84
+  ],
+  "jaw": [
+   0.64,
+   1.25
+  ]
+ },
+ "round 5": {
+  "profile": [
+   0.81,
+   2.31
+  ],
+  "three_quarter": [
+   0.93,
+   2.76
+  ],
+  "jaw": [
+   0.61,
+   1.25
+  ]
+ },
+ "final": {
+  "profile": [
+   0.82,
+   2.31
+  ],
+  "three_quarter": [
+   0.94,
+   2.59
+  ],
+  "jaw": [
+   0.63,
+   1.25
+  ]
+ },
+ "protected": {
+  "ears_moved_mm": 0.02,
+  "eyelid_edges_changed_mm": 0.0,
+  "neck_moved_mm": 0.0,
+  "left_right_difference_mm": 0.493,
+  "triangles_turned_over": 0,
+  "biggest_move_mm": 9.04
+ },
+ "profile_places_mm": {
+  "forehead": 0.61,
+  "root_and_back_of_nose": 2.31,
+  "tip_and_under_nose": 0.4,
+  "lips": 0.67,
+  "chin": 1.46,
+  "under_the_chin": 1.29
+ },
+ "scale_mm_per_pixel": 0.3964,
+ "three_quarter_turn": 28.1
+}
