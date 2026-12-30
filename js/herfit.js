@@ -10,15 +10,16 @@ const SIDE = table([[0.8, 0], [0.86, 0.03], [0.93, 0.045], [0.99, 0.05], [1.04, 
 // the hip line in one round curve from the waist to the top of the thigh
 const HIP = table([[0.8, 0], [0.9, 0.014], [0.94, 0.036], [0.98, 0.054], [1.02, 0.054], [1.06, 0.034], [1.1, 0.024], [1.13, 0.01], [1.17, 0]]);
 // the seat of a grown woman: two full round forms set into the back of the hips. Works on the finer mesh of herfine.js, as its last step there.
-// Each is half of an egg: middle at 8 cm from the centre line, longer upwards than downwards, so a fold stays where the thigh begins and a line between the two
-const EGG = { x: 0.08, y: 0.912, z: -0.065, in: 0.083, out: 0.1, up: 0.132, down: 0.09, deep: 0.107, melt: 0.021 };
+// Every point of the back that lies inside one of the two eggs goes straight out from its middle to its skin: so the round hangs a little over the fold
+// where the thigh begins, and the two meet in a thin line. melt: how softly the egg runs into the body, above and outside (soft: the fold fades out to the side), below and inside (firm)
+const EGG = { x: 0.08, y: 0.914, z: -0.066, in: 0.0785, out: 0.104, up: 0.14, down: 0.077, deep: 0.112, soft: 0.34, firm: 0.1 };
 export function herSeat(T, q, k, smooth) { const M = new Float32Array(T.m), B = EGG;
   for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; if (z > 0 && y > 0.84 && y < 1.06 && ax < 0.2) q[i + 2] += k * sm(0.01, 0.04, z) * (0.0095 * G(y, 0.994, 0.03) * G(ax, 0.07, 0.06) - 0.003 * G(y, 0.942, 0.018) * G(ax, 0.1, 0.045));   // the bend of the hip in front is no notch
-    if (y < 0.78 || y > 1.09 || z > -0.03 || ax > 0.2) continue; const back = sm(-0.03, -0.075, z);
-    const Y = y - 0.012 * k * back * (1 - sm(0.05, 0.12, ax)) * (y > 0.89 ? 1 - sm(0.89, 1.0, y) : sm(0.8, 0.875, y));   // the inner part hangs a little lower
-    const u = Math.hypot((ax - B.x) / (ax < B.x ? B.in : B.out), (Y - B.y) / (Y > B.y ? B.up : B.down)), a = -z, b = -B.z + (u < 1 ? B.deep * Math.sqrt(1 - u * u) : -(u - 1) * 0.2), h = Math.min(1, Math.max(0, 0.5 + (b - a) / (2 * B.melt)));
-    q[i + 1] = Y; q[i + 2] = -(a + ((b - a) * h + B.melt * h * (1 - h) * 0.6) * back * k); M[v] = 0.45 * sm(0.785, 0.81, y) * (1 - sm(1.05, 1.08, y)) * sm(-0.045, -0.08, z) * (1 - sm(0.16, 0.19, ax)); }
-  smooth(T, q, M, 4); }
+    if (y < 0.78 || y > 1.09 || z > -0.03 || ax > 0.2) continue; const back = sm(-0.03, -0.07, z) * k, X = ax - B.x, Y = y - B.y, Z = z - B.z;
+    const u = Math.hypot(X / (X < 0 ? B.in : B.out), Y / (Y > 0 ? B.up : B.down), Z / B.deep) || 1, low = Math.max(sm(0.01, -0.03, Y) * (1 - sm(0.0, 0.065, X)), sm(-0.02, -0.055, X) * (1 - sm(0.05, 0.11, Y))), e = B.soft + (B.firm - B.soft) * low;
+    const h = Math.min(1, Math.max(0, 0.5 + (1 - u) / (2 * e))), g = 1 + ((u + (1 - u) * h + e * h * (1 - h) * 0.5) / u - 1) * back;
+    if (g > 1) { q[i] = Math.sign(q[i] || 1) * Math.max(Math.min(ax, 0.001), B.x + X * g); q[i + 1] = B.y + Y * g; q[i + 2] = B.z + Z * g; } M[v] = 0.35 * back * (1 - 0.6 * low) * sm(0.8, 0.83, y) * (1 - sm(1.05, 1.08, y)) * (1 - sm(0.16, 0.19, ax)); }
+  smooth(T, q, M, 2); }
 export function herFit(t, q, build, smooth, geo, bones) {
   const R = t.reg, m = t.m, k0 = 1 - 0.5 * Math.min(1, Math.max(0, build - 1)), M = new Float32Array(m), armOf = (v) => Math.min(1, R.uarm[v] + R.larm[v] + R.hand[v]);
   // the middle of a leg at each height
