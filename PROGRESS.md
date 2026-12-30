@@ -46,6 +46,9 @@ Next, after the OK, one picture sheet and one commit per group: sarees, long dre
 - Stance: the mesh was always the same left and right; the pose was not. `evenUp` in js/herstance.js: chest twist 8 -> 2 degrees, shoulders over the feet, hands equally far out (within about 1 cm).
 - Sarees done: all seven of the collection plus `saree` and `silk` (`own: DRAPE`). `meet` lays the waist cloth on the blouse, `seatEnd` ends the pallu on the seat (`userData.sit`), room for the heel at the back hem.
 - Face: `js/living.js` (methods from Humanoit, MIT): iris with depth, light in the eye, shadow of the lid, flush, mottling and oil zones. Hairline and tear line of Humanoit not taken yet.
+- Body sheet (`tools/body`): grey figure in plain inners (sports top and shorts, drawn in the shader, `inner()` in grey.html) with tape measurements. Serve the repo on port 8124, run `node grey.js` and `python3 sheet.py` in that folder. Only for checking, not in the game.
+- Measured now, medium (cm): height 172.7, neck 32, bust 94, under bust 77, waist 67, hips 96, thigh 53, knee 36, calf 38, ankle 21, upper arm 27, forearm 24, wrist 13.5, shoulders 41, foot 25. Proposed, waiting for a yes: wrist 15, forearm 23, calf 36, knee 35, smooth waist to hip and seat to thigh, rounder shoulders; the rest stays.
+- Movement faults found: `av.draw` is never set, so the bow is never pulled for the partner (no arrow, string does not follow); crawl never turns the head to breathe, low arm, bent knees; n35 tunic splits in front; eating: wrist bent back, fingers spread. No videos (usage): one picture sheet for each step.
 - Next: long dresses (c25 shawl through the skirt), short ones, c19, n01, the man's right shoe, then the release checks. Live stays v305 until the user writes PUBLISH.
 
 ## Remaining
