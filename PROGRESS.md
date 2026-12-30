@@ -91,6 +91,9 @@ Next, after the OK, one picture sheet and one commit per group: sarees, long dre
 - Known: ears are protected, so they are not fitted (in the reference they sit about 10 mm further back). Largest error of the side outline 2.3 mm at the root of the nose.
 - Next, only after OK: put the shape into `face_g.bin`, all checks of the face again, then the skin.
 
+## Body sizes of the woman look too alike (measured 30 Dec 2026), to do after the face
+- From Very slim to Very heavy: waist 23.0 → 31.8 cm wide but only 18.1 → 20.0 cm deep, hips 39.9 → 44.1 cm wide. Version 305: waist 23.3 → 31.4, hips 35.9 → 42.1. Weak before, and at the hips a little weaker on the new body. Wanted: slim clearly slimmer, heavy with belly, arms, thighs and face. The locked Normal size stays.
+
 ## Reports from the user, for later (30 Dec 2026, seen in version 305). NOT now: first the body and the face, 100%
 - [ ] Scooter: the hands do not hold the handlebar, there is a gap (both hands float above and beside the grips). Seen near Green Leaf Plants (216.6, 146.4), the rider in the green dress.
 - [ ] Sleeping: the eyes stay open, they have to be closed. A comfortable sleeping position instead of lying stiff on the back like a dead body; also the head lies in the gap between the two pillows, it belongs on a pillow. Seen in the home, on the bed.
