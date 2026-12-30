@@ -42,6 +42,11 @@ How: list `FALL` in js/collection.js, `fall` in `robe` (js/outfits.js): straight
 Poses of the grown woman (js/herstance.js): `lapHands` measures the cloth in the lap once per outfit and lays the hands on it; `herWalkHands` turns the palms to the body; short steps in narrow skirts and sarees; with arms up both feet stay on the ground.
 Next, after the OK, one picture sheet and one commit per group: sarees, long dresses, short dresses (kurta over palazzo: hem uneven on a seat; c06: a bit of the leggings shows), then c19 and n01. Then the man's right shoe. Pictures before publishing. Backup and live version: v305, 4bcefae.
 
+## Continued (branch claude/laughing-gauss-2tyqii)
+- Stance: the mesh was always the same left and right; the pose was not. `evenUp` in js/herstance.js: chest twist 8 -> 2 degrees, shoulders over the feet, hands equally far out (within about 1 cm).
+- Sarees done: all seven of the collection plus `saree` and `silk` (`own: DRAPE`). `meet` lays the waist cloth on the blouse, `seatEnd` ends the pallu on the seat (`userData.sit`), room for the heel at the back hem.
+- Next: long dresses (c25 shawl through the skirt), short ones, c19, n01, the man's right shoe, then the release checks. Live stays v305 until the user writes PUBLISH.
+
 ## Remaining
 1. Body: neck width, other knee, toe roots, nails, thumb base, collarbones; check of the skin weights after the new rest pose.
 2. Show the grey body (front, left, back) and wait for approval.
