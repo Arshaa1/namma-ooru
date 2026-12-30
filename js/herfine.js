@@ -1,14 +1,14 @@
 // The collarbones of the grown woman need more points than the body has there (one in two centimetres). Only that part of the skin is made finer:
 // new points are added at the end of the lists, so every old point keeps its number and the clothes, the face and the skin work as before.
 import { BufferAttribute } from 'three';
-import { herSeat } from './herfit.js?v=305';
+import { herSeat, herForms, herBend } from './herfit.js?v=305';
 const G = (v, m, s) => Math.exp(-(((v - m) / s) ** 2)), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const plans = new WeakMap();
 // which edges are halved: worked out once on the untouched body
 function plan(base, t) {
   let p = plans.get(base); if (p) return p; const P = base.attributes.position, pos = Array.from({ length: P.count * 3 }, (_, i) => P.getComponent((i / 3) | 0, i % 3)), id = Array.from(t.id), pair = [], near = []; let ix = Array.from(base.index.array), m = t.m;
-  const inside = (i, r) => { const ax = Math.abs(pos[i * 3]), y = pos[i * 3 + 1], z = pos[i * 3 + 2]; if (ax < 0.165 && y > 1.385 && y < 1.5 && z > -0.045) return true; if (z < -0.045 && y > 0.825 && y < 1.03 && (ax < 0.05 || y < 0.9 && ax < 0.16)) return true;
-    return r === 0 && (ax < 0.25 && (y > 0.27 && y < 0.62 || y > 0.015 && y < 0.2 && z < -0.055 || y > 0.76 && y < 1.09 && z < -0.028 || y > 0.83 && y < 1.07 && z > 0.005) || y > 1.2 && ax > 0.32 && ax < 0.48 || y > 1.4 && y < 1.52 && ax > 0.05 && ax < 0.24); };   // once: knees and calves, heels, under the seat, elbows, the top of the shoulders. twice: the collarbones
+  const inside = (i, r) => { const ax = Math.abs(pos[i * 3]), y = pos[i * 3 + 1], z = pos[i * 3 + 2]; if (ax < 0.165 && y > 1.385 && y < 1.5 && z > -0.045) return true; if (z < -0.045 && y > 0.825 && y < 1.01 && ax < 0.165) return true;
+    return r === 0 && (ax < 0.25 && (y > 0.27 && y < 0.62 || y > 0.015 && y < 0.2 && z < -0.055 || y > 0.76 && y < 1.09 && z < -0.028 || y > 0.83 && y < 1.07 && z > 0.005 || y > 1.05 && y < 1.2 && z > 0.02 && ax < 0.16 || y > 1.05 && y < 1.47 && z < -0.03 && ax < 0.17) || y > 1.2 && ax > 0.32 && ax < 0.48 || y > 1.4 && y < 1.52 && ax > 0.05 && ax < 0.24); };   // once: knees and calves, heels, under the seat, elbows, the top of the shoulders. twice: the collarbones
   for (let r = 0; r < 2; r++) { const seen = new Map(), weld = new Map(), out = [], cut = (a, b) => { if (!inside(a, r) || !inside(b, r)) return -1; const k = a < b ? a + '_' + b : b + '_' + a; let v = seen.get(k); if (v !== undefined) return v; const lo = Math.min(a, b), hi = Math.max(a, b); v = pos.length / 3; for (let c = 0; c < 3; c++) pos.push((pos[lo * 3 + c] + pos[hi * 3 + c]) / 2); pair.push([lo, hi]); const w = id[a] < id[b] ? id[a] + '_' + id[b] : id[b] + '_' + id[a]; if (!weld.has(w)) weld.set(w, m++); id.push(weld.get(w)); seen.set(k, v); return v; };
     for (let i = 0; i < ix.length; i += 3) { let a = ix[i], b = ix[i + 1], c = ix[i + 2], x = cut(a, b), y = cut(b, c), z = cut(c, a), n = (x >= 0) + (y >= 0) + (z >= 0);
       if (!n) { out.push(a, b, c); continue; } if (n === 3) { out.push(a, x, z, x, b, y, z, y, c, x, y, z); continue; }
@@ -36,7 +36,7 @@ export function herCollar(g, t, bones, kit, build) {
   const q = kit.weldPoints(T, P), S = new Float32Array(T.m); for (let v = 0; v < T.m; v++) { const ax = Math.abs(q[v * 3]), y = q[v * 3 + 1], z = q[v * 3 + 2]; S[v] = 0.6 * sm(1.385, 1.405, y) * (1 - sm(1.485, 1.5, y)) * (1 - sm(0.13, 0.165, ax)) * sm(-0.04, -0.025, z); if (y < 0.95 && z < -0.04) S[v] = 0.6 * Math.max(G(y, 0.85, 0.035), 0.7 * G(y, 0.92, 0.05)) * sm(-0.045, -0.08, z); else if (y > 0.85 && y < 1.06 && z > 0.01) S[v] = 0.6 * G(y, 0.955, 0.04); } kit.smooth(T, q, S, 9); const M = kit.weldNormals(T, q);
   for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; if (y < 1.37 || y > 1.51 || ax > 0.18 || z < -0.06) continue; const u = ax / 0.15, line = 1.441 + 0.016 * u - 0.005 * Math.sin(u * 6.283), on = sm(0.012, 0.026, ax) * (1 - sm(0.115, 0.155, ax)) * sm(0.05, 0.4, M[i + 2]);
     const d = slim * (on * (0.0034 * G(y, line, 0.0068) - 0.0032 * G(y, line + 0.017, 0.009) * (1 - 0.5 * sm(0.07, 0.11, ax)) - 0.0008 * G(y, line - 0.014, 0.008)) - 0.002 * G(ax, 0, 0.012) * G(y, 1.454, 0.012) * sm(0, 0.3, M[i + 2])); for (let c = 0; c < 3; c++) q[i + c] += M[i + c] * d; }
-  herSeat(T, q, 1, kit.smooth);
+  herSeat(T, q, 1, kit.smooth); herForms(T, q, slim); herBend(T, q, o);
   const L = kit.weldNormals(T, q); for (let i = 0; i < T.n; i++) if (near[i]) { const v = T.id[i] * 3, f = q[v + 1] > 1.3 && Math.abs(q[v]) < 0.2 ? 1 - sm(1.46, 1.492, q[v + 1]) : 1; let l = 0; for (let c = 0; c < 3; c++) { p[i * 3 + c] = q[v + c]; nn[i * 3 + c] += (L[v + c] - nn[i * 3 + c]) * f; l += nn[i * 3 + c] ** 2; } l = Math.sqrt(l) || 1; for (let c = 0; c < 3; c++) nn[i * 3 + c] /= l; }
   return o;
 }

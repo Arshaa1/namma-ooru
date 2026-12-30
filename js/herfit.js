@@ -20,6 +20,21 @@ export function herSeat(T, q, k, smooth) { const M = new Float32Array(T.m), B = 
     const h = Math.min(1, Math.max(0, 0.5 + (1 - u) / (2 * e))), g = 1 + ((u + (1 - u) * h + e * h * (1 - h) * 0.5) / u - 1) * back;
     if (g > 1) { q[i] = Math.sign(q[i] || 1) * Math.max(Math.min(ax, 0.001), B.x + X * g); q[i + 1] = B.y + Y * g; q[i + 2] = B.z + Z * g; } M[v] = 0.35 * back * (1 - 0.6 * low) * sm(0.8, 0.83, y) * (1 - sm(1.05, 1.08, y)) * (1 - sm(0.16, 0.19, ax)); }
   smooth(T, q, M, 2); }
+// the small forms on the finer mesh: line of the spine, shoulder blades, a soft lower belly, kneecaps
+export function herForms(T, q, k) {
+  let X = 0, n = 0; for (let v = 0; v < T.m; v++) { const y = q[v * 3 + 1]; if (y > 0.51 && y < 0.56) { X += Math.abs(q[v * 3]); n++; } } X = n ? X / n : 0.11;
+  for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; let d = 0;
+    if (z < -0.03 && y > 1.0 && y < 1.46 && ax < 0.17) { const b = sm(-0.03, -0.06, z); d += b * (0.0052 * G(ax, 0, 0.013) - 0.003 * G(ax, 0.034, 0.017)) * sm(1.0, 1.07, y) * (1 - 0.5 * sm(1.2, 1.28, y)) * (1 - sm(1.38, 1.45, y));
+      const edge = 0.062 + 0.1 * Math.max(0, 1.36 - y); d += b * sm(1.24, 1.29, y) * (1 - sm(1.38, 1.43, y)) * (0.0035 * G(ax, edge - 0.016, 0.012) - 0.0045 * G(ax, edge + 0.018, 0.022)); }   // blade: its inner edge stands out, a hollow beside it
+    if (z > 0.02 && y > 0.9 && y < 1.2 && ax < 0.16) { const f = sm(0.02, 0.06, z); d += f * (0.0075 * G(y, 1.035, 0.05) * G(ax, 0, 0.075) - 0.0022 * G(y, 1.1, 0.022) * G(ax, 0, 0.012) - 0.0012 * sm(1.09, 1.13, y) * G(ax, 0, 0.014)); }   // belly, navel, the line above it
+    if (y > 0.44 && y < 0.62 && z > -0.045) { const f = sm(-0.045, -0.015, z), x = ax - X; d += f * (0.0042 * G(y, 0.54, 0.022) * G(x, 0, 0.021) - 0.0022 * G(y, 0.54, 0.03) * (G(x, 0.036, 0.011) + G(x, -0.036, 0.011)) - 0.0024 * G(y, 0.505, 0.012) * (G(x, 0.02, 0.012) + G(x, -0.02, 0.012)) + 0.0022 * G(y, 0.482, 0.012) * G(x, 0, 0.013) - 0.0012 * G(y, 0.577, 0.016) * G(x, 0, 0.022)); }   // kneecap, hollows beside and below it
+    q[i + 2] += d * k; } }
+// the bend of the hip in front: the pull of thigh and pelvis passes over in one soft stretch, so no step shows when she stands
+export function herBend(T, q, o) { const SI = o.attributes.skinIndex, SW = o.attributes.skinWeight, on = [], W = new Map(), at = (v) => W.get(v);
+  for (let v = 0; v < T.m; v++) { const y = q[v * 3 + 1]; if (y > 0.82 && y < 1.1 && q[v * 3 + 2] > -0.03 && Math.abs(q[v * 3]) < 0.22) { on.push(v); W.set(v, null); } }
+  for (let i = 0; i < T.n; i++) { const v = T.id[i]; if (!W.has(v) || W.get(v)) continue; const w = new Map(); for (let c = 0; c < 4; c++) { const a = SW.getComponent(i, c); if (a > 0) w.set(SI.getComponent(i, c), (w.get(SI.getComponent(i, c)) || 0) + a); } W.set(v, w); }
+  for (let r = 0; r < 7; r++) { const N = new Map(); for (const v of on) { const y = q[v * 3 + 1], f = 0.6 * sm(0.83, 0.88, y) * (1 - sm(1.04, 1.09, y)) * sm(-0.03, 0.01, q[v * 3 + 2]); if (f <= 0) continue; const s = new Map(); let c = 0; for (let j = T.start[v]; j < T.start[v + 1]; j++) { const u = at(T.list[j]); if (!u || q[T.list[j] * 3] * q[v * 3] < -1e-6) continue; c++; for (const [b, a] of u) s.set(b, (s.get(b) || 0) + a); } if (c < 3) continue; const w = new Map(); for (const [b, a] of at(v)) w.set(b, a * (1 - f)); for (const [b, a] of s) w.set(b, (w.get(b) || 0) + a / c * f); N.set(v, w); } for (const [v, w] of N) W.set(v, w); }
+  for (let i = 0; i < T.n; i++) { const w = W.get(T.id[i]); if (!w) continue; const L = [...w].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = L.reduce((a, e) => a + e[1], 0) || 1; for (let c = 0; c < 4; c++) { SI.setComponent(i, c, L[c] ? L[c][0] : 0); SW.setComponent(i, c, L[c] ? L[c][1] / sum : 0); } } }
 export function herFit(t, q, build, smooth, geo, bones) {
   const R = t.reg, m = t.m, k0 = 1 - 0.5 * Math.min(1, Math.max(0, build - 1)), M = new Float32Array(m), armOf = (v) => Math.min(1, R.uarm[v] + R.larm[v] + R.hand[v]);
   // the middle of a leg at each height
@@ -43,6 +58,9 @@ export function herFit(t, q, build, smooth, geo, bones) {
   // after the smoothing: the hip line
   for (let v = 0; v < m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1]; if (y < 0.76 || y > 1.17 || armOf(v) > 0.1) continue; q[i] *= 1 + k0 * HIP(y);
   }
+  // the inner line of the legs, cut from the mesh at each centimetre: at the top the thighs come close to each other
+  const H = 0.01, E = new Float32Array(20).fill(9); for (let v = 0; v < m; v++) { const y = q[v * 3 + 1]; if (y < 0.64 || y > 0.9 || armOf(v) > 0.1) continue; for (let j = t.start[v]; j < t.start[v + 1]; j++) { const u = t.list[j], w = q[u * 3 + 1]; if (w <= y || q[u * 3] * q[v * 3] < 0) continue; for (let b = Math.max(0, Math.ceil((y - 0.69) / H)); b < 20 && 0.69 + b * H <= w; b++) { const k = (0.69 + b * H - y) / (w - y); E[b] = Math.min(E[b], Math.abs(q[v * 3] + (q[u * 3] - q[v * 3]) * k)); } } }
+  for (let v = 0; v < m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1]; if (y < 0.7 || y > 0.882 || armOf(v) > 0.1 || ax < 0.004) continue; const f = Math.min(18.99, (y - 0.69) / H), b = Math.floor(f), e = E[b] * (1 - f + b) + E[b + 1] * (f - b); if (e > 1) continue; q[i] -= Math.sign(q[i]) * Math.max(0, e - 0.0235) * sm(0.7, 0.75, y) * (1 - sm(e + 0.015, e + 0.1, ax)); }
   thumbs(t, q, geo, bones);
 }
 // the thumb is as thick as a thumb: wider round its own line
