@@ -92,7 +92,7 @@ export function herSteps(av) {
 }
 // Five round toes of their own on each foot: x and z of the root and of the tip, half the width, and the height of the upper side at the root,
 // at the bent joint, before the nail and on the nail. The toes of the old skin are too coarse; they stay inside as a thin core.
-const TOE = [[0.0955, 0.07, 0.0925, 0.1305, 0.0125, 0.0345, 0.031, 0.0245, 0.0225], [0.1165, 0.07, 0.1175, 0.122, 0.0082, 0.031, 0.029, 0.0205, 0.0175], [0.1325, 0.063, 0.1355, 0.1105, 0.0076, 0.0285, 0.0272, 0.0195, 0.0165], [0.1475, 0.055, 0.1513, 0.0955, 0.0070, 0.0258, 0.025, 0.0182, 0.0155], [0.1605, 0.043, 0.1652, 0.0745, 0.0064, 0.0205, 0.0215, 0.0168, 0.0145]];
+const TOE = [[0.0958, 0.083, 0.0932, 0.1295, 0.0128, 0.0325, 0.029, 0.0245, 0.0225], [0.1168, 0.083, 0.1155, 0.1205, 0.0087, 0.0285, 0.0265, 0.0205, 0.0175], [0.1332, 0.077, 0.1323, 0.111, 0.0083, 0.0262, 0.025, 0.0192, 0.0165], [0.1488, 0.068, 0.148, 0.0985, 0.0078, 0.0238, 0.0232, 0.018, 0.0155], [0.1625, 0.054, 0.1622, 0.0805, 0.0073, 0.0195, 0.0205, 0.0166, 0.0145]];
 const FLOOR = -0.003, BACK = 0.45, axisOf = (T, u) => [T[0] + (T[2] - T[0]) * u, T[1] + (T[3] - T[1]) * u], topOf = (T) => table([[-BACK, T[5] - 0.006], [0, T[5] - 0.002], [0.18, (T[5] + T[6]) / 2 - 0.0006], [0.4, T[6]], [0.72, T[7]], [0.95, T[8]]]);
 // a point on the skin of toe T: u from the root (0) to the tip (1), a round it (0 on top)
 function onToe(T, u, a) {

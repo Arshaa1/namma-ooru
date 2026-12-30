@@ -5,6 +5,7 @@ import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
 import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=305';
 import { herBones, toesOn, sinkOf, herSteps } from './herlimbs.js?v=305';
+import { herFrame } from './herform.js?v=305';
 import { herStance, endStance } from './herstance.js?v=305';
 import { HairSwing } from './hairswing.js?v=305';
 import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=305';
@@ -79,7 +80,7 @@ export class Avatar3 {
       if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material = o.material.clone(); if (o.isSkinnedMesh && /superhero/i.test(o.name)) bodyMesh = o; if (/eyebrow/i.test(o.name)) { o.material.color.set(hair); if (woman && herPics.face_w) o.material.map = o.material.normalMap = null, o.material.color.multiplyScalar(0.4); } else if (/eye/i.test(o.name)) { o.material.roughness = 0.14; o.material.metalness = 0; o.material.roughnessMap = o.material.metalnessMap = null; if (woman && herPics.eye_w) { o.material.map = herPics.eye_w; o.material.normalMap = null; o.material.roughness = 0.24; } } }
     });
     // a hand is about a tenth of the height, the middle finger a little shorter than the palm
-    this.bones = bones; this.grown = woman && !kid; if (this.grown) herBones(bones, bodyMesh.skeleton); this.restF = rest(bones); this.hands = new Hands(this); if (!kid) for (const s of ['l', 'r']) if (bones['hand_' + s]) { bones['hand_' + s].scale.setScalar(woman ? 0.99 : 0.95); for (const f of ['index', 'middle', 'ring', 'pinky', 'thumb']) if (bones[f + '_01_' + s]) bones[f + '_01_' + s].scale.setScalar(woman ? 1 : f === 'thumb' ? 0.92 : 0.88); } this.bodyMesh = bodyMesh; softWrist(bodyMesh.geometry, bodyMesh.skeleton.bones); this.plain = villagerBody(bodyMesh.geometry, bodyMesh.skeleton.bones, woman, girth, kid, strong); src.traverse((o) => { if (o.isMesh && /^eyes/i.test(o.name)) this.eyeM = o; else if (o.isMesh && /eyebrow/i.test(o.name)) this.browM = o; }); this.eyeG = this.eyeM && this.eyeM.geometry; this.browG = this.browM && this.browM.geometry; this.shapeFace();
+    this.bones = bones; this.grown = woman && !kid; if (this.grown) { herBones(bones, bodyMesh.skeleton); herFrame(bones, bodyMesh.skeleton); } this.restF = rest(bones); this.hands = new Hands(this); if (!kid) for (const s of ['l', 'r']) if (bones['hand_' + s]) { bones['hand_' + s].scale.setScalar(woman ? 0.99 : 0.95); for (const f of ['index', 'middle', 'ring', 'pinky', 'thumb']) if (bones[f + '_01_' + s]) bones[f + '_01_' + s].scale.setScalar(woman ? 1 : f === 'thumb' ? 0.92 : 0.88); } this.bodyMesh = bodyMesh; softWrist(bodyMesh.geometry, bodyMesh.skeleton.bones); this.plain = villagerBody(bodyMesh.geometry, bodyMesh.skeleton.bones, woman, girth, kid, strong); src.traverse((o) => { if (o.isMesh && /^eyes/i.test(o.name)) this.eyeM = o; else if (o.isMesh && /eyebrow/i.test(o.name)) this.browM = o; }); this.eyeG = this.eyeM && this.eyeM.geometry; this.browG = this.browM && this.browM.geometry; this.shapeFace();
     this.setSkin(skin);
     const host = bodyMesh.parent;
     this.host = host; this.hairMeshes = []; this.layers = [];
