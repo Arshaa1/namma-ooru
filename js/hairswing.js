@@ -7,7 +7,7 @@ export class HairSwing {
   dress(m) {
     const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); if (g.boundingBox.min.y > LOW || m.material.userData.sw) return; this.on = true; const mat = m.material, was = mat.onBeforeCompile, key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '', u = this.u; mat.userData.sw = 1;
     mat.onBeforeCompile = (sh, r) => { if (was) was.call(mat, sh, r); sh.uniforms.uSw = u; sh.vertexShader = 'uniform vec4 uSw;\n' + sh.vertexShader.replace('#include <project_vertex>', `{ float h = max(uSw.w - position.y, 0.0) * ${this.len.toFixed(2)}, k = min(h * h * 0.75 + h * 0.25, 1.5), f = smoothstep(-0.02, 0.05, position.z); transformed += k * vec3(uSw.x, uSw.y, mix(min(uSw.z, 0.0), max(uSw.z, 0.0) * 0.6, f)); }\n#include <project_vertex>`); };
-    mat.customProgramCacheKey = () => 'swing' + this.len.toFixed(2) + (/undercap/.test(key) ? 'undercap' : key.length + ':' + (was ? was.toString().length : 0)); mat.needsUpdate = true;
+    mat.customProgramCacheKey = () => 'swing' + this.len.toFixed(2) + (/undercap/.test(key) ? key : key.length + ':' + (was ? was.toString().length : 0)); mat.needsUpdate = true;
   }
   step(dt, head, ry, still, calm = 1) {
     if (!this.on || dt <= 0) return; const e = head.matrixWorld.elements, bx = -Math.sin(ry) * 0.12, bz = -Math.cos(ry) * 0.12; _p.set(e[12] + bx, e[13], e[14] + bz);
