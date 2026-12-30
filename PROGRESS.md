@@ -69,5 +69,6 @@ Next, after the OK, one picture sheet and one commit per group: sarees, long dre
 - Checked: game starts without errors. On the shape before the seat was rebuilt: c18, n05, c01, c15, c06, c25, n35, c20 in stand, run, sit. Not checked yet: the other dresses, slim / fuller / heavy types, speed on a phone.
 - Old faults still open: c06 leggings show through when running, n35 tunic splits in front, c25 green strip when sitting.
 - Humanoit: its repository holds no body model; the body data it downloads has separate terms (publisher terms, or Apache 2.0 for Momentum Human Rig). Nothing of it is used for the body.
-- Hips rebuilt after comparing with the adult reference: the legs meet 3 cm lower (now 80.7 cm above the ground), a narrow gap, seat lower with a soft fold, a sloping hip line, spine line. High hip 90.6, full hips 100.5, upper thigh 60.0 cm; largest left/right difference 1.3 mm. Checked: game starts, n35 and c18 in stand, walk, run, sit.
-- Still open on the body: shoulder blades, kneecap, belly curve, face looks young.
+- The user chose the hips, legs and gap of commit db3966e as correct: do not change them. A version with longer hips (d2d3d6c) was turned down.
+- Seat: herSeat in js/herfit.js, two full round forms (EGG) set into the back; the outer line of hips and legs is the same to 0.01 cm. Waist, high hip, full hips, upper thigh now (67.2, 93.6, 103.6, 61.2) cm; largest left/right difference 1.0 mm. Checked: game starts, n35, c18, n05 in stand, walk, run, sit.
+- Still open on the body: front of the hip from the side, shoulder blades, spine line, kneecap, belly curve, face looks young.
