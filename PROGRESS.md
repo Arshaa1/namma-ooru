@@ -31,8 +31,13 @@ Leg line, shoulder joints and neck length kept. Head 4.5% bigger: height / head 
 Third pass: upper arm 27.3 (was 28.8, then 26.3), forearm 23.7 (was 24.3, then 23.0). Collarbones: `js/herfine.js` adds 2,223 points around them (7,376 -> 9,599).
 Clothes are NOT refitted to this body: do not publish this state. Backup and live version: v305, 4bcefae.
 
-## Waiting for
-The user's approval of the grey body (front, left, back). Then: refit the clothes (c01, c12 skirts straight, even hem; saree pleats and hem; c19 dupatta; n01 slit; n05 armhole; ring creases), the man's right shoe, feet on the ground with arms up, test every outfit in walk, sit and arms-up, show pictures before publishing.
+## Surface pass (proportions approved and locked)
+Heel behind the ankle with an Achilles curve; finer mesh at knees, calves, elbows, heels, under the seat and on the shoulders; no fold under the jaw (weights of the neck spread out); hip dent filled; spine line and shoulder blades; feet level on a chair.
+Body mesh: v305 7,376 points / 12,812 triangles; approved body 9,599 / 17,126; now 12,603 / 22,952. Far away people use the small copy as before.
+Locked sizes checked on the mesh: height 172.6, head ratio 7.52, shoulder joints 32.9, neck to chin 4.95, knee bend and leg line the same, waist width 23.3 and upper arm 27.3 the same (all cm, standing).
+
+## Clothes
+First c18 (saree), c01 and n05, shown to the user before the rest. Then c12, the other sarees, c19, n01, ring creases, the man's right shoe, feet on the ground with arms up, test of every outfit in walk, sit and arms-up, pictures before publishing. Backup and live version: v305, 4bcefae.
 
 ## Remaining
 1. Body: neck width, other knee, toe roots, nails, thumb base, collarbones; check of the skin weights after the new rest pose.

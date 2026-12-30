@@ -30,4 +30,10 @@ export function herStance(av, k, time) {
     for (const s of ['l', 'r']) if (B['upperarm_' + s]) { S.keep.push([B['upperarm_' + s], ((av.kept && av.kept.get(B['upperarm_' + s])) || B['upperarm_' + s].quaternion).clone(), null]); about(av, B['upperarm_' + s], Z, sd * 0.03 * k); about(av, B['upperarm_' + s], X, -(s === 'l' ? 0.1 : 0.17) * k); }
   for (const [s, sg] of [['l', 1], ['r', -1]]) { about(av, B['clavicle_' + s], Z, sg * 0.05 * k); about(av, B['lowerarm_' + s], X, (sg === sd ? 0.06 : 0.12) * k); about(av, B['lowerarm_' + s], Z, sg * (sg === sd ? 0.0 : -0.1) * k); }
 }
+// on a chair the soles lie level, not toes down
+const flatOf = (av) => { const sk = av.bodyMesh.skeleton, p = (n) => { const i = sk.bones.findIndex((b) => b.name === n); return new Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert()); }, a = p('foot_l'), b = p('ball_l'); return Math.atan2(b.y - a.y, b.z - a.z); };
+export function flatFeet(av, k = 1) {
+  const S = av.stance || (av.stance = { side: 1, keep: [] }); if (S.flat === undefined) S.flat = flatOf(av); av.group.updateWorldMatrix(true, false); av.body.updateMatrixWorld(true);
+  for (const s of ['l', 'r']) { const f = av.bones['foot_' + s], b = av.bones['ball_' + s]; if (!f || !b) continue; at(av, f, A); at(av, b, T); T.sub(A); if (T.z < 0.03) continue; S.keep.push([f, f.quaternion.clone(), null]); about(av, f, X, Math.max(-0.6, Math.min(0.6, Math.atan2(T.y, T.z) - S.flat)) * k); }
+}
 export function endStance(av) { const S = av.stance; if (!S) return; for (const [b, r, p] of S.keep) { b.quaternion.copy(r); if (p) b.position.copy(p); } S.keep.length = 0; }

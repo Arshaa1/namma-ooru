@@ -6,7 +6,7 @@ import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
 import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=305';
 import { herBones, toesOn, sinkOf, herSteps } from './herlimbs.js?v=305';
 import { herFrame } from './herform.js?v=305';
-import { herStance, endStance } from './herstance.js?v=305';
+import { flatFeet, herStance, endStance } from './herstance.js?v=305';
 import { HairSwing } from './hairswing.js?v=305';
 import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=305';
 
@@ -237,6 +237,7 @@ export class Avatar3 {
     if (p === 'kite') this.kitePose(this.poseT);
     if (p === 'cook') this.cookPose(this.poseT);
     if (p === 'chop') this.chopPose(this.poseT);
+    if (this.grown && !this.isFar && !this.onSw && (p === 'sit' || p === 'eat' || p === 'read' || p === 'sew' || p === 'type')) flatFeet(this, this.sitK);
     if (p === 'drink') this.drinkPose(this.poseT);
     if (p === 'net') this.netPose(this.poseT);
     if (p === 'fish') this.fishPose(this.poseT);

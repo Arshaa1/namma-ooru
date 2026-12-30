@@ -42,8 +42,9 @@ export function herSkin(g, t, q0, bones) {
   const SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, n = t.n, I = new Uint16Array(n * 4), W = new Float32Array(n * 4), id = {}, name = bones.map((b) => b.name); name.forEach((k, i) => { id[k] = i; });
   // around the armpit the pull of the arm fades out over more skin, so that the chest runs into the arm without a crease
   const near = new Map(), pull = (v) => near.get(v);
-  { const raw = new Map(), seen = new Uint8Array(t.m); for (let i = 0; i < n; i++) { const v = t.id[i], ax = Math.abs(q0[v * 3]), y = q0[v * 3 + 1]; if (seen[v] || y < 1.24 || y > 1.5 || ax < 0.08 || ax > 0.28) continue; seen[v] = 1; const w = new Map(); for (let k = 0; k < 4; k++) { const e = SW.getComponent(i, k), b = SI.getComponent(i, k); if (e > 0) w.set(b, (w.get(b) || 0) + e); } raw.set(v, w); }
-    let cur = raw; for (let r = 0; r < 5; r++) { const next = new Map(); for (const [v, w] of cur) { const ax = Math.abs(q0[v * 3]), y = q0[v * 3 + 1], k = 0.6 * G(ax, 0.17, 0.035) * sm(1.27, 1.31, y) * (1 - sm(1.4, 1.44, y)); if (k < 0.02) { next.set(v, w); continue; } const L = []; for (let j = t.start[v]; j < t.start[v + 1]; j++) if (cur.has(t.list[j])) L.push(cur.get(t.list[j])); if (L.length < 3) { next.set(v, w); continue; }
+  { const raw = new Map(), seen = new Uint8Array(t.m); for (let i = 0; i < n; i++) { const v = t.id[i], ax = Math.abs(q0[v * 3]), y = q0[v * 3 + 1]; if (seen[v] || !(y > 1.24 && y < 1.5 && ax > 0.08 && ax < 0.28 || y > 1.43 && y < 1.62 && ax < 0.1)) continue; seen[v] = 1; const w = new Map(); for (let k = 0; k < 4; k++) { const e = SW.getComponent(i, k), b = SI.getComponent(i, k); if (e > 0) w.set(b, (w.get(b) || 0) + e); } raw.set(v, w); }
+    let cur = raw; for (let r = 0; r < 8; r++) { const next = new Map(); for (const [v, w] of cur) { const ax = Math.abs(q0[v * 3]), y = q0[v * 3 + 1], k = Math.max(r < 5 ? 0.6 * G(ax, 0.17, 0.035) * sm(1.27, 1.31, y) * (1 - sm(1.4, 1.44, y)) : 0, 0.6 * sm(1.465, 1.5, y) * (1 - sm(1.565, 1.6, y)) * (1 - sm(0.075, 0.095, ax)) * (1 - sm(0.018, 0.035, q0[v * 3 + 2])) * (t.reg.head[v] < 0.97 ? 1 : 0));   // the second: the head sinks a little into the neck, which must not fold under the jaw
+      if (k < 0.02) { next.set(v, w); continue; } const L = []; for (let j = t.start[v]; j < t.start[v + 1]; j++) if (cur.has(t.list[j])) L.push(cur.get(t.list[j])); if (L.length < 3) { next.set(v, w); continue; }
       const o = new Map(); for (const [b, e] of w) o.set(b, e * (1 - k)); for (const u of L) for (const [b, e] of u) o.set(b, (o.get(b) || 0) + e * k / L.length); next.set(v, o); } cur = next; }
     for (const [v, w] of cur) if (w !== raw.get(v)) near.set(v, w); }
   for (let i = 0; i < n; i++) {
@@ -60,7 +61,7 @@ export function herSkin(g, t, q0, bones) {
 export function herFoot(p) {
   let [x, y, z] = p; const low = 1 - sm(0.05, 0.1, y), mx = 0.124, heel = 1 - sm(-0.06, 0.02, z);
   x = mx + (x - mx) * (1 - low * (0.11 + 0.09 * heel));                                                                                                                       // narrower, most of all at the heel
-  const back = sm(-0.075, -0.1, z); z += back * (0.007 * G(y, 0.098, 0.03) - 0.003 * G(y, 0.034, 0.02)); if (y < 0.03) z += back * 0.005 * sm(0.022, 0, y);                      // the heel is round, with the tendon above it
+  const back = sm(-0.075, -0.1, z); z += back * (0.007 * G(y, 0.098, 0.03) - 0.003 * G(y, 0.034, 0.02) - 0.0085 * G(y, 0.03, 0.026)); if (y < 0.03) z += back * 0.005 * sm(0.022, 0, y);                      // the heel is round, with the tendon above it
   if (x > mx) x -= 0.0032 * low * sm(0.02, 0.028, x - mx) * G(z, -0.074, 0.02);
   const inner = x < mx, by = inner ? 0.083 : 0.071, bz = inner ? -0.056 : -0.068; x += (inner ? -1 : 1) * 0.0055 * G(y, by, 0.015) * G(z, bz, 0.017) * sm(0.012, 0.025, Math.abs(x - mx));   // the ankle bones
   y += 0.003 * G(x, 0.112, 0.014) * G(z, -0.005, 0.03) * sm(0.03, 0.045, y);                                                                                               // the ridge of the instep
@@ -69,7 +70,7 @@ export function herFoot(p) {
   return [x, y, z];
 }
 export function herFeet(t, q, smooth) { const R = t.reg, M = new Float32Array(t.m); for (let v = 0; v < t.m; v++) { const i = v * 3; if (q[i + 1] > 0.135 || R.hand[v] > 0) continue; const s = q[i] < 0 ? -1 : 1, r = herFoot([Math.abs(q[i]), q[i + 1], q[i + 2]]); q[i] = s * r[0]; q[i + 1] = r[1]; q[i + 2] = r[2]; }
-  for (let v = 0; v < t.m; v++) { const i = v * 3, y = q[i + 1], z = q[i + 2]; if (y < 0.2 && !(R.hand[v] > 0)) M[v] = 0.55 * G(y, 0.105, 0.026) * sm(-0.065, -0.035, z); } smooth(t, q, M, 4);   // the foot runs softly into the shin
+  for (let v = 0; v < t.m; v++) { const i = v * 3, y = q[i + 1], z = q[i + 2]; if (y < 0.2 && !(R.hand[v] > 0)) M[v] = Math.max(0.55 * G(y, 0.105, 0.026) * sm(-0.065, -0.035, z), 0.5 * G(y, 0.11, 0.035) * sm(-0.07, -0.09, z)); } smooth(t, q, M, 4);   // the foot runs softly into the shin
   for (let v = 0; v < t.m; v++) { const i = v * 3, x = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; M[v] = y < 0.06 && z > 0.01 && z < 0.062 && !(R.hand[v] > 0) ? 0.5 * sm(0.157, 0.168, x) * sm(0.01, 0.022, z) * (1 - sm(0.05, 0.062, z)) : 0; } smooth(t, q, M, 3);   // one line along the outside to the little toe
   for (let v = 0; v < t.m; v++) { const i = v * 3; if (q[i + 1] > 0.05 || q[i + 2] < 0.035 || R.hand[v] > 0) continue; const s = q[i] < 0 ? -1 : 1, ax = Math.abs(q[i]), lim = 0.1665, r = herToe([ax > lim ? lim + (ax - lim) * 0.15 : ax, q[i + 1], q[i + 2]]); q[i] = s * r[0]; q[i + 1] = r[1]; q[i + 2] = r[2]; }
 }

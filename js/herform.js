@@ -9,7 +9,7 @@ const HIP = 0.944, KNEE = 0.535, ANKLE = 0.071, BACK = 0.027, OUT = [0.016, 0.02
 const legBack = (y) => y >= HIP || y <= ANKLE ? 0 : -BACK * (y > KNEE ? (HIP - y) / (HIP - KNEE) : (y - ANKLE) / (KNEE - ANKLE));
 const armOut = (ax) => ax >= ARM[2] ? OUT[2] : ax >= ARM[1] ? OUT[1] + (OUT[2] - OUT[1]) * (ax - ARM[1]) / (ARM[2] - ARM[1]) : ax >= ARM[0] ? OUT[0] + (OUT[1] - OUT[0]) * (ax - ARM[0]) / (ARM[1] - ARM[0]) : OUT[0] * sm(0.045, 0.15, ax);
 
-const SEAT = table([[0.7, 0.002], [0.76, 0.0045], [0.815, 0.006], [0.85, 0.001], [0.885, -0.004], [0.93, -0.0135], [0.97, -0.0125], [1.02, -0.006], [1.07, 0]]);   // out at the back (+) or in (-)
+const SEAT = table([[0.7, 0.002], [0.76, 0.0065], [0.815, 0.0125], [0.85, 0.009], [0.885, 0.0], [0.93, -0.0135], [0.97, -0.0125], [1.02, -0.006], [1.07, 0]]);   // out at the back (+) or in (-)
 const FRONT = table([[0.36, 0.002], [0.42, 0.008], [0.468, 0.0105], [0.505, 0.0], [0.56, 0.002], [0.66, 0.006], [0.76, 0.005], [0.86, 0]]);                      // shin, below the knee, thigh
 const GIRTH = table([[0.08, 0], [0.115, 0.1], [0.16, 0.1], [0.22, 0.045], [0.34, 0.0], [0.5, 0], [0.62, 0.055], [0.76, 0.085], [0.83, 0.05], [0.89, 0]]);
 const ARMR = table([[0.16, -0.02], [0.2, -0.02], [0.3, 0.02], [0.4, 0.028], [0.46, 0.05], [0.54, 0.045], [0.605, 0.085], [0.64, 0.035], [0.66, 0]]);
@@ -33,6 +33,7 @@ export function herForm(t, q, build, smooth) {
         nz += slim * front * 0.0018 * G(y, 0.575, 0.028) * G(ax, X - 0.026, 0.02);                                // above the knee on the inside
         nz -= slim * back * 0.0014 * G(y, 0.68, 0.08) * (G(ax, X - 0.024, 0.02) + G(ax, X + 0.026, 0.02));                  // the two cords at the back of the thigh
         nz += back * (0.013 * G(y, 0.33, 0.085) + 0.006 * G(y, 0.24, 0.06)); nx += slim * (ax > X ? 0.004 : -0.0035) * G(y, ax > X ? 0.39 : 0.37, 0.05) * sm(0.02, 0.045, Math.abs(ax - X)); nz += slim * back * 0.0022 * G(y, 0.36, 0.04) * G(ax, X + 0.006, 0.009); }   // calf: wider and less deep, two heads
+      nz += 0.0085 * G(y, 0.135, 0.05) * (1 - sm(0.2, 0.26, y)); nz += 0.0065 * G(y, 0.925, 0.038) * sm(0.0, 0.03, z) * G(ax, 0.09, 0.055);                              // above the heel the leg goes in; the bend of the hip in front is filled
       q[i] = s * nx; q[i + 2] = nz; }
     if (arm < 0.35 && y > 0.93 && y < 1.25) q[i] *= 1 + WAIST(y) * (1 - 0.6 * (1 - slim));                                                                               // the waist, in one curve into the hips
     if (arm < 0.35 && y > 0.98 && y < 1.27 && z > 0) { const f = sm(0.02, 0.06, z) * slim, on = sm(1.0, 1.05, y) * (1 - sm(1.2, 1.25, y)); q[i + 2] += f * on * (-0.001 * G(ax, 0, 0.013) + 0.0008 * G(ax, 0.034, 0.024) - 0.0011 * G(ax, 0.07, 0.02)); }   // belly: a middle line and two soft edges
@@ -40,9 +41,12 @@ export function herForm(t, q, build, smooth) {
       q[i + 1] += h * (0.0115 * bk * G(ax, 0.096, 0.032) + 0.008 * G(ax, 0.145, 0.038) * (1 - 0.5 * a)) * sm(1.395, 1.44, y);                                               // from the neck to the shoulder: higher and rounder
       q[i] += s * h * 0.003 * G(y, 1.466, 0.016) * sm(0.03, 0.055, ax) * (0.35 + 0.65 * bk);
       const line = 1.442 - 0.004 * (ax / 0.14); q[i + 2] += h * sm(-0.03, 0.0, z) * sm(0.012, 0.03, ax) * (1 - sm(0.12, 0.155, ax)) * (0.0062 * G(y, line, 0.0085) - 0.0065 * G(y, line + 0.021, 0.0095) * (1 - sm(0.09, 0.125, ax)) - 0.0022 * G(y, line - 0.018, 0.009)); }   // collarbone
-    M[v] = arm < 0.2 ? Math.max(0.45 * G(y, 0.865, 0.05) * sm(-0.05, -0.09, z), 0.6 * G(y, 0.87, 0.04) * (1 - sm(0.03, 0.065, ax))) + 0.35 * G(y, 0.455, 0.03) : 0.3 * G(ax, 0.17, 0.03) * sm(1.42, 1.4, y);
+    M[v] = arm < 0.2 && y > 1.49 && y < 1.56 && z < 0.03 && R.head[v] < 0.95 ? 0.4 : arm < 0.2 ? Math.max(0.45 * G(y, 0.865, 0.05) * sm(-0.05, -0.09, z), 0.6 * G(y, 0.87, 0.04) * (1 - sm(0.03, 0.065, ax))) + 0.35 * G(y, 0.455, 0.03) : 0.3 * G(ax, 0.17, 0.03) * sm(1.42, 1.4, y);
   }
   smooth(t, q, M, 4);
+  // the back: a shallow line down the middle between two soft cords, the edges of the shoulder blades
+  for (let v = 0; v < m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; if (y < 0.98 || y > 1.45 || R.uarm[v] > 0.5 || z > -0.03) continue; const on = sm(-0.03, -0.055, z) * slim * (1 - R.uarm[v]), len = sm(0.99, 1.06, y) * (1 - sm(1.38, 1.44, y));
+    q[i + 2] += on * (len * (0.005 * G(ax, 0, 0.013) - 0.0016 * sm(1.22, 1.28, y) * G(ax, 0.03, 0.015)) - 0.005 * G(ax, 0.072 + 0.12 * Math.max(0, 1.36 - y), 0.02) * G(y, 1.335, 0.05) + 0.003 * G(ax, 0.045, 0.014) * G(y, 1.335, 0.05) + 0.002 * G(ax, 0.09, 0.03) * G(y, 1.255, 0.018)); }
   // the arm without lumps: the skin is evened out, then each stretch gets its old thickness back; the fold from the chest to the armpit is evened out too
   const size = () => { const r = new Float32Array(30), c = new Float32Array(30); for (let v = 0; v < m; v++) { if (R.uarm[v] + R.larm[v] < 0.75 || R.hand[v] > 0.2) continue; const i = v * 3, b = Math.min(29, Math.floor(Math.abs(q[i]) / 0.025)); r[b] += Math.hypot(q[i + 1] - t.arm.y, q[i + 2] - t.arm.z); c[b]++; } return r.map((a, b) => (c[b] > 5 ? a / c[b] : 0)); }, was = size();
   for (let v = 0; v < m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], a = Math.min(1, R.uarm[v] + R.larm[v]); M[v] = Math.max(0.6 * sm(0.15, 0.19, ax) * (1 - sm(0.585, 0.625, ax)) * sm(0.1, 0.6, a) * (1 - sm(0, 0.2, R.hand[v])), y > 1.28 && y < 1.43 && ax < 0.23 ? 0.6 * G(ax, 0.165, 0.035) * sm(1.29, 1.33, y) * (1 - sm(1.395, 1.42, y)) : 0); }
