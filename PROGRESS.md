@@ -37,7 +37,7 @@ Body mesh: v305 7,376 points / 12,812 triangles; approved body 9,599 / 17,126; n
 Locked sizes checked on the mesh: height 172.6, head ratio 7.52, shoulder joints 32.9, neck to chin 4.95, knee bend and leg line the same, waist width 23.3 and upper arm 27.3 the same (all cm, standing).
 
 ## Clothes
-First c18 (saree), c01 and n05, shown to the user before the rest. Then c12, the other sarees, c19, n01, ring creases, the man's right shoe, feet on the ground with arms up, test of every outfit in walk, sit and arms-up, pictures before publishing. Backup and live version: v305, 4bcefae.
+Done, waiting for the user's OK: c18 (saree), c01, n05 (list `FALL` in js/collection.js, `fall` in `robe`, js/outfits.js: the skirt hangs straight from the widest place of the hips). Ring creases at waist and knee removed for every outfit. Then c12, the other sarees, c19, n01, ring creases, the man's right shoe, feet on the ground with arms up, test of every outfit in walk, sit and arms-up, pictures before publishing. Backup and live version: v305, 4bcefae.
 
 ## Remaining
 1. Body: neck width, other knee, toe roots, nails, thumb base, collarbones; check of the skin weights after the new rest pose.
