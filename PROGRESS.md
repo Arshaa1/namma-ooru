@@ -77,3 +77,13 @@ Next, after the OK, one picture sheet and one commit per group: sarees, long dre
 - The user liked it and asked for a rounder seat: lower half fuller than the reference on purpose (side view up to 8 mm further out around the fold on average, 12 mm at one point), fold a full U, middle line closed, hip line smooth. So do not run outline.py fit without the word outside: it would take the roundness away. Waist 69.3, high hip 96.7, full hips 105.0, upper thigh 64.5 cm; body mesh 16995 points.
 - The user wants no dress checks until the body is approved. After approval: check every dress on this body, body types slim / fuller / heavy, speed on a phone (more mesh points).
 - Still open: face looks young.
+
+## Her face, a grown woman (30 Dec 2026)
+- The BODY IS LOCKED at commit 178df60 (approved by the user). Nothing below the neck may change; the places of all points below 1.47 m stayed exactly the same in this step.
+- `js/herface.js`: smaller eyes nearer together, upper lid resting on the iris, slimmer jaw, clear chin, higher nose bridge, cheekbones, softer cheeks, narrower mouth, lower brows with an arch. `js/face.js` calls it for grown women only and calms the red cheeks. `js/herfine.js` adds points on the outline of the head. `js/avatar3.js`: closed lids are one smooth ball.
+- Checked: all 8 face types, closed eyes, open mouth, no holes in the mesh, girls and men exactly as before (same points), game starts without errors, body measures.
+- Still open: the hijab leaves a small gap at her slimmer jaw (picture from the front, her left side), to do with the dresses. Not checked yet: face sliders at their ends, far-away version, eating and drinking poses, speed on the phone (20143 points now, 16995 before).
+
+## Reports from the user, for later (30 Dec 2026, seen in version 305). NOT now: first the body and the face, 100%
+- [ ] Scooter: the hands do not hold the handlebar, there is a gap (both hands float above and beside the grips). Seen near Green Leaf Plants (216.6, 146.4), the rider in the green dress.
+- [ ] Sleeping: the eyes stay open, they have to be closed. A comfortable sleeping position instead of lying stiff on the back like a dead body; also the head lies in the gap between the two pillows, it belongs on a pillow. Seen in the home, on the bed.

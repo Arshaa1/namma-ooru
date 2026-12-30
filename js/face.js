@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { skinZones, skinOil } from './living.js?v=305';
 import { topology, weldPoints, weldNormals } from './bodyfit.js?v=305';
+import { grownFace, restLid, noseLine, noseFlat } from './herface.js?v=305';
 
 // every part from -1 to 1, 0 is the face as it was made
 export const FACE_PARTS = [['w', 'Face', 'Narrow', 'Wide'], ['fw', 'Forehead', 'Narrow', 'Wide'], ['l', 'Length', 'Short', 'Long'], ['c', 'Cheeks', 'Thin', 'Full'], ['j', 'Jaw', 'Narrow', 'Wide'], ['h', 'Chin', 'Small', 'Long'], ['cw', 'Chin width', 'Pointed', 'Broad'], ['n', 'Nose', 'Small', 'Big'], ['nb', 'Nose bridge', 'Thin', 'Broad'], ['nw', 'Nose width', 'Narrow', 'Wide'], ['nt', 'Nose tip', 'Fine', 'Round'], ['li', 'Lips', 'Thin', 'Full'], ['mw', 'Mouth', 'Small', 'Wide'], ['s', 'Smile', 'None', 'More'], ['e', 'Eyes', 'Small', 'Big'], ['eh', 'Eye opening', 'Soft', 'Open'], ['es', 'Eye distance', 'Close', 'Apart'], ['b', 'Eyebrows', 'Thin', 'Thick'], ['bt', 'Brow shape', 'Straight', 'Curved'], ['by', 'Brow height', 'Low', 'High']];
@@ -84,10 +85,12 @@ export function wetMat() { const m = new THREE.MeshStandardMaterial({ color: 0, 
 export function herSkin(sh, grown) { if (grown) livingSkin(sh); if (!HER) return; sh.uniforms.uFaceC = { value: herPics.face_w }; sh.uniforms.uFaceN = { value: herPics.face_wn };
   const at = (tex, uv, own) => `(${uv}.x < 0.375 && ${uv}.y < 0.375 ? textureGrad(${own}, ${uv} / 0.375, dFdx(${uv}) / 0.375, dFdy(${uv}) / 0.375) : textureGrad(${tex}, ${uv}, dFdx(${uv}), dFdy(${uv})))`, C = THREE.ShaderChunk, put = (n, a, b) => { sh.fragmentShader = sh.fragmentShader.replace('#include <' + n + '>', C[n].replace(a, b)); };
   sh.fragmentShader = 'uniform sampler2D uFaceC, uFaceN;\n' + sh.fragmentShader;
-  put('map_fragment', 'texture2D( map, vMapUv )', at('map', 'vMapUv', 'uFaceC')); put('normal_fragment_maps', 'texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;', at('normalMap', 'vNormalMapUv', 'uFaceN') + '.xyz * 2.0 - 1.0; if (vNormalMapUv.x < 0.375 && vNormalMapUv.y < 0.375) mapN.z = sqrt(max(0.05, 1.0 - dot(mapN.xy, mapN.xy)));');
+  put('map_fragment', 'texture2D( map, vMapUv )', at('map', 'vMapUv', 'uFaceC'));
+  if (grown) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '{ vec2 c = vec2(abs(vMapUv.x - 0.1838) - 0.056, (vMapUv.y - 0.226) * 1.15); if (vMapUv.x < 0.375 && vMapUv.y < 0.375) diffuseColor.rgb *= mix(vec3(1.0), vec3(0.93, 1.1, 1.13), exp(-dot(c, c) / 0.0011)); }   // calmer cheeks than a child\n#include <color_fragment>');
+  put('normal_fragment_maps', 'texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;', at('normalMap', 'vNormalMapUv', 'uFaceN') + '.xyz * 2.0 - 1.0; if (vNormalMapUv.x < 0.375 && vNormalMapUv.y < 0.375) mapN.z = sqrt(max(0.05, 1.0 - dot(mapN.xy, mapN.xy)));');
   put('roughnessmap_fragment', 'roughnessFactor *= texelRoughness.g;', 'roughnessFactor *= vRoughnessMapUv.x < 0.375 && vRoughnessMapUv.y < 0.375 ? textureGrad(uFaceN, vRoughnessMapUv / 0.375, dFdx(vRoughnessMapUv) / 0.375, dFdy(vRoughnessMapUv) / 0.375).b : texelRoughness.g;'); }
 // the sides of the eyeballs, which nobody sees, stay well behind the lids
-export function herEyes(geo, f, dh) { const g = warpGeo(geo, f, dh), P = g.attributes.position; if (!HER) return g; for (const s of [-1, 1]) { let a = [9, 9], b = [-9, -9]; for (let i = 0; i < P.count; i++) if (P.getX(i) * s > 0) { const x = P.getX(i), y = P.getY(i); a = [Math.min(a[0], x), Math.min(a[1], y)]; b = [Math.max(b[0], x), Math.max(b[1], y)]; } const cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, R = (b[0] - a[0]) / 2;
+export function herEyes(geo, f, dh, grown) { const g = warpGeo(geo, f, dh, false, grown), P = g.attributes.position; if (!HER) return g; for (const s of [-1, 1]) { let a = [9, 9], b = [-9, -9]; for (let i = 0; i < P.count; i++) if (P.getX(i) * s > 0) { const x = P.getX(i), y = P.getY(i); a = [Math.min(a[0], x), Math.min(a[1], y)]; b = [Math.max(b[0], x), Math.max(b[1], y)]; } const cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, R = (b[0] - a[0]) / 2;
   for (let i = 0; i < P.count; i++) if (P.getX(i) * s > 0) { const x = P.getX(i) - cx, y = P.getY(i) - cy, k = sm(0.55, 0.95, Math.hypot(x, y) / R); P.setXYZ(i, cx + x * (1 - 0.035 * k), cy + y * (1 - 0.035 * k), P.getZ(i) - 0.0015 * k); } } return g; }
 // eyelashes one by one along the edge of the lids, and the thin dark line at their roots
 export function lashesOn(geo, bones, old) {
@@ -102,7 +105,7 @@ export function lashesOn(geo, bones, old) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(M, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(c * 2).fill(0.4), 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); g.setIndex(idx); return g;
 }
 // a mesh that belongs to the head (eyes, hair, beard): moved in the same way
-export function warpGeo(geo, f, dh, keep) { const g = keep ? geo : new THREE.BufferGeometry(); if (!keep) { for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); } const P = geo.attributes.position, A = new Float32Array(P.count * 3), W = warper(f, dh); for (let i = 0; i < P.count; i++) A.set(W([P.getX(i), P.getY(i), P.getZ(i)]), i * 3); g.setAttribute('position', new THREE.BufferAttribute(A, 3)); return g; }
+export function warpGeo(geo, f, dh, keep, grown) { const g = keep ? geo : new THREE.BufferGeometry(); if (!keep) { for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); } const P = geo.attributes.position, A = new Float32Array(P.count * 3), W0 = warper(f, dh), W = grown && HER ? (p) => grownFace(W0(p)) : W0; for (let i = 0; i < P.count; i++) A.set(W([P.getX(i), P.getY(i), P.getZ(i)]), i * 3); g.setAttribute('position', new THREE.BufferAttribute(A, 3)); return g; }
 // the eyelashes follow the eye and lose their long painted wing; the solid eyebrows of the model are left out (drawn ones take their place)
 export function warpLashes(geo, f, dh) {
   const g = warpGeo(geo, f, dh), P = g.attributes.position, lash = geo.userData.lash || [], I = geo.index.array, keep = [], e = 0.0515 * (1 + 0.05 * ((f && f.w) || 0));
@@ -156,8 +159,11 @@ export function faceBody(geo, bones, f, share) {
   for (let v = 0; v < t.m; v++) { if (t.reg.head[v] + t.reg.neck[v] < 0.2) continue; const r = W([q[v * 3], q[v * 3 + 1], q[v * 3 + 2]]); if (Math.abs(r[0] - q[v * 3]) + Math.abs(r[1] - q[v * 3 + 1]) + Math.abs(r[2] - q[v * 3 + 2]) > 1e-6) { moved[v] = 1; q[v * 3] = r[0]; q[v * 3 + 1] = r[1]; q[v * 3 + 2] = r[2]; } }
   if (isHer(t)) for (let i = 0; i < HER.n; i++) { const v = HER.id[i]; moved[v] = 1; for (let c = 0; c < 3; c++) q[v * 3 + c] += HER.d[c * HER.n + i]; }
   if (isHer(t) && t.halves) { const D = new Float32Array(t.m * 3); for (let i = 0; i < HER.n; i++) for (let c = 0; c < 3; c++) D[HER.id[i] * 3 + c] = HER.d[c * HER.n + i]; for (const [v, a, b] of t.halves) for (let c = 0; c < 3; c++) { const d = D[v * 3 + c] = (D[a * 3 + c] + D[b * 3 + c]) / 2; if (d) { q[v * 3 + c] += d; moved[v] = 1; } } }   // the added points go along with their neighbours
+  if (geo.userData.grown && isHer(t)) { for (let v = 0; v < t.m; v++) { if (t.reg.head[v] + t.reg.neck[v] < 0.2) continue; const a = v * 3, r = grownFace([q[a], q[a + 1], q[a + 2]]); if (Math.abs(r[0] - q[a]) + Math.abs(r[1] - q[a + 1]) + Math.abs(r[2] - q[a + 2]) > 1e-6) { moved[v] = 1; q[a] = r[0]; q[a + 1] = r[1]; q[a + 2] = r[2]; } }
+    for (let e = 0; e < 2; e++) restLid(q, t.m, Array.from(HER.rim.subarray(e * HER.r, (e + 1) * HER.r))); noseFlat(q, geo.index.array, t.id, moved); }
   const after = weldNormals(t, q), pos = new Float32Array(P.array), nor = new Float32Array(t.n * 3);
   for (let i = 0; i < t.n; i++) { const v = t.id[i], a = v * 3; let x = N0.getX(i), y = N0.getY(i), z = N0.getZ(i); if (moved[v]) { pos[i * 3] = q[a]; pos[i * 3 + 1] = q[a + 1]; pos[i * 3 + 2] = q[a + 2]; } x += after[a] - before[a]; y += after[a + 1] - before[a + 1]; z += after[a + 2] - before[a + 2]; const L = Math.hypot(x, y, z) || 1; nor[i * 3] = x / L; nor[i * 3 + 1] = y / L; nor[i * 3 + 2] = z / L; }
+  if (geo.userData.grown && isHer(t)) noseLine(pos, nor, t.n);
   const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.userData = { ...geo.userData, bridge: 0.0022 * (((f && f.n) || 0) + BASE[t.dh > 0.01 ? 'm' : 'f'].n) }; if (key) cache.set(key, g); return g;
 }
 
