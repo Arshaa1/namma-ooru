@@ -59,3 +59,11 @@ Next, after the OK, one picture sheet and one commit per group: sarees, long dre
 4. Poses: heel strike, toe-off, opposite arm swing; arms up with flat feet, clavicle turn and corrective shapes.
 5. Clothes: refit, no ring creases, flat neckline points, pallu against the back when sitting.
 6. All checks (man, girls, village women, saves, console).
+
+## Grown woman: mature, fit build (js/herfit.js)
+- Last step of her shape, after herRest. Woman only; the man and the children do not use it. Medium, before -> now in cm: shoulder span 40.9 -> 42.7, bust 94.1 -> 96.9, waist 66.5 -> 66.9, full hips 95.8 -> 96.8, upper thigh 53.4 -> 57.9, calf 37.7 -> 37.4, wrist 13.7 -> 14.7, height unchanged.
+- js/herfine.js adds mesh points at the seat and the front of the hip.
+- Largest left/right difference: full hips 2.3 mm.
+- Checked: game starts without errors; c18, n05, c01, c15, c06, c25, n35, c20 in stand, run, sit. Not checked yet: the other dresses, slim / fuller / heavy types, speed on a phone.
+- Old faults still open: c06 leggings show through when running, n35 tunic splits in front, c25 green strip when sitting.
+- Humanoit: its repository holds no body model; the body data it downloads has separate terms (publisher terms, or Apache 2.0 for Momentum Human Rig). Nothing of it is used for the body.
