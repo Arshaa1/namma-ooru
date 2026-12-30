@@ -67,7 +67,7 @@ export function villagerBody(geo, bones, woman, build = 1, child = false, strong
   const N = weldNormals(t, q); if (woman && !child) instep(t.m, q, N);
   const pos = new Float32Array(t.n * 3), nor = new Float32Array(t.n * 3);
   for (let i = 0; i < t.n; i++) { const v = t.id[i] * 3, k = woman && !child && !(R.head[t.id[i]] > 0.2) ? 1 : mask[t.id[i]]; for (let c = 0; c < 3; c++) { pos[i * 3 + c] = q[v + c]; nor[i * 3 + c] = N0.getComponent(i, c) * (1 - k) + N[v + c] * k; } }
-  let g = geo.clone(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.userData = { base: geo, grown: woman && !child, wide: child ? 0 : Math.max(0, build - 1) * 0.055 + (strong ? 0.07 : 0) }; g.boundingSphere = null; if (woman && !child) { herSkin(g, t, weldPoints(t, geo.attributes.position), bones); g = herCollar(g, t, bones, { topology, weldPoints, weldNormals }, g3); } cache.set(key, g); return g;
+  let g = geo.clone(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.userData = { base: geo, grown: woman && !child, wide: child ? 0 : Math.max(0, build - 1) * 0.055 + (strong ? 0.07 : 0) }; g.boundingSphere = null; if (woman && !child) { herSkin(g, t, weldPoints(t, geo.attributes.position), bones); g = herCollar(g, t, bones, { topology, weldPoints, weldNormals, smooth }, g3); } cache.set(key, g); return g;
 }
 // takes the angry slant out of the eyebrows
 export function softBrows(geo) {

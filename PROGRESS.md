@@ -27,9 +27,12 @@ Approximate: summary values based on ANSUR II (women) and Drillis & Contini, wor
 - Only the grown woman; man and girls keep their shape.
 
 ## Second round (asked by the user)
-Leg line, shoulder joints and neck length kept. Head 4.5% bigger: height / head was 7.83, now 7.52. Upper arm girth 28.8 -> 26.3 (a little too much, aim 27.3), forearm 24.3 -> 23.0. Arms and armpit evened out, waist narrower, seat rounder, belly and thigh lines softer.
-Not working yet: the finer collarbones (`js/herfine.js`) are written, but the finer mesh does not show up on the body.
-Clothes are NOT refitted to this body: do not publish this state. Last complete version: 4bcefae.
+Leg line, shoulder joints and neck length kept. Head 4.5% bigger: height / head was 7.83, now 7.52. Waist narrower (69.5 -> 67.7), seat rounder, belly and thigh lines softer, arms and armpit evened out.
+Third pass: upper arm 27.3 (was 28.8, then 26.3), forearm 23.7 (was 24.3, then 23.0). Collarbones: `js/herfine.js` adds 2,223 points around them (7,376 -> 9,599).
+Clothes are NOT refitted to this body: do not publish this state. Backup and live version: v305, 4bcefae.
+
+## Waiting for
+The user's approval of the grey body (front, left, back). Then: refit the clothes (c01, c12 skirts straight, even hem; saree pleats and hem; c19 dupatta; n01 slit; n05 armhole; ring creases), the man's right shoe, feet on the ground with arms up, test every outfit in walk, sit and arms-up, show pictures before publishing.
 
 ## Remaining
 1. Body: neck width, other knee, toe roots, nails, thumb base, collarbones; check of the skin weights after the new rest pose.
