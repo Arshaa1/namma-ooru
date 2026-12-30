@@ -77,6 +77,8 @@ function leafPlate(fish) { const g = new THREE.Group(), M = (c, r = 0.6) => new 
   if (fish) { const b = add(new THREE.SphereGeometry(0.036, 14, 10), M(0x8f5a2c, 0.45), 0, 0.026, 0); b.scale.set(2.3, 0.6, 1); const t = add(new THREE.ConeGeometry(0.03, 0.05, 4), M(0x7a4a22), -0.1, 0.024, 0); t.rotation.z = -Math.PI / 2; t.scale.z = 0.3; for (let k = 0; k < 3; k++) add(new THREE.BoxGeometry(0.004, 0.006, 0.05), M(0x2c190d), -0.03 + k * 0.03, 0.047, 0).rotation.y = 0.4; }
   else [[-0.045, 0.02], [0.03, -0.035], [0.045, 0.04], [-0.01, 0.0]].forEach(([x, z], k) => { const b = add(new THREE.IcosahedronGeometry(0.036, 1), M([0x6e3514, 0x7c4119, 0x5d2c11, 0x86491f][k], 0.42), x, 0.026 + (k === 3 ? 0.03 : 0), z); b.scale.set(1.25, 0.8, 1); b.rotation.y = k * 1.3; });
   add(new THREE.SphereGeometry(0.014, 8, 6), M(0xe8d23a), 0.085, 0.022, -0.03).scale.set(1.5, 0.8, 0.8); return g; }
+// somebody on a stool with work in the hands; a newspaper is held just like one read without a stool
+export function seatWith(av, prop, y = 0.62, z = 0.46) { setCarry(av, 'stool'); if (!prop || !av.carryObj) return; const q = makeCarry(prop); if (prop === 'paper') { q.position.sub(av.carryObj.position); av.carryObj.userData.paper = 1; } else q.position.set(0, y, z); av.carryObj.add(q); }
 // put something in the hands of an avatar, or take it away
 export function setCarry(av, type) {
   if (!av || av.carryType === (type || null)) return; if (av.carryObj) { av.carryObj.removeFromParent(); av.carryObj.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); av.carryObj = null; }

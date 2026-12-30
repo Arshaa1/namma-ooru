@@ -1,7 +1,7 @@
 // Small daily work around the streets: people come out of their door, do one thing (sweep, water the plants, read, clean rice, sit in the air,
 // talk with the neighbour), finish it and go in again. Never two sweepers in the same street. Others carry water home from the well.
 import { randomPerson } from './people.js?v=305';
-import { setCarry, makeCarry } from './carry.js?v=305';
+import { setCarry, seatWith } from './carry.js?v=305';
 import { NOOKS } from './nooks.js?v=305';
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -25,7 +25,7 @@ export function createChores({ crowd, V, state, hour, rain, day, free, speak }) 
   const turn = (c, a, dt) => { const g = c.av.group; let d = a - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * Math.min(1, dt * 5); return Math.abs(d); };
   const step = (c, x, z, v, dt) => { const p = c.av.group.position, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < 0.08) { c.fs = 0; return true; } const off = turn(c, Math.atan2(dx, dz), dt), m = Math.min(d, v * dt * Math.max(0.1, Math.cos(Math.min(1.5, off)))); p.x += dx / d * m; p.z += dz / d * m; if (c.yard) p.y += ((V.groundY(p.x, p.z) || 0) - p.y) * Math.min(1, dt * 9); c.fs = 0.4; return false; };
   const door = (y) => y.door || (y.door = at(y.h, y.h.w * (y.h.door || 0), y.h.d / 2 + 0.45)), used = new Map();
-  const hold = (c, J) => { setCarry(c.av, J ? (J.seat ? 'stool' : J.prop || null) : null); if (J && J.seat && J.prop && c.av.carryObj) { const q = makeCarry(J.prop); q.position.set(0, 0.62, 0.46); c.av.carryObj.add(q); } };
+  const hold = (c, J) => { if (J && J.seat) seatWith(c.av, J.prop); else setCarry(c.av, J ? J.prop || null : null); };
   const leave = (c) => { if (c.home) return; c.home = true; c.av.setPose(null); hold(c, null); }, gone = (c) => { c.off = true; c.yard = null; c.home = false; c.pause = 14 + Math.random() * 40; };
   // four people at most, and all of them busy with something else
   const sweepers = [0, 1, 2, 3].map((k) => { const c = make(k, null); c.pause = k * 6; c.tick = (dt) => { const y = c.yard; if (!y) return; const J = JOBS[c.job];
