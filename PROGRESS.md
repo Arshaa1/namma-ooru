@@ -26,6 +26,11 @@ Approximate: summary values based on ANSUR II (women) and Drillis & Contini, wor
 - `js/herlimbs.js`: shorter toes, close together.
 - Only the grown woman; man and girls keep their shape.
 
+## Second round (asked by the user)
+Leg line, shoulder joints and neck length kept. Head 4.5% bigger: height / head was 7.83, now 7.52. Upper arm girth 28.8 -> 26.3 (a little too much, aim 27.3), forearm 24.3 -> 23.0. Arms and armpit evened out, waist narrower, seat rounder, belly and thigh lines softer.
+Not working yet: the finer collarbones (`js/herfine.js`) are written, but the finer mesh does not show up on the body.
+Clothes are NOT refitted to this body: do not publish this state. Last complete version: 4bcefae.
+
 ## Remaining
 1. Body: neck width, other knee, toe roots, nails, thumb base, collarbones; check of the skin weights after the new rest pose.
 2. Show the grey body (front, left, back) and wait for approval.

@@ -13,10 +13,10 @@ export function herStance(av, k, time) {
   for (const n of ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r', 'clavicle_l', 'clavicle_r', 'lowerarm_l', 'lowerarm_r']) if (B[n]) S.keep.push([B[n], ((av.kept && av.kept.get(B[n])) || B[n].quaternion).clone(), n === 'pelvis' ? B[n].position.clone() : null]);
   for (const s of ['l', 'r']) L[s] = { foot: at(av, B['foot_' + s], V()), turn: B['foot_' + s].getWorldQuaternion(new Quaternion()) };
   // where the feet stand: under the hips, the free one a little forward and turned out
-  for (const [s, sg] of [['l', 1], ['r', -1]]) { const rest = sg === sd, f = L[s].foot, wx = sg * (rest ? 0.082 : 0.1), wz = rest ? -0.05 : av.longDress ? -0.03 : -0.02; f.x += (wx - f.x) * k; f.z += (wz - f.z) * k; }
+  for (const [s, sg] of [['l', 1], ['r', -1]]) { const rest = sg === sd, f = L[s].foot, wx = sg * (rest ? 0.082 : 0.1), wz = rest ? -0.05 : av.longDress ? -0.034 : -0.028; f.x += (wx - f.x) * k; f.z += (wz - f.z) * k; }
   // the pelvis goes over the standing leg, tips to the free side and a little forward: that makes the hollow of the back
   const p = B.pelvis, up = av.body.scale.y || 1; at(av, p, P); P.x += (sd * 0.021 - P.x) * k + slow * 0.006 * k; at(av, B.thigh_l, H); at(av, B.thigh_r, K); P.z += ((-0.048) - (H.z + K.z) / 2) * k; av.group.localToWorld(P); p.parent.worldToLocal(P); p.position.copy(P); p.updateMatrixWorld(true);
-  about(av, p, Z, sd * 0.027 * k); about(av, p, X, 0.01 * k); about(av, p, Y, -sd * 0.05 * k);
+  about(av, p, Z, sd * 0.021 * k); about(av, p, X, 0.01 * k); about(av, p, Y, -sd * 0.05 * k);
   about(av, B.spine_01, Z, -sd * 0.035 * k); about(av, B.spine_01, X, -0.022 * k); about(av, B.spine_02, Z, -sd * 0.028 * k); about(av, B.spine_02, X, -0.008 * k); about(av, B.spine_03, X, 0.022 * k); about(av, B.spine_03, Y, sd * 0.05 * k); about(av, B.neck_01, Z, sd * 0.045 * k);
   // as tall as before: the standing leg is almost straight, the pelvis is as high as that allows
   { const s = sd > 0 ? 'l' : 'r', f = L[s].foot; at(av, B['thigh_' + s], H); at(av, B['calf_' + s], K); at(av, B['foot_' + s], A); const reach = (H.distanceTo(K) + K.distanceTo(A)) * 0.9997, dx = H.x - f.x, dz = H.z - f.z, y = f.y + Math.sqrt(Math.max(0.01, reach * reach - dx * dx - dz * dz)), dy = Math.max(-0.05, Math.min(0.03, y - H.y)) * k; at(av, p, P); P.y += dy; av.group.localToWorld(P); p.parent.worldToLocal(P); p.position.copy(P); p.updateMatrixWorld(true); }

@@ -1,0 +1,38 @@
+// The collarbones of the grown woman need more points than the body has there (one in two centimetres). Only that part of the skin is made finer:
+// new points are added at the end of the lists, so every old point keeps its number and the clothes, the face and the skin work as before.
+import { BufferAttribute } from 'three';
+const G = (v, m, s) => Math.exp(-(((v - m) / s) ** 2)), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const plans = new WeakMap();
+// which edges are halved: worked out once on the untouched body
+function plan(base, t) {
+  let p = plans.get(base); if (p) return p; const P = base.attributes.position, pos = Array.from(P.array), id = Array.from(t.id), pair = [], near = []; let ix = Array.from(base.index.array), m = t.m;
+  const inside = (i) => { const ax = Math.abs(pos[i * 3]), y = pos[i * 3 + 1], z = pos[i * 3 + 2]; return ax < 0.165 && y > 1.385 && y < 1.5 && z > -0.045; };
+  for (let r = 0; r < 2; r++) { const seen = new Map(), weld = new Map(), out = [], cut = (a, b) => { if (!inside(a) || !inside(b)) return -1; const k = a < b ? a + '_' + b : b + '_' + a; let v = seen.get(k); if (v !== undefined) return v; const lo = Math.min(a, b), hi = Math.max(a, b); v = pos.length / 3; for (let c = 0; c < 3; c++) pos.push((pos[lo * 3 + c] + pos[hi * 3 + c]) / 2); pair.push([lo, hi]); const w = id[a] < id[b] ? id[a] + '_' + id[b] : id[b] + '_' + id[a]; if (!weld.has(w)) weld.set(w, m++); id.push(weld.get(w)); seen.set(k, v); return v; };
+    for (let i = 0; i < ix.length; i += 3) { let a = ix[i], b = ix[i + 1], c = ix[i + 2], x = cut(a, b), y = cut(b, c), z = cut(c, a), n = (x >= 0) + (y >= 0) + (z >= 0);
+      if (!n) { out.push(a, b, c); continue; } if (n === 3) { out.push(a, x, z, x, b, y, z, y, c, x, y, z); continue; }
+      while (n === 1 ? x < 0 : z >= 0) { [a, b, c] = [b, c, a]; [x, y, z] = [y, z, x]; }   // turned so that the halved edges come first
+      if (n === 1) out.push(a, x, c, x, b, c); else out.push(x, b, y, a, x, y, a, y, c); }
+    ix = out; }
+  const fine = grow(base, pair, ix); for (let i = 0; i < id.length; i++) near.push(i >= t.n || inside(i) ? 1 : 0); p = { fine, pair, ix, near }; plans.set(base, p); return p;
+}
+// a mesh with the added points; every value halfway between its two parents, the bones as well
+function grow(g, pair, ix) {
+  const o = g.clone(), n0 = g.attributes.position.count, n = n0 + pair.length;
+  for (const k in g.attributes) { if (k === 'skinIndex' || k === 'skinWeight') continue; const A = g.attributes[k], s = A.itemSize, a = new Float32Array(n * s); for (let i = 0; i < n0; i++) for (let c = 0; c < s; c++) a[i * s + c] = A.getComponent(i, c); pair.forEach(([p, q], j) => { for (let c = 0; c < s; c++) a[(n0 + j) * s + c] = (a[p * s + c] + a[q * s + c]) / 2; }); o.setAttribute(k, new BufferAttribute(a, s)); }
+  const SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, I = new Uint16Array(n * 4), W = new Float32Array(n * 4); for (let i = 0; i < n0 * 4; i++) { I[i] = SI.getComponent(i >> 2, i & 3); W[i] = SW.getComponent(i >> 2, i & 3); }
+  pair.forEach(([p, q], j) => { const w = new Map(); for (const v of [p, q]) for (let k = 0; k < 4; k++) if (W[v * 4 + k] > 0) w.set(I[v * 4 + k], (w.get(I[v * 4 + k]) || 0) + W[v * 4 + k]); const L = [...w].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = L.reduce((a, e) => a + e[1], 0) || 1; L.forEach((e, k) => { I[(n0 + j) * 4 + k] = e[0]; W[(n0 + j) * 4 + k] = e[1] / sum; }); });
+  o.setAttribute('skinIndex', new BufferAttribute(I, 4)); o.setAttribute('skinWeight', new BufferAttribute(W, 4)); o.setIndex(ix.slice()); return o;
+}
+// g: the finished body. topology, weldPoints, weldNormals come from bodyfit.js
+export function herCollar(g, t, bones, kit, build) {
+  const { fine, pair, ix, near } = plan(g.userData.base, t), n0 = t.n, o = grow(g, pair, ix), P = o.attributes.position, N = o.attributes.normal, p = P.array, nn = N.array, slim = 1 - 0.6 * Math.min(1, Math.max(0, build - 1));
+  o.userData = { ...g.userData, base: fine }; const T = kit.topology(o, bones); T.arm = t.arm; T.dh = t.dh; T.set = 1;
+  // the new points lie on the round of the skin, not on the flat of the old triangles
+  pair.forEach(([a, b], j) => { const v = (n0 + j) * 3, d = [0, 1, 2].map((c) => p[b * 3 + c] - p[a * 3 + c]); let wa = 0, wb = 0; for (let c = 0; c < 3; c++) { wa += d[c] * nn[a * 3 + c]; wb -= d[c] * nn[b * 3 + c]; } for (let c = 0; c < 3; c++) p[v + c] = (p[a * 3 + c] + p[b * 3 + c]) / 2 - (wa * nn[a * 3 + c] + wb * nn[b * 3 + c]) / 8; let l = 0; for (let c = 0; c < 3; c++) { nn[v + c] = nn[a * 3 + c] + nn[b * 3 + c]; l += nn[v + c] ** 2; } l = Math.sqrt(l) || 1; for (let c = 0; c < 3; c++) nn[v + c] /= l; });
+  // the bone: a soft S from the notch of the throat to the shoulder, a shallow hollow above it
+  const q = kit.weldPoints(T, P), M = kit.weldNormals(T, q);
+  for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; if (y < 1.37 || y > 1.51 || ax > 0.18 || z < -0.06) continue; const u = ax / 0.15, line = 1.441 + 0.016 * u - 0.005 * Math.sin(u * 6.283), on = sm(0.012, 0.026, ax) * (1 - sm(0.115, 0.155, ax)) * sm(0.05, 0.4, M[i + 2]);
+    const d = slim * (on * (0.0034 * G(y, line, 0.0062) - 0.0034 * G(y, line + 0.017, 0.009) * (1 - 0.5 * sm(0.07, 0.11, ax)) - 0.0008 * G(y, line - 0.014, 0.008)) - 0.0022 * G(ax, 0, 0.011) * G(y, 1.452, 0.01) * sm(0, 0.3, M[i + 2])); for (let c = 0; c < 3; c++) q[i + c] += M[i + c] * d; }
+  const L = kit.weldNormals(T, q); for (let i = 0; i < T.n; i++) if (near[i]) { const v = T.id[i] * 3; for (let c = 0; c < 3; c++) { p[i * 3 + c] = q[v + c]; nn[i * 3 + c] = L[v + c]; } }
+  return o;
+}
