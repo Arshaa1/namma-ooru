@@ -1,7 +1,7 @@
 // How people move when they do something: every action has both feet on the ground (or really in the air), knees that bend and a back that bends.
 // Positions are in metres in front of the person: x to their left, y up, z forward.
 import * as THREE from 'three';
-import { laundryPoses } from './laundry.js?v=304';
+import { laundryPoses } from './laundry.js?v=305';
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler();
 const cl = (x) => Math.max(0, Math.min(1, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, k) => a + (b - a) * k, sin = Math.sin, cos = Math.cos, abs = Math.abs;
 const pt = (a, b, k) => a.map((v, i) => mix(v, b[i], k));

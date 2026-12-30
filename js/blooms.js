@@ -1,7 +1,7 @@
 // Real flowers with petals. The same flower grows on the plant, lies in the hand and sits in the hair.
 // Far off a plant shows its painted flowers; close to the eye the paint turns into leaves (BLOOM_AT in plants.js) and these take their place.
 import * as THREE from 'three';
-import { FLOWERS, BLOOM_AT } from './plants.js?v=304';
+import { FLOWERS, BLOOM_AT } from './plants.js?v=305';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 function sheet(out, n, m, at, col) { const b = out.p.length / 3; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const p = at(i / n * 2 - 1, j / m), c = col(i / n * 2 - 1, j / m); out.p.push(p.x, p.y, p.z); out.c.push(c.r, c.g, c.b); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = b + j * (n + 1) + i, d = a + n + 1; out.i.push(a, a + 1, d, a + 1, d + 1, d); } }
 // a ring of petals round +z: r length, w width, lift 0 = flat 1 = upright, cup = hollow, curl = tip bends back, wave = frilly rim
@@ -27,14 +27,15 @@ export function createBlooms(c) {
   for (const k of BLOOM_KINDS) { const m = new THREE.InstancedMesh(bloomGeo(k), bloomMat(), MAX * ON[k][0]); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; m.userData.live = true; m.name = 'bloom-' + k; m.receiveShadow = true; c.scene.add(m); meshes[k] = m; }
   function wake() { seen = FLOWERS.length; seenV = FLOWERS.v || 0; const done = new Set(); sites = []; for (const f of FLOWERS) { if (!f.kind) continue; let r = f.parent; while (r.parent) r = r.parent; if (r !== c.scene) continue; if (!done.has(f.parent)) { f.parent.updateWorldMatrix(true, false); done.add(f.parent); } const q = f.q; W.set(q[0], q[1] || 0, q[2]).applyMatrix4(f.parent.matrixWorld); const e = f.parent.matrixWorld.elements, k = Math.hypot(e[0], e[1], e[2]), s = { kind: f.kind, x: W.x, y: W.y, z: W.z, s: q[4] * k, h: q[4] * (q[5] || 1) * k, a: q[3] || 0, parent: f.parent, own: f.own }; s.key = f.own ? 'g-' + f.own : siteKey(s); sites.push(s); } }
   const shown = (s) => { for (let o = s.parent; o; o = o.parent) if (!o.visible) return false; return true; };
-  function fill(cam) {
+  function fill(cam, look) {
     near = sites.filter((s) => { const dx = s.x - cam.x, dz = s.z - cam.z; s.d = Math.hypot(dx, dz, s.y - cam.y); return s.d < 13; }).sort((a, b) => a.d - b.d).filter(shown); let R = 12; if (near.length > MAX) { R = Math.min(R, near[MAX].d); near.length = MAX; } BLOOM_AT.value = R; const n = {};
     for (const k of BLOOM_KINDS) n[k] = 0;
-    for (const s of near) { if (!c.ripe(s.key)) continue; const [N, size, at] = ON[s.kind], m = meshes[s.kind], fade = Math.min(1, Math.max(0, (R - s.d) / 1.6)); if (fade <= 0) continue; const ca = Math.cos(s.a), sa = Math.sin(s.a), big = size * Math.min(1.25, 0.72 + 0.35 * s.s) * fade;
+    for (const s of near) { if (!c.ripe(s.key)) continue; if (look && (s.x - cam.x) * look.x + (s.y - cam.y) * look.y + (s.z - cam.z) * look.z < -2.5) continue;   // behind our back
+      const [N, size, at] = ON[s.kind], m = meshes[s.kind], fade = Math.min(1, Math.max(0, (R - s.d) / 1.6)); if (fade <= 0) continue; const ca = Math.cos(s.a), sa = Math.sin(s.a), big = size * Math.min(1.25, 0.72 + 0.35 * s.s) * fade;
       for (let i = 0; i < N; i++) { const [p, d] = at(i, N); P.set((p.x * ca + p.z * sa) * s.s + s.x, p.y * s.h + s.y, (p.z * ca - p.x * sa) * s.s + s.z); Q.setFromUnitVectors(Z, S.set(d.x * ca + d.z * sa, d.y, d.z * ca - d.x * sa).normalize()); const j = big * (0.82 + 0.3 * Math.abs(Math.sin(i * 7.1 + s.x * 3))); m.setMatrixAt(n[s.kind]++, M.compose(P, Q, S.set(j, j, j))); } }
     for (const k of BLOOM_KINDS) { const m = meshes[k]; m.count = n[k]; m.visible = n[k] > 0; m.instanceMatrix.needsUpdate = true; }
   }
-  return { update(dt, cam, on) { if (!on) { BLOOM_AT.value = 0; t = 0; return; } wakeT -= dt; if (seen !== FLOWERS.length || seenV !== (FLOWERS.v || 0) || wakeT < 0) { wakeT = 25; wake(); t = 0; } t -= dt; if (t > 0) return; t = 0.1; fill(cam); }, again() { t = 0; },
+  return { update(dt, cam, on, look) { if (!on) { BLOOM_AT.value = 0; t = 0; return; } wakeT -= dt; if (seen !== FLOWERS.length || seenV !== (FLOWERS.v || 0) || wakeT < 0) { wakeT = 25; wake(); t = 0; } t -= dt; if (t > 0) return; t = 0.1; fill(cam, look); }, again() { t = 0; },
     // the ripe flowering plant within reach
     at(p, reach = 1.15) { let best = null, bd = 9; for (const s of near) { if (s.own) continue; const d = Math.hypot(s.x - p.x, s.z - p.z) - (s.kind === 'bougain' ? 0.45 * s.s : 0.1); if (d < reach && d < bd && Math.abs(s.y - p.y) < 1.7 && c.ripe(s.key)) { bd = d; best = s; } } return best; }, get sites() { return sites; }, get near() { return near; }, meshes };
 }

@@ -1,8 +1,8 @@
 // The water of the village: waves that roll in, break and run up the sand, the lake with its shallow edge, and how deep it is everywhere.
 // The same wave is worked out in the picture (shader) and in the game (heightAt), so boats and swimmers really ride on it.
 import * as THREE from 'three';
-import { SEAU } from './sky.js?v=304';
-import { COAST, coastZ, LAGOON, SHORE, inPoly } from './mapdata.js?v=304';
+import { SEAU } from './sky.js?v=305';
+import { COAST, coastZ, LAGOON, SHORE, inPoly } from './mapdata.js?v=305';
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, J = SHORE.jettyX.toFixed(1);
 const phase = (x, d, t) => d / 15 + t / 7 + Math.sin(x * 0.045) * 0.16 + Math.sin(x * 0.11 + 1.7) * 0.08 + Math.sin(x * 0.021 + 0.6) * 0.2;
 // height of the sea, d metres out from the edge of the sand
@@ -100,7 +100,7 @@ const strip = (off, y, step) => { const pos = [], dep = [], idx = [], n = off.le
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('dep', new THREE.Float32BufferAttribute(dep, 1)); g.setIndex(idx); g.computeBoundingSphere(); return g; };
 export function makeSea() {
   const off = [0, 0.4]; for (let d = 1; d < 15; d += 0.6) off.push(d); for (let d = 15; d < 33; d += 1.6) off.push(d); off.push(36, 42, 50, 62, 80, 120, 200);
-  const g = new THREE.Group(); g.userData.live = true; const sea = new THREE.Mesh(strip(off, 0.02, 2.4), waterMat(0)); sea.userData.live = true; sea.frustumCulled = false; g.add(sea);
+  const g = new THREE.Group(); g.userData.live = true; const sea = new THREE.Mesh(strip(off, 0.02, 2.4), waterMat(0)); sea.userData.live = true; sea.frustumCulled = false; sea.userData.wide = true; g.add(sea);
   // the thin sheet that runs up the sand after every wave, with its lip of foam, and slides back
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true, uniforms: uni({}), vertexShader: VERT(true), fragmentShader: `uniform float t, lit, bio; uniform vec3 top, hor, dir, glit; varying float vD; varying vec3 vW;
 #include <common>
@@ -113,5 +113,5 @@ void main(){ vec2 p = vW.xz; float q = ph(p.x, 0.0), n = floor(q), u = q - n, up
   float foam = clamp(max(cover(lip * 0.95, tx), net * 0.85), 0.0, 0.92); vec2 rp = rip(p * 0.24 + t * 0.03); vec3 V = normalize(cameraPosition - vW), N = normalize(vec3(rp.x * 0.3, 1.0, rp.y * 0.3)); float fr = min(0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 4.0), 0.62), nh = max(dot(N, normalize(V + dir)), 0.0);   // the same water as the sea it comes from, so that no edge shows
   vec3 sky = mix(hor, top, pow(clamp(reflect(-V, N).y * 1.5, 0.0, 1.0), 0.7)), film = mix(vec3(0.40, 0.38, 0.25) * lit, sky, fr) + glit * (pow(nh, 260.0) * 2.2 + pow(nh, 40.0) * 0.18); float a = clamp(0.34 + fr * 0.5 + smoothstep(-0.4, 1.2, vD) * 0.2, 0.0, 0.85) * smoothstep(0.0, 0.25, e) * (1.0 - smoothstep(0.7, 2.0, vD)); a = mix(a, 1.0, smoothstep(-3.4, -0.15, vD) * smoothstep(0.0, 0.6, e) * (1.0 - smoothstep(0.4, 2.0, vD)));
   vec3 col = mix(film, vec3(0.88, 0.92, 0.93) * (0.12 + lit * 0.88), foam) + vec3(0.02, 0.5, 0.9) * bio * lip; gl_FragColor = vec4(col, mix(a, 0.95, foam) * (1.0 - smoothstep(1.4, 2.2, vD)));` + END });
-  const sheet = new THREE.Mesh(strip([-7.6, -6.2, -4.8, -3.4, -2, -0.8, 0, 0.8, 1.6, 2.2], 0.035, 2.4), m); sheet.userData.live = true; sheet.renderOrder = 1; sheet.frustumCulled = false; g.add(sheet); return g;
+  const sheet = new THREE.Mesh(strip([-7.6, -6.2, -4.8, -3.4, -2, -0.8, 0, 0.8, 1.6, 2.2], 0.035, 2.4), m); sheet.userData.live = true; sheet.renderOrder = 1; sheet.frustumCulled = false; sheet.userData.wide = true; g.add(sheet); return g;
 }

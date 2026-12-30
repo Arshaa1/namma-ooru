@@ -1,5 +1,5 @@
 // Now and then a crab comes out of the sand, looks at us with its claws up and runs sideways into the water. At night seldom, by day very seldom.
-import { makeCatch } from './creatures.js?v=304';
+import { makeCatch } from './creatures.js?v=305';
 export function createBeachCrab({ scene, state, coastZ, groundY, night, free, puff }) {
   let g = null, A = null, wait = 25, ox = state.x, oz = state.z, walked = 0;
   function start(dx = Math.sin(state.ry), dz = Math.cos(state.ry)) {

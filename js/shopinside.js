@@ -1,21 +1,21 @@
 // Rooms you can walk into: shops, eating places, offices, the library, the clinic and class rooms.
 // Every room is built when you step in and thrown away when you leave. Goods stand on shelves, a person waits at the counter,
 // and the things for sale can be looked at from close by.
-import { asMirror } from './mirror.js?v=304';
-import { elderName, elderLabel } from './elders.js?v=304';
-import { WORK, workRoom } from './workrooms.js?v=304';
-import { boardLines, FULL } from './menus.js?v=304';
-import { photoOf } from './menucard.js?v=304';
+import { asMirror } from './mirror.js?v=305';
+import { elderName, elderLabel } from './elders.js?v=305';
+import { WORK, workRoom } from './workrooms.js?v=305';
+import { boardLines, FULL } from './menus.js?v=305';
+import { photoOf } from './menucard.js?v=305';
 import * as THREE from 'three';
-import { HouseKit } from './houses.js?v=304';
-import { boardMesh } from './boards.js?v=304';
-import { createWaiter } from './waiter.js?v=304';
-import { galleryRoom } from './gallery.js?v=304';
-import { libraryRoom } from './libroom.js?v=304';
-import { dargahRoom } from './dargahroom.js?v=304';
-import { studentProjects } from './projects.js?v=304';
-import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=304';
-import { pane as viewPane, viewTime } from './homeshell.js?v=304';
+import { HouseKit } from './houses.js?v=305';
+import { boardMesh } from './boards.js?v=305';
+import { createWaiter } from './waiter.js?v=305';
+import { galleryRoom } from './gallery.js?v=305';
+import { libraryRoom } from './libroom.js?v=305';
+import { dargahRoom } from './dargahroom.js?v=305';
+import { studentProjects } from './projects.js?v=305';
+import { clinicExtras, hotelExtras, classExtras, bankExtras, steamOver } from './roomextras.js?v=305';
+import { pane as viewPane, viewTime } from './homeshell.js?v=305';
 
 export const ROOMS = {
   x_store: { t: 'market', name: 'Village store', wall: '#f0dfb4', bg: '#8a3b12', w: 11, d: 9, produce: 1 },
