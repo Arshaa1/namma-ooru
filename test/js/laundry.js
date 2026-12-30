@@ -1,0 +1,76 @@
+// The washing, with real cloth in the hands: scrub and beat it on the stone, wring it, hang piece after piece on the rope,
+// take it down over the shoulder and fold it into a pile. The poses run on both phones; everything is placed in front of the person (x to their left, y up, z forward).
+import * as THREE from 'three';
+export const PIECES = 7, HANG = 2.6, TAKE = 1.7, FOLD = 2.6, WASH = 18;
+const cl = (x) => Math.max(0, Math.min(1, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, k) => a + (b - a) * k, sin = Math.sin, cos = Math.cos, PI = Math.PI;
+const go = (a, b, k) => a.map((v, i) => mix(v, b[i], k)), NU = 10, NV = 14, P = new THREE.Vector3();
+let tex = null; export const useCloth = (f) => { tex = f; };
+const mats = []; const matOf = (k) => mats[k % 6] || (mats[k % 6] = new THREE.MeshLambertMaterial({ map: tex(k % 6), side: THREE.DoubleSide }));
+// what one person holds: a sheet that takes any shape, a bundle over the left shoulder, a basin with the rest, and the folded pile
+function linen(av) {
+  if (av.linen) return av.linen; const g = new THREE.Group(); av.group.add(g); g.userData.live = true;
+  const geo = new THREE.PlaneGeometry(1, 1, NU, NV), sheet = new THREE.Mesh(geo, matOf(0)); sheet.frustumCulled = false; sheet.castShadow = true; g.add(sheet);
+  // the bundle over the shoulder: soft folds that fall in front and behind
+  const over = new THREE.Group(); g.add(over); const strips = []; for (let k = 0; k < 4; k++) { const q = new THREE.PlaneGeometry(1, 1, 6, 16), a = q.attributes.position; for (let i = 0; i < a.count; i++) { const u = a.getX(i) * 2, v = a.getY(i) + 0.5, s = (v - 0.5) * 2, L = 0.3 + 0.05 * k, r = 0.085 + k * 0.012, arc = 0.36, c = Math.abs(s) < arc ? s / arc * PI / 2 : Math.sign(s) * PI / 2; a.setXYZ(i, u * (0.075 - k * 0.006) + 0.012 * sin(k * 2 + v * 7), Math.abs(s) < arc ? cos(c) * r : -(Math.abs(s) - arc) / (1 - arc) * L, sin(c) * r + 0.012 * sin(u * 9 + k)); } q.computeVertexNormals(); const m = new THREE.Mesh(q, matOf(k)); m.castShadow = true; over.add(m); strips.push(m); }
+  const basin = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.17, 0], [0.235, 0.14], [0.25, 0.145], [0.24, 0.15], [0.175, 0.012], [0, 0.012]].map((p) => new THREE.Vector2(...p)), 24), new THREE.MeshStandardMaterial({ color: 0xd8433a, roughness: 0.45, side: THREE.DoubleSide })); basin.castShadow = true; g.add(basin);
+  const heap = []; for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(crumple(k), matOf(k + 1)); m.castShadow = true; m.position.set(cos(k * 1.7) * 0.07, 0.05 + k * 0.028, sin(k * 1.7) * 0.07); basin.add(m); heap.push(m); }
+  const pile = []; for (let k = 0; k < PIECES; k++) { const m = new THREE.Mesh(foldGeo(k), matOf(k)); m.castShadow = m.receiveShadow = true; g.add(m); pile.push(m); }
+  return av.linen = { g, sheet, over, strips, basin, heap, pile, hide() { g.visible = false; } };
+}
+const crumple = (k) => { const q = new THREE.SphereGeometry(0.105, 16, 10), a = q.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), n = 1 + 0.16 * sin(x * 70 + k) * cos(z * 60 + k * 2) + 0.1 * sin(y * 90 + x * 40); a.setXYZ(i, x * n * 1.25, y * n * 0.62, z * n * 1.1); } q.computeVertexNormals(); return q; };
+// a folded piece: three soft layers with a round front edge
+const foldGeo = (k) => { const w = 0.3 - (k % 3) * 0.012, d = 0.24, h = 0.034, q = new THREE.BoxGeometry(w, h, d, 6, 3, 8), a = q.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), e = Math.max(0, z / d * 2); a.setXYZ(i, x + 0.004 * sin(z * 60 + k), y * (1 - 0.45 * Math.pow(e, 5)) - 0.004 * Math.pow(Math.abs(x) / w * 2, 3), z); } q.computeVertexNormals(); return q; };
+export function pileAt(k) { return new THREE.Mesh(foldGeo(k), matOf(k)); }
+function shape(L, k, f, wet) { const S = L.sheet, a = S.geometry.attributes.position; S.visible = true; S.material = matOf(k); let i = 0; for (let r = 0; r <= NV; r++) for (let c = 0; c <= NU; c++) { const p = f(c / NU * 2 - 1, r / NV); a.setXYZ(i++, p[0], p[1], p[2]); } a.needsUpdate = true; S.geometry.computeVertexNormals(); }
+// feet that step sideways when the person is moved along the rope
+function feet(av, t) { const p = av.group.position, r = av.group.rotation.y, o = av.lp || (av.lp = { x: p.x, z: p.z, s: 0, a: 0, t }), dt = Math.max(0.001, Math.min(0.2, t - o.t)), dx = (p.x - o.x) * cos(r) - (p.z - o.z) * sin(r), v = dx / dt; o.x = p.x; o.z = p.z; o.t = t; if (Math.abs(dx) < 0.6) o.s += dx / 0.42 * PI; o.a += ((Math.abs(v) > 0.08 ? 1 : 0) - o.a) * Math.min(1, dt * 9); const s = sin(o.s) * o.a, c = cos(o.s) * o.a;
+  return { L: [0.11 + 0.09 * s, 0.07 * Math.max(0, c), 0.02], R: [-0.11 + 0.09 * -s, 0.07 * Math.max(0, -c), -0.02], roll: 0.02 * s }; }
+const drape = (h1, h2, len, k, t, sw = 0.03) => (u, v) => { const w = (u + 1) / 2, x = mix(h2[0], h1[0], w), y = mix(h2[1], h1[1], w) - 0.05 * sin(w * PI) * (1 - v), z = mix(h2[2], h1[2], w); return [x * (1 - 0.06 * v), y - v * len, z + sw * v * sin(u * 5 + t * 2.4 + k) + 0.02 * v * sin(v * 6 + t * 3)]; };
+
+export function laundryPoses({ trunk, hand, face }) {
+  const at = (av, d) => av.pourAt ? av.group.worldToLocal(P.copy(av.pourAt)).toArray() : d, start = (av) => { const L = linen(av); L.g.visible = true; L.sheet.visible = L.over.visible = L.basin.visible = false; for (const m of L.pile) m.visible = false; return L; };
+  const bundle = (av, L, n, y = 0) => { L.over.visible = n > 0; if (!n) return; const B = av.bones.clavicle_l || av.bones.upperarm_l, q = av.group.worldToLocal(av.bones.upperarm_l.getWorldPosition(P)); L.over.position.set(q.x * 0.72, q.y + 0.015 + y, q.z); L.over.rotation.set(0.05, 0, -0.12); L.strips.forEach((m, k) => { m.visible = k < Math.ceil(n * 4 / PIECES); }); };
+  return {
+    // at the stone: rub with soap, beat, wring
+    launder(av, t) {
+      const L = start(av), S = at(av, [0, 0.62, 0.62]), k = ss(0, 0.6, t), y = S[1] + 0.045, z = S[2], beat = t > 6 && t < 12.3, w = ss(12.5, 13.3, t), T = t % WASH;
+      if (beat) { const u = ((t - 6) / 1.05) % 1, up = ss(0.12, 0.5, u) * (1 - ss(0.56, 0.74, u)), hitS = ss(0.7, 0.75, u) * (1 - ss(0.75, 0.95, u)); trunk(av, { lean: mix(0.62, 0.1, up), curl: mix(0.5, 0.05, up), drop: mix(0.2, 0.03, up) + 0.03 * hitS, back: mix(0.16, 0, up), yaw: -0.25 * up, look: 0.1, L: [0.17, 0, 0.12], R: [-0.17, 0, -0.14] });
+        const h = go([-0.02, y + 0.09, z - 0.17], [-0.2, 1.62, 0.12], up); hand(av, -1, [h[0] - 0.035, h[1] + 0.01, h[2]], -0.8, -0.5, -0.3); hand(av, 1, [h[0] + 0.04, h[1] - 0.05, h[2] + 0.02], 0.7, -0.6, -0.2); if (av.hands) for (const q of ['l', 'r']) av.hands.set(q, FIST);
+        const going = u > 0.56 && u < 0.8, a = mix(-0.12, going ? 2.0 : 3.7, up), len = 0.62; shape(L, 2, (c, v) => { const b = a + (going ? 0.9 : -0.5) * v * up, r = v * len, wd = 0.03 + 0.07 * v; const X = h[0] + c * wd + 0.02 * sin(v * 9 + c * 3), Y = h[1] + sin(b) * r, Z = h[2] + cos(b) * r; return [X, Math.max(y - 0.02 + 0.03 * Math.abs(sin(c * 6 + v * 8)), Y + 0.02 * sin(c * 7)), Z]; }); return; }
+      if (w > 0) { const a = t * 2.2, tw = 5 * ss(13, 14.6, t) + 1.2 * sin(t * 1.6), Y = mix(y + 0.1, 1.0, w), Z = mix(z - 0.12, 0.44, w), hw = 0.2; trunk(av, { lean: mix(0.6, 0.24, w), curl: mix(0.5, 0.2, w), drop: mix(0.2, 0.04, w), back: mix(0.16, 0.05, w), look: 0.2, L: [0.15, 0, 0.1], R: [-0.15, 0, -0.1] }); for (const s of [1, -1]) { hand(av, s, [s * hw, Y + 0.02 * s * sin(t * 3), Z], s, -0.5, -0.3); face(av, s, [-s, 0.1, 0.35], [0, s * sin(t * 1.6) * 0.6 - 0.5, s > 0 ? -0.6 : 0.6]); if (av.hands) av.hands.set(s > 0 ? 'l' : 'r', FIST); }
+        shape(L, 2, (c, v) => { const e = Math.abs(v * 2 - 1), r = 0.036 + 0.02 * e * e + 0.007 * sin(c * PI * 3 + v * tw * 2), q = c * PI + v * tw * 2; return [mix(hw + 0.07, -hw - 0.07, v), Y - 0.02 * (1 - e) - 0.04 * ss(0.8, 1, e) + sin(q) * r, Z + cos(q) * r]; }); return; }
+      const s = sin(t * 6.2), c0 = cos(t * 6.2); trunk(av, { lean: 0.66 * k, curl: 0.52 * k, drop: 0.22 * k, back: 0.17 * k, yaw: 0.05 * s * k, look: 0.04, L: [0.16, 0, 0.12 * k], R: [-0.16, 0, -0.14 * k] });
+      hand(av, 1, [0.15, y + 0.035, z - 0.1], 0.9, -0.3, -0.4); face(av, 1, [-0.25, -0.25, 1], [0, -1, -0.2]); hand(av, -1, [-0.06 + 0.04 * c0, y + 0.045, z - 0.02 + 0.13 * s], -0.9, -0.3, -0.4); face(av, -1, [0.2, -0.25, 1], [0, -1, -0.2]);
+      shape(L, 2, (c, v) => { const r = 0.012 * sin(c * 7 + v * 5) + 0.012 * sin(v * 13 + s * 2), X = c * 0.24 + 0.02 * sin(v * 8), Z = z - 0.2 + v * 0.46 + 0.03 * s * (1 - Math.abs(c)), e = Math.max(0, z - 0.32 - Z); return [X, y - 0.012 + Math.abs(r) - e, Z]; });
+    },
+    // along the rope: take a piece from the shoulder, throw it over, pull it straight, one side step to the next
+    hangup(av, t) {
+      const L = start(av), R0 = at(av, [0, 1.9, 0.5]), k = Math.floor(t / HANG), u = (t / HANG) % 1, F = feet(av, t), y = R0[1], z = R0[2], g = ss(0.02, 0.16, u), up = ss(0.16, 0.42, u), sp = ss(0.42, 0.6, u), off = ss(0.74, 0.88, u), n = PIECES - k - (g > 0.7 ? 1 : 0);
+      trunk(av, { lean: 0.05 * up, look: -0.18 * up * (1 - off), drop: 0.012 - 0.02 * up * (1 - off), roll: F.roll, L: F.L, R: F.R }); const x = mix(0.05, 0.24, sp), smooth = ss(0.6, 0.74, u) * 0.34;
+      let r = go(go([-0.24, 0.96, 0.1], [0.1, 1.3, 0.16], g * (1 - up)), [-x, y + 0.03 - smooth, z - 0.03 - smooth * 0.12], up), l = go([0.25, 1.0, 0.12], [x, y + 0.03 - smooth, z - 0.03 - smooth * 0.12], up); r = go(r, [-0.24, 0.96, 0.1], off); l = go(l, [0.25, 1.0, 0.12], off);
+      { const f = 0.1 * up; hand(av, -1, [r[0], r[1] - f, r[2] - f * 0.3], -0.6, -1, -0.2); hand(av, 1, [l[0], l[1] - f, l[2] - f * 0.3], 0.6, -1, -0.2); } if (up > 0.5 && off < 0.5) for (const s of [1, -1]) face(av, s, [-0.15 * s, 0.9, 0.5], [0, -0.4, 1]); bundle(av, L, Math.max(0, n));
+      if (g > 0.7 && u < 0.62 && k < PIECES) { const len = SIZE[k][1], w = SIZE[k][0] / 2, h1 = [l[0], l[1], l[2]], h2 = [r[0], r[1], r[2]], over = ss(0.36, 0.56, u); const f = drape(go([0.05, r[1], r[2]], [Math.max(h1[0], w * over), h1[1], h1[2]], up), h2.map((v, i) => i ? v : mix(v, Math.min(v, -w), over)), len * mix(0.55, 1, up), k, t); shape(L, k, (c, v) => { const p = f(c, v); if (over > 0) { const q = f(c, v), o = Math.max(0, 0.16 * over - v); if (o > 0) { q[1] = y - o + 0.02; q[2] = z + 0.03; return q; } q[2] = mix(q[2], z - 0.012, over); return q; } return p; }); }
+    },
+    // take it down: pull it off the rope and lay it over the shoulder
+    takein(av, t) {
+      const L = start(av), R0 = at(av, [0, 1.9, 0.5]), k = Math.floor(t / TAKE), u = (t / TAKE) % 1, F = feet(av, t), y = R0[1], z = R0[2], up = ss(0, 0.24, u) * (1 - ss(0.34, 0.58, u)), dn = ss(0.34, 0.62, u), th = ss(0.6, 0.76, u), off = ss(0.78, 0.92, u), i = PIECES - 1 - k;
+      trunk(av, { lean: 0.05 * up, look: -0.18 * up, drop: 0.012 - 0.02 * up, yaw: 0.12 * th * (1 - off), roll: F.roll, L: F.L, R: F.R }); const rest = [0.25, 1.0, 0.12]; let l = go(go(rest, [0.17, y + 0.02, z - 0.03], ss(0, 0.24, u)), [0.17, 1.2, 0.36], dn), r = go(go([-0.24, 0.96, 0.1], [-0.17, y + 0.02, z - 0.03], ss(0, 0.24, u)), [-0.13, 1.2, 0.36], dn); r = go(go(r, [0.14, 1.5, 0.12], th), [-0.24, 0.96, 0.1], off); l = go(l, rest, ss(0.6, 0.8, u));
+      { const f = 0.1 * up, e = 0.08 * dn * (1 - off); hand(av, -1, [r[0], r[1] - f, r[2] - f * 0.3 - e], -0.6, -1, -0.2); hand(av, 1, [l[0], l[1] - f, l[2] - f * 0.3 - e], 0.6, -1, -0.2); } if (up > 0.5) for (const s of [1, -1]) face(av, s, [-0.15 * s, 0.9, 0.5], [0, -0.4, 1]); bundle(av, L, k + (u > 0.74 ? 1 : 0));
+      if (u > 0.26 && u < 0.76 && k < PIECES) { const w = SIZE[i][0] / 2, open = 1 - dn; shape(L, i, drape(th > 0 ? go([0.17, 1.2, 0.36], r, th) : [mix(0.17, w, open), l[1], l[2]], [mix(r[0], -w, open), r[1], r[2]], SIZE[i][1] * mix(1, 0.6, dn), k, t, 0.05)); }
+    },
+    // standing at the cot or the stool: shake it out, half, half again, and on the pile
+    foldup(av, t) {
+      const L = start(av), S = at(av, [0, 0.55, 0.6]), k = Math.floor(t / FOLD), u = (t / FOLD) % 1, K = Math.min(PIECES, k), y0 = S[1] + 0.02, z = S[2], x0 = -0.1, top = y0 + K * 0.036, grab = 1 - ss(0.02, 0.14, u), a = ss(0.26, 0.44, u), b = ss(0.46, 0.62, u), put = ss(0.64, 0.8, u) * (1 - ss(0.86, 0.98, u)), low = Math.max(put, grab * (k < PIECES ? 1 : 0)), shake = ss(0.12, 0.17, u) * (1 - ss(0.22, 0.26, u)) * sin(u * 120) * 0.02;
+      trunk(av, { lean: 0.5 * low + 0.05, curl: 0.42 * low + 0.06, drop: 0.12 * low, back: 0.1 * low, look: 0.12, yaw: 0.22 * grab, L: [0.14, 0, 0.06], R: [-0.14, 0, -0.04] }); L.basin.visible = true; L.basin.position.set(0.36, y0 - 0.02, z + 0.02); L.heap.forEach((m, i) => { m.visible = i < Math.ceil((PIECES - k - (u > 0.1 ? 1 : 0)) * 4 / PIECES); }); L.pile.forEach((m, i) => { m.visible = i < K || (i === k && u > 0.8); m.position.set(x0, y0 + 0.017 + i * 0.036, z); m.rotation.y = (i % 2 ? 1 : -1) * 0.04; });
+      const Y = 1.22 + shake, Z = 0.4; let l = [0.21, Y, Z], r = [-0.21, Y, Z]; const th = a * PI; r = go(r, [0.17, Y + 0.02, Z + 0.03], a); r[2] += 0.2 * sin(th); const lb = go(l, [0.05, Y, Z + 0.05], b), c1 = [x0 + 0.14, top + 0.07, z - 0.06], c2 = [x0 - 0.14, top + 0.07, z - 0.06]; r = go(r, [-0.15, Y - 0.02, Z + 0.05], b); l = go(go(lb, c1, ss(0.64, 0.8, u)), [0.24, 1.0, 0.14], ss(0.84, 0.96, u)); r = go(go(r, c2, ss(0.64, 0.8, u)), [-0.24, 1.0, 0.14], ss(0.84, 0.96, u)); if (k < PIECES) { l = go(l, [0.4, y0 + 0.17, z - 0.06], grab); r = go(r, [0.26, y0 + 0.17, z - 0.02], grab); }
+      { const f = 0.1 * (1 - low); hand(av, 1, [l[0], l[1] + 0.02, l[2] - f], 0.8, -0.8, -0.3); hand(av, -1, [r[0], r[1] + 0.02, r[2] - f], -0.8, -0.8, -0.3); if (low < 0.4 && av.hands) for (const q of ['l', 'r']) av.hands.set(q, PINCH); } if (low > 0.6) for (const s of [1, -1]) face(av, s, [-0.2 * s, -0.5, 0.9], [-0.2 * s, -1, 0]);
+      if (k < PIECES && u > 0.08 && u < 0.81) { const len = 0.58, lie = ss(0.62, 0.8, u), rise = 1 - ss(0.08, 0.18, u), ph = b * PI;
+        shape(L, k, (c, v) => { // first the right half comes over the left one, then the lower half comes up
+          let x = c < 0 ? 0.01 + -c * 0.21 * -cos(th) : 0.01 + c * 0.21, d = c < 0 ? -c * 0.21 * sin(th) + 0.012 * a : 0, s = v; if (b > 0) x = mix(x, (x - 0.1) * 1.3, b); let yy = -v * len, zz = d; if (v > 0.5 && b > 0) { const q = (v - 0.5) * len; yy = -0.5 * len - q * cos(ph); zz = d + q * sin(ph) + 0.014 * b; } const wv = 0.018 * (1 - b) * sin(c * 6 + v * 5 + t * 4) * v, hx = (l[0] + r[0]) / 2, hy = Math.min(l[1], r[1]);
+          const X = mix(x, x - 0.0, 1), up = [X, Y + yy + rise * -0.35 * (1 - v), Z + zz + wv], flat = [x0 + x * 1.0, top + 0.012 + (zz - d) * 0.4 + d, z - 0.12 - yy * 0.83]; return lie > 0 ? go([up[0], up[1], up[2]], flat, lie).map((q, i) => i === 1 ? q - 0 : q) : rise > 0 ? go(up, [0.34 + c * 0.06, y0 + 0.16 + v * 0.02, z], rise) : up; }); }
+    },
+  };
+}
+const PINCH = { f: [[0.55, 0.75, 0.4], [0.7, 0.8, 0.45], [0.8, 0.85, 0.5], [0.85, 0.85, 0.5]], t: [[0.85, 0.35, 0.4], [0.93, 0.25, 0.3], [0.96, 0.15, 0.25]], s: 0.03 };
+const FIST = { f: [0, 1, 2, 3].map(() => [0.95, 1.15, 0.8]), t: [[0.85, 0.3, 0.5], [0.95, 0.15, 0.4], [0.97, 0.1, 0.4]], s: 0.02 };
+export const SIZE = [[0.55, 0.85], [0.5, 0.6], [0.7, 1.05], [0.55, 0.7], [0.66, 1.0], [0.5, 0.65], [0.6, 0.8]];

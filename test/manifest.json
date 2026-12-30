@@ -1,0 +1,10 @@
+{
+  "name": "Namma Ooru TEST",
+  "short_name": "Namma Ooru TEST",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1f4d33",
+  "theme_color": "#1f4d33",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
