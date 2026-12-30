@@ -4,5 +4,7 @@
 
 - `head_base.npz`: her head as it is in the game (from `models/characters/woman.glb`, with all steps of js/ and `face_g.bin`), in millimetres. No outside head was needed.
 - The fit: smooth radial basis functions (multiquadric) on the marks, then five rounds on the outlines (side, three quarter, jaw from the front). The width of the nose and the fullness of tip and lips are set by hand, because the finder reads her nose 15 mm too wide.
-- Protected (vertex groups `protect_*`): ears, back of the head and neck stay; each eye moves with its lids as one stiff piece; the inside of the mouth follows the line between the lips.
-- **The game does not use `head_fit.npz` yet.** After the OK on the shape: write the difference to `head_base.npz` on top of `models/characters/face_g.bin` (`body_point` gives the point of the body), move the eyes by the same step, then the skin.
+- Protected (vertex groups `protect_*`): the neck; each eye moves with its lids as one stiff piece; the inside of the mouth follows the line between the lips. At the very end each ear is drawn longer and turned out as one piece, and the back of the head is made up to 15 mm less deep.
+3. `python apply_fit.py` writes the shape into the game: `face_g_sculpt.bin` (what `tools/face/grown.py` wrote) + the fit → `models/characters/face_g.bin`. It prints the step of the eyes, which must stand in `EYE_STEP` in js/herface.js.
+4. `python photo_skin.py` (numpy, pillow, scipy) → `img/face_g.webp` and `img/brow_g.webp`: fine detail of the skin and the eyebrows from `face_ref.png`. Not its light and not its skin colour, so every skin tone still works. `face_g_paint.webp` is the painted skin it starts from (nostrils, edges).
+- `classic_vs_reference.png`: the user's picture above, the woman of the game below, same scale and directions (lightest skin tone).

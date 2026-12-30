@@ -4,7 +4,7 @@
     python fit_face.py [--quick] [--no-render] [--render-only] [--close] [--before]      (--close: a nearer look, saved as face_close.png; --before: the head as it was)
 In:  head_base.npz (her head from the game, millimetres, x her left, y up, z front), landmarks.json (find_landmarks.py).
 Out: head_fit.npz (new places of the same points), face_preview.png (front, three quarter, side), fit_report.json. The game itself is not touched.
-Protected: the ears, the back of the head and the neck stay; each eye with its lids moves as one stiff piece; the inside of the mouth follows the line between the lips."""
+Protected: the neck stays; the back of the head is only made less deep at the very end; each ear keeps its form and is only drawn longer and turned out as one piece at the very end; each eye with its lids moves as one stiff piece; the inside of the mouth follows the line between the lips."""
 import json, sys, numpy as np
 from pathlib import Path
 import bpy
@@ -196,12 +196,19 @@ tw = np.arange(len(V))
 for i, u in enumerate(U):
     k = np.round(u * [-1, 1, 1] / .5).astype(int); c = [j for a in (-1, 0, 1) for b in (-1, 0, 1) for d in (-1, 0, 1) for j in key.get((k[0] + a, k[1] + b, k[2] + d), [])]
     if c: e = np.linalg.norm(U[c] - u * [-1, 1, 1], axis=1); tw[i] = c[e.argmin()] if e.min() < .8 else i
-D = V - V0; D = np.where((tw != np.arange(len(V)))[:, None] | (abs(U[:, :1]) < .1), (D + D[tw] * [-1, 1, 1]) / 2, D); V = V0 + D; V = follow(V, 0); D = V - V0
+D = V - V0; D = np.where((tw != np.arange(len(V)))[:, None] | (abs(U[:, :1]) < .1), (D + D[tw] * [-1, 1, 1]) / 2, D); V = V0 + D; V = follow(V, 0)
+# ---- ears and neck, last of all: each ear is one piece that is drawn longer downwards and turned away from the head, without a mark on it that could pinch. Sizes from the front and the back view
+skull = np.interp(Y0, [1590, 1605, 1613, 1621, 1637, 1653, 1669, 1685], [57, 55, 55.5, 57, 60, 63, 66, 70]); flap = sm(1, 8, AX - skull) * (1 - sm(4, 13, Z0)) * sm(-60, -52, Z0) * sm(1596, 1606, Y0) * (1 - sm(1684, 1692, Y0))
+root_ = sm(-9, 1, AX - skull) * (1 - sm(4, 16, Z0)) * sm(-34, -22, Z0) * G(Y0 - 1606, 13)      # the skin below the lobe goes down with it
+down = np.maximum(flap * 7.5 * np.clip((1660 - Y0) / 48, -.4, 1.05), root_ * 5.5); out_ = flap * 3.6 * sm(2, -26, Z0) + flap * 1.8 * G(Y0 - 1620, 12)
+V = V + np.c_[np.sign(X0) * out_ + X0 / 45 * 2.8 * G(Y0 - 1563, 11) * (1 - sm(0, 24, Z0)) * sm(-70, -45, Z0), -down, 0 * down]
+# the back of the head: 200 mm deep before, 186 mm in the side view without the hair. Drawn in softly behind the ears, nothing below the nape
+V[:, 2] += 15.0 * sm(-52, -106, Z0) * sm(1588, 1652, Y0) * (1 - flap); D = V - V0
 EV = EV0 + np.where(EV0[:, :1] > 0, EYE[1] if EYES[1][0] > 0 else EYE[0], EYE[0] if EYES[1][0] > 0 else EYE[1]); report['final'] = lab(V)
 # ---- proof that nothing protected was bent
 e_ = np.concatenate([F[:, [0, 1]], F[:, [1, 2]]]); ln = lambda W, k: np.linalg.norm(W[e_[k, 0]] - W[e_[k, 1]], axis=1); far = lambda k: round(float(abs(ln(V, k) - ln(V0, k)).max()), 3); rk = np.isin(e_, RIM).all(1)
 flip = (np.cross(V0[F[:, 1]] - V0[F[:, 0]], V0[F[:, 2]] - V0[F[:, 0]]) * np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])).sum(1); big = np.linalg.norm(np.cross(V0[F[:, 1]] - V0[F[:, 0]], V0[F[:, 2]] - V0[F[:, 0]]), axis=1) > .05
-report['protected'] = dict(ears_moved_mm=round(float(np.linalg.norm(D[ear > .97], axis=1).max()), 3), eyelid_edges_changed_mm=far(rk), neck_moved_mm=round(float(np.linalg.norm(D[Y0 < 1500], axis=1).max()), 3), left_right_difference_mm=round(float(max(np.linalg.norm(D - D[tw] * [-1, 1, 1], axis=1)[tw != np.arange(len(V))].max(), abs(D[AX < .02, 0]).max())), 3), triangles_turned_over=int(((flip < 0) & big).sum()), biggest_move_mm=round(float(np.linalg.norm(D, axis=1).max()), 2)); g = line_gap(V); report['profile_places_mm'] = {n: round(float(g[(WHERE[:, 0] >= a) & (WHERE[:, 0] < b) & (WHERE[:, 1] > 66)].max()), 2) for n, a, b in (('forehead', 1668, 1700), ('root_and_back_of_nose', 1624, 1668), ('tip_and_under_nose', 1604, 1624), ('lips', 1576, 1604), ('chin', 1548, 1576))}; report['profile_places_mm']['under_the_chin'] = round(float(g[WHERE[:, 1] <= 66].max()), 2); report['scale_mm_per_pixel'] = round(K, 4); report['three_quarter_turn'] = round(float(TURN), 1)
+report['protected'] = dict(ears_longest_way_mm=round(float(np.linalg.norm(D[ear > .97], axis=1).max()), 2), eyelid_edges_changed_mm=far(rk), neck_moved_mm=round(float(np.linalg.norm(D[Y0 < 1500], axis=1).max()), 3), left_right_difference_mm=round(float(max(np.linalg.norm(D - D[tw] * [-1, 1, 1], axis=1)[tw != np.arange(len(V))].max(), abs(D[AX < .02, 0]).max())), 3), triangles_turned_over=int(((flip < 0) & big).sum()), biggest_move_mm=round(float(np.linalg.norm(D, axis=1).max()), 2)); g = line_gap(V); report['profile_places_mm'] = {n: round(float(g[(WHERE[:, 0] >= a) & (WHERE[:, 0] < b) & (WHERE[:, 1] > 66)].max()), 2) for n, a, b in (('forehead', 1668, 1700), ('root_and_back_of_nose', 1624, 1668), ('tip_and_under_nose', 1604, 1624), ('lips', 1576, 1604), ('chin', 1548, 1576))}; report['profile_places_mm']['under_the_chin'] = round(float(g[WHERE[:, 1] <= 66].max()), 2); report['scale_mm_per_pixel'] = round(K, 4); report['three_quarter_turn'] = round(float(TURN), 1)
 for k, v in report.items() if not REDO else (): print('%-14s' % k, v)
 if REDO: S_ = np.load(here / 'head_fit.npz'); V, EV = S_['verts'].astype(float), S_['eye_verts'].astype(float)
 else: json.dump(report, open(here / 'fit_report.json', 'w'), indent=1), np.savez_compressed(here / 'head_fit.npz', verts=V.astype('f4'), eye_verts=EV.astype('f4'), body_point=B['body_point'], body_points=B['body_points'])

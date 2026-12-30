@@ -112,12 +112,12 @@
   ]
  },
  "protected": {
-  "ears_moved_mm": 0.02,
+  "ears_longest_way_mm": 8.06,
   "eyelid_edges_changed_mm": 0.0,
   "neck_moved_mm": 0.0,
   "left_right_difference_mm": 0.493,
   "triangles_turned_over": 0,
-  "biggest_move_mm": 9.04
+  "biggest_move_mm": 15.0
  },
  "profile_places_mm": {
   "forehead": 0.61,

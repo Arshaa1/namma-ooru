@@ -2,6 +2,8 @@
 // Smaller eyes that lie deeper and closer together, slimmer below the cheekbones, a chin that carries, a higher bridge of the nose, a narrower mouth. Girls keep the round face.
 const G = (v, m, s) => Math.exp(-(((v - m) / s) ** 2)), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const EYE = { x: 0.0343, y: 1.6562, z: 0.0592, size: 0.9, in: 0.0028 };
+// the fit to the reference picture (tools/face/blender) moves each eye in one piece: outwards, up, forwards. The skin round it has the same step in face_g.bin
+export const EYE_STEP = [0.001717, 0.0001, 0.001791];
 // how much narrower the face is at each height
 const SLIM = [[1.5, 0], [1.525, 0.03], [1.55, 0.1], [1.575, 0.098], [1.595, 0.08], [1.615, 0.058], [1.64, 0.042], [1.68, 0.03], [1.73, 0.012], [1.77, 0]];
 const slim = (y) => { if (y <= SLIM[0][0]) return 0; for (let i = 1; i < SLIM.length; i++) if (y <= SLIM[i][0]) { const [a, p] = SLIM[i - 1], [b, q] = SLIM[i]; return p + (q - p) * sm(a, b, y); } return 0; };
