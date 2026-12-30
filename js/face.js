@@ -1,5 +1,6 @@
 // The shape of the face: one smooth change of the space round the head. Skin, eyes, eyebrows, beard and hair all go through the same change, so they stay together.
 import * as THREE from 'three';
+import { skinZones, skinOil } from './living.js?v=305';
 import { topology, weldPoints, weldNormals } from './bodyfit.js?v=305';
 
 // every part from -1 to 1, 0 is the face as it was made
@@ -49,17 +50,18 @@ function warper(f, dh) {
 let HER = null;
 export function readFace(buf) { const D = new DataView(buf), n = D.getUint16(0, true), r = D.getUint16(2, true), q = new Int16Array(buf, 4 + r * 4 + n * 2, n * 3); HER = { n, r, rim: new Uint16Array(buf, 4, r * 2), id: new Uint16Array(buf, 4 + r * 4, n), d: Float32Array.from(q, (v) => v / 1e5) }; }
 const isHer = (t) => HER && (t.of || t.m) === 6408 && Math.abs(t.dh) < 0.01;
-export const herPics = {}; export const loadFace = () => Promise.all([fetch('models/characters/face_w.bin?v=305').then((r) => { if (!r.ok) throw new Error('face ' + r.status); return r.arrayBuffer(); }), ...['face_w', 'face_wn', 'eye_w'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=305').then((t) => { t.flipY = false; t.anisotropy = 4; if (n !== 'face_wn') t.colorSpace = THREE.SRGBColorSpace; return [n, t]; }))]).then(([b, ...t]) => { t.forEach(([n, x]) => { herPics[n] = x; }); readFace(b); }).catch(() => {});   // without these files she simply keeps the plain face
+export const herPics = {}; export const loadFace = () => Promise.all([fetch('models/characters/face_w.bin?v=305').then((r) => { if (!r.ok) throw new Error('face ' + r.status); return r.arrayBuffer(); }), ...['face_w', 'face_wn', 'eye_w', 'iris_w'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=305').then((t) => { t.flipY = false; t.anisotropy = 4; if (n !== 'face_wn') t.colorSpace = THREE.SRGBColorSpace; return [n, t]; }))]).then(([b, ...t]) => { t.forEach(([n, x]) => { herPics[n] = x; }); readFace(b); }).catch(() => {});   // without these files she simply keeps the plain face
 // a grown woman's skin: pores and fine lines in the relief and in the shine, and light that goes a little way into the skin, so the edge of a shadow is warm and soft instead of grey
 function livingSkin(sh) {
   sh.fragmentShader = `float sk1(vec3 p){ p = fract(p * vec3(0.1031, 0.103, 0.0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
     float skn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(0, 1); return mix(mix(mix(sk1(i), sk1(i + e.yxx), f.x), mix(sk1(i + e.xyx), sk1(i + e.yyx), f.x), f.y), mix(mix(sk1(i + e.xxy), sk1(i + e.yxy), f.x), mix(sk1(i + e.xyy), sk1(i + e.yyy), f.x), f.y), f.z); }
 ` + sh.fragmentShader
-    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+    .replace('#include <roughnessmap_fragment>', skinZones + `
+    #include <roughnessmap_fragment>
     float skNear = 1.0 - smoothstep(1.2, 4.0, length(vViewPosition)), skFace = smoothstep(1.52, 1.56, vBp.y); roughnessFactor = clamp(roughnessFactor + (skNear > 0.0 ? (skn(vBp * 900.0) - 0.5) * 0.14 * skNear : 0.0) - 0.05 * (1.0 - skFace), 0.3, 1.0);`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
     if (skNear > 0.0) { float h = skn(vBp * 1500.0) * 0.6 + skn(vBp * vec3(520.0, 760.0, 520.0)) * 0.9; h *= mix(1.0, 0.3, skFace) * skNear; vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec2 dh = clamp(vec2(dFdx(h), dFdy(h)), -0.6, 0.6) * 0.00012; normal = normalize(abs(dt) * normal - sign(dt) * (dh.x * r1 + dh.y * r2)); }`)
-    .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
+    .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>' + skinOil + `
     #if NUM_DIR_LIGHTS > 0
     { float nl = dot(normal, directLight.direction); vec3 w = vec3(0.42, 0.13, 0.06), deep = max(vec3(0.0), (nl + w) / (1.0 + w)); deep *= deep; reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * RECIPROCAL_PI * max(vec3(0.0), deep - max(0.0, nl)) * 1.25; }
     #endif

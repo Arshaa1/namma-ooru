@@ -45,6 +45,7 @@ Next, after the OK, one picture sheet and one commit per group: sarees, long dre
 ## Continued (branch claude/laughing-gauss-2tyqii)
 - Stance: the mesh was always the same left and right; the pose was not. `evenUp` in js/herstance.js: chest twist 8 -> 2 degrees, shoulders over the feet, hands equally far out (within about 1 cm).
 - Sarees done: all seven of the collection plus `saree` and `silk` (`own: DRAPE`). `meet` lays the waist cloth on the blouse, `seatEnd` ends the pallu on the seat (`userData.sit`), room for the heel at the back hem.
+- Face: `js/living.js` (methods from Humanoit, MIT): iris with depth, light in the eye, shadow of the lid, flush, mottling and oil zones. Hairline and tear line of Humanoit not taken yet.
 - Next: long dresses (c25 shawl through the skirt), short ones, c19, n01, the man's right shoe, then the release checks. Live stays v305 until the user writes PUBLISH.
 
 ## Remaining
