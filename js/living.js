@@ -3,7 +3,7 @@
 // cornea, so the iris lies deep in the eye and moves behind the clear dome. From src/skin/material.js: zones of oil, flush and mottling. No model or picture of theirs is used.
 const EYE = `uniform sampler2D uIris; float eyGlint = 0.0;
 `;
-export function deepEyes(m, iris) {
+export function deepEyes(m, iris, grown) {
   m.onBeforeCompile = (sh) => { sh.uniforms.uIris = { value: iris };
     sh.fragmentShader = EYE + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
     { vec2 q = (vMapUv - vec2(0.4932, 0.4985)) / 0.0765, qx = dFdx(q), qy = dFdy(q); vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), N = normalize(vNormal), V = normalize(vViewPosition); if (dot(N, V) < 0.0) N = -N;
@@ -15,8 +15,8 @@ export function deepEyes(m, iris) {
         vec4 a = textureGrad(uIris, (q + go) / 2.2 + 0.5, qa, qb), b = textureGrad(uIris, (q + go * 0.9) / 2.2 + 0.5, qa, qb); vec3 c = mix(a.rgb, b.rgb, 0.33 * b.a) * (1.0 + 0.5 * (a.a - 0.5));
         diffuseColor.rgb = mix(c, vec3(0.6, 0.565, 0.54), smoothstep(0.93, 1.1, r));
         vec3 wet = normalize(T * cap.x + B * cap.y + N * cap.z), R = reflect(-V, wet); eyGlint = smoothstep(0.965, 0.985, dot(R, normalize(vec3(-0.3, 0.5, 0.8)))) * (1.0 - smoothstep(0.85, 1.0, r)); }   // a window in the eye: it stays where the light is
-      if (abs(det) > 1e-12) { float up = dot((px * qy.y - py * qx.y) / det * q.x + (py * qx.x - px * qy.x) / det * q.y, vec3(0.0, 1.0, 0.0)) * 1000.0; diffuseColor.rgb *= (1.0 - 0.5 * smoothstep(0.8, 5.2, up)) * (1.0 - 0.12 * smoothstep(1.2, 3.0, r)); } }`).replace('#include <opaque_fragment>', 'outgoingLight += irradiance * RECIPROCAL_PI * eyGlint * 0.75;\n#include <opaque_fragment>'); };
-  m.customProgramCacheKey = () => 'deepeye'; return m;
+      if (abs(det) > 1e-12) { float up = dot((px * qy.y - py * qx.y) / det * q.x + (py * qx.x - px * qy.x) / det * q.y, vec3(0.0, 1.0, 0.0)) * 1000.0; diffuseColor.rgb *= (1.0 - 0.5 * smoothstep(0.8, 5.2, up)) * (1.0 - 0.12 * smoothstep(1.2, 3.0, r)); }${grown ? ' diffuseColor.rgb *= mix(vec3(1.0), vec3(0.84, 0.8, 0.77) * (1.0 - 0.22 * smoothstep(1.3, 2.7, r)), smoothstep(0.95, 1.15, r));' : ''} }`).replace('#include <opaque_fragment>', 'outgoingLight += irradiance * RECIPROCAL_PI * eyGlint * 0.75;\n#include <opaque_fragment>'); };
+  m.customProgramCacheKey = () => 'deepeye' + (grown ? 'g' : ''); return m;
 }
 // goes into the skin's own shader after its colour is known: vBp is the place on the resting body, skn the noise that is already there
 export const skinZones = `
