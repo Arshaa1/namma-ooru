@@ -64,7 +64,7 @@ export function herFoot(p) {
 export function herFeet(t, q, smooth) { const R = t.reg, M = new Float32Array(t.m); for (let v = 0; v < t.m; v++) { const i = v * 3; if (q[i + 1] > 0.135 || R.hand[v] > 0) continue; const s = q[i] < 0 ? -1 : 1, r = herFoot([Math.abs(q[i]), q[i + 1], q[i + 2]]); q[i] = s * r[0]; q[i + 1] = r[1]; q[i + 2] = r[2]; }
   for (let v = 0; v < t.m; v++) { const i = v * 3, y = q[i + 1], z = q[i + 2]; if (y < 0.2 && !(R.hand[v] > 0)) M[v] = 0.55 * G(y, 0.105, 0.026) * sm(-0.065, -0.035, z); } smooth(t, q, M, 4);   // the foot runs softly into the shin
   for (let v = 0; v < t.m; v++) { const i = v * 3, x = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; M[v] = y < 0.06 && z > 0.01 && z < 0.062 && !(R.hand[v] > 0) ? 0.5 * sm(0.157, 0.168, x) * sm(0.01, 0.022, z) * (1 - sm(0.05, 0.062, z)) : 0; } smooth(t, q, M, 3);   // one line along the outside to the little toe
-  for (let v = 0; v < t.m; v++) { const i = v * 3; if (q[i + 1] > 0.05 || q[i + 2] < 0.035 || R.hand[v] > 0) continue; const s = q[i] < 0 ? -1 : 1, r = herToe([Math.abs(q[i]), q[i + 1], q[i + 2]]); q[i] = s * r[0]; q[i + 1] = r[1]; q[i + 2] = r[2]; }
+  for (let v = 0; v < t.m; v++) { const i = v * 3; if (q[i + 1] > 0.05 || q[i + 2] < 0.035 || R.hand[v] > 0) continue; const s = q[i] < 0 ? -1 : 1, ax = Math.abs(q[i]), lim = 0.1665, r = herToe([ax > lim ? lim + (ax - lim) * 0.15 : ax, q[i + 1], q[i + 2]]); q[i] = s * r[0]; q[i + 1] = r[1]; q[i + 2] = r[2]; }
 }
 // Standing and going: the sole lies flat on the ground while it carries her, rolls over the ball of the foot, and the lifted foot does not hang down.
 // The clips hold her two centimetres too high, on her toes; so she comes down by that much. All in the space of the avatar, in metres and radians.
@@ -119,7 +119,7 @@ export function toesOn(body) {
 // the old toes draw in along the new ones
 function herToe(p) {
   const [x, y, z] = p; let T = null, d = 9, U = 0; for (const t of TOE) { const u = (z - t[1]) / (t[3] - t[1]), e = Math.abs(x - axisOf(t, Math.max(0, Math.min(1, u)))[0]) / t[4]; if (e < d) { d = e; T = t; U = u; } } const k = T === TOE[0] ? sm(0.1, 0.75, U) : sm(0.16, 0.46, U); if (k <= 0) return p;
-  const c = axisOf(T, U)[0], m = (topOf(T)(Math.min(1, U)) + FLOOR) / 2; return [x + ((c + (x - c) * 0.3) - x) * k, y + ((m + (y - m) * 0.4) - y) * k, z - k * 0.5 * (z - axisOf(T, 0.34)[1])];
+  const c = axisOf(T, U)[0], m = (topOf(T)(Math.min(1, U)) + FLOOR) / 2; return [x + ((c + (x - c) * 0.3) - x) * k, y + ((m + (y - m) * 0.4) - y) * k, z - k * 0.93 * (z - axisOf(T, 0.3)[1])];
 }
 // where the toenails lie (left foot): middle of the nail, half width, half length
 export const TOES = TOE.map((T, i) => { const L = T[3] - T[1], l = i ? 0.0042 - i * 0.0003 : 0.0068, p = axisOf(T, 1 - (l + 0.0036) / L); return [p[0], p[1], T[4] * 0.62, l]; });

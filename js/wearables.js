@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { bloomGeo } from './blooms.js?v=305';
 import { topology, weldPoints } from './bodyfit.js?v=305';
-import { herHair } from './herhair.js?v=305';
+import { hairCards, herHair } from './herhair.js?v=305';
 import { toeForm } from './herlimbs.js?v=305';
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -50,7 +50,7 @@ function curls(x, y, z, f) { x *= f; y *= f; z *= f; const X = Math.floor(x), Y 
 // the part of a hair sheet that lies under the skin is taken away, so it never shows through a thin nose or eyelid
 function trim(g, H) { const P = g.attributes.position, ix = g.index, up = new Uint8Array(P.count), out = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i) - H.C[0], y = P.getY(i) - H.C[1], z = P.getZ(i) - H.C[2], r = Math.hypot(x, y, z); up[i] = r > H.R(Math.atan2(x, z), Math.acos(Math.max(-1, Math.min(1, y / r)))) - 0.008 ? 1 : 0; } for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2); if (up[a] || up[b] || up[c]) out.push(a, b, c); } g.setIndex(out); return g; }
 export function hairExtra(body, style, color, skin = '#b98a68', near = [body]) {
-  if (Math.abs(headOf(body).dh) < 0.01) { const K = kit(body, color, skin, near); K.body = body; const r = herHair(style, K, { sheet, closeSeam, tube, put, held, hangs, reachOf, std, curls, faded, plaitDown, frontPath }); if (r) return r; }
+  if (Math.abs(headOf(body).dh) < 0.01) { const K = kit(body, color, skin, near); K.body = body; const r = herHair(style, K, { sheet, closeSeam, tube, put, held, hangs, reachOf, std, curls, faded, plaitDown, frontPath }); if (r && K.cards) r.push(hairCards(K, held)); if (r) return r; }
   if (STYLES[style]) return STYLES[style](kit(body, color, skin, near));
   if (style === 'crop') { const H = headOf(body), nu = 56, nv = 28; return [held(body, trim(closeSeam(sheet(nu, nv, (u, v) => { const a = u * 6.28319, q = v * 2.4, y = H.at(a, q)[1] - H.C[1], k = sm(line(a) + 0.004, line(a) + 0.022, y); return [...H.at(a, q, k * 0.0085 - (1 - k) * 0.013), u * 8, v]; }), nu, nv), H), () => [['Head', 1]], std(color, { roughness: 0.7, map: strandMap() }))]; }
   if (style !== 'pony' && style !== 'curly') return [];
@@ -172,7 +172,7 @@ export function footwear(body, kind, color, color2) {
   const ring = (u, h, t, w, min = 0) => { const a = u * 6.28319, c = Math.cos(a), s = Math.sin(a), z = (h + t) / 2 + c * (t - h) / 2, hw = Math.max(min, f.half(Math.min(f.z1 - 0.03, Math.max(f.z0 + 0.03, z))) * w); return [f.mid(z) + Math.sign(s) * Math.pow(Math.abs(s), 0.62) * hw, z]; };
   let shut = !f.room;   // the first sole of the grown woman's shoe is closed from below as well, so a lifted heel shows a sole
   const loft = (R, n = 34, capTop) => { const low = !shut && R[0][0] < 0; if (low) shut = true; const L = [...(low ? [[R[0][0], 0, 0, 0]] : []), ...R, ...(capTop ? [[R[R.length - 1][0], 0, 0, 0]] : [])], m = L.length - 1; return closeSeam(sheet(n, m, (u, v) => { const k = Math.round(v * m), r = L[k]; if (low && !k) { const z = (R[0][1] + R[0][2]) / 2; return [f.mid(z), r[0], z]; } if (capTop && k === m) { const q = L[m - 1], z = (q[1] + q[2]) / 2; return [f.mid(z), q[0], z]; } const [x, z] = ring(u, r[1], r[2], r[3], r[4]); return [x, r[0], z]; }), n, m); };
-  const both = (list) => { const g = join(list), m = g.clone(); m.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1)); return join([g, m]); }, a = f.z0, b = f.z1, out = [], add = (l, mat) => out.push(held(body, both(l), toe, mat));
+  const both = (list) => { const g = join(list), m = g.clone(); m.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1)); if (f.room) { const X = m.index.array; for (let i = 0; i < X.length; i += 3) { const t = X[i + 1]; X[i + 1] = X[i + 2]; X[i + 2] = t; } } return join([g, m]); }, a = f.z0, b = f.z1, out = [], add = (l, mat) => out.push(held(body, both(l), toe, mat));
   if (kind === 'shoes') {
     add([loft([[-0.004, a - 0.004, b + 0.006, 1.02], [0.002, a - 0.012, b + 0.013, 1.12], [0.02, a - 0.013, b + 0.014, 1.14], [0.025, a - 0.01, b + 0.01, 1.08]])], std(color2, { roughness: 0.85 }));
     const up = [[0.022, a - 0.01, b + 0.011, 1.1], [0.036, a - 0.011, b + 0.006, 1.1], [0.049, a - 0.009, b - 0.014, 1.06, 0.03], [0.06, a - 0.006, b - 0.05, 1.0, 0.036], [0.072, a - 0.003, b - 0.084, 0.98, 0.041], [0.086, a - 0.002, b - 0.112, 0.96, 0.044], [0.098, a - 0.006, b - 0.128, 0.98, 0.046], [0.1, a + 0.002, b - 0.134, 0.9, 0.042], [0.085, a + 0.008, b - 0.14, 0.85, 0.036]]; add([loft(up, 40)], std(color, { roughness: 0.6 }));
