@@ -29,6 +29,18 @@ export function herStance(av, k, time) {
   }
     for (const s of ['l', 'r']) if (B['upperarm_' + s]) { S.keep.push([B['upperarm_' + s], ((av.kept && av.kept.get(B['upperarm_' + s])) || B['upperarm_' + s].quaternion).clone(), null]); about(av, B['upperarm_' + s], Z, sd * 0.03 * k); about(av, B['upperarm_' + s], X, -(s === 'l' ? 0.1 : 0.17) * k); }
   for (const [s, sg] of [['l', 1], ['r', -1]]) { about(av, B['clavicle_' + s], Z, sg * 0.05 * k); about(av, B['lowerarm_' + s], X, (sg === sd ? 0.06 : 0.12) * k); about(av, B['lowerarm_' + s], Z, sg * (sg === sd ? 0.0 : -0.1) * k); }
+  evenUp(av, k);
+}
+// Left and right belong together: the recorded pose turns the chest, pushes it to one side and holds one arm further out. The chest looks ahead over the feet, and both arms hang almost alike.
+const DIR = { u: { l: V(), r: V() }, f: { l: V(), r: V() } }, M = V(), ARMS = [['u', 'upperarm_', 'lowerarm_'], ['f', 'lowerarm_', 'hand_']];
+function evenUp(av, k) {
+  const B = av.bones, sd = av.stance.side; if (!B.upperarm_l || !B.upperarm_r || !B.spine_01) return;
+  for (let n = 0; n < 2; n++) { at(av, B.upperarm_l, H); at(av, B.upperarm_r, K); about(av, B.spine_02, Y, (-sd * 0.03 - Math.atan2(K.z - H.z, H.x - K.x)) * k);
+    at(av, B.upperarm_l, H); at(av, B.upperarm_r, K); at(av, B.spine_01, P); about(av, B.spine_01, Z, -(sd * 0.008 - (H.x + K.x) / 2) / Math.max(0.2, (H.y + K.y) / 2 - P.y) * k); }
+  at(av, B.upperarm_l, H); at(av, B.upperarm_r, K); about(av, B.spine_03, Z, (-sd * 0.012 - Math.atan2(H.y - K.y, H.x - K.x)) * k);   // the shoulder over the standing leg a touch lower
+  if (B.neck_01 && B.Head) { at(av, B.neck_01, H); at(av, B.Head, K); about(av, B.neck_01, Z, Math.atan2(K.x - H.x, K.y - H.y) * 0.7 * k); }
+  for (const [q, a, b] of ARMS) for (const s of ['l', 'r']) { at(av, B[a + s], H); at(av, B[b + s], K); DIR[q][s].copy(K).sub(H).normalize(); }
+  for (const [q, a, b] of ARMS) { M.copy(DIR[q].r); M.x = -M.x; M.add(DIR[q].l).normalize(); for (const [s, sg] of [['l', 1], ['r', -1]]) { at(av, B[a + s], H); at(av, B[b + s], K); K.sub(H).normalize(); D.set(M.x * sg, M.y, M.z).lerp(DIR[q][s], 0.15).normalize(); turn(av, B[a + s], r2.identity().slerp(r1.setFromUnitVectors(K, D), k)); } }
 }
 // on a chair the soles lie level, not toes down
 const flatOf = (av) => { const sk = av.bodyMesh.skeleton, p = (n) => { const i = sk.bones.findIndex((b) => b.name === n); return new Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert()); }, a = p('foot_l'), b = p('ball_l'); return Math.atan2(b.y - a.y, b.z - a.z); };
