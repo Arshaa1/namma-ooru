@@ -24,6 +24,7 @@ if 'fit' in sys.argv:
         if w.sum()<1e-3: h2=np.clip(h,H.min(),H.max());w=np.exp(-((H-h2)/1.7)**2)
         d=(D[:,1:]*w[:,None]).sum(0)/w.sum()
         if h>82: d[5]=0
+        if 'outside' in sys.argv: d[3:]=0   # leave the seat as it is: only front, front corner and side
         if h<61: d[5]*=np.clip((h-50)/11,0,1)
         if f<1: A[r]=A[r]+0.9*d*0; 
         else: A[r]+=0.9*d
