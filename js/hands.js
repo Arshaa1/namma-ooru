@@ -1,5 +1,6 @@
 // Hands: how the fingers and the thumb stand for each thing we do, and how the wrist turns. Directions are worked out from the bones once, so the same shapes fit everybody.
 import * as THREE from 'three';
+import { TOES } from './herlimbs.js?v=305';
 const FN = ['index', 'middle', 'ring', 'pinky'], V = () => new THREE.Vector3(), Qn = () => new THREE.Quaternion(), _q = Qn(), _p = Qn(), _t = Qn(), _w = Qn(), _a = V(), _b = V(), _m = new THREE.Matrix4();
 const all = (a, b, c) => [[a, b, c], [a * 1.03, b * 1.02, c], [a * 1.06, b * 1.04, c], [a * 1.1, b * 1.06, c]];
 // f: bend of the three joints of the four fingers. t: where the three thumb bones point (along the hand, to the index side, to the palm). s: how far the fingers stand apart
@@ -87,6 +88,12 @@ export function nails(body, skin, key) {
         for (const q of T) { A.fromBufferAttribute(P, q[0]); B.fromBufferAttribute(P, q[1]); C.fromBufferAttribute(P, q[2]); if (ray.intersectTriangle(A, B, C, false, _a)) best = Math.min(best, _a.distanceTo(H)); } if (best > 0.05) best = pos.length / 3 > base ? null : 0.03; if (best === null) { const k = pos.length - 3; pos.push(pos[k], pos[k + 1], pos[k + 2]); } else { H.addScaledVector(up, -best + 0.0006 * (1 - u * u * 0.8)); pos.push(H.x, H.y, H.z); }
         nor.push(up.x + x.x * u * 0.7 + d.x * (v - 0.4) * 0.3, up.y + x.y * u * 0.7 + d.y * (v - 0.4) * 0.3, up.z + x.z * u * 0.7 + d.z * (v - 0.4) * 0.3); si.push(b, 0, 0, 0); sw.push(1, 0, 0, 0); if (i < nu && j < nv) { const k = base + j * (nu + 1) + i, o = nu + 1; ix.push(k, k + o, k + 1, k + 1, k + o, k + o + 1); } }
     }
+    if (key === 'w') { // the grown woman has toenails too, each one laid on its toe
+      const T = []; for (let t = 0; t < IX.count; t += 3) { const q = [IX.getX(t), IX.getX(t + 1), IX.getX(t + 2)]; if (q.every((i) => P.getY(i) < 0.05 && P.getZ(i) > 0.03)) T.push(q); }
+      for (const s of [1, -1]) for (const [tx, tz, w, l] of TOES) { const base = pos.length / 3, nu = 6, nv = 6; let last = 0.02, b = 0, bd = 9; for (const q of T) for (const i of q) { const e = (P.getX(i) - s * tx) ** 2 + (P.getZ(i) - tz) ** 2 - P.getY(i) * 0.001; if (P.getX(i) * s > 0 && e < bd) { bd = e; b = i; } }   // it moves with the skin under it
+       
+        for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu * 2 - 1, v = j / nv, r = Math.sqrt(Math.max(0, 1 - Math.pow(v < 0.4 ? (0.4 - v) / 0.4 : 0, 2.4))) * (v > 0.8 ? 1 - (v - 0.8) * 0.6 : 1); H.set(s * (tx + u * w * Math.max(0.12, r)), 0.06, tz + l * (v * 2 - 1)); ray.origin.copy(H); ray.direction.set(0, -1, 0); let best = 9; for (const q of T) { A.fromBufferAttribute(P, q[0]); B.fromBufferAttribute(P, q[1]); C.fromBufferAttribute(P, q[2]); if (ray.intersectTriangle(A, B, C, false, _a)) best = Math.min(best, _a.distanceTo(H)); }
+          const y = best < 9 ? 0.06 - best : last; last = y; pos.push(H.x, y + 0.0006 * (1 - u * u * 0.6), H.z); nor.push(s * u * 0.6, 1, (v - 0.3) * 0.5); for (let k = 0; k < 4; k++) { si.push(SI.getComponent(b, k)); sw.push(SW.getComponent(b, k)); } if (i < nu && j < nv) { const k = base + j * (nu + 1) + i, o = nu + 1; if (s > 0) ix.push(k, k + o, k + 1, k + 1, k + o, k + o + 1); else ix.push(k, k + 1, k + o, k + 1, k + o + 1, k + o); } } } }
     g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(ix); plates.set(key, g);
   }
   const m = new THREE.SkinnedMesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(skin).lerp(new THREE.Color('#ffd6cb'), 0.62), roughness: 0.3 })); m.bind(sk, body.bindMatrix); m.frustumCulled = false; m.userData.small = m.userData.shared = true; return m;
