@@ -36,4 +36,34 @@ export function flatFeet(av, k = 1) {
   const S = av.stance || (av.stance = { side: 1, keep: [] }); if (S.flat === undefined) S.flat = flatOf(av); av.group.updateWorldMatrix(true, false); av.body.updateMatrixWorld(true);
   for (const s of ['l', 'r']) { const f = av.bones['foot_' + s], b = av.bones['ball_' + s]; if (!f || !b) continue; at(av, f, A); at(av, b, T); T.sub(A); if (T.z < 0.03) continue; S.keep.push([f, f.quaternion.clone(), null]); about(av, f, X, Math.max(-0.6, Math.min(0.6, Math.atan2(T.y, T.z) - S.flat)) * k); }
 }
+// walking hands: the fingers hang on from the forearm, the palms look at the body
+export function herWalkHands(av, k) {
+  const go = k * Math.max(0, 1 - Math.max(0, av.speed - 1.9) / 0.9); if (go < 0.03) return; const B = av.bones; av.group.updateWorldMatrix(true, false); av.body.updateMatrixWorld(true);
+  for (const [s, sg] of [['l', 1], ['r', -1]]) { const h = av.hands.h[s]; if (!h) continue; at(av, B['lowerarm_' + s], A); at(av, B['hand_' + s], T); T.sub(A).normalize(); av.hands.orient(s, av.hands.turn(s, [T.x * 0.7 + sg * 0.02, T.y - 0.25, T.z * 0.8], [-sg, 0, -0.22]), go * 0.92); av.hands.set(s, 'relax', go * 0.7); }
+}
+// hands in the lap lie on what is really there: the height of the cloth (or the thigh) is measured once for every outfit
+const GX = 90, GZ = 100, C = 0.01, X0 = -0.45, Z0 = -0.2, JOINT = /^(hand|index_0[123]|middle_0[123]|ring_0[123]|pinky_0[123]|thumb_0[23])_/;
+function lapMap(av) {
+  const H = new Float32Array(GX * GZ).fill(-1), v = V(), inv = av.group.matrixWorld.clone().invert();
+  for (const m of [av.bodyMesh, ...av.layers]) { if (!m.isSkinnedMesh || !m.visible) continue; const P = m.geometry.attributes.position, bind = m.userData.sit ? m.userData.sit.stand[0] : P, ix = m.geometry.index, n = P.count, X = new Float32Array(n * 3), ok = new Uint8Array(n); m.skeleton.update();
+    for (let i = 0; i < n; i++) if (bind.getY(i) < 1.0 && bind.getY(i) > 0.3 && Math.abs(bind.getX(i)) < 0.45) { v.fromBufferAttribute(P, i); m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld).applyMatrix4(inv); ok[i] = 1; X[i * 3] = (v.x - X0) / C; X[i * 3 + 1] = v.y; X[i * 3 + 2] = (v.z - Z0) / C; }
+    const N = ix ? ix.count : n; for (let t = 0; t < N; t += 3) { const a = ix ? ix.getX(t) : t, b = ix ? ix.getX(t + 1) : t + 1, c = ix ? ix.getX(t + 2) : t + 2; if (!ok[a] || !ok[b] || !ok[c]) continue;
+      const ax = X[a * 3], az = X[a * 3 + 2], bx = X[b * 3] - ax, bz = X[b * 3 + 2] - az, cx = X[c * 3] - ax, cz = X[c * 3 + 2] - az, d = bx * cz - cx * bz; if (Math.abs(d) < 1e-5) continue;
+      const x0 = Math.max(0, Math.ceil(ax + Math.min(0, bx, cx))), x1 = Math.min(GX - 1, Math.floor(ax + Math.max(0, bx, cx))), z0 = Math.max(0, Math.ceil(az + Math.min(0, bz, cz))), z1 = Math.min(GZ - 1, Math.floor(az + Math.max(0, bz, cz)));
+      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const px = x - ax, pz = z - az, u = (px * cz - cx * pz) / d, w = (bx * pz - px * bz) / d; if (u < -0.01 || w < -0.01 || u + w > 1.01) continue; const y = X[a * 3 + 1] * (1 - u - w) + X[b * 3 + 1] * u + X[c * 3 + 1] * w, q = z * GX + x; if (y > H[q]) H[q] = y; } } }
+  return (x, z) => { const i = Math.round((x - X0) / C), j = Math.round((z - Z0) / C); return i < 0 || j < 0 || i >= GX || j >= GZ ? -1 : H[j * GX + i]; };
+}
+export function lapHands(av, dt) {
+  const B = av.bones, HS = av.hands; if (!HS.h.l || !HS.h.r) return;
+  if (!av.lapFit) { if ((av.w.Sitting_Idle_Loop || 0) < 0.985 || av.sitK < 0.99) { av.lapK = 0; return; }
+    av.group.updateWorldMatrix(true, true); const map = lapMap(av), F = av.lapFit = {}; av.lapK = 0;
+    for (const s of ['l', 'r']) { at(av, B['hand_' + s], A); at(av, B['middle_01_' + s], T); const f = T.clone().sub(A).normalize(), c = A.clone().lerp(T, 0.8); let sx = 0, sz = 0, sxx = 0, szz = 0, sxz = 0, sy = 0, sxy = 0, szy = 0, n = 0; const top = map(c.x, c.z);
+      for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) { const y = map(c.x + i * C, c.z + j * C); if (y < 0 || Math.abs(y - top) > 0.06) continue; n++; sx += i; sz += j; sxx += i * i; szz += j * j; sxz += i * j; sy += y; sxy += i * y; szy += j * y; }
+      let gx = 0, gz = 0; if (n > 60) { const a = sxx - sx * sx / n, b = szz - sz * sz / n, e = sxz - sx * sz / n, p = sxy - sx * sy / n, r = szy - sz * sy / n, d = a * b - e * e; gx = (p * b - r * e) / d / C; gz = (r * a - p * e) / d / C; }
+      const lim = (g) => Math.max(-0.6, Math.min(0.6, g)), nn = [-lim(gx), 1, -lim(gz)], L = Math.hypot(...nn); nn.forEach((v, i) => { nn[i] = v / L; }); const dd = f.x * nn[0] + f.y * nn[1] + f.z * nn[2], ff = [f.x - nn[0] * dd, f.y - nn[1] * dd, f.z - nn[2] * dd], q0 = HS.turn(s, ff, nn.map((v) => -v));
+      HS.orient(s, q0); HS.set(s, 'flat', 0.6); B['hand_' + s].updateWorldMatrix(false, true); let up = -0.08, hit = 0; B['hand_' + s].traverse((b) => { if (!b.isBone) return; if (JOINT.test(b.name) || !b.children.some((o) => o.isBone)) { at(av, b, P); const y = map(P.x, P.z); if (y > 0.2) { hit = 1; up = Math.max(up, y + (/^hand/.test(b.name) ? 0.022 : /_01_/.test(b.name) ? 0.014 : 0.0095) - P.y); } } });
+      F[s] = { q: q0, up: hit ? Math.min(0.2, up) : 0 }; } }
+  av.lapK = Math.min(1, (av.lapK || 0) + dt * 5); const k = av.lapK * av.lapK * (3 - 2 * av.lapK);
+  for (const [s, sg] of [['l', 1], ['r', -1]]) { const F = av.lapFit[s]; av.group.updateWorldMatrix(true, true); at(av, B['hand_' + s], A); A.y += F.up * k; av.group.localToWorld(A); av.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], A.clone(), sg * 0.55, -0.6, -0.6); HS.orient(s, F.q, k); HS.set(s, 'flat', 0.6 * k); }
+}
 export function endStance(av) { const S = av.stance; if (!S) return; for (const [b, r, p] of S.keep) { b.quaternion.copy(r); if (p) b.position.copy(p); } S.keep.length = 0; }

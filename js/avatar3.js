@@ -6,7 +6,7 @@ import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
 import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=305';
 import { herBones, toesOn, sinkOf, herSteps } from './herlimbs.js?v=305';
 import { herFrame } from './herform.js?v=305';
-import { flatFeet, herStance, endStance } from './herstance.js?v=305';
+import { flatFeet, herWalkHands, lapHands, herStance, endStance } from './herstance.js?v=305';
 import { HairSwing } from './hairswing.js?v=305';
 import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=305';
 
@@ -56,6 +56,7 @@ const jaws = new WeakMap(); function jawOf(g, her) { const b = g.userData.base |
 const partFit = new Map(), hairFit = new WeakMap(); function fitHair(g, move) { if (!move) return g; let c = hairFit.get(g); if (!c) { c = g.clone(); const k = move > 0 ? 1.05 : 0.985, y0 = move > 0 ? 1.65 : 1.69; c.translate(0, -y0, 0.012); c.scale(k, k, k); c.translate(0, y0 + move * 0.043, -0.012 + (move > 0 ? 0.004 : -0.004)); hairFit.set(g, c); } return c; }
 const HANG = { bucket: [0, -0.325, 0.015], tiffin: [0, -0.45, 0.015], balloon: [0.32, -0.87, -0.04] };   // how far below the wrist a thing hangs
 const PLANTED = new Set(['pray', 'kneel', 'cook', 'chop', 'net', 'kite']);
+const UPRIGHT = /^(clap|cheer|jump|hop|laugh|guard|jab|cross|upper|slap|slapped|five|throw|catch|vset|vspike|vserve|dua|offer|namaste|attend|aarti|preach|darshan|knock|playfight|cdance|dance_.*)$/;   // she stands upright: a skirt hangs as in walking
 const SEATED = new Set(['sit', 'type', 'eat', 'read', 'sew', 'talk2', 'sitpray']);
 const STEP = { Walk_Loop: 0, Jog_Fwd_Loop: 0.95, Sprint_Loop: 0.85 };   // where the left foot is furthest in front, so the clips mix in step
 export class Avatar3 {
@@ -125,7 +126,7 @@ export class Avatar3 {
   setOutfit(o) {
     this.opts.outfit = o; if (!this.mixer || this.half === 1) return; if (this.far) { this.dropFar(); this.isFar = false; this.model.traverse((m) => { if (m.isMesh) m.visible = true; }); }
     this.layers.forEach((m) => { this.host.remove(m); m.geometry.dispose(); }); this.layers = [];
-    const r = buildOutfit(this.bodyMesh, o); const robe = r.layers.find((m) => m.userData.long); this.longDress = !!robe; const cut = r.legCut && robe && r.legCut[0] < 0.4 ? [0.9, r.legCut[1]] : r.legCut || 0; this.setLegCut(cut);
+    const r = buildOutfit(this.bodyMesh, o); const robe = r.layers.find((m) => m.userData.long); this.longDress = !!robe; this.narrow = !!this.grown && r.layers.some((m) => m.userData.short); this.lapFit = null; this.wrapped = r.layers.some((m) => m.userData.wrapped); const cut = r.legCut && robe && r.legCut[0] < 0.4 ? [0.9, r.legCut[1]] : r.legCut || 0; this.setLegCut(cut);
     // under a long dress there are leggings of the same colour: a leg that swings out is whole, and nothing bare shows through the cloth
     { const L = this.bodyMesh.material.userData.leg.value; if (cut && cut !== r.legCut) { const c = robe.material.color; L.set(c.r * 0.8, c.g * 0.8, c.b * 0.8, robe.userData.hem > 0.14 ? robe.userData.hem + 0.02 : 0.1); } else L.set(0, 0, 0, 9); }
     // no skin under a long sleeve, so a bent elbow never shows through
@@ -225,11 +226,11 @@ export class Avatar3 {
     this.hands.back(); if (this.handQ) for (const [b, q] of this.handQ) b.quaternion.copy(q); this.handQ = null; if (this.kept) { for (const [b, q] of this.kept) b.quaternion.copy(q); this.kept.clear(); } if (this.stance) endStance(this);
     this.mixer.update(dt); this.settleNeck();
     const b = this.body; b.rotation.set(this.stoop || 0, 0, 0); b.position.set(0, 0, 0); { const q = p && SEATED.has(p) ? 1 : 0; this.sitK = p || this.sitK === undefined ? q : this.sitK * Math.max(0, 1 - dt * 7); if (this.sitK > 0.01) b.position.z = 0.27 * this.sitK; const C = this.bodyMesh && this.bodyMesh.material.userData.cut, L = this.outfit && !this.isFar && C && C.value; if (L && L.y > 0.5 && L.x < 0.45) { const up = q || p === 'ride' || p === 'kiss'; if (up && L.x < 0.4) { this.cut0 = L.x; L.x = 0.42; } else if (!up && L.x === 0.42 && this.cut0 !== undefined) L.x = this.cut0; } }   // the clip sits a little behind the spot: bring the hips over the middle of the seat
-    if (!p && !this.isFar && this.longDress && this.w.Idle_Loop < 0.95) this.smallSteps(1 - this.w.Idle_Loop);
+    if (!p && !this.isFar && (this.longDress || this.narrow) && this.w.Idle_Loop < 0.95) this.smallSteps((1 - this.w.Idle_Loop) * (this.longDress ? 1 : 1.1));
     if (!this.isFar) this.shoesOff(this.shoeless || p === 'pray' || p === 'kneel' || p === 'dua' || p === 'sleep');
-    if (!this.isFar) this.skirts(p && (SEATED.has(p) || p === 'ride') ? 2 : p && (MOVES.has(p) || PLANTED.has(p)) ? 1 : 0);
+    if (!this.isFar) this.skirts(p && (SEATED.has(p) || p === 'ride') ? 2 : p && (MOVES.has(p) && !(this.grown && UPRIGHT.test(p)) || PLANTED.has(p)) ? 1 : 0);
     if (this.fit && this.sitK > 0.01) this.chairFit(this.sitK);
-    if (!p && !this.isFar && this.w.Idle_Loop < 0.9) this.manner(dt); if (this.grown) { this.sink = (this.sink || 0) + ((p ? 0 : 1) - (this.sink || 0)) * Math.min(1, dt * 8); if (this.sink > 0.01) { b.position.y -= this.sink * sinkOf(this.w, this.step); if (!p && !this.isFar) { herStance(this, this.sink * Math.max(0, this.w.Idle_Loop * 1.25 - 0.25), this.idleT = (this.idleT || 0) + dt); herSteps(this); } } } if (!this.isFar) this.restHands(dt, !p && this.arm < 0.02 && !this.carryArms && !this.rainArm);
+    if (!p && !this.isFar && this.w.Idle_Loop < 0.9) this.manner(dt); if (this.grown) { this.sink = (this.sink || 0) + ((p ? 0 : 1) - (this.sink || 0)) * Math.min(1, dt * 8); if (this.sink > 0.01) { b.position.y -= this.sink * sinkOf(this.w, this.step); if (!p && !this.isFar) { herStance(this, this.sink * Math.max(0, this.w.Idle_Loop * 1.25 - 0.25), this.idleT = (this.idleT || 0) + dt); herSteps(this); } } } if (!this.isFar) this.restHands(dt, !p && this.arm < 0.02 && !this.carryArms && !this.rainArm); if (this.grown && !this.isFar && !p && this.arm < 0.02 && !this.carryArms && !this.rainArm) herWalkHands(this, 1 - this.w.Idle_Loop);
     if (p) { this.poseT += dt; this.applyPose(dt); } else this.poseT = 0;
     this.arm += ((p === 'hug' || p === 'kiss' ? 1 : 0) - this.arm) * Math.min(1, dt * 6);
     if (this.arm > 0.02) this.armsEmbrace(p, this.arm); else if (this.lidOn) this.lids(0);
@@ -248,7 +249,7 @@ export class Avatar3 {
     if (p === 'munch') this.drinkPose(this.poseT, true); this.toolHold(p);
     if (p === 'ride') this.ridePose(dt);
     if (!p && this.carryArms === 'two') this.carryPose(); else if (!p && (this.carryArms === 'hip' || this.carryArms === 'down' || this.carryArms === 'head')) this.holdPose(this.carryArms); else if (!p && this.rainArm) this.rainPose(this.rainArm);
-    if (!this.isFar) this.holding(p); if (this.onSw && p === 'sit') onSwing(this, this.onSw);
+    if (!this.isFar) this.holding(p); if (this.onSw && p === 'sit') onSwing(this, this.onSw); else if (this.grown && !this.isFar && p === 'sit') lapHands(this, dt); else this.lapK = 0;
     if (this.carryType === 'broom' && this.carryObj) this.broomHold(p); else if (this.carryType === 'can' && this.carryObj) this.canHold(p, dt);
     if (this.swing && !this.isFar) this.swing.step(dt, this.bones.Head, this.group.rotation.y, p === 'sleep', this.seat && !(this.seat.veh.userData.rig || {}).two ? 0.08 : 1);
     if (p === 'fall') { const k = Math.min(1, this.poseT * 4), up = Math.max(0, Math.min(1, (this.poseT - 2.2) * 2.5)); b.rotation.x = -1.45 * k * (1 - up); b.position.y = 0.1 * k * (1 - up); }
@@ -276,13 +277,13 @@ export class Avatar3 {
   smallSteps(k) {
     const B = this.bones, g = this.group, D = this.stepD || (this.stepD = [0, 1, 2, 3, 4].map(() => new THREE.Vector3())), at = (b, v) => g.worldToLocal(b.getWorldPosition(v)); g.updateWorldMatrix(true, true); const low = () => Math.min(at(B.ball_l, D[3]).y, at(B.ball_r, D[4]).y, at(B.foot_l, D[3]).y - 0.07, at(B.foot_r, D[4]).y - 0.07), y0 = low();
     for (const s of ['l', 'r']) { const T = B['thigh_' + s], C = B['calf_' + s], F = B['foot_' + s], a = at(T, D[0]), b = at(C, D[1]), c = at(F, D[2]); const tx = b.x - a.x, ty = b.y - a.y, tz = b.z - a.z, cx = c.x - b.x, cy = c.y - b.y, cz = c.z - b.z, L1 = Math.hypot(ty, tz), L2 = Math.hypot(cy, cz);
-      let th = Math.atan2(tz, -ty), ca = Math.atan2(cz, -cy); const t2 = th * (th > 0 ? 0.42 : 0.62), c2 = Math.max(-0.95, ca * (ca < 0 ? 0.5 : 0.62) + (t2 > 0 ? 0 : 0)); th += (t2 - th) * k; ca += (Math.min(c2, t2 + 0.02) - ca) * k;
+      let th = Math.atan2(tz, -ty), ca = Math.atan2(cz, -cy); const t2 = th * (th > 0 ? 0.42 : 0.62), c2 = Math.max(-0.95, ca * (ca < 0 ? (this.wrapped ? 0.3 : 0.5) : 0.62) + (t2 > 0 ? 0 : 0)); th += (t2 - th) * k; ca += (Math.min(c2, t2 + 0.02) - ca) * k;
       if (!this.kept) this.kept = new Map(); for (const b2 of [T, C, F]) if (!this.kept.has(b2)) this.kept.set(b2, b2.quaternion.clone()); const fq = F.getWorldQuaternion(_t.clone());
       this.aim(T, C, tx, -Math.cos(th) * L1, Math.sin(th) * L1, 1); this.aim(C, F, cx, -Math.cos(ca) * L2, Math.sin(ca) * L2, 1); const pq = C.getWorldQuaternion(_pq.clone()).invert(), own = F.quaternion.clone(); F.quaternion.copy(pq.multiply(fq)).slerp(own, 0.45); F.updateMatrixWorld(true); }
     this.body.position.y += Math.max(-0.06, Math.min(0.12, y0 - low())); g.updateWorldMatrix(false, true);
   }
   skirts(on) { // 0 walking, 1 bowing, kneeling or bending: a skirt follows the legs, 2 on a seat: the shirt lies in the lap too
-     if (this.skirtOn === on) return; this.skirtOn = on; for (const m of this.layers) if (m.userData.skins) { const a = m.userData.skins[on === 2 || on && m.userData.robe ? 1 : 0]; m.geometry.setAttribute('skinIndex', a[0]); m.geometry.setAttribute('skinWeight', a[1]); } }
+     if (this.skirtOn === on) return; this.skirtOn = on; for (const m of this.layers) if (m.userData.sit && (on === 2 || m.userData.seated)) { const u = m.userData, [P, N] = on === 2 ? u.sit.seat : u.sit.stand, a = on === 2 ? u.sit.skin : u.skins[on ? 1 : 0]; u.seated = on === 2; m.geometry.setAttribute('position', P); m.geometry.setAttribute('normal', N); m.geometry.setAttribute('skinIndex', a[0]); m.geometry.setAttribute('skinWeight', a[1]); } else if (m.userData.skins) { const a = m.userData.skins[on === 2 || on && m.userData.robe ? 1 : 0]; m.geometry.setAttribute('skinIndex', a[0]); m.geometry.setAttribute('skinWeight', a[1]); } }
   // chairs are made for one height: a shorter or taller person still sits on the seat, with the feet on the floor
   chairFit(k) { const B = this.bones, g = this.group, sc = g.scale.y, up = 0.46 * (1 - sc) / sc * k, F = []; g.updateWorldMatrix(true, true); for (const s of ['l', 'r']) F.push(B['foot_' + s].getWorldPosition(new THREE.Vector3())); this.body.position.y += up; if (this.dangle) return; g.updateWorldMatrix(false, true); ['l', 'r'].forEach((s, i) => this.reach(B['thigh_' + s], B['calf_' + s], B['foot_' + s], F[i], 0, 0.5, 1, k)); }
   // riding: this person sits on veh as 'driver' or 'pillion'. Hips go to the seat, hands to the grips, feet to the pedals or foot rests

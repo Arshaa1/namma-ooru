@@ -37,7 +37,10 @@ Body mesh: v305 7,376 points / 12,812 triangles; approved body 9,599 / 17,126; n
 Locked sizes checked on the mesh: height 172.6, head ratio 7.52, shoulder joints 32.9, neck to chin 4.95, knee bend and leg line the same, waist width 23.3 and upper arm 27.3 the same (all cm, standing).
 
 ## Clothes
-Done, waiting for the user's OK: c18 (saree), c01, n05 (list `FALL` in js/collection.js, `fall` in `robe`, js/outfits.js: the skirt hangs straight from the widest place of the hips). Ring creases at waist and knee removed for every outfit. Then c12, the other sarees, c19, n01, ring creases, the man's right shoe, feet on the ground with arms up, test of every outfit in walk, sit and arms-up, pictures before publishing. Backup and live version: v305, 4bcefae.
+Approved and locked: body with shoulders, c18, c01. Waiting for the user's OK: n05 (second round) and the poses below.
+How: list `FALL` in js/collection.js, `fall` in `robe` (js/outfits.js): straight skirt, the seam follows the bodice (`clothReach`). Short skirts (hem above 0.33) have a second shape for a seat (`userData.sit`). n05 is 6 cm longer, so the knee is covered.
+Poses of the grown woman (js/herstance.js): `lapHands` measures the cloth in the lap once per outfit and lays the hands on it; `herWalkHands` turns the palms to the body; short steps in narrow skirts and sarees; with arms up both feet stay on the ground.
+Next, after the OK, one picture sheet and one commit per group: sarees, long dresses, short dresses (kurta over palazzo: hem uneven on a seat; c06: a bit of the leggings shows), then c19 and n01. Then the man's right shoe. Pictures before publishing. Backup and live version: v305, 4bcefae.
 
 ## Remaining
 1. Body: neck width, other knee, toe roots, nails, thumb base, collarbones; check of the skin weights after the new rest pose.
