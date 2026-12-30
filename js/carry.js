@@ -66,9 +66,9 @@ export function makeCarry(type) {
   else if (type === 'paper') { const a = box(0.3, 0.42, 0.004, 0xf3efe2, -0.144, 0.1, 0.02), b = box(0.3, 0.42, 0.004, 0xeeeadc, 0.144, 0.1, 0.02); a.rotation.y = 0.3; b.rotation.y = -0.3; for (let k = 0; k < 5; k++) [-0.15, 0.15].forEach((x) => { const l = box(0.22, 0.012, 0.002, 0x777777, x, 0.24 - k * 0.07, 0.014); l.rotation.y = x < 0 ? 0.3 : -0.3; }); }
   else box(0.3, 0.2, 0.25, 0xb98a58, 0, 0.1, 0);
   const one = { broom: [-0.3, 0.78, 0.08], can: [-0.3, 0.78, 0.05], grain: [0.12, 1.045, 0.31], bucket: [-0.3, 0.56, 0.05], tiffin: [-0.3, 0.42, 0.08], kudam: [0.27, 0.94, 0.03], load: [0, 1.74, 0.0], shopbag: [-0.3, 0.62, 0.05], balloon: [0, 0, 0] }[type];
-  if (type === 'stool') g.position.set(0, 0, -0.06); else if (type.startsWith('dish')) g.position.set(-0.02, 0.775, 0.44); else if (type === 'skewer') g.position.set(0, 1.0, 0.36); else if (type === 'plate') g.position.set(0.02, 0.66, 0.42); else if (one) g.position.set(...one); else g.position.set(0, 1.0, 0.4);
+  if (type === 'stool') g.position.set(0, 0, -0.06); else if (type.startsWith('dish')) g.position.set(-0.02, 0.775, 0.44); else if (type === 'skewer') g.position.set(0, 1.0, 0.36); else if (type === 'plate') g.position.set(0.02, 0.66, 0.42); else if (one) g.position.set(...one); else g.position.set(0, 1.03, 0.345);
   g.userData.arms = type === 'plate' || type.startsWith('dish') || type === 'stool' ? null : one ? ({ broom: 'down', can: 'down', kudam: 'hip', load: 'head', shopbag: 'down', bucket: 'down', tiffin: 'down', balloon: 'down' }[type] || null) : 'two';
-  if (type === 'paper') g.position.z = 0.36;
+  if (type === 'paper') g.position.set(0, 1.0, 0.325);
   return g;
 }
 // a leaf plate on the lap, with roast meat or fish fresh from the fire
@@ -93,7 +93,7 @@ export function setCarry(av, type) {
     const geo = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelThickness: 0.018, bevelSize: 0.012, bevelSegments: 2, curveSegments: 8 }); geo.translate(0, 0, -0.035); geo.rotateY(Math.PI / 2); const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xf2f5f4, roughness: 0.5, transparent: true, opacity: 0.9 })), b = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.12, 0.17), new THREE.MeshStandardMaterial({ color: 0x3f8f5c, roughness: 0.6, transparent: true, opacity: 0.85 })); b.position.y = -0.24;
     // it hangs straight down from the hand, however the arm swings
     for (const o of [m, b]) { const y = o.position.y; o.frustumCulled = false; if (h) o.onBeforeRender = () => { h.getWorldPosition(P); Q.makeRotationY(av.group.rotation.y); M4.makeTranslation(P.x, P.y + y - 0.03, P.z); o.matrixWorld.multiplyMatrices(M4, Q); }; else o.position.set(0.3, 0.8 + y, 0.03); g.add(o); } av.carryObj = g; av.group.add(g); return; }
-  if (type === 'bow' || type === 'sling') { av.carryObj = type === 'bow' ? bowMesh() : slingMesh(); av.carryObj.position.set(0.03, 1.47, type === 'bow' ? 0.76 : 0.68); if (type === 'sling') av.carryObj.scale.setScalar(1.2); av.group.add(av.carryObj); return; }
+  if (type === 'bow' || type === 'sling') { av.carryObj = type === 'bow' ? bowMesh() : slingMesh(); av.carryObj.position.set(0.03, 1.47, type === 'bow' ? 0.7 : 0.63); if (type === 'sling') av.carryObj.scale.setScalar(1.2); av.group.add(av.carryObj); return; }
   if (type === 'cup') { av.carryObj = makeCarry('cup'); const h = av.bones && av.bones.hand_r; if (h) { av.carryObj.position.set(0, 0, 0); h.updateWorldMatrix(true, false); const k = 1 / h.getWorldScale(new THREE.Vector3()).x; av.carryObj.scale.setScalar(k); if (!av.hands || !av.hands.inPalm('r', av.carryObj, 0.047, 0.082)) av.carryObj.position.set(0.0, 0.09 * k, 0.04 * k); h.add(av.carryObj); } else av.group.add(av.carryObj); return; }
   if (type === 'meal') { av.carryObj = new THREE.Group(); av.carryObj.add(makeCarry('plate'), makeCarry('stool')); } else { av.carryObj = makeCarry(type); av.carryArms = av.carryObj.userData.arms;
     // where the two hands go under it
