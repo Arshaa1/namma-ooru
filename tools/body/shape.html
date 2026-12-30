@@ -1,0 +1,26 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script><canvas id=c width=2000 height=1300></canvas><script type="module">
+import * as THREE from 'three';import {Avatar3,loadCharacters} from './js/avatar3.js?v=305';import * as W from './js/outfits.js?v=305';
+await loadCharacters();const Q=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setScissorTest(true);r.autoClear=false;
+const o=W.defaultOutfit(0);W.wearDress(o,'n05');o.head='none';o.hair='bun';const s=new THREE.Scene();s.background=new THREE.Color('#f4f5f6');s.add(new THREE.HemisphereLight('#fff','#6b7079',1.1));const l=new THREE.DirectionalLight('#fff',2.4);s.add(l);
+const a=new Avatar3({build:1,girth:+(Q.get('g')||1),skin:'#bbbbbb',outfit:o});s.add(a.group);for(let i=0;i<20;i++)a.update(.05,0);if(Q.get('t'))a.bodyMesh.skeleton.pose();else{{const K=a.bodyMesh.skeleton,Q=()=>new THREE.Quaternion(),flip=q=>new THREE.Quaternion(q.x,-q.y,-q.z,q.w),D=new Map(),W0=new Map(),N=new Map(),at=b=>b.getWorldQuaternion(Q());a.group.updateMatrixWorld(true);
+K.bones.forEach((b,i)=>{const w=Q().setFromRotationMatrix(K.boneInverses[i].clone().invert());W0.set(b,w);N.set(b.name,b);D.set(b,at(b).multiply(w.clone().invert()))});
+const avg=(p,q)=>p.clone().slerp(q,.5),E=new Map();for(const b of K.bones){const s=b.name.slice(-2),o=s==='_l'?N.get(b.name.slice(0,-1)+'r'):s==='_r'?N.get(b.name.slice(0,-1)+'l'):b;E.set(b,s==='_r'&&o?flip(avg(D.get(o),flip(D.get(b)))):avg(D.get(b),flip(D.get(o||b))))}
+for(const b of K.bones){b.parent.updateWorldMatrix(true,false);const p=at(b.parent);b.quaternion.copy(p.invert().multiply(E.get(b).clone().multiply(W0.get(b))));if(b.name==='pelvis'){const v=b.getWorldPosition(new THREE.Vector3());v.x=0;b.position.copy(b.parent.worldToLocal(v))}b.updateMatrixWorld(true)}}
+}a.group.updateMatrixWorld(true);
+const B=a.bodyMesh,P=B.geometry.attributes.position;const TP={value:0};const m=new THREE.MeshStandardMaterial({color:'#b9bcc0',roughness:.62});const INNER=`float inner(vec3 p){float ax=abs(p.x),f=smoothstep(-.03,.03,p.z),y=p.y;
+ float dn=mix(.13,.165,f),k=(1.515-y)/dn,L=length(vec2(ax/.083,k)),nk=k<0.?ax-.083:(L-1.)*L/max(.001,length(vec2(ax/.006889,k/dn))),j=clamp((1.5-y)/.19,0.,1.2),xo=.12+.075*j*j;
+ float top=min(min(y-1.185,xo-ax),min(.19-ax,nk));if(y>1.56)top=-1.;
+ float sh=min(min(1.035-y,y-(.80+.022*smoothstep(.06,.19,ax))),.3-ax);return max(top,sh);}
+`;
+m.onBeforeCompile=h=>{h.vertexShader='varying vec3 vB;\n'+INNER+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;transformed+=normal*.0025*smoothstep(-.002,.006,inner(position));');
+h.uniforms.uT=TP;h.fragmentShader='varying vec3 vB;uniform float uT;\n'+INNER+h.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float q=inner(vB),w=max(fwidth(q),.0004),on=smoothstep(-w,w,q);float hem=1.-smoothstep(.011-w,.011+w,q),st=(1.-smoothstep(.0006,.0006+w*1.5,abs(q-.0125)));
+ vec3 cl=mix(vec3(.05,.062,.085),vec3(.028,.034,.048),hem);cl=mix(cl,vec3(.13,.15,.19),st*.7);float YY[13]=float[13](1.536,1.304,1.225,1.144,1.08,1.0,.93,TY1,.74,TY2,.535,.382,.106);float XX[6]=float[6](.203,.273,.349,.419,.484,.66);float bd=0.;float aX=abs(vB.x);if(aX<.175||vB.y<1.1){for(int i=0;i<13;i++)bd=max(bd,1.-smoothstep(.0045,.0055,abs(vB.y-YY[i])));}if(aX>.185&&vB.y>1.2)for(int i=0;i<6;i++)bd=max(bd,1.-smoothstep(.0045,.0055,abs(aX-XX[i])));vec3 tp=vB.x>0.?vec3(.05,.2,.62):vec3(.68,.04,.05);diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.35*smoothstep(-.006,0.,q)),cl,on);if(uT>.5)diffuseColor.rgb=mix(diffuseColor.rgb,tp,bd);`.replace('TY1','.873').replace('TY2','.625'))
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.85,on);')};
+B.material=m;a.group.traverse(q=>{if(q.isMesh&&q!==B)q.visible=false});
+if(Q.get('wire')){const w=new THREE.Mesh(B.geometry,new THREE.MeshBasicMaterial({wireframe:true,color:'#223'}));s.add(w)}
+// outline table: half width right and left, front and back depth at the leg line and in the middle
+const ix=B.geometry.index.array,sl=y=>{const o=[];for(let t=0;t<ix.length;t+=3)for(let e=0;e<3;e++){const i=ix[t+e],j=ix[t+(e+1)%3],p=P.getY(i)-y,q=P.getY(j)-y;if(p*q<=0&&p!==q){const k=-p/(q-p),x=P.getX(i)+(P.getX(j)-P.getX(i))*k;if(Math.abs(x)<.3)o.push([x,P.getZ(i)+(P.getZ(j)-P.getZ(i))*k])}}return o};
+const near=(o,x)=>{const c=o.filter(p=>Math.abs(p[0]-x)<.012).map(p=>p[1]);return c.length?(Math.min(...c)*100).toFixed(1):'-'};
+window.tab=[];for(let y=1.4;y>.68;y-=.02){const o=sl(y),X=o.map(p=>p[0]);tab.push([y.toFixed(2),'R'+(-Math.min(...X)*100).toFixed(2),'L'+(Math.max(...X)*100).toFixed(2),'back:',...[-.13,-.09,-.05,-.02,0,.02,.05,.09,.13].map(x=>near(o,x))].join(' '))}window.nv=P.count;
+const V=(Q.get('v')||'180,140,90').split(','),cy=+(Q.get('y')||.93),h=+(Q.get('h')||.98),w=2000/V.length;V.forEach((q,j)=>{q*=Math.PI/180;const cam=new THREE.OrthographicCamera(-h/2*w/1300,h/2*w/1300,h/2,-h/2,.1,20);cam.position.set(Math.sin(q)*5,cy,Math.cos(q)*5);cam.lookAt(0,cy,0);l.position.set(Math.sin(q-.0)*3,5,Math.cos(q)*3);r.setViewport(j*w,0,w,1300);r.setScissor(j*w,0,w,1300);r.clear();r.render(s,cam)});window.done=1</script>

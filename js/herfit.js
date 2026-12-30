@@ -7,6 +7,16 @@ const table = (T) => (x) => { if (x <= T[0][0]) return T[0][1]; for (let i = 1; 
 const LEG = table([[0.075, 0], [0.106, 0.045], [0.2, 0.03], [0.3, 0.06], [0.37, 0.095], [0.46, 0.035], [0.535, 0.055], [0.625, 0.035], [0.74, 0.025], [0.86, 0.075], [0.9, 0.05], [0.95, 0]]);
 const ARM = table([[0.15, 0.03], [0.2, 0.085], [0.273, 0.055], [0.349, -0.035], [0.419, 0.015], [0.484, 0.012], [0.58, 0.035], [0.645, 0.115], [0.672, 0.06], [0.7, 0]]);
 const SIDE = table([[0.8, 0], [0.86, 0.03], [0.93, 0.045], [0.99, 0.05], [1.04, 0.03], [1.09, 0.008], [1.14, 0.004], [1.2, 0.024], [1.3, 0.03], [1.36, 0.016], [1.4, 0]]);
+// the hip line in one round curve from the waist to the top of the thigh
+const HIP = table([[0.8, 0], [0.9, 0.014], [0.94, 0.036], [0.98, 0.054], [1.02, 0.054], [1.06, 0.034], [1.1, 0.024], [1.13, 0.01], [1.17, 0]]);
+// the seat of a grown woman, in metres outwards by height, and how it is spread from the middle to the side
+const SEAT = table([[0.78, -0.001], [0.832, -0.0015], [0.85, 0.001], [0.868, 0.0085], [0.885, 0.015], [0.905, 0.0195], [0.935, 0.0225], [0.96, 0.021], [0.99, 0.0145], [1.02, 0.008], [1.05, 0.003], [1.08, 0]]);
+const ACROSS = table([[0, -0.08], [0.012, 0.12], [0.03, 0.7], [0.052, 0.96], [0.088, 1], [0.125, 0.78], [0.16, 0.3], [0.19, 0]]);
+// works on the finer mesh of herfine.js, as its last step there: two round halves, a soft line in the middle, the fold where the thigh begins
+export function herSeat(T, q, k) {
+  for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; if (z > 0 && y > 0.84 && y < 1.06 && ax < 0.2) q[i + 2] += k * sm(0.01, 0.04, z) * (0.0095 * G(y, 0.994, 0.03) * G(ax, 0.07, 0.06) - 0.003 * G(y, 0.942, 0.018) * G(ax, 0.1, 0.045));   // the bend of the hip in front is no notch
+    if (y < 0.78 || y > 1.08 || z > -0.03 || ax > 0.2) continue; const flat = sm(0.99, 1.05, y), a = ACROSS(ax) * (1 - flat) + flat * (1 - sm(0.06, 0.17, ax)) * 0.9, d = SEAT(y) * a * sm(-0.03, -0.075, z) * k;
+    q[i + 2] -= d; if (d > 0) q[i] += Math.sign(q[i]) * d * 0.18 * sm(0.06, 0.14, ax); } }
 export function herFit(t, q, build, smooth, geo, bones) {
   const R = t.reg, m = t.m, k0 = 1 - 0.5 * Math.min(1, Math.max(0, build - 1)), M = new Float32Array(m), armOf = (v) => Math.min(1, R.uarm[v] + R.larm[v] + R.hand[v]);
   // the middle of a leg at each height
@@ -27,9 +37,9 @@ export function herFit(t, q, build, smooth, geo, bones) {
       q[i + 1] += k0 * sm(0.1, 0.6, arm) * 0.0055 * G(ax, 0.198, 0.036) * sm(-0.1, 0.8, up); }                                  // the cap of the shoulder
     M[v] = arm < 0.1 ? Math.max(0.5 * G(y, 0.535, 0.055), 0.3 * G(y, 0.82, 0.03) * sm(-0.03, -0.08, q[i + 2]), 0.45 * G(y, 0.36, 0.06), 0.6 * G(y, 0.94, 0.05) * sm(0.0, 0.03, q[i + 2]), 0.5 * sm(0.09, 0.13, ax) * sm(0.9, 0.96, y) * (1 - sm(1.1, 1.16, y))) : 0; }
   smooth(t, q, M, 4);
-  // after the smoothing: the bend of the hip filled in front, the seat full and round
-  for (let v = 0; v < m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; if (y < 0.76 || y > 1.1 || armOf(v) > 0.1) continue; const front = sm(0.0, 0.04, z), back = sm(-0.03, -0.09, z);
-    q[i + 2] += k0 * (front * 0.007 * G(y, 0.99, 0.032) * sm(0.03, 0.08, ax) * (1 - sm(0.14, 0.18, ax)) - back * G(ax, 0.09, 0.05) * (0.006 * G(y, 0.895, 0.032) + 0.003 * G(y, 0.97, 0.04))); }
+  // after the smoothing: the hip line
+  for (let v = 0; v < m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1]; if (y < 0.76 || y > 1.17 || armOf(v) > 0.1) continue; q[i] *= 1 + k0 * HIP(y);
+  }
   thumbs(t, q, geo, bones);
 }
 // the thumb is as thick as a thumb: wider round its own line
