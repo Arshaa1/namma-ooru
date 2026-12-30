@@ -90,7 +90,10 @@ export class Avatar3 {
     this.w = {}; for (const n of CLIPS) this.w[n] = n === 'Idle_Loop' ? 1 : 0;
     if (!this.half) this.setOutfit(outfit || defaultOutfit(0));
     if (kid && bones.Head) bones.Head.scale.setScalar(1.28);
+    if (woman && !kid && bones.neck_01 && bones.Head) this.neckAt = [bones.neck_01.position.clone().multiplyScalar(0.985), bones.Head.position.clone().multiplyScalar(0.75)]; this.settleNeck();
   }
+  // a grown woman's neck is about two centimetres shorter than the one the skeleton was made with
+  settleNeck() { if (!this.neckAt) return; this.bones.neck_01.position.copy(this.neckAt[0]); this.bones.Head.position.copy(this.neckAt[1]); }
   shapeFace() { const f = this.opts.face, dh = this.woman ? 0 : 0.043; if (this.bodyMesh.geometry.userData.own) this.bodyMesh.geometry.dispose(); const g = this.bodyMesh.geometry = faceBody(this.plain, this.bodyMesh.skeleton.bones, f, !f || this.opts.ready); if (f && !this.opts.ready) g.userData.own = 1;
     const part = (m, base, fn) => { if (!m) return; if (m.geometry !== base && !m.userData.kept) m.geometry.dispose(); const k = !f || this.opts.ready ? base.uuid + faceKey(f) : ''; let q = k && partFit.get(k); if (!q) { q = fn(base, f, dh); if (k) partFit.set(k, q); } m.geometry = q; m.userData.kept = !!k; }; part(this.eyeM, this.eyeG, this.woman ? herEyes : warpGeo); if (this.woman && this.browM && herPics.face_w) { const k = !f || this.opts.ready ? this.plain.uuid + faceKey(f) + 'lash' : '', m = this.browM; if (!m.userData.kept && m.geometry !== this.browG) m.geometry.dispose(); m.geometry = (k && partFit.get(k)) || lashesOn(g, this.bodyMesh.skeleton.bones); m.userData.kept = !!k; if (k) partFit.set(k, m.geometry); } else part(this.browM, this.browG, warpLashes); if (this.browO) { this.browO.removeFromParent(); this.browO.geometry.dispose(); this.browO.material.dispose(); } this.browO = browsOn(this.bodyMesh, this.plain, this.opts.hair, f, dh); if (this.browO) { this.browO.visible = this.bodyMesh.visible; this.bodyMesh.parent.add(this.browO); if (this.smileO) { this.smileO.geometry.dispose(); this.smileO.material.dispose(); } this.smileO = smileOn(this.bodyMesh, this.plain, this.opts.skin, f, dh); if (this.smileO) this.browO.add(this.smileO); } }
   setSkin(c) { this.skin = this.opts.skin = c; if (!this.bodyMesh) return; const sc = new THREE.Color(c); this.bodyMesh.material.color.setRGB(Math.min(1.25, sc.r / BASE_SKIN.r), Math.min(1.25, sc.g / BASE_SKIN.g), Math.min(1.25, sc.b / BASE_SKIN.b)); }
@@ -217,7 +220,7 @@ export class Avatar3 {
     for (const n in STEP) { const a = this.act[n]; if (a) { a.timeScale = 0; a.time = ((this.step + STEP[n]) % 1) * a.getClip().duration; } }
     this.act.Idle_Loop.timeScale = p === 'sleep' ? 0.25 : 1;
     this.hands.back(); if (this.handQ) for (const [b, q] of this.handQ) b.quaternion.copy(q); this.handQ = null; if (this.kept) { for (const [b, q] of this.kept) b.quaternion.copy(q); this.kept.clear(); }
-    this.mixer.update(dt);
+    this.mixer.update(dt); this.settleNeck();
     const b = this.body; b.rotation.set(this.stoop || 0, 0, 0); b.position.set(0, 0, 0); { const q = p && SEATED.has(p) ? 1 : 0; this.sitK = p || this.sitK === undefined ? q : this.sitK * Math.max(0, 1 - dt * 7); if (this.sitK > 0.01) b.position.z = 0.27 * this.sitK; const C = this.bodyMesh && this.bodyMesh.material.userData.cut, L = this.outfit && !this.isFar && C && C.value; if (L && L.y > 0.5 && L.x < 0.45) { const up = q || p === 'ride' || p === 'kiss'; if (up && L.x < 0.4) { this.cut0 = L.x; L.x = 0.42; } else if (!up && L.x === 0.42 && this.cut0 !== undefined) L.x = this.cut0; } }   // the clip sits a little behind the spot: bring the hips over the middle of the seat
     if (!p && !this.isFar && this.longDress && this.w.Idle_Loop < 0.95) this.smallSteps(1 - this.w.Idle_Loop);
     if (!this.isFar) this.shoesOff(this.shoeless || p === 'pray' || p === 'kneel' || p === 'dua' || p === 'sleep');
