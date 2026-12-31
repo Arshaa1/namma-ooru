@@ -246,6 +246,9 @@ Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwat
 - Thigh girth, 3 heights, both legs, 3 sizes: kick, side, back within 1.3 cm of before (loss at most 1.0 cm, at the very top in the kick). Squat: middle +0.3 to 0.5, lower +1.4, very top -2.5 (the fold itself was there).
 - Knee in the squat, sharpest fold: normal 49 -> 49, slim 174 -> 50, big 170 -> 60 degrees.
 - Locked parts: standing 0.0000 mm, sitting 0.003 mm (in the room 0.10 mm at most). Squat outline the same, but for the corners between the legs (15 mm at most from the side, 19 mm from the back).
-- Also passed: no skin or holes on master, phone, middle; no jump from one degree to the next; Blender opens FBX and GLB; taps in the room without errors. (`check_fbx.py` says 17.8 mm for Pose_Stand and 247 mm for HalfSit: the same for the saved version b09980e, not new. HalfSit no longer copies the game.)
+- Also passed: no skin or holes on master, phone, middle; no jump from one degree to the next; Blender opens FBX and GLB; taps in the room without errors.
 - Still not good: a crease where thigh meets belly in the kick and the squat; two small corners at the outer hip in the squat; knee at about 80 degrees has a sharp fold inside that belongs to the locked sitting shape.
 - NOT touched (later): shoulders, fist, face, feet.
+- **HIPS APPROVED AND LOCKED by the owner.** NEXT: shoulders, only when the owner sends the guide picture.
+- The 17.8 / 247 mm above are explained: the test was old, the files are right. `check_fbx.py` measured against the raw game capture. Standing: the approved flat feet were turned at the ankle (toes 17.8 mm). Half pose: the raw capture has her 240 mm under the floor, the file has her soles on 0; the rest is the approved round hip. The tests now measure against the approved poses (`target` in the work folder): GLB and FBX, all 9 poses, 0.003 mm at most.
+- `CLAUDE.md` is on `main` too (the only model file there). Keep both copies the same.

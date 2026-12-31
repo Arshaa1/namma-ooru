@@ -1,6 +1,7 @@
-import json,numpy as np
-S='/tmp/claude-0/s/186913316025/scratchpad/master/';from scipy.spatial import cKDTree
-ref=lambda k:np.concatenate([np.fromfile(S+'cap/'+{'Pose_Stand':'stand','Pose_Sit':'sit'}[k.replace('_slim','').replace('_big','')]+('0' if 'slim' in k else '3' if 'big' in k else '1')+f'.{q}.p.raw','f8').reshape(-1,3) for q in('body','ear','toe','nail')])
+# python check_three.py <work folder that holds out, sf.png.json and ingame.json> : measures against the approved poses in out/target (not the raw capture: its feet are the old ones)
+import json,sys,numpy as np
+S=sys.argv[1].rstrip('/')+'/';from scipy.spatial import cKDTree
+ref=lambda k:np.concatenate([np.fromfile(S+'out/target/'+{'Pose_Stand':'stand','Pose_Sit':'sit'}[k.replace('_slim','').replace('_big','')]+('0' if 'slim' in k else '3' if 'big' in k else '1')+f'.{q}.p.raw','f8').reshape(-1,3) for q in('body','ear','toe','nail')])
 U=np.unique(np.load(S+'out/work.npz')['IX']);U=U[U<len(ref('Pose_Sit'))]
 d=json.load(open(S+'sf.png.json'))
 for k,v in d.items():
