@@ -81,7 +81,7 @@ def cloth(old):                                                  # how far insid
     return tank,leg
 if what=='glb':
     drv=json.load(open(out+'/drivers.json'));lod=json.load(open(out+'/lod.json'));sh=list(Wk['sh']);SP,SN=Wk['SP'],Wk['SN'];eu=(Wk['eu']-[.4932,.4985])/.36720+.5;head=int(Wk['head']);one=lambda n:(np.tile([head,0,0,0],(n,1)),np.tile([1,0,0,0],(n,1)))
-    keep={'woman_master':sh,'woman_phone':sh,'woman_middle':[s for s in sh if not s.startswith(('blink'))],'woman_far':['size_slim','size_big']+[s for s in sh if s.startswith(('fix_hip_bend80','fix_hip_bend120','fix_seat','fix_knee_sit','fix_knee_deep'))]};pics={'woman_master':(S,2048,S,1024,1024),'woman_phone':(2048,1024,1024,512,512),'woman_middle':(1024,512,512,256,256),'woman_far':(512,0,0,128,0)};rep={}
+    keep={'woman_master':sh,'woman_phone':sh,'woman_middle':[s for s in sh if not s.startswith(('blink'))],'woman_far':['size_slim','size_big']+[s for s in sh if s.startswith(('fix_hip_bend80','fix_hip_bend120','fix_hip_open','fix_seat','fix_knee_sit','fix_knee_mid','fix_knee_deep'))]};pics={'woman_master':(S,2048,S,1024,1024),'woman_phone':(2048,1024,1024,512,512),'woman_middle':(1024,512,512,256,256),'woman_far':(512,0,0,128,0)};rep={}
     old=np.fromfile(cap+'/rest1.raw','f4').reshape(-1,3).astype('f8');cv=np.full(len(R0),-1.);cv[:len(old)]=np.maximum(*cloth(old))
     for f in keep:
         L=lod.get(f.split('_')[1]) or {'body':Wk['IX'],'eyes':Wk['ei'],'lash':Wk['li']};G=Glb();skeleton(G,{'drivers':drv,'licence':'CC0: made from Universal Base Characters by Quaternius'});skinmat(G,pics[f]);sel=[(s,SP[i],SN[i]) for i,s in enumerate(sh) if s in keep[f]]

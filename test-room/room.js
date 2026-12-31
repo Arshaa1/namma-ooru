@@ -22,7 +22,7 @@ const cube = new THREE.Mesh(new THREE.BoxGeometry(.5, .46, .46), new THREE.MeshS
 const camera = new THREE.PerspectiveCamera(30, 1, .03, 60), ctl = new OrbitControls(camera, canvas); ctl.enableDamping = true; ctl.dampingFactor = .09; ctl.minDistance = .14; ctl.maxDistance = 8; ctl.maxPolarAngle = Math.PI * .56; ctl.zoomSpeed = 1.1;
 
 // ---------------------------------------------------------------- loading, with real progress
-const files = { woman: ['./master/woman_master.glb', 13.3e6], outfit: ['./master/outfit_basic.glb', 6.9e6], drivers: ['./master/drivers.json', 12e3] }, got = {}, whole = Object.values(files).reduce((a, f) => a + f[1], 0);
+const files = { woman: ['./master/woman_master.glb', 14.6e6], outfit: ['./master/outfit_basic.glb', 8.5e6], drivers: ['./master/drivers.json', 8.5e3] }, got = {}, whole = Object.values(files).reduce((a, f) => a + f[1], 0);
 const fetchAll = async (k) => { const r = await fetch(files[k][0]); if (!r.ok) throw new Error(files[k][0] + ' ' + r.status); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got[k] = (got[k] || 0) + value.length; const n = Object.values(got).reduce((a, b) => a + b, 0); $('#lp').value = Math.min(1, n / whole); $('#lt').textContent = `Loading the model, ${(n / 1e6).toFixed(1)} of ${(whole / 1e6).toFixed(0)} MB`; } return new Blob(parts).arrayBuffer(); };
 
 const fail = (e) => { console.error(e); $('#load').style.display = 'grid'; $('#lp').hidden = true; $('#lt').textContent = 'The model could not load: ' + (e.message || e) + '. Close the page and open it again.'; };
@@ -94,7 +94,8 @@ async function start() {
   const part = (n, way) => { const c = rest[CHILD[n.slice(0, -2)] + n.slice(-2)].p, a = c.clone().applyQuaternion(rest[n].q).normalize(), b = c.clone().applyQuaternion(bone[n].quaternion).normalize(), x = a.clone().cross(b), l = x.length(); return l < 1e-9 ? 0 : THREE.MathUtils.radToDeg(Math.atan2(l, a.dot(b))) * x.dot(AXIS[way]) / l * (way === 'sideways' ? sg(n.slice(-1)) : 1); };
   const switches = { seated: 0 };   // only the game knows that she sits on something: 1 on the cube, else 0
   const along = (keys, x) => { if (x <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (x <= keys[i][0]) { const [a, u] = keys[i - 1], [b, v] = keys[i]; return u + (v - u) * (x - a) / (b - a); } return keys.at(-1)[1]; };
-  const shapes = () => { const slim = Math.max(0, -size), big = Math.max(0, size); set('size_slim', slim); set('size_big', big); for (const d of drivers.correctives) { const v = along(d.keys, d.angle ? part(d.bone, d.angle) : bend(d.bone)) * (d.switch ? switches[d.switch] : 1); set(d.shape, v); set(d.shape + '_slim', v * slim); set(d.shape + '_big', v * big); } };
+  const strength = (d) => along(d.keys, d.angle ? part(d.bone, d.angle) : bend(d.bone)) * (d.switch ? switches[d.switch] : 1) * (d.also || []).reduce((a, e) => a * strength(e), 1);   // also: more joints have a say, all are multiplied
+  const shapes = () => { const slim = Math.max(0, -size), big = Math.max(0, size); set('size_slim', slim); set('size_big', big); for (const d of drivers.correctives) { const v = strength(d); set(d.shape, v); set(d.shape + '_slim', v * slim); set(d.shape + '_big', v * big); } };
 
   // ---- state
   let pose = 'stand', from = null, to = solve('stand'), t = 1, sat = 0; const face = { shut: 0, open: 0, look: 0 }, was = { open: 0, look: 0 }; put(to); let blinkUntil = 0, blinkSeen = 1;

@@ -1,5 +1,5 @@
 {
- "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise.",
+ "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says also: work out each line of it in the same way and multiply all the strengths. Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise.",
  "switches": {
   "seated": "0 = she touches no seat (stand, squat, kick, walk), 1 = she sits on something. The game sets it, no angle can know it. Go from 0 to 1 while she sits down."
  },
@@ -51,7 +51,7 @@
      1
     ],
     [
-     120.0,
+     100.0,
      0
     ]
    ]
@@ -61,12 +61,30 @@
    "bone": "calf_l",
    "keys": [
     [
+     100.0,
+     0
+    ],
+    [
+     121.75,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_knee_mid_l",
+   "bone": "calf_l",
+   "keys": [
+    [
      77.0,
      0
     ],
     [
-     120.0,
+     100.0,
      1
+    ],
+    [
+     121.75,
+     0
     ]
    ]
   },
@@ -152,6 +170,84 @@
      60.0,
      1
     ]
+   ],
+   "also": [
+    {
+     "bone": "thigh_l",
+     "angle": "forward",
+     "keys": [
+      [
+       38.9,
+       1
+      ],
+      [
+       111.3,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_hip_open_l",
+   "bone": "thigh_l",
+   "angle": "sideways",
+   "keys": [
+    [
+     3.7,
+     0
+    ],
+    [
+     40.5,
+     1
+    ]
+   ],
+   "also": [
+    {
+     "bone": "thigh_l",
+     "angle": "forward",
+     "keys": [
+      [
+       38.9,
+       0
+      ],
+      [
+       111.3,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_hip_one_l",
+   "bone": "thigh_l",
+   "angle": "forward",
+   "keys": [
+    [
+     38.9,
+     0
+    ],
+    [
+     98.1,
+     1
+    ]
+   ],
+   "also": [
+    {
+     "bone": "thigh_r",
+     "angle": "forward",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       40,
+       0
+      ]
+     ]
+    }
    ]
   },
   {
@@ -161,6 +257,25 @@
    "keys": [
     [
      -30.0,
+     1
+    ],
+    [
+     -10.0,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_back10_l",
+   "bone": "thigh_l",
+   "angle": "forward",
+   "keys": [
+    [
+     -30.0,
+     0
+    ],
+    [
+     -10.0,
      1
     ],
     [
@@ -222,7 +337,7 @@
      1
     ],
     [
-     120.0,
+     100.0,
      0
     ]
    ]
@@ -232,12 +347,30 @@
    "bone": "calf_r",
    "keys": [
     [
+     100.0,
+     0
+    ],
+    [
+     121.75,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_knee_mid_r",
+   "bone": "calf_r",
+   "keys": [
+    [
      77.0,
      0
     ],
     [
-     120.0,
+     100.0,
      1
+    ],
+    [
+     121.75,
+     0
     ]
    ]
   },
@@ -323,6 +456,84 @@
      60.0,
      1
     ]
+   ],
+   "also": [
+    {
+     "bone": "thigh_r",
+     "angle": "forward",
+     "keys": [
+      [
+       38.9,
+       1
+      ],
+      [
+       111.3,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_hip_open_r",
+   "bone": "thigh_r",
+   "angle": "sideways",
+   "keys": [
+    [
+     3.7,
+     0
+    ],
+    [
+     40.5,
+     1
+    ]
+   ],
+   "also": [
+    {
+     "bone": "thigh_r",
+     "angle": "forward",
+     "keys": [
+      [
+       38.9,
+       0
+      ],
+      [
+       111.3,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_hip_one_r",
+   "bone": "thigh_r",
+   "angle": "forward",
+   "keys": [
+    [
+     38.9,
+     0
+    ],
+    [
+     98.1,
+     1
+    ]
+   ],
+   "also": [
+    {
+     "bone": "thigh_l",
+     "angle": "forward",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       40,
+       0
+      ]
+     ]
+    }
    ]
   },
   {
@@ -332,6 +543,25 @@
    "keys": [
     [
      -30.0,
+     1
+    ],
+    [
+     -10.0,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_back10_r",
+   "bone": "thigh_r",
+   "angle": "forward",
+   "keys": [
+    [
+     -30.0,
+     0
+    ],
+    [
+     -10.0,
      1
     ],
     [

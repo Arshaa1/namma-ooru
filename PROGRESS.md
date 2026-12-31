@@ -237,3 +237,15 @@ Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwat
 - Checked: standing 0.0000 mm, sitting 0.003 mm at most in 3 sizes; no jump from one degree to the next (0-130 forward, 0-60 side, 30 back); the standing side in a kick moves 0.3 mm at most from 3 cm beside the middle on; no new holes in the leggings on master, phone, middle; Blender opens FBX and GLB.
 - Still not good: two small lumps on the lower edge in the squat seen from below (inner thigh; a smoothing there was tried and was worse); short crease at the front of the hip in the kick; faint bump at the knee in the kick; heavy inner thigh with the leg far to the side; buttock a little pressed in with the leg back.
 - NOT touched (later): shoulder in squat and arms up, fist, face, feet.
+
+## HIPS, second round: smooth leggings (master and test room), waits for the owner's OK
+- Saved last before this round: commit b09980e. The inner-thigh work begun after it was never saved and is lost; it was made again here.
+- The owner's rules are in `CLAUDE.md`.
+- Way: where a sharp fold can be seen, the fabric is laid again like stretched cloth between the good skin round it (`cloth`, `settle` in `tools/master/hips.py`). Tight cloth alone made the thigh thin (owner's complaint), so a volume rule holds the thickness, and in the squat the cloth is filled from inside until it holds as much as before (`puff`). New shapes and `also`: see `master/README.md`.
+- Visible folds over 45 degrees at hip and thigh, cm, before -> now, normal size: squat 91 -> 9, kick 36 -> 15, side 20 -> 0, back 28 -> 0. Slim: squat 108 -> 12, kick 14 now. Big: squat 83 -> 10, kick 19 now.
+- Thigh girth, 3 heights, both legs, 3 sizes: kick, side, back within 1.3 cm of before (loss at most 1.0 cm, at the very top in the kick). Squat: middle +0.3 to 0.5, lower +1.4, very top -2.5 (the fold itself was there).
+- Knee in the squat, sharpest fold: normal 49 -> 49, slim 174 -> 50, big 170 -> 60 degrees.
+- Locked parts: standing 0.0000 mm, sitting 0.003 mm (in the room 0.10 mm at most). Squat outline the same, but for the corners between the legs (15 mm at most from the side, 19 mm from the back).
+- Also passed: no skin or holes on master, phone, middle; no jump from one degree to the next; Blender opens FBX and GLB; taps in the room without errors. (`check_fbx.py` says 17.8 mm for Pose_Stand and 247 mm for HalfSit: the same for the saved version b09980e, not new. HalfSit no longer copies the game.)
+- Still not good: a crease where thigh meets belly in the kick and the squat; two small corners at the outer hip in the squat; knee at about 80 degrees has a sharp fold inside that belongs to the locked sitting shape.
+- NOT touched (later): shoulders, fist, face, feet.
