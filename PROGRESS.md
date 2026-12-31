@@ -320,3 +320,4 @@ Test both in Lite first.
 - New `tools/master/hand/web.py` (run after `fist.py`): shapes `fix_web_*` and `fix_web_grip_*`. Outline from the back, index knuckle to wrist: dip fist 8.7 -> 1.9 mm, pointing 9.8 -> 1.8 mm; sharpest turn 73 -> 25 and 68 -> 26 degrees.
 - How far it is on: fist 1, pointing 1, pan .65, bag .65, knife .36, cup .26; relaxed, open, thumbs up, pistol, glass, phone, ball, box, spoon, food 0.00.
 - Forearm: the last 8 cm have more points (+432 points, +772 triangles in the master, nothing taken away), the outline has no corner any more.
+- Inside of the wrist: the line and the small specks came from a rough spot in `fix_wrist_up`; the shape is smooth now (hands.py), gone in all poses.

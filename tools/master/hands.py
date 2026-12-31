@@ -214,7 +214,17 @@ for s,g in zip(SD,(-1,1)):
         for _ in range(16):v=v+.45*z[:,None]*((AK@v)/dg[:,None]-v)
         q=v[gk];M=np.tile(np.eye(4),(nb,1,1));rot=np.eye(4);rot[:3,:3]=Ro.from_rotvec(ax*np.radians(deg)).as_matrix();rot[:3,3]=c-rot[:3,:3]@c
         for i in HB[s][:16]:M[i]=rot
-        A=skin(ZA,M);d=ap(inv(A),q)-A_;d*=sm(0,.01,hs)[:,None]*(1-sm(.99,1,hs))[:,None];d[np.abs(d).max(1)<3e-6]=0;dn=nor(A_+d,TA,gk,ng)-nor(A_,TA,gk,ng);f_=.07*4/(.25*WDN) if name=='rest' else 1;d=d*f_;dn=dn*f_;k=f'fix_wrist_{name}_{s}';S[k]=[np.zeros((nT,3)),np.zeros((nT,3))];S[k][0][bm]=d[:len(bm)];S[k][1][bm]=dn[:len(bm)];HS[s][k]=[d[len(bm):],dn[len(bm):]]
+        A=skin(ZA,M);d=ap(inv(A),q)-A_;d*=sm(0,.01,hs)[:,None]*(1-sm(.99,1,hs))[:,None];
+        if name=='up':                                           # one soft change: no rough spot on the inside of the wrist
+            v=d[fg]
+            for _ in range(14):v=v+.5*((AK@v)/dg[:,None]-v)
+            d=v[gk]
+        d[np.abs(d).max(1)<(3e-5 if name=='up' else 3e-6)]=0;dn=nor(A_+d,TA,gk,ng)-nor(A_,TA,gk,ng)
+        if name=='up':
+            v=dn[fg]
+            for _ in range(4):v=v+.5*((AK@v)/dg[:,None]-v)
+            dn=v[gk]*(np.abs(d).max(1)>0)[:,None]
+        f_=.07*4/(.25*WDN) if name=='rest' else 1;d=d*f_;dn=dn*f_;k=f'fix_wrist_{name}_{s}';S[k]=[np.zeros((nT,3)),np.zeros((nT,3))];S[k][0][bm]=d[:len(bm)];S[k][1][bm]=dn[:len(bm)];HS[s][k]=[d[len(bm):],dn[len(bm):]]
         for a in(0,1):HS[s][k][a][onr]=S[k][a][RI[s]][ar[onr]]
         print(k,'most mm %.1f'%(np.linalg.norm(d,axis=1).max()*1000))
 # ---------------------------------------------------------------- the list for games
