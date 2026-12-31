@@ -29,9 +29,17 @@ def ideal(foot,toe):
     A=blend(Zw,foot,toe);q=ap_(A,Vw);fo,to=Zw[:,cF]+Zw[:,cB],Zw[:,cB];y,z=Vw[:,1],Vw[:,2];h=z+.075;mid=.074+.22*np.minimum(h,0)+.86*np.clip(np.maximum(h,0)-.004,0,.045);far=np.abs(y-mid);free=us&(y<.165)&(Zw[:,cF]+Zw[:,cB]+Zw[:,bi['calf_l']]>.98)
     if any(foot):free&=(far<.09)
     if any(foot) and not any(toe):free&=(z<.045)
-    if any(toe) and not any(foot):free&=(z>.018)&(z<.082)
+    if any(toe) and not any(foot):free&=np.where(y>.022,(z>.004)&(z<.088),(z>.018)&(z<.082))
     s_=sm(.030,.075,far) if any(foot) else np.abs(to-.5)*2;k=.004+2.5*(s_**3 if any(foot) else sm(.80,1,s_)**2)   # near the bones it stays with them
-    y_=rigid(Vw,Tw,q,free,60,k);return A,q,smooth(y_,free)
+    y_=rigid(Vw,Tw,q,free,60,k);return A,q,fillet(smooth(y_,free),free&(y>.022)) if any(toe) else smooth(y_,free)
+def fillet(y,top):                                               # the top of the toe joint: the skin there gets short, so it is drawn as an even round hollow, not as one fold
+    y=y.copy();e=np.unique(np.sort(np.vstack([Tw[:,[0,1]],Tw[:,[1,2]],Tw[:,[2,0]]]),1),axis=0);n=len(y);k=np.maximum(np.bincount(e.ravel(),minlength=n),1)[:,None];z=Vw[:,2];h=(top*np.exp(-.5*((z-.050)/.013)**2)*sm(.022,.032,Vw[:,1]))[:,None]
+    def lap(v):
+        m=np.zeros((n,3))
+        for i,j in((0,1),(1,0)):np.add.at(m,e[:,i],v[e[:,j]])
+        return m/k-v
+    for _ in range(80):y+=.6*h*lap(y);y+=-.25*h*lap(y)
+    return y
 def smooth(y,free):                                              # what is still a sharp fold after that is rubbed round
     y=y.copy();e=np.unique(np.sort(np.vstack([Tw[:,[0,1]],Tw[:,[1,2]],Tw[:,[2,0]]]),1),axis=0);n=len(y);k=np.bincount(e.ravel(),minlength=n)
     for _ in range(40):
