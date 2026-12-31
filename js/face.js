@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { skinZones, skinOil } from './living.js?v=305';
 import { topology, weldPoints, weldNormals } from './bodyfit.js?v=305';
+import { loadEars, hideOldEars, earShape, earJaw } from './herear.js?v=305';
 import { grownFace, restLid, noseLine, noseFlat, EYE_STEP } from './herface.js?v=305';
 
 // every part from -1 to 1, 0 is the face as it was made
@@ -54,7 +55,7 @@ let GROWN = null;
 export function readGrown(buf) { const D = new DataView(buf), m = D.getUint16(0, true), n = D.getUint16(2, true); GROWN = { m, n, id: new Uint16Array(buf, 4, n), d: Float32Array.from(new Int16Array(buf, 4 + n * 2, n * 3), (v) => v / 1e6) }; }
 const isHer = (t) => HER && (t.of || t.m) === 6408 && Math.abs(t.dh) < 0.01;
 export const herPics = {}; const loadGrown = () => fetch('models/characters/face_g.bin?v=305').then((r) => { if (!r.ok) throw new Error('face_g ' + r.status); return r.arrayBuffer(); }).then(readGrown).catch(() => {});
-export const loadFace = () => Promise.all([loadGrown(), fetch('models/characters/face_w.bin?v=305').then((r) => { if (!r.ok) throw new Error('face ' + r.status); return r.arrayBuffer(); }), ...['face_w', 'face_wn', 'eye_w', 'iris_w', 'face_g', 'face_gn'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=305').then((t) => { t.flipY = false; t.anisotropy = 4; if (!n.endsWith('n')) t.colorSpace = THREE.SRGBColorSpace; return [n, t]; }))]).then(([, b, ...t]) => { t.forEach(([n, x]) => { herPics[n] = x; }); readFace(b); }).catch(() => {});   // without these files she simply keeps the plain face
+export const loadFace = () => Promise.all([Promise.all([loadGrown(), loadEars()]), fetch('models/characters/face_w.bin?v=305').then((r) => { if (!r.ok) throw new Error('face ' + r.status); return r.arrayBuffer(); }), ...['face_w', 'face_wn', 'eye_w', 'iris_w', 'face_g', 'face_gn'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=305').then((t) => { t.flipY = false; t.anisotropy = 4; if (!n.endsWith('n')) t.colorSpace = THREE.SRGBColorSpace; return [n, t]; }))]).then(([, b, ...t]) => { t.forEach(([n, x]) => { herPics[n] = x; }); readFace(b); }).catch(() => {});   // without these files she simply keeps the plain face
 // a grown woman's skin: pores and fine lines in the relief and in the shine, and light that goes a little way into the skin, so the edge of a shadow is warm and soft instead of grey
 function livingSkin(sh) {
   sh.fragmentShader = `float sk1(vec3 p){ p = fract(p * vec3(0.1031, 0.103, 0.0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
@@ -128,7 +129,7 @@ function patch(geo, f, dh, kind) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.pos, 3)); g.setIndex(d.idx); warpGeo(g, f, dh, true); g.computeVertexNormals(); return g;
 }
 // beard and hairline are drawn hair by hair in small pictures that lie on the skin like the skin picture does
-const TX = {}; export const loadHairPics = () => Promise.all(['beard', 'stubble', 'hairline_m', 'hairline_w', 'brow_m', 'brow_w', 'brow_g', 'smile', 'smile_w'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=305').then((t) => { t.flipY = false; if (n.startsWith('brow')) { t.repeat.set(1 / 0.1875, 1 / 0.1875); t.offset.set(-0.0933 / 0.1875, -0.0667 / 0.1875); } else t.repeat.set(1 / 0.375, 1 / 0.375); t.anisotropy = 4; TX[n] = t; }).catch(() => {})));
+const TX = {}; export const loadHairPics = () => Promise.all(['beard', 'stubble', 'hairline_m', 'hairline_w', 'brow_m', 'brow_w', 'brow_g', 'smile', 'smile_w'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=305').then((t) => { t.flipY = false; if (n === 'brow_g') { t.repeat.set(1 / 0.225, 1 / 0.225); t.offset.set(-0.075 / 0.225, -0.0479 / 0.225); } else if (n.startsWith('brow')) { t.repeat.set(1 / 0.1875, 1 / 0.1875); t.offset.set(-0.0933 / 0.1875, -0.0667 / 0.1875); } else t.repeat.set(1 / 0.375, 1 / 0.375); t.anisotropy = 4; TX[n] = t; }).catch(() => {})));
 const overlays = new Map();
 function overlay(body, plain, pic, color, dh, lift) {
   if (!TX[pic]) return null; const top = pic.startsWith('hairline'), brow = pic.startsWith('brow'), key = plain.uuid + (top ? 't' : brow ? 'e' : 'b'); let o = overlays.get(key), P = plain.attributes.position; const G = body.geometry;
@@ -155,6 +156,7 @@ export function beardOn(body, plain, style, color, f, dh, rigid) {
 
 const cache = new Map();
 // the body with another face; ready-made faces are kept, since many people share them
+export const earsOf = (g, plain, bones) => earShape(g, topology(plain, bones)), earsJaw = (h, g, plain, bones) => earJaw(h, g, topology(plain, bones));
 export function faceBody(geo, bones, f, share) {
   const key = share && geo.uuid + faceKey(f); if (key && cache.has(key)) return cache.get(key);
   const t = topology(geo, bones), W = warper(f, t.dh), P = geo.attributes.position, N0 = geo.attributes.normal, q = weldPoints(t, P), before = weldNormals(t, q), moved = new Uint8Array(t.m);
@@ -167,7 +169,7 @@ export function faceBody(geo, bones, f, share) {
   const after = weldNormals(t, q), pos = new Float32Array(P.array), nor = new Float32Array(t.n * 3);
   for (let i = 0; i < t.n; i++) { const v = t.id[i], a = v * 3; let x = N0.getX(i), y = N0.getY(i), z = N0.getZ(i); if (moved[v]) { pos[i * 3] = q[a]; pos[i * 3 + 1] = q[a + 1]; pos[i * 3 + 2] = q[a + 2]; } x += after[a] - before[a]; y += after[a + 1] - before[a + 1]; z += after[a + 2] - before[a + 2]; const L = Math.hypot(x, y, z) || 1; nor[i * 3] = x / L; nor[i * 3 + 1] = y / L; nor[i * 3 + 2] = z / L; }
   if (geo.userData.grown && isHer(t)) noseLine(pos, nor, t.n);
-  const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.userData = { ...geo.userData, bridge: 0.0022 * (((f && f.n) || 0) + BASE[t.dh > 0.01 ? 'm' : 'f'].n) }; if (key) cache.set(key, g); return g;
+  const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); const fine = geo.userData.grown && isHer(t) && GROWN && GROWN.m === t.m; g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.userData = { ...geo.userData, bridge: 0.0022 * (((f && f.n) || 0) + BASE[t.dh > 0.01 ? 'm' : 'f'].n) }; if (fine) hideOldEars(g, t); if (key) cache.set(key, g); return g;
 }
 
 // everybody in the village has a face and a hair style of their own, always the same one

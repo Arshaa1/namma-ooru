@@ -45,12 +45,13 @@ for p in ((0, 1612), (-17, 1615), (17, 1615), (0, 1640), (0, 1700), (-45, 1700),
 C1, C2 = np.array(C1), np.array(C2); print('marks', len(C1), 'photo is bent by', np.linalg.norm(C1 - C2, axis=1).mean().round(2), 'mm, most', np.linalg.norm(C1 - C2, axis=1).max().round(2)); bend = RBFInterpolator(C1, C2 - C1, smoothing=.6, kernel='thin_plate_spline')
 def warp(a, b): o = np.zeros(a.shape + (2,)); k = ~hole if a.shape == hole.shape else np.ones(a.shape, bool); g = np.c_[a[k], b[k]]; near = np.exp(-np.maximum(0, abs(g[:, 0]) - 55) ** 2 / 200)[:, None]; o[k] = g + bend(g) * near; return o[..., 0], o[..., 1]
 # ---------------- how each place of the photo differs from the skin round it
+def crease(D, k): return 1 + (D - 1) * (1 - k)[:, :, None]
 def detail(im, skin, s):   # im: photo, skin: 1 where there is plain skin, s: pixels
     b = np.stack([gf(im[:, :, c] * skin, s) for c in range(3)], 2) / (gf(skin, s)[:, :, None] + 1e-4); return im / np.maximum(b, .05)
 lum = ph.mean(2); yy, xx = np.mgrid[0:ph.shape[0], 0:ph.shape[1]]; fx, fy = (xx - mid) * K, EY - (yy - eye[1]) * K
 red = ph[:, :, 0] - ph[:, :, 2]; skin = ((lum > .42) & (red > .10)).astype(float)
 for ids in RINGS: e = FM[ids]; ce = e.mean(0); skin *= 1 - np.exp(-(((fx - ce[0]) / 20) ** 2 + ((fy - ce[1] - 1) / 11) ** 2) ** 3)
-lipc = FM[[0, 17]].mean(0); skin *= 1 - np.exp(-((fx / 29) ** 2 + ((fy - lipc[1]) / 13) ** 2) ** 3); brow = lambda a, b: np.exp(-(((abs(a) - 36) / 29) ** 2 + ((b - 1675.5 - .06 * (abs(a) - 36)) / 9.5) ** 2) ** 3); skin *= 1 - brow(fx, fy); skin = gf(skin, 1.5) ** 2
+lipc = FM[[0, 17]].mean(0); skin *= 1 - np.exp(-((fx / 29) ** 2 + ((fy - lipc[1]) / 13) ** 2) ** 3); BX, BY = [8, 14, 22, 30, 38, 44, 48, 53, 59, 64], [1672.5, 1673.5, 1675, 1676.8, 1678, 1678, 1676.6, 1673, 1667.8, 1663.5]; brow = lambda a, b: np.exp(-(((abs(a) - 35) / 29.5) ** 8 + ((b - np.interp(abs(a), BX, BY)) / np.interp(abs(a), [20, 40, 60], [8.5, 7.5, 6])) ** 6)); skin *= 1 - brow(fx, fy); skin = gf(skin, 1.5) ** 2
 FD = detail(ph, skin, 17 / K)
 # the lashes of the photo go (she has real ones): dark strokes thinner than 2 mm close to the edge of the lids are filled from beside them
 for ids in RINGS:
@@ -67,6 +68,7 @@ from PIL import ImageDraw
 op = Image.new('L', (ph.shape[1], ph.shape[0]), 0); [ImageDraw.Draw(op).polygon([tuple(p) for p in front[ids]], fill=255) for ids in RINGS]; op = gf(np.array(op) / 255., .8); inside = sm(.12, .5, mc(op, to_px(wx, wy)[::-1], order=1)) * (z > 45); behind = (z < 70) & (np.abs(X - 33) < 17) & (abs(y - 1655) < 9) & (nz < .1); inside = np.maximum(inside, behind)
 wf *= 1 - inside; temple = sm(46, 56, X) * sm(1660, 1672, y); wf *= 1 - temple; ws *= 1 - sm(1655, 1668, y) * sm(50, 60, X); ws *= 1 - sm(1634, 1650, y) * (1 - sm(24, 42, z))
 tot = np.maximum(wf + ws, 1e-6); D = (f * wf[:, :, None] + s * ws[:, :, None]) / tot[:, :, None]; w = np.clip(wf + ws, 0, 1) * (~hole); w *= 1 - br * .97
+soft_ = np.exp(-(((X - 33) / 23) ** 2 + ((y - 1666.5) / 7.5) ** 2) ** 2) * (z > 45); D = np.stack([D[:, :, c] * (1 - soft_ * .7) + gf(D[:, :, c], 3.2) * soft_ * .7 for c in range(3)], 2); D = crease(D, .35 * soft_)      # the fold of the upper lid, softer
 D = np.clip(D, .25, 1.35); D = 1 + (D - 1) * np.where(feature > .5, 1, .85)[:, :, None]
 # ---------------- on her: plain skin of the old picture, its fine grain, and the detail
 C = np.array(Image.open(IMG / 'face_w.webp').convert('RGB')).astype(float) / 255; E = np.array(Image.open(IMG / 'face_g.webp' if not (here / 'face_g_paint.webp').exists() else here / 'face_g_paint.webp').convert('RGB')).astype(float) / 255
@@ -77,8 +79,24 @@ for c in range(3): q = median_filter(new_[:, :, c], (1, 13)); k = G(x, .55) * (~
 seam = (G(y - np.interp(np.abs(ox), us, U['lip_slit']) - (y - oy), .55) * (np.abs(ox) < 24.5) * (z > 58) * (~hole))[:, :, None]; new_ = new_ * (1 - .75 * seam) + new_ * np.array([.50, .38, .37]) * .75 * seam
 # nostrils and the inside of the mouth stay dark as painted
 dark = ((E.mean(2) < .33) & (y < 1625) & (~hole)).astype(float); dark = gf(dark, 1.2)[:, :, None]; new_ = new_ * (1 - dark) + E * dark; Q = E * (1 - body) + new_ * body
-Image.fromarray((Q.clip(0, 1) * 255 + .5).astype('uint8')).save(IMG / 'face_g.webp', quality=92, method=6)
+# ---------------- the ears (ear.py): their place in the picture is its free corner. The front is the side panel seen flat, behind the edge plain skin that runs into the colour of the head
+em = np.load(here / 'ear_map.npz'); gy, gx = np.mgrid[0:172, 0:136]; ez, ey_ = em['z0'] - (gx + .5 - 1) / em['k'], em['y0'] - (gy + .5 - 1) / em['k']; oc = em['out']; p_ = np.c_[ez.ravel(), ey_.ravel()]; dd = np.linalg.norm(p_[:, None] - oc[None], axis=2); near = dd.argmin(1); dm = dd.min(1).reshape(gx.shape); poly = Image.new('L', (136, 172), 0); ImageDraw.Draw(poly).polygon([((em['z0'] - a) * em['k'] + .5, (em['y0'] - b) * em['k'] + .5) for a, b in oc], fill=1); inn = np.array(poly) > 0; sd = np.where(inn, dm, -dm)
+pull = oc[near].reshape(gx.shape + (2,)); cen = np.array([-22.5, 1637.]); v_ = cen - pull; v_ /= np.linalg.norm(v_, axis=2, keepdims=True); short = np.maximum(0, 1.3 - sd)[:, :, None]; back = (pull[:, :, 0] < -9)[:, :, None]; at_ = np.stack([ez, ey_], 2); at_ = np.where((sd[:, :, None] < 1.3) & back, pull + v_ * 1.3, at_)      # never the hair behind the edge
+KS = K * f_s; ep = pick(ph, (107.4 - at_[:, :, 0]) / KS + tip[0], (EY - at_[:, :, 1]) / KS + 655.0); qz, qy = np.meshgrid(np.linspace(2, -3, 40), np.linspace(1612, 1640, 40)); q0 = pick(ph, (107.4 - qz) / KS + tip[0], (EY - qy) / KS + 655.0).mean((0, 1)); ed_ = np.clip(ep / q0, .2, 1.25); ed_ = 1 + (ed_ - 1) * .8
+top_ = np.clip(np.exp(-(((ez + 8) / 8) ** 2 + ((ey_ - 1656) / 7) ** 2) ** 2) * 1.3, 0, 1)[:, :, None] * (ed_.mean(2) < .86)[:, :, None]; top_ = np.stack([gf(top_[:, :, 0].astype(float), 1.5)] * 3, 2); ed_ = ed_ * (1 - top_) + .97 * top_; k_ = (1 - sm(.9, 2.2, sd))[:, :, None]; ed_ = ed_ * (1 - k_) + np.stack([gf(ed_[:, :, c], 2.5) for c in range(3)], 2) * k_      # no hair and no shade of hair where the rim begins
+# in front of the ear the sheet runs far over the cheek: there only the plain colour, which becomes exactly that of the cheek at the seam
+fr_ = (1 - sm(-10, -5.5, pull[:, :, 0]) * 1.0); fr_ = 1 - fr_; fr_ = (fr_ * (1 - sm(.4, 4.5, sd)))[:, :, None]; ed_ = ed_ * (1 - fr_) + fr_ * np.clip(gf(ed_.mean(2), 5), .93, 1.0)[:, :, None]
+first = np.full(m, -1); first[U['point'][::-1]] = np.arange(len(U['point']))[::-1]; cu = np.full((len(em['ra']), 3), np.nan); Qs = np.stack([gf(Q[:, :, c], 3) for c in range(3)], 2)
+for i, v in enumerate(em['ra']):
+    c = first[v]
+    if c >= 0 and x[tuple(np.clip((uv[c][::-1] / .375 * N).astype(int), 0, N - 1))] > 0: cu[i] = mc(Qs[:, :, 0], [[uv[c, 1] / .375 * N - .5], [uv[c, 0] / .375 * N - .5]], order=1)[0], mc(Qs[:, :, 1], [[uv[c, 1] / .375 * N - .5], [uv[c, 0] / .375 * N - .5]], order=1)[0], mc(Qs[:, :, 2], [[uv[c, 1] / .375 * N - .5], [uv[c, 0] / .375 * N - .5]], order=1)[0]
+cu = np.where(np.isfinite(cu), cu, mean); cu = np.where(em['C'][:, :1] < -14, mean, cu); cu = sum(np.roll(cu, i, 0) * w_ for i, w_ in ((-1, .25), (0, .5), (1, .25))); nu_ = np.linalg.norm(p_[:, None] - em['C'][None], axis=2).argsort(1)[:, :3]; dn = 1 / (np.take_along_axis(np.linalg.norm(p_[:, None] - em['C'][None], axis=2), nu_, 1) + .3) ** 2; edge_ = ((cu[nu_] * dn[:, :, None]).sum(1) / dn.sum(1, keepdims=True)).reshape(gx.shape + (3,)) / mean; print('cheek at the seam', edge_.min().round(2), edge_.max().round(2))
+out_ = sm(.3, 4.2, -sd)[:, :, None]; shade = (1 - .22 * np.exp(-((-sd - 3.0) / 1.3) ** 2) * back[:, :, 0])[:, :, None]; pores = grain[200:372, 300:436]; ear_ = mean * pores[:, :, None] * (ed_ * (1 - out_) + shade * edge_ * out_)
+Q[:172, :136] = ear_; Image.fromarray((Q.clip(0, 1) * 255 + .5).astype('uint8')).save(IMG / 'face_g.webp', quality=92, method=6)
+NG = IMG / 'face_gn.webp'; np_ = here / 'face_gn_paint.webp'
+if not np_.exists(): np_.write_bytes(NG.read_bytes())
+RN = np.array(Image.open(np_).convert('RGB')); RN[:172, :136] = RN[560:732, 200:336]; flat_ = np.stack([gf(RN[:, :, c].astype(float), 4) for c in range(3)], 2); k_ = (soft_ * .65)[:, :, None]; k_[:172, :136] = 0; RN = (RN * (1 - k_) + flat_ * k_ + .5).astype('uint8'); Image.fromarray(RN).save(NG, quality=92, method=6)
 # ---------------- eyebrows: how dark the photo is there, drawn on the place where the game reads them (browsOn in js/face.js slants them a little)
-u2 = uv.copy(); u2[:, 1] -= .0018 * (abs(U['base_x']) / 1000 - .034) / .022; hole_, H = None, raster(P, 512, (.0933, .0667), .1875, u2); h = np.isnan(H[:, :, 0]); bx, by, bz = np.nan_to_num(H).transpose(2, 0, 1); hole = h; ax, ay = warp(bx, by); px, py = to_px(ax, ay)
-base = np.stack([gf(ph[:, :, c] * skin, 9 / K) for c in range(3)], 2) / (gf(skin, 9 / K)[:, :, None] + 1e-4); ink = 1 - (lum / np.maximum(base.mean(2), .05)); a = mc(ink, [py, px], order=3) * brow(bx, by) * (bz > 25) * (~h) * sm(1664, 1668, by) ; a = np.clip((a - .10) / .48, 0, 1) ** .8; uu = (np.arange(512) + .5) / 512; a = .86 * a * sm(0, .05, uu) * sm(1, .95, uu)
+u2 = uv.copy(); u2[:, 1] -= .0018 * (abs(U['base_x']) / 1000 - .034) / .022; hole_, H = None, raster(P, 512, (.075, .0479), .225, u2); h = np.isnan(H[:, :, 0]); bx, by, bz = np.nan_to_num(H).transpose(2, 0, 1); hole = h; tk = 1 + .28 * sm(30, 46, abs(bx)); mid_ = np.interp(abs(bx), BX, BY) + .5 * np.exp(-((abs(bx) - 44) / 7) ** 2); ax, ay = warp(bx, by); ay = np.interp(abs(bx), BX, BY) + (ay - mid_) * tk; px, py = to_px(ax, ay)
+base = np.stack([gf(ph[:, :, c] * skin, 9 / K) for c in range(3)], 2) / (gf(skin, 9 / K)[:, :, None] + 1e-4); ink = 1 - (lum / np.maximum(base.mean(2), .05)); a = mc(ink, [py, px], order=3) * brow(bx, by) * (bz > 25) * (~h) ; a = np.clip((a - .09) / .52, 0, 1) ** .95; uu = (np.arange(512) + .5) / 512; a = .86 * a * sm(0, .05, uu) * sm(1, .95, uu)
 Image.fromarray((np.stack([a] * 3, 2).clip(0, 1) * 255).astype('uint8')).save(IMG / 'brow_g.webp', quality=90, method=6); print('eyebrow cover', round(float(a.sum() / (a > .3).sum()), 2), 'files', (IMG / 'face_g.webp').stat().st_size, (IMG / 'brow_g.webp').stat().st_size)

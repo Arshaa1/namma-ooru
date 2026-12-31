@@ -99,7 +99,7 @@
  },
  "final": {
   "profile": [
-   0.82,
+   0.87,
    2.31
   ],
   "three_quarter": [
@@ -115,14 +115,14 @@
   "ears_longest_way_mm": 8.06,
   "eyelid_edges_changed_mm": 0.0,
   "neck_moved_mm": 0.0,
-  "left_right_difference_mm": 0.493,
+  "left_right_difference_mm": 0.505,
   "triangles_turned_over": 0,
   "biggest_move_mm": 15.0
  },
  "profile_places_mm": {
   "forehead": 0.61,
   "root_and_back_of_nose": 2.31,
-  "tip_and_under_nose": 0.4,
+  "tip_and_under_nose": 1.56,
   "lips": 0.67,
   "chin": 1.46,
   "under_the_chin": 1.29

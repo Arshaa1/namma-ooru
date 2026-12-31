@@ -91,12 +91,21 @@ Next, after the OK, one picture sheet and one commit per group: sarees, long dre
 - Known: ears are protected, so they are not fitted (in the reference they sit about 10 mm further back). Largest error of the side outline 2.3 mm at the root of the nose.
 - Next, only after OK: put the shape into `face_g.bin`, all checks of the face again, then the skin.
 
-## Classic woman fitted to the reference face, now in the game branch (30 Dec 2026), WAITING FOR OK
+## Classic woman fitted to the reference face, now in the game branch (30 Dec 2026), shape approved
 Asked: "check out classic model fit with this face". Compared in the same four directions and corrected: `tools/face/blender/classic_vs_reference.png`.
 - Shape of the fit is now used by the game (face_g.bin, EYE_STEP). Ears longer by 7 mm and further out; head 15 mm less deep at the back (200 -> 186 mm).
 - Hair of grown women thinner, rounder hairline, down to the nape; the bun has no parting, sits lower and is a soft ring. Other hairstyles keep the parting. Eyebrows and skin detail from the reference.
 - Checked: body below 1.47 m same fingerprint (221125ea3a89a3), 0 open edges, girls and men same pixels, closed eyes, open mouth, 8 faces, 12 hairstyles, hijab seen, game starts in demo without errors.
 - Still different: neck 3-4 mm narrower on each side in front view (body is locked), lobe of the ear a little pointed, skin more tan than the picture, hair at nape and temples stiffer. Hijab: small gap beside the jaw. Not checked yet: face sliders at their ends, far-away version, eating and drinking, phone speed, dresses.
+
+## Four refinements of the face asked by the user (31 Dec 2026), WAITING FOR OK
+The user said about the step before: "The overall face shape and alignment match well". Picture: `tools/face/blender/classic_vs_reference.png`.
+- Ears: real 3D ears (js/herear.js, ear_g.bin, 2521 points each), on every face, slider end, skin colour and with the mouth open. One pair takes about 4 ms on the test computer and is kept.
+- Hair and bun: every strand begins in the colour of the skin, finer and more curved hairs at the edge, no shine on the roots; the bun is a round twisted ring, dark in the middle.
+- Eyebrows and lids: outer third thinner, higher arch, longer tail; fold of the upper lid softer in colour and relief.
+- Nose and skin: round ball at the tip; skin of grown women less orange (blue x 1.16 in setSkin, face and body the same).
+- Checked: body below 1.47 m same fingerprint (221125ea3a89a3), 0 open edges, men same pixels, girls same (a few pixels of hair differ by 1-2 of 255), closed eyes, open mouth, 8 faces, slider ends, 12 hairstyles, hijab seen, game starts in demo without errors.
+- Still different from the picture: no loose fine hairs in the neck, lashes simpler, nostrils nearer together. The side parting of one plait is a zigzag line. Not checked yet: far-away version in the game, eating and drinking, phone speed, dresses.
 
 ## Body sizes of the woman look too alike (measured 30 Dec 2026), to do after the face
 - From Very slim to Very heavy: waist 23.0 → 31.8 cm wide but only 18.1 → 20.0 cm deep, hips 39.9 → 44.1 cm wide. Version 305: waist 23.3 → 31.4, hips 35.9 → 42.1. Weak before, and at the hips a little weaker on the new body. Wanted: slim clearly slimmer, heavy with belly, arms, thighs and face. The locked Normal size stays.

@@ -197,6 +197,8 @@ for i, u in enumerate(U):
     k = np.round(u * [-1, 1, 1] / .5).astype(int); c = [j for a in (-1, 0, 1) for b in (-1, 0, 1) for d in (-1, 0, 1) for j in key.get((k[0] + a, k[1] + b, k[2] + d), [])]
     if c: e = np.linalg.norm(U[c] - u * [-1, 1, 1], axis=1); tw[i] = c[e.argmin()] if e.min() < .8 else i
 D = V - V0; D = np.where((tw != np.arange(len(V)))[:, None] | (abs(U[:, :1]) < .1), (D + D[tw] * [-1, 1, 1]) / 2, D); V = V0 + D; V = follow(V, 0)
+ball = G(AX, 5.2) * G(Y0 - 1616.5, 6.5) * sm(88, 98, Z0); dip = G(AX - 10.2, 2.6) * G(Y0 - 1618, 6.5) * sm(78, 88, Z0); low_ = G(AX, 4.5) * G(Y0 - 1609.5, 4.2) * sm(86, 95, Z0)
+V = V + np.c_[-np.sign(X0) * (.9 * dip + .5 * G(AX - 7, 2.6) * G(Y0 - 1611, 4) * sm(88, 96, Z0)), -1.15 * low_ + .3 * ball, 1.2 * ball - 1.3 * dip + .3 * low_] * (1 - stiff.max(0))[:, None]
 # ---- ears and neck, last of all: each ear is one piece that is drawn longer downwards and turned away from the head, without a mark on it that could pinch. Sizes from the front and the back view
 skull = np.interp(Y0, [1590, 1605, 1613, 1621, 1637, 1653, 1669, 1685], [57, 55, 55.5, 57, 60, 63, 66, 70]); flap = sm(1, 8, AX - skull) * (1 - sm(4, 13, Z0)) * sm(-60, -52, Z0) * sm(1596, 1606, Y0) * (1 - sm(1684, 1692, Y0))
 root_ = sm(-9, 1, AX - skull) * (1 - sm(4, 16, Z0)) * sm(-34, -22, Z0) * G(Y0 - 1606, 13)      # the skin below the lobe goes down with it
