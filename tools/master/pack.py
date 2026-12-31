@@ -81,7 +81,7 @@ def cloth(old):                                                  # how far insid
     return tank,leg
 if what=='glb':
     drv=json.load(open(out+'/drivers.json'));lod=json.load(open(out+'/lod.json'));sh=list(Wk['sh']);SP,SN=Wk['SP'],Wk['SN'];eu=(Wk['eu']-[.4932,.4985])/.36720+.5;head=int(Wk['head']);one=lambda n:(np.tile([head,0,0,0],(n,1)),np.tile([1,0,0,0],(n,1)))
-    keep={'woman_master':sh,'woman_phone':sh,'woman_middle':[s for s in sh if not s.startswith(('blink'))],'woman_far':['size_slim','size_big']+[s for s in sh if s.startswith(('fix_hip_bend80','fix_hip_bend120','fix_hip_open','fix_seat','fix_knee_sit','fix_knee_mid','fix_knee_deep'))]};pics={'woman_master':(S,2048,S,1024,1024),'woman_phone':(2048,1024,1024,512,512),'woman_middle':(1024,512,512,256,256),'woman_far':(512,0,0,128,0)};rep={}
+    keep={'woman_master':sh,'woman_phone':sh,'woman_middle':[s for s in sh if not s.startswith(('blink'))],'woman_far':['size_slim','size_big']+[s for s in sh if s.startswith(('fix_hip_bend80','fix_hip_bend120','fix_hip_open','fix_seat','fix_knee_sit','fix_knee_mid','fix_knee_deep','fix_arm_front90','fix_arm_side135','fix_arm_front135','fix_arm_up180'))]};pics={'woman_master':(S,2048,S,1024,1024),'woman_phone':(2048,1024,1024,512,512),'woman_middle':(1024,512,512,256,256),'woman_far':(512,0,0,128,0)};rep={}
     old=np.fromfile(cap+'/rest1.raw','f4').reshape(-1,3).astype('f8');cv=np.full(len(R0),-1.);cv[:len(old)]=np.maximum(*cloth(old))
     for f in keep:
         L=lod.get(f.split('_')[1]) or {'body':Wk['IX'],'eyes':Wk['ei'],'lash':Wk['li']};G=Glb();skeleton(G,{'drivers':drv,'licence':'CC0: made from Universal Base Characters by Quaternius'});skinmat(G,pics[f]);sel=[(s,SP[i],SN[i]) for i,s in enumerate(sh) if s in keep[f]]
@@ -153,5 +153,10 @@ if what=='extras':
             lift+=more;v,t=knife(full,ix,fld);G.g['materials'].append({'name':name,'doubleSided':True,'pbrMetallicRoughness':{'baseColorFactor':col+[1],'metallicFactor':0,'roughnessFactor':.85}});nb=len(bone);w=v[:,8:8+nb];j=np.argsort(-w,1,kind='stable')[:,:4];w=np.take_along_axis(w,j,1);w[w<1e-3]=0;w/=w.sum(1,keepdims=True);j[w==0]=0;nn=v[:,3:6]/np.linalg.norm(v[:,3:6],axis=1,keepdims=True);o=8+nb;m=len(ks);D=[]
             for a,i in enumerate(ks):
                 dp=v[:,o+3*a:o+3*a+3];dn_=v[:,o+3*(m+a):o+3*(m+a)+3];D.append((sh[i],dp+dn_*lift,dn_))
-            e=mesh(G,name,v[:,:3]+nn*lift,nn,v[:,6:8],j,w.astype('f4'),t.ravel(),len(G.g['materials'])-1,D);tri+=e[1]
+            V_=v[:,:3]+nn*lift;U_=v[:,6:8];w=w.astype('f4')
+            if name=='TankTop':                                  # a hem: the cut edge goes in to the skin, so nobody can look in under the cloth (that was the white line at the armhole)
+                deep={'phone':.004,'middle':.014}.get(nm.split('_')[-1],.0012)   # large triangles bend less exactly: there it has to go in further
+                gk=cKDTree(v[:,:3]).query_ball_point(v[:,:3],2e-6);rp=np.array([min(a) for a in gk]);E=np.vstack([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]).astype(int);q=np.sort(rp[E],1);_,inv,cn=np.unique(q,axis=0,return_inverse=True,return_counts=True);E=E[(cn[inv.ravel()]==1)&(q[:,0]!=q[:,1])];b=np.unique(E);m_=np.full(len(v),-1);m_[b]=np.arange(len(b))+len(v);add_=lambda a:np.vstack([a,a[b]])
+                D=[(k,np.vstack([dp,(dp-dn_*(lift+deep))[b]]),add_(dn_)) for k,dp,dn_ in D];V_=np.vstack([V_,(v[:,:3]-nn*deep)[b]]);nn=add_(nn);U_=add_(U_);j=add_(j);w=add_(w);t=np.vstack([t,np.c_[E[:,1],E[:,0],m_[E[:,0]]],np.c_[E[:,1],m_[E[:,0]],m_[E[:,1]]]]).astype('u4');print('hem',len(E),'edges')
+            e=mesh(G,name,V_,nn,U_,j,w,t.ravel(),len(G.g['materials'])-1,D);tri+=e[1]
         G.save(f'{out}/{nm}.glb');print(nm,'triangles',tri,'MB %.1f'%(len(G.b)/1e6))

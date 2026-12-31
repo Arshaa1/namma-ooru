@@ -3,17 +3,20 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 
 | File | Triangles | Shapes |
 |---|---|---|
-| woman_master .glb .fbx | 84,780 | 89 |
-| woman_phone .glb .fbx | 27,178 | 89 |
-| woman_middle .glb | 11,657 | 87 (no blink) |
-| woman_far .glb | 2,958 | 44 |
+| woman_master .glb .fbx | 84,780 | 135 |
+| woman_phone .glb .fbx | 27,178 | 135 |
+| woman_middle .glb | 11,657 | 133 (no blink) |
+| woman_far .glb | 2,958 | 60 |
 | hair_bun .glb .fbx | 39,385 | - |
-| outfit_basic .glb .fbx (tank top, leggings) | 34,995 | as the body |
-| outfit_basic_phone / _middle .glb | 6,502 / 2,460 | as the body |
+| outfit_basic .glb .fbx (tank top, leggings) | 36,179 | as the body |
+| outfit_basic_phone / _middle .glb | 7,190 / 2,886 | as the body |
 
 - 73 bones: her 65, a twist bone in each upper arm, forearm and thigh, and `eye_l`, `eye_r` (Y looks left and right, X up and down; limits in `drivers.json`). One toe bone per foot.
 - Shapes: `size_slim`, `size_big` (both 0 = normal); `fix_hip_bend40`, `fix_hip_bend80`, `fix_hip_bend120` (round hip bend, in every pose), `fix_seat` (the flat seat, see below), `fix_hip_side`, `fix_hip_back`, `fix_knee_half`, `fix_knee_sit`, `fix_knee_deep`, `fix_elbow` (each `_l` `_r`, and `_slim` `_big` add-ons); `jaw_open`, `blink_l`, `blink_r`.
 - New in the hip round: `fix_hip_open` (both legs forward and apart: the squat), `fix_hip_one` (one leg forward, the other straight: the kick), `fix_hip_back10` (the first degrees of leg back), `fix_knee_mid` (knee at about 100 degrees).
+- Shoulder round: `fix_arm_<direction>_l/_r` for 11 directions of the arm (side45, side90, side135, front45, across45, front90, across90, front135, across135, back45, up180) and `fix_arm_twist_l/_r`. Only the big size has add-ons (`_big`).
+- **The collarbone must move with the arm.** Rule: `collarbone` in `drivers.json` (`raise` by the lift of the arm, `reach` by its direction, `reach_fade`). The three angles of the arm (lift, plane, twist) are explained in `arm_axes`. Set the collarbone first, then the upper arm. There is no shoulder blade bone: the skin over the blade follows the collarbone bone.
+- The tank top has a hem that goes in to the skin, so nobody can look in under its edge.
 - Some shapes depend on more than one joint angle: `also` in `drivers.json` is a list of further conditions with the same fields; all strengths are multiplied. A script that does not know `also` shows wrong bends.
 - `drivers.json`, the small file beside the GLB: which joint angle turns on which bending shape, and how the twist bones follow. No engine does this by itself: a small script must read it.
 - `fix_seat` is a switch of the game: set `seated` (see `switches` in `drivers.json`) to 1 only when she sits on something, else 0. With 0 the buttock stays round at every angle.

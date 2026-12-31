@@ -1,5 +1,5 @@
 {
- "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says also: work out each line of it in the same way and multiply all the strengths. Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise.",
+ "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says also: work out each line of it in the same way and multiply all the strengths. Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise (the fix_arm shapes have only X_big). angle: lift and angle: plane say where the upper arm points, see arm_axes; angle: twist is the turn of the upper arm about its own length against its resting place on the collarbone, + or -.",
  "switches": {
   "seated": "0 = she touches no seat (stand, squat, kick, walk), 1 = she sits on something. The game sets it, no angle can know it. Go from 0 to 1 while she sits down."
  },
@@ -591,8 +591,937 @@
      1.1
     ]
    ]
+  },
+  {
+   "shape": "fix_arm_side45_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     20,
+     0
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     90,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_l",
+     "angle": "plane",
+     "keys": [
+      [
+       -75,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       90,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_side90_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     45,
+     0
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     135,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_l",
+     "angle": "plane",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       90,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_side135_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     90,
+     0
+    ],
+    [
+     135,
+     1
+    ],
+    [
+     180,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_l",
+     "angle": "plane",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       90,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_front45_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     20,
+     0
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     90,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_l",
+     "angle": "plane",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       90,
+       1
+      ],
+      [
+       135,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_across45_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     20,
+     0
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     90,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_l",
+     "angle": "plane",
+     "keys": [
+      [
+       90,
+       0
+      ],
+      [
+       135,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_front90_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     45,
+     0
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     135,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_l",
+     "angle": "plane",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       90,
+       1
+      ],
+      [
+       135,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_across90_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     45,
+     0
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     135,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_l",
+     "angle": "plane",
+     "keys": [
+      [
+       90,
+       0
+      ],
+      [
+       135,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_front135_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     90,
+     0
+    ],
+    [
+     135,
+     1
+    ],
+    [
+     180,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_l",
+     "angle": "plane",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       90,
+       1
+      ],
+      [
+       135,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_across135_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     90,
+     0
+    ],
+    [
+     135,
+     1
+    ],
+    [
+     180,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_l",
+     "angle": "plane",
+     "keys": [
+      [
+       90,
+       0
+      ],
+      [
+       135,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_back45_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     20,
+     0
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     90,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_l",
+     "angle": "plane",
+     "keys": [
+      [
+       -75,
+       1
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_up180_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     135,
+     0
+    ],
+    [
+     180,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_arm_twist_l",
+   "bone": "upperarm_l",
+   "angle": "twist",
+   "keys": [
+    [
+     -110,
+     1.7
+    ],
+    [
+     -90,
+     1
+    ],
+    [
+     -60,
+     0.39
+    ],
+    [
+     -30,
+     0.09
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     30,
+     0.09
+    ],
+    [
+     60,
+     0.39
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     110,
+     1.7
+    ]
+   ]
+  },
+  {
+   "shape": "fix_arm_side45_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     20,
+     0
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     90,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_r",
+     "angle": "plane",
+     "keys": [
+      [
+       -75,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       90,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_side90_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     45,
+     0
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     135,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_r",
+     "angle": "plane",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       90,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_side135_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     90,
+     0
+    ],
+    [
+     135,
+     1
+    ],
+    [
+     180,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_r",
+     "angle": "plane",
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       90,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_front45_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     20,
+     0
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     90,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_r",
+     "angle": "plane",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       90,
+       1
+      ],
+      [
+       135,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_across45_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     20,
+     0
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     90,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_r",
+     "angle": "plane",
+     "keys": [
+      [
+       90,
+       0
+      ],
+      [
+       135,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_front90_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     45,
+     0
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     135,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_r",
+     "angle": "plane",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       90,
+       1
+      ],
+      [
+       135,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_across90_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     45,
+     0
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     135,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_r",
+     "angle": "plane",
+     "keys": [
+      [
+       90,
+       0
+      ],
+      [
+       135,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_front135_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     90,
+     0
+    ],
+    [
+     135,
+     1
+    ],
+    [
+     180,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_r",
+     "angle": "plane",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       90,
+       1
+      ],
+      [
+       135,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_across135_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     90,
+     0
+    ],
+    [
+     135,
+     1
+    ],
+    [
+     180,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_r",
+     "angle": "plane",
+     "keys": [
+      [
+       90,
+       0
+      ],
+      [
+       135,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_back45_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     20,
+     0
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     90,
+     0
+    ]
+   ],
+   "also": [
+    {
+     "bone": "upperarm_r",
+     "angle": "plane",
+     "keys": [
+      [
+       -75,
+       1
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_arm_up180_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     135,
+     0
+    ],
+    [
+     180,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_arm_twist_r",
+   "bone": "upperarm_r",
+   "angle": "twist",
+   "keys": [
+    [
+     -110,
+     1.7
+    ],
+    [
+     -90,
+     1
+    ],
+    [
+     -60,
+     0.39
+    ],
+    [
+     -30,
+     0.09
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     30,
+     0.09
+    ],
+    [
+     60,
+     0.39
+    ],
+    [
+     90,
+     1
+    ],
+    [
+     110,
+     1.7
+    ]
+   ]
   }
  ],
+ "arm_axes": {
+  "bone": "spine_03",
+  "out_l": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "out_r": [
+   -1.0,
+   -0.0,
+   -0.0
+  ],
+  "up": [
+   -0.0,
+   0.980542,
+   0.19631
+  ],
+  "front": [
+   -0.0,
+   -0.19631,
+   0.980542
+  ],
+  "about": "Take the line from shoulder joint to elbow in the space of spine_03. x = its part along out_l (out_r for the right arm), y along up, z along front. lift = arccos(-y / length): 0 the arm hangs, 90 level, 180 straight up. plane = atan2(z, x): 0 to the side, 90 to the front, more = across the chest, less than 0 = to the back; below -160 add 360."
+ },
+ "collarbone": {
+  "about": "Do this before the arm is set. The collarbone and the shoulder blade (its skin hangs on the same bone) go with the arm: work out lift and plane of the direction in which the upper arm shall point. raise = value of raise at lift; reach = value of reach at plane times value of reach_fade at lift (degrees, straight lines between the keys). Turn clavicle_l and clavicle_r from the way they lie when she stands (Pose_Stand), in the space of spine_03: first by reach about the line up, so that the outer end goes to the front, then by raise about the line front, so that the outer end goes up. After that point the upper arm to where it shall point. Up to a lift of 20 degrees nothing moves.",
+  "bones": [
+   "clavicle_l",
+   "clavicle_r"
+  ],
+  "raise": [
+   [
+    20,
+    0
+   ],
+   [
+    90,
+    10
+   ],
+   [
+    180,
+    32
+   ]
+  ],
+  "reach": [
+   [
+    -75,
+    -12
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    90,
+    12
+   ],
+   [
+    135,
+    20
+   ]
+  ],
+  "reach_fade": [
+   [
+    20,
+    0
+   ],
+   [
+    75,
+    1
+   ],
+   [
+    105,
+    1
+   ],
+   [
+    180,
+    0
+   ]
+  ]
+ },
  "twist": [
   {
    "bone": "upperarm_twist_01_l",

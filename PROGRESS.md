@@ -252,3 +252,14 @@ Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwat
 - **HIPS APPROVED AND LOCKED by the owner.** NEXT: shoulders, only when the owner sends the guide picture.
 - `check_fbx.py` used to say 17.8 mm for standing and 247 mm for the half pose: the test was old, the files are right. `check_fbx.py` measured against the raw game capture. Standing: the approved flat feet were turned at the ankle (toes 17.8 mm). Half pose: the raw capture has her 240 mm under the floor, the file has her soles on 0; the rest is the approved round hip. The tests now measure against the approved poses (`target` in the work folder): GLB and FBX, all 9 poses, 0.003 mm at most.
 - `CLAUDE.md` is on `main` too (the only model file there). Keep both copies the same.
+
+## SHOULDERS (master and test room), waits for the owner's OK
+- Cause, all three: the collarbone had no rule, the skin weights change from body to arm within 4 cm, and there were no bending shapes for the shoulder.
+- Way: `tools/master/shoulders.py`: collarbone rule, then the skin between body and arm is laid again like stretched cloth and swells softly. Everything starts at 20 degrees of arm lift, so standing and sitting stay exact.
+- White line in the squat: one looked in under the edge of the top. Now it has a hem (`pack.py`), deeper on phone and middle.
+- `tools/master/check_shoulders.py <new> [<old>]` measures it all. Visible folds over 45 degrees, cm, normal size, before -> now: arms up 6.0 -> 0, side 150 10.7 -> 0, forward 17.0 -> 4.7, forward 120 18.0 -> 0, back 60 34.7 -> 24.5, arm hanging 10.9 -> 10.9 (locked standing pose).
+- Upper arm: middle and lower girth unchanged within 0.1 cm. Twist of 90 degrees: middle 18.6 -> 26.0 cm (26.0 without twist).
+- Left against right 0.6 mm at most; one arm alone 1.2 mm at most from both arms. No jumps from one degree to the next.
+- Locked: standing 0.0000 mm, sitting 0.003 mm, all 89 older shapes 0.0 mm, nothing below 1.20 m height moves.
+- Pixels one could look through at the edge of the top, worst pose: master 1016 -> 0, phone 1029 -> 2, middle 1201 -> 5 (between hanging arm and waist not counted). FBX and GLB open in Blender.
+- Still not good: arm far back; arm at 30-60 degrees (crease of the armpit); arm across the chest; big size with the arm forward and up; small step at the armhole on phone and middle; the arm base is thinner than in the guide; files are 3 MB heavier.
