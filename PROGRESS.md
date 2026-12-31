@@ -335,3 +335,8 @@ Test both in Lite first.
 - Numbers: Lite first opening 3.99 MB (before 3.65), 68,045 triangles (same). Full on top 4.64 MB (same). Master 65,604 points, 124,680 triangles, 73 bones: the same, nothing old changed (`compare.py`), 10 new shapes. GLB 24.1 -> 25.9 MB, FBX 22.6 -> 24.1 MB.
 - Checks in Lite, 31 poses against the version before: 25 poses hands 0.000 mm; changed on purpose only fist, half, pointing, phone, and the fists in punch and kick. Body and clothes 0.000 mm (phone: head and neck turn). Wrist join .015 mm at most. All tap tests without errors.
 - Still not perfect: from the thumb side a shallow dent stays between index finger and thumb, the skin there lacks the fine folds of the guide; tiny step in the outline at 40-50 % where the thumb comes out; thumb crosses lower than in the guide (kept as asked); tendons and knuckles softer than the guide; eyes show some white when she looks down. NOT measured: a real phone.
+
+**HANDS PART 1 APPROVED FOR NOW by the owner.** Part 2 is NOT started and needs the owner's word. For later:
+- Fist from the thumb side: close the shallow dent, add the fine skin folds of the guide.
+- Half closed: small step in the outline at 40-50 % closed, where the thumb comes out.
+- Phone: too much eye white when she looks down.
