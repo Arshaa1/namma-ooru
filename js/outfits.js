@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { topology, weldPoints, smooth, weldNormals } from './bodyfit.js?v=306';
 import { glasses, ghutra, cap, footwear, bagOn } from './wearables.js?v=306';
 export { hairExtra, flowerHair } from './wearables.js?v=306';
-import { PULL, softFolds, waist, meet, sew, plainPallu, scarfFor, reliefOf, jewels, cowHat, crownOn, FASHION, isShopwear, isDress, isScarf, dressOf } from './collection.js?v=306';
-export { FASHION, isShopwear, DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, dressPic, dressColor } from './collection.js?v=306';
+import { PULL, softFolds, waist, meet, sew, plainPallu, scarfFor, reliefOf, jewels, cowHat, crownOn, FASHION, isShopwear, isDress, isScarf, dressOf, sunHat } from './collection.js?v=306';
+export { FASHION, isShopwear, DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, SUNHAT, dressPic, dressColor } from './collection.js?v=306';
 
 export const COLORS = ['#3b7dd8', '#e56b9a', '#2f9e6b', '#e9a23b', '#8a5ad6', '#d94f4f', '#f5f0e6', '#1c1c1f', '#7a5a3a', '#1f3b6b', '#c9a227', '#6b1f2a', '#8a9aa8', '#f08a4b', '#2e3b54', '#1f7a7a', '#d8c9a0', '#3f3a58', '#8e2f5c', '#7c8f3c', '#c4705a', '#a7c4b5', '#f2c4c9', '#b7a6cf', '#5e1f3f', '#0f4c4a', '#e2b04a', '#94624a'];
 export const ITEMS = {
@@ -341,7 +341,7 @@ export function buildOutfit(body, o) {
     out.push(decorate(cloth(body, [[G.torso, 0.034], [G.arm, 0.028], [G.pelvis, 0.04]], col(o.shawlC), (x, y) => y > 0.75 && Math.abs(x) < 0.26, null, { clip: 2, soft: 10, drape: 1 }), o.shawlP || 0, col(o.shawl2 ?? 6), 0));
   }
   if (o.full === 'poosari') out.push(...poosariMarks(body));
-  const worn = out.slice(); if (o.jewel === 'heart') out.push(...jewels(body, her ? her.rel : reliefOf(body, worn), dressOf(o.full) && dressOf(o.full).jewel === 2, her && dressOf(o.full).wrap));
+  const worn = out.slice(); if (o.jewel === 'heart') out.push(...jewels(body, her ? her.rel : reliefOf(body, worn), dressOf(o.full) && dressOf(o.full).jewel === 2, isScarf(o.head) || o.head === 'hijab' || o.head === 'khimar'));   // the chain lies hidden under a hijab
   // footwear
   const nf = out.length; if (o.shoes === 'slippers') out.push(...footwear(body, 'slippers', col(o.shoeC), col(o.shoeC + 3))); else if (o.shoes === 'shoes') out.push(...footwear(body, 'shoes', col(o.shoeC), '#ece8de')); else if (o.shoes && o.shoes !== 'none') out.push(...footwear(body, o.shoes, col(o.shoeC), col(o.shoeC + 3))); for (const m of out.slice(nf)) m.userData.shoe = 1;
   // head: hats, scarves and glasses follow the height of the head
@@ -366,6 +366,7 @@ export function buildOutfit(body, o) {
     const m = rigid(body, g, 'Head', veil && o.full ? col(o.fullC) : hc, { rough: 0.92 }); m.userData.fab = { clip: veil ? 4 : 3, fold: 0.8, near: 1 }; out.push(decorate(m, veil && o.full ? o.fullP : 0, col(o.full2 ?? 6), 0));
   }
   if (isScarf(o.head)) { hideHair = true; fitted.push(...scarfFor(body, o.head, worn)); }
+  if (o.sunhat && (!o.head || o.head === 'none' || isScarf(o.head))) { hideHair = hideHair || 'short'; fitted.push(...sunHat(body)); }
   // glasses
   if (o.glasses && o.glasses !== 'none') fitted.push(...glasses(body, o.glasses));
   if (Math.abs(dh) > 0.002) for (let i = headFrom; i < out.length; i++) { out[i].geometry.translate(0, dh, 0); if (out[i].userData.shift) out[i].userData.shift.value = dh; }

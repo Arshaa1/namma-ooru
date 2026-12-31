@@ -127,6 +127,13 @@ The user: "The 4 changes look great". Asked: softer neck hairline with wisps, fi
 - Old faults seen again, for the hijab step: small gap at the jaw, a few loose dots at the front edge from the side.
 - To watch at the speed test: one woman close up now has 138,000 triangles in 15 pieces (106,000 before); far away 2,460.
 
+## Dresses and scarves by themselves (asked by the user, 31 Dec 2026). Step 1 of 3 done, NOT live
+- Wish: choose the dress, then the scarf, then how to wear it. Sarees keep the pallu.
+- Step 1: no dress of the collection brings a scarf or shawl. The shawls of c04, c16, c19, c25 are scarves s04, s16, s19, s25 (17 in all). The sun hat is by itself (`outfit.sunhat`, over hair or scarf); a saved game with s29 keeps the hat. Card pictures drawn new, 7 x 7 in img/dresses.webp. The gold chain is hidden under a hijab.
+- Step 2: `outfit.wear`: hijab, one shoulder, neck, both shoulders. The old parts are still in `buildCollection`: `overShoulder` (`d.dupatta`, with `dupattaPaint` edge for navy) and `scarfOn(..., true)` (`d.wrap`). The end must not go through skirt or seat when sitting.
+- Step 3: all dresses; hip bulge of abayas and gowns (use the `FALL` way of the sarees).
+- Going back to 306 after this is live: 306 does not know s04, s16, s19, s25 and stops on them; the version that goes back must first change these to 'none'.
+
 ## Release 306 (31 Dec 2026): the user asked to lock the face and to publish
 - Next, in this order: dresses and hairstyles, planned together with the user after a look at the live game.
 - Checked before: 71 outfits standing (front, back), walking, running, sitting, arms up; a saved game of 305 opens in 306 and goes back to 305 without a lost field; walk, sit, wardrobe in the game without errors.

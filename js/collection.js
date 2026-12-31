@@ -14,37 +14,37 @@ const GOLD = '#d9b24a', SILVER = '#dfe3ea';
 
 // ---- the dresses ----
 // fab: cloth; cut: gown | kurti | abaya | saree | jacket | tee; hem/sleeve lengths in metres of the standing figure
-// bands: [where, from, to, row of `trim`, repeats]; scarf: matching headscarf worn with it in the photo
+// bands: [where, from, to, row of `trim`, repeats]
 export const DRESSES = [
-  { id: 'c01', name: 'Crimson belted maxi', cut: 'gown', fab: ['plain', '#8e142b'], sat: 0.25, hem: 0.05, flare: 0.36, sleeve: 0.62, gather: 0.7, trim: [B.solid('#7c0e25')], bands: [['waist', 1.03, 1.075, 0, 1]], yoke: ['side', Y.side()], sash: '#83102a', scarf: 's01' },
+  { id: 'c01', name: 'Crimson belted maxi', cut: 'gown', fab: ['plain', '#8e142b'], sat: 0.25, hem: 0.05, flare: 0.36, sleeve: 0.62, gather: 0.7, trim: [B.solid('#7c0e25')], bands: [['waist', 1.03, 1.075, 0, 1]], yoke: ['side', Y.side()], sash: '#83102a' },
   { id: 'c02', name: 'Olive silk anarkali', cut: 'gown', fab: ['sprig'], sat: 0.45, hem: 0.2, flare: 0.46, sleeve: 0.5, trim: [B.blockprint('#efe9d2', '#a8955a')], bands: [['hem', 0.2, 0.34, 0, 5], ['cuff', 0.41, 0.5, 0, 1]], yoke: ['olive', Y.panel('#a3952a', '#efe9d2')], neck: 1, legs: ['plain', '#f3f1ec'], jewel: 1, far: '#e8e1c4' },
-  { id: 'c03', name: 'Navy satin abaya', cut: 'abaya', fab: ['plain', '#131b40'], sat: 0.8, hem: 0.05, flare: 0.38, sleeve: 0.6, yoke: ['tonal', Y.tonal('#36478f'), 'long'], scarf: 's03' },
-  { id: 'c04', name: 'Teal set with navy dupatta', cut: 'gown', fab: ['star', '#2a6f8b'], sat: 0.2, hem: 0.2, flare: 0.4, sleeve: 0.56, trim: [B.floral('#2a7391', '#f0e8cc', GOLD), B.floral('#262b52', '#f0e2b4', '#d0a55a', 7)], bands: [['hem', 0.2, 0.3, 0, 5], ['cuff', 0.505, 0.56, 0, 1]], yoke: ['teal', Y.bib('#2a7391', '#f1ead2', GOLD, 0.34, 0.95)], neck: 1, legs: ['plain', '#2f7f9c'], jewel: 1, far: '#8fa7a0', dupatta: { fab: ['creeper'], edge: 'scallop', col: '#262b52' } },
+  { id: 'c03', name: 'Navy satin abaya', cut: 'abaya', fab: ['plain', '#131b40'], sat: 0.8, hem: 0.05, flare: 0.38, sleeve: 0.6, yoke: ['tonal', Y.tonal('#36478f'), 'long'] },
+  { id: 'c04', name: 'Teal bib-work set', cut: 'gown', fab: ['star', '#2a6f8b'], sat: 0.2, hem: 0.2, flare: 0.4, sleeve: 0.56, trim: [B.floral('#2a7391', '#f0e8cc', GOLD), B.floral('#262b52', '#f0e2b4', '#d0a55a', 7)], bands: [['hem', 0.2, 0.3, 0, 5], ['cuff', 0.505, 0.56, 0, 1]], yoke: ['teal', Y.bib('#2a7391', '#f1ead2', GOLD, 0.34, 0.95)], neck: 1, legs: ['plain', '#2f7f9c'], jewel: 1, far: '#8fa7a0' },
   { id: 'c05', name: 'Garden print with silver yoke', cut: 'gown', fab: ['garden'], hem: 0.06, flare: 0.4, sleeve: 0.43, gather: 1.3, trim: [B.sequin()], bands: [['waist', 1.1, 1.145, 0, 5]], yoke: ['spear', Y.spear()], neck: 1, jewel: 1 },
   { id: 'c06', name: 'Pink bear lounge tee', cut: 'tee', fab: ['plain', '#ee918f'], hem: 0.62, flare: 0.265, sleeve: 0.57, yoke: ['bear', Y.bear(), 'chest'], trim: [B.solid('#e58482')], bands: [['hem', 0.62, 0.632, 0, 1], ['cuff', 0.555, 0.57, 0, 1]], legs: ['plain', '#17171b'], loose: 1 },
-  { id: 'c07', name: 'Black abaya, pink piping', cut: 'abaya', fab: ['plain', '#101014'], sat: 0.2, hem: 0.05, flare: 0.4, sleeve: 0.6, trim: [B.piping('#101014', '#d8368c'), B.solid('#d8368c')], bands: [['hem', 0.13, 0.2, 0, 2], ['hem2', 0.25, 0.32, 0, 2], ['cuff', 0.594, 0.6, 1, 1]], scarf: 's07' },
+  { id: 'c07', name: 'Black abaya, pink piping', cut: 'abaya', fab: ['plain', '#101014'], sat: 0.2, hem: 0.05, flare: 0.4, sleeve: 0.6, trim: [B.piping('#101014', '#d8368c'), B.solid('#d8368c')], bands: [['hem', 0.13, 0.2, 0, 2], ['hem2', 0.25, 0.32, 0, 2], ['cuff', 0.594, 0.6, 1, 1]] },
   { id: 'c08', name: 'Green dress, floral jacket', cut: 'jacket', fab: ['plain', '#4c8b78'], outer: ['water'], hem: 0.26, flare: 0.33, sleeve: 0.5, yoke: ['shell', Y.buttons('#f2f2ea', '#2f6355')], neck: 1, legs: ['plain', '#f5f4f0'], jewel: 1, tie: '#ecebe4' },
-  { id: 'c09', name: 'Midnight embroidered kurti', cut: 'kurti', fab: ['jaal'], sat: 0.15, hem: 0.27, flare: 0.33, sleeve: 0.48, yoke: ['dark', Y.neck('#2a2d47', 10)], neck: 1, legs: ['plain', '#14151f'], jewel: 1, scarf: 's09' },
-  { id: 'c10', name: 'Black abaya, sequin lines', cut: 'abaya', fab: ['plain', '#0e0e12'], sat: 0.15, hem: 0.045, flare: 0.36, sleeve: 0.61, yoke: ['sparks', Y.sparks(), 'long'], scarf: 's10' },
-  { id: 'c11', name: 'Pink Kanchipuram saree', cut: 'saree', fab: ['kanchi'], sat: 0.55, trim: [B.zari('#c58645', '#7c2a1c')], bands: [['hem', 0.06, 0.2, 0, 7]], blouse: { fab: ['glitter', '#2d6a66'], sleeve: 0.4, trim: [B.zari('#c58645', '#7c2a1c')], bands: [['cuff', 0.32, 0.4, 0, 1]] }, pallu: { mid: 'kanchi', c: '#d41f5e', b: '#c58645', i: '#7c2a1c' }, jewel: 1, far: '#b9763f', scarf: 's11' },
-  { id: 'c12', name: 'Taupe abaya, tucked cuffs', cut: 'abaya', fab: ['plain', '#857a6d'], hem: 0.05, flare: 0.41, sleeve: 0.61, puff: 1, scarf: 's12' },
+  { id: 'c09', name: 'Midnight embroidered kurti', cut: 'kurti', fab: ['jaal'], sat: 0.15, hem: 0.27, flare: 0.33, sleeve: 0.48, yoke: ['dark', Y.neck('#2a2d47', 10)], neck: 1, legs: ['plain', '#14151f'], jewel: 1 },
+  { id: 'c10', name: 'Black abaya, sequin lines', cut: 'abaya', fab: ['plain', '#0e0e12'], sat: 0.15, hem: 0.045, flare: 0.36, sleeve: 0.61, yoke: ['sparks', Y.sparks(), 'long'] },
+  { id: 'c11', name: 'Pink Kanchipuram saree', cut: 'saree', fab: ['kanchi'], sat: 0.55, trim: [B.zari('#c58645', '#7c2a1c')], bands: [['hem', 0.06, 0.2, 0, 7]], blouse: { fab: ['glitter', '#2d6a66'], sleeve: 0.4, trim: [B.zari('#c58645', '#7c2a1c')], bands: [['cuff', 0.32, 0.4, 0, 1]] }, pallu: { mid: 'kanchi', c: '#d41f5e', b: '#c58645', i: '#7c2a1c' }, jewel: 1, far: '#b9763f' },
+  { id: 'c12', name: 'Taupe abaya, tucked cuffs', cut: 'abaya', fab: ['plain', '#857a6d'], hem: 0.05, flare: 0.41, sleeve: 0.61, puff: 1 },
   { id: 'c13', name: 'White gown, silver sleeves', cut: 'gown', fab: ['plain', '#eceef1'], hem: 0.045, flare: 0.46, sleeve: 0.45, gather: 1.1, trim: [B.silverweave()], bands: [['cuff', 0.2, 0.45, 0, 1]], frill: '#f3f4f6', yoke: ['silverneck', Y.scallopneck('#6f747e')], neck: 1, jewel: 1 },
   { id: 'c14', name: 'Black stone-work saree', cut: 'saree', fab: ['dots', '#0b0b0f', SILVER, 8], trim: [B.stonelace('#161c40')], bands: [['hem', 0.06, 0.19, 0, 6]], blouse: { fab: ['dots', '#1b2350', SILVER, 12], sleeve: 0.38, trim: [B.stonelace('#1b2350', SILVER, 7)], bands: [['cuff', 0.34, 0.38, 0, 1]] }, pallu: { mid: 'dots', c: '#0e0f1c', b: '#161c40', i: SILVER, lace: 1 }, jewel: 1, far: '#4a5170' },
   { id: 'c15', name: 'Green lotus silk saree', cut: 'saree', fab: ['lotus'], sat: 0.8, trim: [B.zari('#b98a5e', '#2f74a8')], bands: [['hem', 0.06, 0.17, 0, 6]], blouse: { fab: ['plain', '#2b78ad'], sleeve: 0.41, trim: [B.zari('#c99a74', '#2f74a8', 7)], bands: [['cuff', 0.31, 0.41, 0, 1]] }, pallu: { mid: 'wave', c: '#33679a', b: '#2b78ad', i: '#c79a78' }, jewel: 1, far: '#a58765' },
-  { id: 'c16', name: 'Maroon bandhani set', cut: 'kurti', fab: ['bandhani'], hem: 0.47, flare: 0.31, sleeve: 0.45, yoke: ['bneck', Y.neck('#5d2a33', 9)], neck: 1, legs: ['rows'], wide: 1, wrap: { fab: ['cloud'], col: '#7a3a40' }, jewel: 1 },
+  { id: 'c16', name: 'Maroon bandhani set', cut: 'kurti', fab: ['bandhani'], hem: 0.47, flare: 0.31, sleeve: 0.45, yoke: ['bneck', Y.neck('#5d2a33', 9)], neck: 1, legs: ['rows'], wide: 1, jewel: 1 },
   { id: 'c17', name: 'Mauve satin saree', cut: 'saree', fab: ['plain', '#86325f'], sat: 1, trim: [B.lines('#8d3468', '#e6c680', 6)], bands: [['hem', 0.08, 0.26, 0, 3]], blouse: { fab: ['plain', '#8a3166'], sleeve: 0.38 }, pallu: { mid: 'lines', c: '#8f366b', b: '#b8839c', i: '#e6c680' }, jewel: 1, tassel: '#7c3470' },
   { id: 'c18', name: 'Cream gold tissue saree', cut: 'saree', fab: ['tissue'], sat: 1, trim: [B.zari('#d3bf83', '#a98f4e', 9)], bands: [['hem', 0.06, 0.2, 0, 5]], blouse: { fab: ['tissue'], sleeve: 0.38 }, pallu: { mid: 'tissue', c: '#d9cfae', b: '#d3bf83', i: '#a98f4e' }, jewel: 1, far: '#cdbd88' },
-  { id: 'c19', name: 'Red anarkali with bib work', cut: 'gown', fab: ['plain', '#8b1b2f'], sat: 0.2, hem: 0.24, flare: 0.46, sleeve: 0.58, trim: [B.floral('#6f1d2c', '#eadfd0', '#8fb0ba', 9)], bands: [['hem', 0.24, 0.34, 0, 5]], yoke: ['red', Y.bib('#7e1f33', '#eadfd0', '#7fa9b8', 0.74, 0.97)], neck: 1, legs: ['plain', '#8b1b2f'], legBand: 1, jewel: 1, far: '#b09a94', dupatta: { fab: ['bandhej', '#a4243c'], col: '#a4243c' } },
+  { id: 'c19', name: 'Red anarkali with bib work', cut: 'gown', fab: ['plain', '#8b1b2f'], sat: 0.2, hem: 0.24, flare: 0.46, sleeve: 0.58, trim: [B.floral('#6f1d2c', '#eadfd0', '#8fb0ba', 9)], bands: [['hem', 0.24, 0.34, 0, 5]], yoke: ['red', Y.bib('#7e1f33', '#eadfd0', '#7fa9b8', 0.74, 0.97)], neck: 1, legs: ['plain', '#8b1b2f'], legBand: 1, jewel: 1, far: '#b09a94' },
   { id: 'c20', name: 'Gunmetal bead-work saree', cut: 'saree', fab: ['beads'], sat: 1, trim: [B.lines('#3c454f', '#b98a4a', 2)], bands: [['hem', 0.06, 0.1, 0, 4]], blouse: { fab: ['plain', '#39434e'], sleeve: 0.38, sat: 1 }, pallu: { mid: 'beads', c: '#3c454f', b: '#4a2418', i: '#d79a45', bead: 1 }, jewel: 1 },
-  { id: 'c21', name: 'Everyday black abaya', cut: 'abaya', fab: ['plain', '#131316'], hem: 0.05, flare: 0.35, sleeve: 0.61, scarf: 's21', bag: 'sling' },
-  { id: 'c22', name: 'Mauve bloom belted maxi', cut: 'gown', fab: ['cutout'], sat: 0.35, hem: 0.05, flare: 0.4, sleeve: 0.6, gather: 1.1, trim: [B.solid('#a583b3')], bands: [['waist', 1.045, 1.085, 0, 1]], buckle: 1, scarf: 's22', jewel: 2 },
-  { id: 'c23', name: 'Cream blossom long dress', cut: 'gown', fab: ['spray'], hem: 0.07, flare: 0.42, sleeve: 0.52, trim: [B.blockprint('#f1efe6', '#d8d3c2')], bands: [['cuff', 0.5, 0.52, 0, 1]], scarf: 's23' },
+  { id: 'c21', name: 'Everyday black abaya', cut: 'abaya', fab: ['plain', '#131316'], hem: 0.05, flare: 0.35, sleeve: 0.61, bag: 'sling' },
+  { id: 'c22', name: 'Mauve bloom belted maxi', cut: 'gown', fab: ['cutout'], sat: 0.35, hem: 0.05, flare: 0.4, sleeve: 0.6, gather: 1.1, trim: [B.solid('#a583b3')], bands: [['waist', 1.045, 1.085, 0, 1]], buckle: 1, jewel: 2 },
+  { id: 'c23', name: 'Cream blossom long dress', cut: 'gown', fab: ['spray'], hem: 0.07, flare: 0.42, sleeve: 0.52, trim: [B.blockprint('#f1efe6', '#d8d3c2')], bands: [['cuff', 0.5, 0.52, 0, 1]] },
   { id: 'c24', name: 'Black and white striped kurti', cut: 'kurti', fab: ['stripes'], hem: 0.4, flare: 0.28, sleeve: 0.5, trim: [B.solid('#1a1512'), B.solid('#eeebf0')], bands: [['cuff', 0.445, 0.465, 0, 1], ['cuff2', 0.465, 0.5, 1, 1]], neck: 1, legs: ['plain', '#e9e7ee'], jewel: 1 },
-  { id: 'c25', name: 'Midnight posy gown, green shawl', cut: 'gown', fab: ['posy'], hem: 0.17, flare: 0.42, sleeve: 0.45, gather: 1.4, trim: [B.crochet('#12162b', '#58b53a', '#d98a3a')], bands: [['waist', 1.1, 1.13, 0, 3]], yoke: ['green', Y.vee('#58b53a', '#d98a3a')], neck: 2, legs: ['plain', '#caa044'], jewel: 1, dupatta: { fab: ['crinkle', '#6d8f2e'], col: '#6d8f2e', full: 1 } },
-  { id: 'c26', name: 'Brown brocade gown', cut: 'gown', fab: ['lattice'], sat: 0.5, hem: 0.05, flare: 0.42, sleeve: 0.45, scarf: 's26' },
+  { id: 'c25', name: 'Midnight posy gown', cut: 'gown', fab: ['posy'], hem: 0.17, flare: 0.42, sleeve: 0.45, gather: 1.4, trim: [B.crochet('#12162b', '#58b53a', '#d98a3a')], bands: [['waist', 1.1, 1.13, 0, 3]], yoke: ['green', Y.vee('#58b53a', '#d98a3a')], neck: 2, legs: ['plain', '#caa044'], jewel: 1 },
+  { id: 'c26', name: 'Brown brocade gown', cut: 'gown', fab: ['lattice'], sat: 0.5, hem: 0.05, flare: 0.42, sleeve: 0.45 },
   { id: 'c27', name: 'Royal blue satin saree', cut: 'saree', fab: ['plain', '#1f1e76'], sat: 1, trim: [B.solid('#201f7c')], bands: [['hem', 0.06, 0.075, 0, 1]], blouse: { fab: ['gilt'], sleeve: 0.47 }, pallu: { mid: 'plain', c: '#1f1e76', b: '#1f1e76', i: '#1f1e76' }, jewel: 1 },
-  { id: 'c28', name: 'Yellow rose chiffon maxi', cut: 'gown', fab: ['melt'], hem: 0.05, flare: 0.43, sleeve: 0.61, puff: 2, gather: 1.2, scarf: 's28' },
-  { id: 'c29', name: 'Mauve abaya, sun-hat set', cut: 'abaya', fab: ['plain', '#8b6a70'], hem: 0.05, flare: 0.4, sleeve: 0.61, puff: 1, scarf: 's29' },
+  { id: 'c28', name: 'Yellow rose chiffon maxi', cut: 'gown', fab: ['melt'], hem: 0.05, flare: 0.43, sleeve: 0.61, puff: 2, gather: 1.2 },
+  { id: 'c29', name: 'Mauve abaya, puff sleeves', cut: 'abaya', fab: ['plain', '#8b6a70'], hem: 0.05, flare: 0.4, sleeve: 0.61, puff: 1 },
 ];
 export const SCARVES = [
   { id: 's01', name: 'Ivory satin hijab', fab: ['plain', '#efe8d6'], sat: 0.8, front: 0.2, folds: 1.3 },
@@ -59,7 +59,11 @@ export const SCARVES = [
   { id: 's23', name: 'Leaf green cotton scarf', fab: ['crinkle', '#6ea22f'], front: 0.33, folds: 1.5 },
   { id: 's26', name: 'Golden beige scarf', fab: ['crinkle', '#cdae70'], front: 0.27, folds: 1.5 },
   { id: 's28', name: 'Yellow rose chiffon scarf', fab: ['melt'], front: 0.42, folds: 1.2, skew: 0.5 },
-  { id: 's29', name: 'White sun hat and mauve scarf', fab: ['plain', '#8d6c72'], front: 0.28, back: 0.5, hat: 1 },
+  { id: 's29', name: 'Mauve scarf', fab: ['plain', '#8d6c72'], front: 0.28, back: 0.5 },
+  { id: 's04', name: 'Navy leaf dupatta', fab: ['creeper'], front: 0.36, folds: 1.3 },
+  { id: 's16', name: 'Maroon cloud scarf', fab: ['cloud'], front: 0.34, folds: 1.5, fringe: '#7a3a40' },
+  { id: 's19', name: 'Red bandhani shawl', fab: ['bandhej', '#a4243c'], front: 0.36, folds: 1.3 },
+  { id: 's25', name: 'Olive green shawl', fab: ['crinkle', '#6d8f2e'], front: 0.36, folds: 1.5 },
 ];
 // sold in the clothes shops, in any colour
 export const SHOPWEAR = [
@@ -72,13 +76,14 @@ export const SHOPWEAR = [
 ];
 export { FASHION };
 export const isShopwear = (id) => /^n\d\d$/.test(id || '');
+export const SUNHAT = { id: 'sunhat', name: 'White sun hat' };   // o.sunhat: over the hair or over a scarf
 const byId = new Map([...DRESSES, ...SCARVES, ...SHOPWEAR].map((d) => [d.id, d]));
 export const dressOf = (id) => id && byId.get(id), isDress = (id) => /^c\d\d$/.test(id || ''), isScarf = (id) => /^s\d\d$/.test(id || '');
-// the little picture on a wardrobe card: one place in img/dresses.webp, seven across and six down, drawn by the game itself
-export const dressPic = (d) => { const i = DRESSES.includes(d) ? DRESSES.indexOf(d) : DRESSES.length + SCARVES.indexOf(d); return `${(i % 7) / 6 * 100}% ${Math.floor(i / 7) / 5 * 100}%`; };
+// the little picture on a wardrobe card: one place in img/dresses.webp, seven across and seven down, drawn by the game itself
+export const dressPic = (d) => { const i = d === SUNHAT ? DRESSES.length + SCARVES.length : DRESSES.includes(d) ? DRESSES.indexOf(d) : DRESSES.length + SCARVES.indexOf(d); return `${(i % 7) / 6 * 100}% ${Math.floor(i / 7) / 6 * 100}%`; };
 export const dressColor = (id) => fabric(...byId.get(id).fab).t.userData.avg;
-// slips a dress on together with what belongs to it; a scarf of another dress is taken off again
-export function wearDress(o, id) { const d = byId.get(id); o.full = id; o.shawl = 'none'; if (d.scarf) o.head = d.scarf; else if (isScarf(o.head)) o.head = 'none'; o.jewel = d.jewel ? 'heart' : o.jewel || 'none'; if (d.bag) o.bag = d.bag; return o; }
+// slips a dress on. What is on the head stays as it is: scarf, hijab and hat are chosen by themselves
+export function wearDress(o, id) { const d = byId.get(id); o.full = id; o.shawl = 'none'; o.jewel = d.jewel ? 'heart' : o.jewel || 'none'; if (d.bag) o.bag = d.bag; return o; }
 
 // cloth of a grown woman: where it is pulled (bust, armpit, waist, crotch, knee, ankle) the folds begin, and they fade on the way. b: place on the figure in metres
 export const PULL = `float ray(vec2 p, vec2 o, vec2 d, float w, float L, float f, float ph){ vec2 r = p - o; float t = dot(r, d), s = dot(r, vec2(-d.y, d.x)), v = w * (0.3 + max(t, 0.0) / L); return smoothstep(0.0, 0.025, t) * (1.0 - smoothstep(L * 0.45, L, t)) * exp(-s * s / (v * v)) * cos(s / v * f + ph); }
@@ -312,7 +317,7 @@ function scarfOn(body, rel, up, s, wrapOnly) {
   if (s.fringe || wrapOnly) { const c = new THREE.Color(s.fringe || s.col), last = nv * (nu + 1), gp = [], gi = []; for (let i = 0; i < nu * 2; i++) { const a = last + (i >> 1), b = a + 1, t = (i & 1) / 2, x = mix(P[a * 3], P[b * 3], t), y = mix(P[a * 3 + 1], P[b * 3 + 1], t), z = mix(P[a * 3 + 2], P[b * 3 + 2], t), l = 0.022 + 0.008 * Math.sin(i * 7.3), n = gp.length / 3, r = Math.hypot(x, z - cz) || 1, tx = (z - cz) / r * 0.0011, tz = -x / r * 0.0011; gp.push(x - tx, y + 0.002, z - tz, x + tx, y + 0.002, z + tz, x + tx * 0.5 + tx * Math.sin(i * 3), y - l, z + tz); gi.push(n, n + 1, n + 2); }
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); G.setIndex(gi); G.computeVertexNormals(); const I = [], W = []; for (let i = 0; i < nu * 2; i++) for (let k = 0; k < 3; k++) for (let e = 0; e < 4; e++) { const a = last + (i >> 1); I.push(m.geometry.attributes.skinIndex.getComponent(a, e)); W.push(m.geometry.attributes.skinWeight.getComponent(a, e)); }
     G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(I, 4)); G.setAttribute('skinWeight', new THREE.Float32BufferAttribute(W, 4)); const f = new THREE.SkinnedMesh(G, new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, side: THREE.DoubleSide })); f.bind(body.skeleton, body.bindMatrix); f.frustumCulled = false; f.userData.small = true; out.push(f); }
-  if (s.hat) out.push(...sunHat(body)); return out;
+  return out;
 }
 // geometry carried by one bone
 function ride(body, g, bone, color, o = {}) { const n = g.attributes.position.count, b = body.skeleton.bones.findIndex((q) => q.name === bone); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(n * 4).map((_, i) => i % 4 ? 0 : b), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(n * 4).map((_, i) => i % 4 ? 0 : 1), 4)); const m = new THREE.SkinnedMesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.85, side: THREE.DoubleSide, ...o })); m.bind(body.skeleton, body.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.userData.small = !o.map; return m; }
