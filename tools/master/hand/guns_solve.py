@@ -79,5 +79,9 @@ def support():                                                   # over the hand
     x,_=thumb(x,co,n=160,keep=2,center=[0,0,10,10,10])
     c=M[:3,3].copy();x,o,cost=solve(x0=x,obj=ob(M),mob=c,grip=want+[('thumb',2)],n=14,prior=.03,free_mob=(1,1,1,.4,.4,.4),clear=.0004,hard=2.5,fun=calm(M,c));M=moved(M,o,c)
     i,g=tell('all');save(f'support{K}','two-hand',x,M,i,g,parts);f=OUT+f'/look/support{K}.json';q=json.load(open(f));k=len(q['p'])//3;p=(sk[0]@M[:3,:3].T+M[:3,3]);t_=wk[T];q['p']+=p.round(6).ravel().tolist();q['i']+=(t_[:,[0,2,1]]+k).ravel().tolist();q['c']+=[.5,.42,.36]*len(p);json.dump(q,open(f,'w'))
+def pack():                                                      # all results in one file for weapons.py
+    o={}
+    for n in('trigger','trigger_straight','trigger_press','support','fore','post'):q=json.load(open(MK%n));o[n]={**{k:q[k] for k in('type','m','inside','gap')},'turn':mats(np.array(q['x']))}
+    json.dump(o,open(HERE+'/weapons.json','w'));print('saved',list(o))
 if __name__=='__main__':
     for a in ARG:globals()[a]()

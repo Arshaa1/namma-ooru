@@ -271,6 +271,7 @@ drv['things']={'about':'Simple things of our own. parts: numbers in mm, y is up 
 for k,v in GR.items():
     P_=np.eye(4);P_[:3,3]=np.array(POINTS[k][0])/1000;S_=SM if POINTS[k][1]=='x' else np.diag([1.,1,-1,1]);g_=np.array(v['m'])@P_
     drv['grips']['hands'][k]={'type':v['type'],'right':pt(hnd@g_),'left':pt(NI[bi['hand_l']]@SM@g_@SM)};drv['things'][k]={'grip':k,'both':len(POINTS[k])>2,'points':{'right':pt(P_),'left':pt(S_@P_@SM),'shoulder':None},'parts':THINGS[k]['parts']}
+import weapons;weapons.add(drv,lambda k:N[bi[k]],quatpose)            # Hands Part 2: hand/weapons.py
 json.dump(drv,open(out+'/drivers.json','w'),indent=1)
 # ---------------------------------------------------------------- write
 order=sh+[k for k in S if k not in sh]
