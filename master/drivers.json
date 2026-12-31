@@ -1,0 +1,213 @@
+{
+ "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise.",
+ "correctives": [
+  {
+   "shape": "fix_knee_half_l",
+   "bone": "calf_l",
+   "keys": [
+    [
+     7.3,
+     0
+    ],
+    [
+     38.5,
+     1
+    ],
+    [
+     77.0,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_knee_sit_l",
+   "bone": "calf_l",
+   "keys": [
+    [
+     38.5,
+     0
+    ],
+    [
+     77.0,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_half_l",
+   "bone": "thigh_l",
+   "keys": [
+    [
+     7.4,
+     0
+    ],
+    [
+     38.9,
+     1
+    ],
+    [
+     77.9,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_sit_l",
+   "bone": "thigh_l",
+   "keys": [
+    [
+     38.9,
+     0
+    ],
+    [
+     77.9,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_l",
+   "bone": "lowerarm_l",
+   "keys": [
+    [
+     28.3,
+     0
+    ],
+    [
+     40.3,
+     0.527
+    ],
+    [
+     68.8,
+     1
+    ],
+    [
+     74.8,
+     1.1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_knee_half_r",
+   "bone": "calf_r",
+   "keys": [
+    [
+     7.3,
+     0
+    ],
+    [
+     38.5,
+     1
+    ],
+    [
+     77.0,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_knee_sit_r",
+   "bone": "calf_r",
+   "keys": [
+    [
+     38.5,
+     0
+    ],
+    [
+     77.0,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_half_r",
+   "bone": "thigh_r",
+   "keys": [
+    [
+     7.4,
+     0
+    ],
+    [
+     38.9,
+     1
+    ],
+    [
+     77.9,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_sit_r",
+   "bone": "thigh_r",
+   "keys": [
+    [
+     38.9,
+     0
+    ],
+    [
+     77.9,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_r",
+   "bone": "lowerarm_r",
+   "keys": [
+    [
+     28.3,
+     0
+    ],
+    [
+     40.3,
+     0.527
+    ],
+    [
+     68.8,
+     1
+    ],
+    [
+     74.8,
+     1.1
+    ]
+   ]
+  }
+ ],
+ "twist": [
+  {
+   "bone": "upperarm_twist_01_l",
+   "rule": "turn about its own length by minus the twist of upperarm_l (so the shoulder does not wring)"
+  },
+  {
+   "bone": "upperarm_twist_01_r",
+   "rule": "turn about its own length by minus the twist of upperarm_r (so the shoulder does not wring)"
+  },
+  {
+   "bone": "lowerarm_twist_01_l",
+   "rule": "turn about its own length by the full twist of hand_l (so the wrist does not wring)"
+  },
+  {
+   "bone": "lowerarm_twist_01_r",
+   "rule": "turn about its own length by the full twist of hand_r (so the wrist does not wring)"
+  },
+  {
+   "bone": "thigh_twist_01_l",
+   "rule": "turn about its own length by minus the twist of thigh_l"
+  },
+  {
+   "bone": "thigh_twist_01_r",
+   "rule": "turn about its own length by minus the twist of thigh_r"
+  }
+ ],
+ "face": {
+  "jaw_open": "0 shut, 1 open",
+  "blink_l": "0 open, 1 closed: switch it, do not stop half way",
+  "blink_r": "as blink_l"
+ },
+ "size": {
+  "size_slim": "1 = slimmest",
+  "size_big": "1 = biggest",
+  "both 0": "normal"
+ }
+}

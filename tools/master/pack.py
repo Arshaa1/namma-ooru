@@ -1,0 +1,147 @@
+# python pack.py <captured folder> <work folder> pictures|lodin|glb : the pictures, the input for lod.mjs, and the GLB files
+import json,sys,struct,io,numpy as np
+from PIL import Image
+from scipy import ndimage
+cap,out,what=sys.argv[1:4];meta=json.load(open(cap+'/meta.json'));Wk=np.load(out+'/work.npz');wj=json.load(open(out+'/work.json'));S=meta['size'];SEG={k:slice(int(a),int(b)) for k,a,b in Wk['seg']};PATCH={'nail':(3240,90,64),'mouth':(3400,90,64),'lid':(2850,70,256)}
+raw=lambda k,n:np.fromfile(f'{cap}/pic.{k}.raw','u1').reshape(n,n,4)
+enc=lambda c:np.where(c<.0031308,c*12.92,1.055*np.maximum(c,0)**(1/2.4)-.055);dec=lambda c:np.where(c<.04045,c/12.92,((c+.055)/1.055)**2.4);sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+def spread(a,m):                                                 # the colour goes on past the edge of each piece, so no seam shows
+    i=ndimage.distance_transform_edt(~m,return_distances=False,return_indices=True);return a[i[0],i[1]]
+if what=='pictures':
+    a=raw('skin',S);m=a[...,3]>0;rgb=a[...,:3].astype('f4')/255;b=raw('brow',S)[...,:1].astype('f4')/255;rgb=rgb*(1-b)+enc(np.array(meta['brow'],'f4'))*b;rgb=spread(rgb,m)
+    x,y,w=PATCH['nail'];rgb[y-8:y+w+8,x-8:x+w+8]=enc(np.array(meta['nail']));x,y,w=PATCH['mouth'];rgb[y-8:y+w+8,x-8:x+w+8]=enc(np.array([.05,.012,.012]))
+    # the closed lid: plain skin, the lashes on a soft downward curve, as the game paints it
+    x,y,w=PATCH['lid'];base=np.array(meta['lid']);g=(np.arange(w)+.5)/w;dx=((g-.5)*.05)[None,:];dy=((.5-g)*.05)[:,None]
+    q=dy+.0061-23*dx*dx;top=.0016-17*dx*dx-dy;k=((1-sm(.0001,.0011,q))*(1-.6*sm(.004,.013,-dx)))[...,None];c=base*(1+(np.array([.24,.15,.11])-1)*k);k=sm(-.0005,.004,top)[...,None];c=c*(np.array([.97,.95,.96])*(1-k)+np.array([1.08,1.09,1.12])*k)*(.88+.12*sm(.0005,.005,q))[...,None];rgb[y:y+w,x:x+w]=enc(c)
+    im=Image.fromarray((np.clip(rgb,0,1)*255+.5).astype('u1'));im.save(out+'/skin.png',compress_level=1)
+    r=raw('rough',S//2);m=r[...,3]>0;ro=r[...,0]/255*(1-.35*r[...,1]/255);o=np.stack([np.ones_like(ro),ro,np.zeros_like(ro)],-1);o=spread(o,m);x,y,w=[v//2 for v in PATCH['nail']];o[y-4:y+w+4,x-4:x+w+4,1]=.3;x,y,w=[v//2 for v in PATCH['lid']];o[y:y+w,x:x+w,1]=.75;Image.fromarray((o*255+.5).astype('u1')).save(out+'/orm.png',compress_level=1)
+    n,q=meta['normal'][:2];d=Image.fromarray(np.fromfile(cap+'/pic.normal.raw','u1').reshape(n,n,4)[...,:3]).resize((S,S),Image.BICUBIC);f=np.fromfile(cap+'/pic.faceN.raw','u1').reshape(q,q,4)[...,:3];e=int(S*.375);f=np.asarray(Image.fromarray(f).resize((e,e),Image.BICUBIC)).astype('f4')/127.5-1;f[...,2]=np.sqrt(np.maximum(.05,1-f[...,0]**2-f[...,1]**2));d=np.asarray(d).astype('f4')/127.5-1;d=d.copy();d[:e,:e]=f
+    for k in PATCH: x,y,w=PATCH[k];d[y-8:y+w+8,x-8:x+w+8]=[0,0,1]
+    d/=np.linalg.norm(d,axis=-1,keepdims=True);Image.fromarray(((d+1)*127.5+.5).astype('u1')).save(out+'/normal.png',compress_level=1)
+    a=raw('eye',1024);Image.fromarray(spread(a[...,:3],a[...,3]>0)).save(out+'/eye.png');a=raw('lash',1024).copy();m=a[...,3]>40;a[...,:3]=spread(a[...,:3],m);Image.fromarray(a).save(out+'/lash.png')
+    print('pictures done')
+bone=[b[0] for b in wj['bones']];R0,J,W=Wk['R0'],Wk['J'],Wk['W']
+if what=='lodin':
+    reg=np.full(len(R0),2,'u1');hand=np.zeros(len(R0))
+    for i,b in enumerate(bone):
+        if b.startswith(('hand','index','middle','ring','pinky','thumb')): hand+=(W*(J==i)).sum(1)
+    reg[(R0[:,1]>1.475)&(abs(R0[:,0])<.13)]=0;reg[hand>.5]=1
+    for i,k in enumerate(('ear','toe','nail','lid','mouth')): reg[SEG[k]]=3+i
+    for k,a,t in(('bp',R0,'f4'),('bn',Wk['n0'],'f4'),('bu',Wk['UV'],'f4'),('bi',Wk['IX'],'u4'),('breg',reg,'u1'),('ep',Wk['ep'],'f4'),('en',Wk['en'],'f4'),('eu',Wk['eu'],'f4'),('ei',Wk['ei'],'u4'),('lp',Wk['lp'],'f4'),('ln',Wk['ln'],'f4'),('lu',Wk['lu'],'f4'),('li',Wk['li'],'u4')): a.astype(t).tofile(f'{out}/{k}.raw')
+class Glb:
+    def __init__(s):s.b=bytearray();s.g={'asset':{'version':'2.0','generator':'namma-ooru tools/master'},'scene':0,'scenes':[],'nodes':[],'meshes':[],'skins':[],'materials':[],'textures':[],'images':[],'samplers':[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071}],'accessors':[],'bufferViews':[],'animations':[]}
+    def view(s,d,target=None):
+        while len(s.b)%4:s.b.append(0)
+        v={'buffer':0,'byteOffset':len(s.b),'byteLength':len(d)};s.b+=d
+        if target:v['target']=target
+        s.g['bufferViews'].append(v);return len(s.g['bufferViews'])-1
+    def acc(s,a,kind,mm=False,target=None):
+        ct={'float32':5126,'uint32':5125,'uint16':5123,'uint8':5121}[a.dtype.name];q={'bufferView':s.view(a.tobytes(),target),'componentType':ct,'count':len(a),'type':kind}
+        if mm:q['min']=np.atleast_1d(a.min(0)).tolist();q['max']=np.atleast_1d(a.max(0)).tolist()
+        s.g['accessors'].append(q);return len(s.g['accessors'])-1
+    def few(s,a,eps,mm):                                         # only the points that move (sparse)
+        a=a.astype('f4');i=np.nonzero(np.abs(a).max(1)>eps)[0];q={'componentType':5126,'count':len(a),'type':'VEC3'};k=a[i] if len(i) else a[:0]
+        if len(i): q['sparse']={'count':len(i),'indices':{'bufferView':s.view(i.astype('u4').tobytes()),'componentType':5125},'values':{'bufferView':s.view(k.tobytes())}}
+        else: q['sparse']={'count':1,'indices':{'bufferView':s.view(np.zeros(1,'u4').tobytes()),'componentType':5125},'values':{'bufferView':s.view(np.zeros(3,'f4').tobytes())}}
+        if mm: z=np.vstack([k,np.zeros((1,3),'f4')]);q['min']=z.min(0).tolist();q['max']=z.max(0).tolist()
+        s.g['accessors'].append(q);return len(s.g['accessors'])-1
+    def tex(s,im,name,jpg=True):
+        f=io.BytesIO();im.save(f,'JPEG',quality=94,subsampling=0) if jpg else im.save(f,'PNG',optimize=True);s.g['images'].append({'bufferView':s.view(f.getvalue()),'mimeType':'image/jpeg' if jpg else 'image/png','name':name});s.g['textures'].append({'source':len(s.g['images'])-1,'sampler':0});return{'index':len(s.g['textures'])-1}
+    def save(s,f):
+        for k in list(s.g):
+            if s.g[k]==[]:del s.g[k]
+        s.g['buffers']=[{'byteLength':len(s.b)}];j=json.dumps(s.g,separators=(',',':')).encode();j+=b' '*(-len(j)%4);b=bytes(s.b)+b'\0'*(-len(s.b)%4);open(f,'wb').write(struct.pack('<III',0x46546C67,2,28+len(j)+len(b))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(b),0x004E4942)+b)
+def quat(M):
+    from scipy.spatial.transform import Rotation as Q
+    return Q.from_matrix(M[...,:3,:3]).as_quat()
+par=[b[1] for b in wj['bones']];N=Wk['N']
+local=lambda M:np.array([M[i] if par[i]<0 else np.linalg.inv(M[par[i]])@M[i] for i in range(len(par))])
+def skeleton(G,extra):
+    l=local(N);q=quat(l);r=l[:,:3,3];q/=np.linalg.norm(q,axis=1,keepdims=True)
+    for i,b in enumerate(bone):
+        n={'name':b,'translation':[float(np.float32(v)) for v in r[i]],'rotation':[float(np.float32(v)) for v in q[i]]};c=[k for k,p in enumerate(par) if p==i]
+        if c:n['children']=c
+        G.g['nodes'].append(n)
+    inv=np.linalg.inv(N).transpose(0,2,1).reshape(-1,16).astype('f4');inv[:,[3,7,11]]=0;inv[:,15]=1;G.g['skins'].append({'name':'Woman','inverseBindMatrices':G.acc(inv,'MAT4'),'joints':list(range(len(bone))),'skeleton':0})
+    G.g['nodes'].append({'name':'Woman','children':[0]});G.g['scenes'].append({'name':'Woman','nodes':[len(bone)],'extras':extra})
+def mesh(G,name,p,n,uv,j,w,ix,mat,shapes,weights=None):
+    u=np.unique(ix);m=np.full(len(p),-1);m[u]=np.arange(len(u));f=lambda a,t='f4':np.ascontiguousarray(a[u].astype(t));A={'POSITION':G.acc(f(p),'VEC3',True,34962),'NORMAL':G.acc(f(n/np.linalg.norm(n,axis=1,keepdims=True)),'VEC3',False,34962),'TEXCOORD_0':G.acc(f(uv),'VEC2',False,34962),'JOINTS_0':G.acc(f(j,'u1'),'VEC4',False,34962),'WEIGHTS_0':G.acc(f(w),'VEC4',False,34962)}
+    P={'attributes':A,'indices':G.acc(m[ix].astype('u4' if len(u)>65535 else 'u2'),'SCALAR',False,34963),'material':mat};M={'name':name,'primitives':[P]}
+    if shapes:P['targets']=[{'POSITION':G.few(a[u],1e-7,True),'NORMAL':G.few(b[u],1e-4,False)} for _,a,b in shapes];M['weights']=[0]*len(shapes);M['extras']={'targetNames':[s[0] for s in shapes]}
+    G.g['meshes'].append(M);G.g['nodes'].append({'name':name,'mesh':len(G.g['meshes'])-1,'skin':0});k=len(G.g['nodes'])-1;G.g['nodes'][len(bone)]['children'].append(k);return k,len(ix)//3,len(u)
+def skinmat(G,sizes):
+    o=lambda n,s,jpg=True:G.tex(Image.open(f'{out}/{n}.png').resize((s,s),Image.LANCZOS) if s!=Image.open(f'{out}/{n}.png').width else Image.open(f'{out}/{n}.png'),n,jpg);m={'name':'Skin','pbrMetallicRoughness':{'baseColorTexture':o('skin',sizes[0]),'metallicFactor':0,'roughnessFactor':1}}
+    if sizes[1]:m['pbrMetallicRoughness']['metallicRoughnessTexture']=o('orm',sizes[1])
+    else:m['pbrMetallicRoughness']['roughnessFactor']=.6
+    if sizes[2]:m['normalTexture']=o('normal',sizes[2])
+    G.g['materials']+=[m,{'name':'Eyes','pbrMetallicRoughness':{'baseColorTexture':o('eye',sizes[3]),'metallicFactor':0,'roughnessFactor':.12}}]
+    if sizes[4]:G.g['materials'].append({'name':'Lashes','alphaMode':'BLEND','doubleSided':True,'pbrMetallicRoughness':{'baseColorTexture':o('lash',sizes[4],False),'metallicFactor':0,'roughnessFactor':.9}})
+if what=='glb':
+    drv=json.load(open(out+'/drivers.json'));lod=json.load(open(out+'/lod.json'));sh=list(Wk['sh']);SP,SN=Wk['SP'],Wk['SN'];eu=(Wk['eu']-[.4932,.4985])/.36720+.5;head=int(Wk['head']);one=lambda n:(np.tile([head,0,0,0],(n,1)),np.tile([1,0,0,0],(n,1)))
+    keep={'woman_master':sh,'woman_phone':sh,'woman_middle':[s for s in sh if not s.startswith(('blink'))],'woman_far':['size_slim','size_big']+[s for s in sh if s.startswith(('fix_hip_sit','fix_knee_sit'))]};pics={'woman_master':(S,2048,S,1024,1024),'woman_phone':(2048,1024,1024,512,512),'woman_middle':(1024,512,512,256,256),'woman_far':(512,0,0,128,0)};rep={}
+    for f in keep:
+        L=lod.get(f.split('_')[1]) or {'body':Wk['IX'],'eyes':Wk['ei'],'lash':Wk['li']};G=Glb();skeleton(G,{'drivers':drv,'licence':'CC0: made from Universal Base Characters by Quaternius'});skinmat(G,pics[f]);sel=[(s,SP[i],SN[i]) for i,s in enumerate(sh) if s in keep[f]]
+        a=mesh(G,'Body',R0,Wk['n0'],Wk['UV'],J,W,np.array(L['body'],'u4'),0,sel);e=mesh(G,'Eyes',Wk['ep'],Wk['en'],eu,*one(len(eu)),np.array(L['eyes'],'u4'),1,[]);t=a[1]+e[1];v=a[2]+e[2]
+        if len(L['lash']):l=mesh(G,'Lashes',Wk['lp'],Wk['ln'],Wk['lu'],*one(len(Wk['lp'])),np.array(L['lash'],'u4'),2,[(k,Wk['lb'][i],np.zeros_like(Wk['lp'])) for i,k in enumerate(('blink_l','blink_r')) if k in keep[f]]);t+=l[1];v+=l[2]
+        # the approved poses, one picture each, with the strength of every shape
+        tm=G.acc(np.array([0,1],'f4'),'SCALAR',True)
+        for i,s in enumerate(Wk['st']):
+            l=local(Wk['L'][i]);q=quat(l).astype('f4');q/=np.linalg.norm(q,axis=1,keepdims=True);an={'name':'Pose_'+{'stand':'Stand','half':'HalfSit','sit':'Sit'}[s[:-1]]+{'0':'_slim','1':'','3':'_big'}[s[-1]],'channels':[],'samplers':[]}
+            def ch(node,path,val,kind):an['samplers'].append({'input':tm,'output':G.acc(np.ascontiguousarray(val),kind),'interpolation':'LINEAR'});an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':node,'path':path}})
+            for b in range(len(bone)):ch(b,'rotation',np.stack([q[b]]*2),'VEC4')
+            for b in(0,1):ch(b,'translation',np.stack([l[b,:3,3].astype('f4')]*2),'VEC3')
+            ch(a[0],'weights',np.tile(np.array([wj['weights'][s][k[0]] for k in sel],'f4'),2),'SCALAR');G.g['animations'].append(an)
+        G.save(f'{out}/{f}.glb');rep[f]=[t,v,len(G.b)/1e6,len(sel)];print(f,'triangles',t,'points',v,'shapes',len(sel),'MB %.1f'%(len(G.b)/1e6))
+    json.dump(rep,open(out+'/report.json','w'))
+def knife(V,T,f):                                                # keeps the side where f>0, cutting the triangles on the line
+    c={};X=[V];n=[len(V)];o_=[]
+    def edge(a,b):
+        k=(min(a,b),max(a,b))
+        if k not in c:a,b=k;t=f[a]/(f[a]-f[b]);X.append((V[a]*(1-t)+V[b]*t)[None]);c[k]=n[0];n[0]+=1
+        return c[k]
+    for t in T:
+        s=f[t]>0
+        if s.all():o_.append(t);continue
+        if not s.any():continue
+        o=[]
+        for i in range(3):
+            a,b=t[i],t[(i+1)%3]
+            if f[a]>0:o.append(a)
+            if (f[a]>0)!=(f[b]>0):o.append(edge(a,b))
+        for i in range(1,len(o)-1):o_.append([o[0],o[i],o[i+1]])
+    return np.vstack(X),np.array(o_,'u4')
+def small(p,n,uv,j,w,ix,extra=()):
+    u=np.unique(ix);m=np.full(len(p),-1);m[u]=np.arange(len(u));return[a[u] for a in(p,n,uv,j,w)]+[m[ix]]+[a[u] for a in extra]
+if what=='extras':
+    drv=json.load(open(out+'/drivers.json'));sh=list(Wk['sh']);SP,SN=Wk['SP'],Wk['SN'];st=list(Wk['st']).index('stand1');NI=np.linalg.inv(N);M=np.einsum('iab,ibc->iac',Wk['L'][st],NI);rf=lambda k,t='f4':np.fromfile(f'{cap}/{k}.raw',t)
+    # hair, a file of its own on the same bones: the shine that the game computes along each hair is not in it
+    G=Glb();skeleton(G,{'use':'join to the bones of the same name'});tri=0;ID_HEAD=int(Wk['head'])
+    for k,h in enumerate(meta['hair']):
+        g=lambda n,c:rf(f'hair{k}.{n}').reshape(-1,c);p,n,uv,j,w=g('p',3).astype('f8'),g('n',3).astype('f8'),g('uv',2),g('j',4).astype(int),g('w',4);ix=rf(f'hair{k}.ix','u4').astype(int);w=w/w.sum(1,keepdims=True);j=np.where(w>0,j,0);A=np.einsum('nk,nkab->nab',w,M[j]);B=np.linalg.inv(A);p=np.einsum('nab,nb->na',B[:,:3,:3],p-A[:,:3,3]);n=np.einsum('nab,nb->na',np.linalg.inv(A[:,:3,:3]),n);n/=np.linalg.norm(n,axis=1,keepdims=True)
+        pic=rf(f'hair{k}.pic','u1').reshape(h['w'],h['w'],4)[...,:3]/255.;col=np.array(h['color']);H=g('h',2) if h['nh'] else None;c4=np.ones((len(p),4),'f4')
+        if h['flipY']: uv=np.c_[uv[:,0],1-uv[:,1]]
+        t=ix.reshape(-1,3)
+        if h['alpha']:                                           # drawn on the skin: lifted a hair's breadth off it
+            m3=np.array(h['uv']).reshape(3,3).T;uv=(np.c_[uv,np.ones(len(uv))]@m3.T)[:,:2];p=p+n*.00018;rgb=np.broadcast_to(enc(col),pic.shape);a=pic[...,1]*h['opacity'];inside=((uv[t]>-.001)&(uv[t]<1.001)).all((1,2));t=t[inside];jpg=False;mode='BLEND'
+        else:
+            pic=dec(pic)
+            f=lambda q:col*((.12+1.5*q[...,1:2]**2)*(.45+.85*q[...,:1]))*(np.array([1.1,.98,.9])*(1-q[...,2:3])+np.array([.97,1,1.03])*q[...,2:3])
+            if h['card']: q=np.stack([np.full(pic.shape[:2],.5),.2+.62*pic[...,0]/np.maximum(pic[...,1],.03),np.full(pic.shape[:2],.6)],-1);rgb=enc(np.clip(f(q),0,1));a=np.minimum(1,pic[...,1]*1.15);mode='BLEND';t=t[(H[t][...,0]<10).all(1)];c4[:,3]=np.clip(H[:,0],0,1)
+            else: rgb=enc(np.clip(f(pic),0,1));a=None;mode=None;V,t=knife(np.hstack([p,n,uv,H]),t,np.where(H[:,0]>10,H[:,0]-20.95,H[:,0]-.35));e=len(V)-len(p);p,n,uv,H=V[:,:3],V[:,3:6],V[:,6:8],V[:,8:];j=np.vstack([j,np.tile([ID_HEAD,0,0,0],(e,1))]);w=np.vstack([w,np.tile([1,0,0,0],(e,1))]);c4=np.ones((len(p),4),'f4');ao=np.where(H[:,1]<-.002,1+H[:,1],1)*np.where(H[:,0]>10,.72+.28*sm(21,23,H[:,0]),1);c4[:,:3]=ao[:,None]
+        im=(np.clip(rgb,0,1)*255+.5).astype('u1');im=Image.fromarray(im if a is None else np.dstack([im,(np.clip(a,0,1)*255+.5).astype('u1')]));mt={'name':f'Hair_{k}','doubleSided':True,'pbrMetallicRoughness':{'baseColorTexture':G.tex(im,f'hair_{k}',a is None),'metallicFactor':0,'roughnessFactor':.72 if a is None else .85}}
+        if a is not None:mt['alphaMode']=mode
+        G.g['materials'].append(mt);P=small(p,n,uv,j,w,t.ravel().astype('u4'),(c4,));e=mesh(G,['Hair','Hair_fine','Hair_nape','Hairline'][k],*P[:6],len(G.g['materials'])-1,[]);tri+=e[1]
+        if h['nh']: G.g['meshes'][-1]['primitives'][0]['attributes']['COLOR_0']=G.acc(np.ascontiguousarray(P[6]).astype('f4'),'VEC4',False,34962)
+    G.g['samplers'][0].update(wrapS=10497,wrapT=10497);G.save(out+'/hair_bun.glb');print('hair triangles',tri,'MB %.1f'%(len(G.b)/1e6))
+    # a plain fitted top and leggings, cut out of her own skin and lifted off it: they have all her shapes and bends
+    old=rf('rest1').reshape(-1,3).astype('f8');n_=len(old);lod=json.load(open(out+'/lod.json'));WD=np.zeros((n_,len(bone)));np.add.at(WD,(np.arange(n_)[:,None],J[:n_]),W[:n_]);ks=[i for i,s in enumerate(sh) if s.startswith(('size','fix'))]
+    ax,y,z=abs(old[:,0]),old[:,1],old[:,2];f=sm(-.03,.03,z);dn=.07*(1-f)+.1*f;q=(1.5-y)/dn;le=np.hypot(ax/.08,q);nk=np.where(q<0,ax-.08,(le-1)*le/np.maximum(.001,np.hypot(ax/.0064,q/dn)));xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,y-.115))
+    full=np.hstack([Wk['R0'][:n_],Wk['n0'][:n_],Wk['UV'][:n_],WD]+[SP[i][:n_] for i in ks]+[SN[i][:n_] for i in ks])
+    for nm,ix in(('outfit_basic',Wk['IX']),('outfit_basic_phone',np.array(lod['phone']['body'],'u4')),('outfit_basic_middle',np.array(lod['middle']['body'],'u4'))):
+        G=Glb();skeleton(G,{'use':'join to the bones of the same name; give it the same strengths of size_... and fix_... as the body'});tri=0;ix=ix.reshape(-1,3);ix=ix[(ix<n_).all(1)]
+        for name,fld,lift,col in(('Leggings',leg,.0022,[.045,.05,.062]),('TankTop',tank,.0034,[.32,.36,.42])):
+            v,t=knife(full,ix,fld);G.g['materials'].append({'name':name,'doubleSided':True,'pbrMetallicRoughness':{'baseColorFactor':col+[1],'metallicFactor':0,'roughnessFactor':.85}});nb=len(bone);w=v[:,8:8+nb];j=np.argsort(-w,1,kind='stable')[:,:4];w=np.take_along_axis(w,j,1);w[w<1e-3]=0;w/=w.sum(1,keepdims=True);j[w==0]=0;nn=v[:,3:6]/np.linalg.norm(v[:,3:6],axis=1,keepdims=True);o=8+nb;m=len(ks);D=[]
+            for a,i in enumerate(ks):
+                dp=v[:,o+3*a:o+3*a+3];dn_=v[:,o+3*(m+a):o+3*(m+a)+3];D.append((sh[i],dp+dn_*lift,dn_))
+            e=mesh(G,name,v[:,:3]+nn*lift,nn,v[:,6:8],j,w.astype('f4'),t.ravel(),len(G.g['materials'])-1,D);tri+=e[1]
+        G.save(f'{out}/{nm}.glb');print(nm,'triangles',tri,'MB %.1f'%(len(G.b)/1e6))

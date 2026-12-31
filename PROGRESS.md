@@ -207,3 +207,10 @@ Every body change from now on must keep:
 Separate simple project or folder: no village code, dresses, houses or animals. Loads her only from the master GLB, like a new game would. Works on a phone with touch. Has a link of its own; the live village game stays untouched. Version 1:
 1. Plain light grey room, floor with a 1 metre grid, soft realistic light. 2. Camera turns round her, zooms close, buttons front, side, back, face, hands, feet. 3. Slider slimmest / normal / biggest, choice of skin tone. 4. View: real skin / grey clay / skeleton. 5. Clothes: only a simple fitted tank top and leggings. 6. Poses: stand, sit on a cube, arms up, squat, high kick, twist, open hand, fist. 7. Face: blink, open mouth, smile if we have it. 8. Small display: triangles and frames per second. 9. "Take picture" button.
 Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwater, fight, shoot; stairs, chair, pool, target area. A pose that looks bad is listed, not hidden. Then stop, give the link and say how to open it.
+
+## MASTER FILE - finished on the work branch, waits for the owner's OK
+- Files, sizes, shapes and known gaps: `master/README.md`. Rebuild: `tools/master/all.sh` (captures her from the game, game files not changed). Backup of the state before: commit 3b46d0b.
+- Checks passed on the final files: standing 0.002 mm, sitting 0.005 mm at worst against the game, 3 sizes, in empty Blender, in plain three.js and inside the running game (no errors).
+- The sitting shape is split: hip part follows the thigh, knee part follows the shin, so a straight-leg kick has no knee bump.
+- At a release leave out of `main`: PROGRESS.md, tools/body, tools/face/blender, tools/master, master.
+- NEXT, only after the owner's OK: MODEL TEST ROOM. Then hands and feet, then bending shapes for squat, kick, raised arms.
