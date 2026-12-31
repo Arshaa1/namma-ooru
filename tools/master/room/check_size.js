@@ -1,5 +1,5 @@
 // node check_size.js : what the test room loads. Lite (with all code) must stay under 5 MB; Full must not grow above what the owner has seen
 const fs=require('fs'),path=require('path'),R=path.resolve(__dirname,'../../../test-room'),F=eval('('+fs.readFileSync(R+'/files.js','utf8').split('export default ')[1].replace(/;\s*$/,'')+')'),size=f=>fs.statSync(path.join(R,f)).size,MB=x=>(x/1e6).toFixed(2)+' MB';
-const FULL=5.99e6,code=['index.html','room.js','parts.js','files.js','lib/three.min.js'].reduce((a,f)=>a+size(f),0),lite=code+size(F.lite.file),full=['hands','face','feet','rest'].reduce((a,k)=>a+size(F[k].file),0),tri=k=>k.reduce((a,x)=>a+F[x].triangles,0);
+const FULL=5.99e6,code=['index.html','room.js','grips.js','parts.js','files.js','lib/three.min.js'].reduce((a,f)=>a+size(f),0),lite=code+size(F.lite.file),full=['hands','face','feet','rest'].reduce((a,k)=>a+size(F[k].file),0),tri=k=>k.reduce((a,x)=>a+F[x].triangles,0);
 console.log('Lite, first opening',MB(lite),'(code',MB(code)+'),',tri(['lite']),'triangles. Next opening',MB(code));console.log('Full, on top',MB(full)+',',tri(['hands','face','feet','rest']),'triangles. Parts:',['hands','face','feet','rest','hair'].map(k=>k+' '+MB(size(F[k].file))).join(', '));
 if(lite>5e6||full>FULL){console.log('TOO BIG');process.exit(1)}

@@ -30,6 +30,15 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 - FBX holds every picture: colour, relief, eyes, lashes and `skin_roughness` (grey: dark = shiny). Some programs do not connect that one by themselves.
 - `extras.covered_from` on the Body mesh (GLB): from this index on come the triangles that the basic outfit always covers. Do not draw them when she wears it (three.js: `geometry.setDrawRange(0, covered_from)`), then no skin can shine through.
 
+## Grips and holding points
+`drivers.json` holds everything a game needs; no grip needs a shape of its own.
+- `grips.types`: round, fingertip, tool, hook, two-hand, trigger. `grips.hands.<name>`: `type`, and for `right` and `left` the holding point in the space of the hand bone.
+- `hand_poses.poses.<name>`: the finger turns of that grip.
+- `things.<name>`: `grip` (which grip it uses), `both` (two hands), `points` (`right`, `left`, `shoulder`) in the space of the object, `parts` (the simple object).
+- Rule: world of object = world of hand x point of the hand x inverse of the point on the object. For the second hand the other way round: the object says where the hand must be, then the arm is bent to it.
+- A NEW OBJECT: take a grip whose handle has about the same thickness, set `points.right` (and `left`) on the handle the same way as on the old object. A handle of another thickness needs new finger turns: add it to `tools/master/hand/things.py`, run `grips.py <name>`, then `grips.py save` and `all.sh`.
+- `test-room/grips.js` does this for three.js and can be copied into another game: `makeGrips({...})` gives `build`, `reach`, `follow`, `handAt`, `thingAt`.
+
 ## Known gaps
 Fine pores, light through the skin, the wet film and depth of the eyes and the strand shine of the hair were programs of the game, not pictures: every engine needs its own. Hair looks darker than in the game. No smile movement exists. Blink is on or off. Raised arms have no bending shape of their own. Hip shapes are made up to 120 degrees forward, 60 to the side, 30 to the back. Pose_HalfSit has the new round hip and no longer copies the game. In the high kick and the squat a crease stays where the thigh meets the belly. The knee bent to about 80 degrees keeps a sharp fold inside: it belongs to the approved sitting shape. Between the three sizes the body is a straight blend.
 

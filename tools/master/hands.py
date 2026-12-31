@@ -145,6 +145,9 @@ def add(s,name,d):
 for k in D.files:
     if k.startswith('sh_'):
         for s in SD:add(s,f'fix_{k[3:]}_{s}',D[k].astype('f8')*(MX if s=='l' else 1)*sm(CUT,CUT+.012,-P[:,0])[:,None])
+FX=np.load(H+'/fist.npz')                                       # flesh pressed together in the closed hand, and the skin beside a straight index finger (hand/fist.py)
+for k in FX.files:
+    for s in SD:add(s,f'fix_{k}_{s}',FX[k].astype('f8')*(MX if s=='l' else 1)*sm(CUT,CUT+.012,-P[:,0])[:,None])
 fing=WH[:,1:].sum(1)
 for k in S:                                                      # what the body's shapes do at the ring
     for s in SD:
@@ -159,13 +162,27 @@ for s,g in zip(SD,(-1,1)):
     bm=np.nonzero(arms[s])[0];tb=IX2[np.isin(IX2,bm).all(1)].astype(int);inv_=np.full(nT,-1);inv_[bm]=np.arange(len(bm));A_=np.vstack([R0x[bm],HP[s]]);TA=np.vstack([inv_[tb],HT[s]+len(bm)]);ZA=np.vstack([WN[bm],np.zeros((nh,nb))]);ZA[len(bm):][:,HB[s]]=WH17;gk=np.unique(np.round(A_,6),axis=0,return_inverse=True)[1].ravel();ng=gk.max()+1
     e=np.vstack([TA[:,[0,1]],TA[:,[1,2]],TA[:,[2,0]]]);e=np.unique(np.sort(gk[e],1),axis=0);e=e[e[:,0]!=e[:,1]];AK=sp.coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(ng,ng)).tocsr();dg=np.maximum(np.asarray(AK.sum(1)).ravel(),1);fg=np.zeros(ng,int);fg[gk]=np.arange(len(A_))
     c=N[bi['hand_'+s],:3,3];hs=ZA[:,HB[s][:16]].sum(1);ax=np.array([0,0,1.])*(1 if s=='r' else -1);x0=np.array([g,0,0.])
-    for name,deg in(('up',-WUP),('down',WDN)):                   # + about ax takes the fingers down
+    nm_=np.vstack([n0x[bm],HN[s]]);AR=.046                        # wrist bent down: the joint is laid on an arc, 46 mm to each side of it; the skin keeps its distance from the middle line
+    def arc(deg):
+        r=A_-c;u=r@x0;h=np.radians(deg);Rr=AR/np.tan(h/2);f=np.clip((u+AR)/(2*AR),0,1);f=f*(1-.35)+.35*sm(0,1,f);out_=r-u[:,None]*x0;m_=-AR*x0+np.array([0,-Rr,0]);v=out_-np.array([0,-Rr,0]);v[:,2]=out_[:,2];q=c+m_+Ro.from_rotvec(np.outer(f*h,ax)).apply(v);q=np.where((u<-AR)[:,None],A_,q);far=Ro.from_rotvec(ax*h).apply(r)+c;return np.where((u>AR)[:,None],far,q)
+    def lbs(deg):
+        M=np.tile(np.eye(4),(nb,1,1));rot=np.eye(4);rot[:3,:3]=Ro.from_rotvec(ax*np.radians(deg)).as_matrix();rot[:3,3]=c-rot[:3,:3]@c
+        for i in HB[s][:16]:M[i]=rot
+        return skin(ZA,M)
+    A=lbs(WDN);q=arc(WDN);d=ap(inv(A),q)-A_;d[np.abs(d).max(1)<3e-6]=0;tn_=unit(nor(q,TA,gk,ng)+apn(A,nm_-nor(A_,TA,gk,ng)));dn=np.einsum('nij,nj->ni',inv(A[:,:3,:3]),tn_)-nm_;dn*=(np.abs(d).max(1)>0)[:,None];k=f'fix_wrist_down_{s}';S[k]=[np.zeros((nT,3)),np.zeros((nT,3))];S[k][0][bm]=d[:len(bm)];S[k][1][bm]=dn[:len(bm)];HS[s][k]=[d[len(bm):],dn[len(bm):]]
+    for a in(0,1):HS[s][k][a][onr]=S[k][a][RI[s]][ar[onr]]
+    if s=='r':
+        DK=[[0,0.]]
+        for g_ in(15,30,45,60,75):
+            Ai=lbs(g_);e=ap(inv(Ai),arc(g_))-A_;y_=float((e*d).sum()/(d*d).sum());DK.append([g_,round(y_,3)]);w_=ap(Ai,A_+d*y_)-arc(g_);print('wrist down',g_,'strength %.2f, away from the arc mm %.2f'%(y_,np.linalg.norm(w_,axis=1).max()*1000))
+    print(k,'most mm %.1f'%(np.linalg.norm(d,axis=1).max()*1000))
+    for name,deg in(('up',-WUP),('rest',WDN)):   # rest: the approved look of the wrist when it is bent down only a little (she stands with 4 degrees), at most 0.2 mm                   # + about ax takes the fingers down
         q=c+Ro.from_rotvec(np.outer(np.radians(deg)*hs,ax)).apply(A_-c);h2=np.radians(deg/2);t=Ro.from_rotvec(ax*h2).apply(x0);b=Ro.from_rotvec(ax*(np.radians(deg)*.5)).apply(np.array([0,-1. if deg>0 else 1.,0]));r=q-c;side=np.where(hs>.5,1,-1);dd=(r@t)*side;m=sm(.004,.022,r@b)*(np.linalg.norm(A_-c,axis=1)<.055);soft=.006;q=q+((soft*np.logaddexp(0,dd/soft)-dd)*side*m)[:,None]*t
         z=((hs>.01)&(hs<.99)).astype('f8')[fg];v=q[fg]
         for _ in range(16):v=v+.45*z[:,None]*((AK@v)/dg[:,None]-v)
         q=v[gk];M=np.tile(np.eye(4),(nb,1,1));rot=np.eye(4);rot[:3,:3]=Ro.from_rotvec(ax*np.radians(deg)).as_matrix();rot[:3,3]=c-rot[:3,:3]@c
         for i in HB[s][:16]:M[i]=rot
-        A=skin(ZA,M);d=ap(inv(A),q)-A_;d*=sm(0,.01,hs)[:,None]*(1-sm(.99,1,hs))[:,None];d[np.abs(d).max(1)<3e-6]=0;dn=nor(A_+d,TA,gk,ng)-nor(A_,TA,gk,ng);k=f'fix_wrist_{name}_{s}';S[k]=[np.zeros((nT,3)),np.zeros((nT,3))];S[k][0][bm]=d[:len(bm)];S[k][1][bm]=dn[:len(bm)];HS[s][k]=[d[len(bm):],dn[len(bm):]]
+        A=skin(ZA,M);d=ap(inv(A),q)-A_;d*=sm(0,.01,hs)[:,None]*(1-sm(.99,1,hs))[:,None];d[np.abs(d).max(1)<3e-6]=0;dn=nor(A_+d,TA,gk,ng)-nor(A_,TA,gk,ng);f_=.07*4/(.25*WDN) if name=='rest' else 1;d=d*f_;dn=dn*f_;k=f'fix_wrist_{name}_{s}';S[k]=[np.zeros((nT,3)),np.zeros((nT,3))];S[k][0][bm]=d[:len(bm)];S[k][1][bm]=dn[:len(bm)];HS[s][k]=[d[len(bm):],dn[len(bm):]]
         for a in(0,1):HS[s][k][a][onr]=S[k][a][RI[s]][ar[onr]]
         print(k,'most mm %.1f'%(np.linalg.norm(d,axis=1).max()*1000))
 # ---------------------------------------------------------------- the list for games
@@ -176,7 +193,10 @@ for s in('l','r'):
             nm=f'fix_{n}_0{k+1}_{s}'
             if nm in HS[s]:mx=(SI['max_thumb'] if n=='thumb' else SI['max'])[k];drv['correctives'].append({'shape':nm,'bone':f'{n}_0{k+1}_{s}','keys':[[round(q*mx,1),v] for q,v in y]})
     for nm,k in(('up',WUP),('down',-WDN)):
-        kk=[[round(q*k,1),v] for q,v in((0,0),(.25,.07),(.5,.26),(.75,.57),(1,1))];drv['correctives'].append({'shape':f'fix_wrist_{nm}_{s}','bone':f'hand_{s}','angle':'wrist','keys':kk if k>0 else kk[::-1]})
+        kk=[[round(q*k,1),v] for q,v in((0,0),(.25,.07),(.5,.26),(.75,.57),(1,1))] if k>0 else [[-a,v] for a,v in [[0,0],[5,0]]+DK[1:]];drv['correctives'].append({'shape':f'fix_wrist_{nm}_{s}','bone':f'hand_{s}','angle':'wrist','keys':kk if k>0 else kk[::-1]})
+    drv['correctives'].append({'shape':f'fix_wrist_rest_{s}','bone':f'hand_{s}','angle':'wrist','keys':[[-15,0],[-5,1.25],[0,0]]})
+for s in('l','r'):                                               # hand/fist.py, KEYS
+    for k,b,b2 in(('fist',('middle_02',[[82,0],[100,1]]),('middle_01',[[60,0],[88,1]])),('fist_index',('index_02',[[82,0],[98,1]]),('index_01',[[60,0],[88,1]])),('point',('middle_01',[[35,0],[90,1]]),('index_01',[[10,1],[50,0]]))):drv['correctives'].append({'shape':f'fix_{k}_{s}','bone':f'{b[0]}_{s}','keys':b[1],'also':[{'bone':f'{b2[0]}_{s}','keys':b2[1]}]})
 tb=N[bi['lowerarm_twist_01_r'],:3,:3];tl=N[bi['lowerarm_twist_01_l'],:3,:3];r6=lambda v:[round(float(x),6) for x in v]
 drv['wrist_axes']={'about':'angle: wrist is how far the hand is bent to its back (+) or to its palm (-), degrees. Take the line from hand to middle_01 in the space of lowerarm_twist_01 of the same side (turn that bone first, see twist), length 1: angle = arcsin of its part along back, less the same number at rest.','back_l':r6(tl.T@[0,1,0]),'back_r':r6(tb.T@[0,1,0])}
 drv['about']+=' angle: wrist, see wrist_axes. The finger shapes (fix_index_01_l and so on) and part of size, elbow, seat and wrist are on the mesh Hands: give every mesh the same strengths.'
@@ -195,6 +215,13 @@ for k,v in POSE.items():
     kind,q=v['obj'];parts=[{'c':q[0],'r':q[1]}] if kind=='ball' else ([q] if kind=='phone' else q);ob[k]=[]
     for d in parts:m=hnd@inhand(d);ob[k].append({'at':r6(m[:3,3]),'turn':r6(Ro.from_matrix(m[:3,:3]).as_quat()),**({'radius':d['r']} if 'h' not in d else {'half':d['h'],'round':d['r']})})
 drv['hand_poses']['objects']=ob
+sys.path.insert(0,H);from things import THINGS,POINTS,TYPES           # the grips (hand/grips.py) and the things they hold (hand/things.py)
+GR=json.load(open(H+'/grips.json'));pt=lambda m:{'at':r6(m[:3,3]),'turn':r6(Ro.from_matrix(m[:3,:3]).as_quat())};drv['hand_poses']['poses'].update({k:quatpose(v['turn']) for k,v in GR.items()})
+drv['grips']={'about':'hands: for each grip its type, the finger turns under the same name in hand_poses, and the holding point of the hand (right and left: place in metres and turn in the space of hand_r, hand_l). A thing in the hand: world of the thing = world of the hand x point of the hand x inverse of the point of the thing. So a new thing needs only its own points to use a grip that is there. With two hands: the thing hangs on the right hand, the left hand goes to its own point on the thing, every picture.','types':{t:{'about':a,'grips':[k for k in GR if GR[k]['type']==t]} for t,a in TYPES.items()},'hands':{}}
+drv['things']={'about':'Simple things of our own. parts: numbers in mm, y is up (lathe: closed outline [radius, height] round y; box: half sizes, round edge; tube: line of points, r; plate: outline [z, y], half thickness; ball: radii). points: where right hand, left hand and right shoulder hold it, metres. both: held with two hands.'}
+for k,v in GR.items():
+    P_=np.eye(4);P_[:3,3]=np.array(POINTS[k][0])/1000;S_=SM if POINTS[k][1]=='x' else np.diag([1.,1,-1,1]);g_=np.array(v['m'])@P_
+    drv['grips']['hands'][k]={'type':v['type'],'right':pt(hnd@g_),'left':pt(NI[bi['hand_l']]@SM@g_@SM)};drv['things'][k]={'grip':k,'both':len(POINTS[k])>2,'points':{'right':pt(P_),'left':pt(S_@P_@SM),'shoulder':None},'parts':THINGS[k]['parts']}
 json.dump(drv,open(out+'/drivers.json','w'),indent=1)
 # ---------------------------------------------------------------- write
 order=sh+[k for k in S if k not in sh]
@@ -207,7 +234,9 @@ for s in ST:                                                     # strengths of 
     l=L[ST.index(s)]
     for d in drv['correctives']:
         if d['bone'].split('_')[0] in FN:
-            b=bi[d['bone']];p=par[b];c=[i for i in range(nb) if par[i]==b][0];a0=(NI[b]@N[c])[:3,3];r=inv(NI[p]@N[b])[:3,:3]@(inv(l[p])@l[b])[:3,:3];wj['weights'][s][d['shape']]=float(np.interp(np.degrees(np.arccos(np.clip(unit(a0)@unit(r@a0),-1,1))),*zip(*d['keys'])))
+            def ben(n):
+                b=bi[n];p=par[b];c=[i for i in range(nb) if par[i]==b][0];a0=(NI[b]@N[c])[:3,3];r=inv(NI[p]@N[b])[:3,:3]@(inv(l[p])@l[b])[:3,:3];return np.degrees(np.arccos(np.clip(unit(a0)@unit(r@a0),-1,1)))
+            wj['weights'][s][d['shape']]=float(np.prod([np.interp(ben(e['bone']),*zip(*e['keys'])) for e in [d]+d.get('also',[])]))
 get=lambda s,k,a:HS[s][k][a] if k in HS[s] else zero()
 w.update(R0=R0x,n0=n0x,UV=grow(w['UV']).astype('f4'),IX=IX2.ravel().astype('u4'),J=Jn,W=Wn.astype('f4'),N=N,L=L,sh=np.array(order),SP=np.array([S[k][0] for k in order],'f4'),SN=np.array([S[k][1] for k in order],'f4'));np.savez(out+'/work.npz',**w);json.dump(wj,open(out+'/work.json','w'))
 HJ=np.vstack([np.array(HB[s])[x4]*(v4>0) for s in SD]);HW=np.vstack([v4,v4])

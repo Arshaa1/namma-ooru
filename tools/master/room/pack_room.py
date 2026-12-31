@@ -3,7 +3,7 @@
 # Every number is a whole number in fine steps (places 0.005 mm), written as differences, byte by byte, then gzip. Shapes hold only the points they move.
 import sys,json,struct,gzip,io,os,hashlib,subprocess,tempfile,numpy as np
 from PIL import Image
-out,room=sys.argv[1:3];HERE=os.path.dirname(os.path.abspath(__file__));MASTER=os.path.join(HERE,'../../../master/')
+out,room=sys.argv[1:3];HERE=os.path.dirname(os.path.abspath(__file__));MASTER=os.environ.get('MASTER',os.path.join(HERE,'../../../master/'))
 W=dict(np.load(out+'/work.npz'));H=dict(np.load(out+'/hands.npz'));wj=json.load(open(out+'/work.json'));lod=json.load(open(out+'/lod.json'))['lite'];reg=np.fromfile(out+'/breg.raw','u1');head=int(W['head'])
 PS,NS,US,WS=5e-6,1/2048,1/65536,1/16384
 class Pack:
@@ -30,10 +30,12 @@ def mesh(K,name,slot,mat,p,n,uv,j,w,groups,shapes=(),fine=1.,col=None,extra=None
     n=n/np.linalg.norm(n,axis=1,keepdims=True);g=[int(len(x)) for x in groups];ww=np.round(w[u]/w[u].sum(1,keepdims=True)/WS).astype(int);ww[:,0]+=round(1/WS)-ww.sum(1)
     o={'name':name,'slot':slot,'material':mat,'groups':g,'points':len(u),'index':K.ints(top+1-ix,1,False),'place':K.ints(np.round(p[u]/PS),3),'normal':K.ints(np.round(n[u]/NS),3),'uv':K.ints(np.round(uv[u]/US),2),'joint':K.ints(j[u]*(ww>0),4),'weight':K.ints(ww,4),'shapes':[]}
     if col is not None:o['colour']=K.ints(np.round(col[u]*255),col.shape[1])
+    fineP=(np.abs(p[u][:,0])<.745)|(slot!='hands')                # near the join with the arm every number stays exact; the rest of the hand is rounded to 0.02 mm (packs smaller)
     for s,a,b in shapes:                                           # only the points that move
-        a,b=a[u],b[u];k=np.nonzero((np.abs(a).max(1)>4e-6*fine)|(np.abs(b).max(1)>1.5e-3*fine))[0]
+        a,b=a[u],b[u];ex=fineP|('rest' in s);k=np.nonzero((np.abs(a).max(1)>np.where(ex,4e-6*fine,2e-5*max(1,fine/3)))|(np.abs(b).max(1)>np.where(ex,1.5e-3*fine,6e-3)))[0]
         if len(k)==0 or np.abs(a[k]).max()<2e-5:continue
-        o['shapes'].append([s,K.ints(k),K.ints(np.round(a[k]/PS),3),K.ints(np.round(b[k]/NS),3),round(float(np.linalg.norm(a[k],axis=1).max()),6)])
+        qa=qb=np.where(ex[k],1,8)[:,None]
+        o['shapes'].append([s,K.ints(k),K.ints(np.round(a[k]/PS/qa)*qa,3),K.ints(np.round(b[k]/NS/qb)*qb,3),round(float(np.linalg.norm(a[k],axis=1).max()),6)])
     o.update(extra or {});K.h['meshes'].append(o);return len(ix)//3
 def glb(f):
     b=open(f,'rb').read();n=struct.unpack('<I',b[12:16])[0];g=json.loads(b[20:20+n]);B=b[28+n:];CT={5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
@@ -130,5 +132,8 @@ def hair():
     done('hair',K,t)
 def picture_a(s,name,im):f=io.BytesIO();im.save(f,'WEBP',quality=88,alpha_quality=100,exact=True,method=6);b=f.getvalue();s.h['pictures'][name]=[s.put(b),len(b),'image/webp']
 Pack.picture_a=picture_a
-for f in(lite,hands,lambda:part('face',2),lambda:part('feet',0),rest,hair):f()
+ALLF={'lite':lite,'hands':hands,'face':lambda:part('face',2),'feet':lambda:part('feet',0),'rest':rest,'hair':hair};only=sys.argv[4:]   # names after the third argument: only these are made again
+if only:rep.update(json.loads(open(room+'/files.js').read().split('export default ')[1].rstrip().rstrip(';')))
+for k,f in ALLF.items():
+    if not only or k in only:f()
 open(room+'/files.js','w').write('// made by tools/master/room/pack_room.py: what can be loaded, how big it is, and the mark by which the phone knows a kept copy\nexport default '+json.dumps(rep,indent=1)+';\n')
