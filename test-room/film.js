@@ -1,4 +1,4 @@
-// The cinematic mode of the test room: light, places, skin and eyes, camera moves, film look and the quality levels. It changes nothing in the master files:
+// The cinematic mode of the test room: light, places, skin and eyes, camera moves and film look. It changes nothing in the master files:
 // it only borrows the pictures of the skin and puts other materials over them while it is on.
 import * as THREE from 'three';
 
@@ -38,7 +38,7 @@ const QUAD_V = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy
 const softShadow = (h, taps, wide) => { const a = THREE.ShaderChunk.shadowmap_pars_fragment, i = a.indexOf('shadow = ('), j = a.indexOf('* 0.2;', i); if (i < 0 || j < 0) return; h.fragmentShader = h.fragmentShader.replace('#include <shadowmap_pars_fragment>', a.slice(0, i) + `shadow=0.;for(int q=0;q<${taps};q++)shadow+=texture(shadowMap,vec3(shadowCoord.xy+vogelDiskSample(q,${taps},phi)*radius*${wide.toFixed(1)},shadowCoord.z));shadow/=${taps}.;` + a.slice(j + 6)); };
 
 export function makeFilm(R) {
-  const { renderer, scene, camera, ctl, key, fill, rim, floor, meshes, clothes, body, eyes, lashes, bone, mid, framed, spot, headTurn, fit } = R;
+  const { renderer, scene, camera, ctl, key, fill, rim, floor, meshes, bone, mid, framed, spot, headTurn, fit } = R;
   const tiny = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(); quad.frustumCulled = false; qs.add(quad);
   const pass = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(qs, tiny); };
   let on = false, place = 'studio', shot = '', level = 'medium', ready = false;
@@ -63,12 +63,12 @@ export function makeFilm(R) {
   const LP = 'lights_physical_pars_fragment', backlight = (chunk) => chunk.replace('void RE_Direct_Physical( const in IncidentLight directLight', 'void RE_Direct_Physical( in IncidentLight directLight').replace(/(void RE_Direct_Physical\([^{]*\{)/, '$1\nfloat bk=smoothstep(.05,-.55,dot(directLight.direction,geometryViewDir)),gz=1.-saturate(dot(geometryNormal,geometryViewDir));directLight.color*=mix(1.,smoothstep(.5,.95,gz)*1.5*(1.-.93*smoothstep(.15,.6,dot(geometryNormal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz))),bk);\n');   // there is no shadow for the lamp behind her: without this it would shine through to the collarbones and the lips
   const catchlight = { d: { value: V(0, 0, 1) }, c: { value: C(1, 1, 1) }, s: { value: new THREE.Vector2(.1, .1) } };
   const physical = (m, o) => { const p = new THREE.MeshPhysicalMaterial({ map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, roughness: m.roughness, metalness: 0, color: m.color, side: m.side, shadowSide: m.shadowSide, transparent: m.transparent, alphaTest: m.alphaTest, depthWrite: m.depthWrite, ...o }); if (m.normalScale) p.normalScale.copy(m.normalScale); p.color = m.color; return p; };   // the colour is shared, so the skin tones work here too
-  const make = () => { for (const m of meshes) { if (m.userData.film) continue; const r = m.userData.real; if (m === body || m.name === 'Hands') { const p = physical(r, { roughness: .76, specularIntensity: .9, ior: 1.42 });
+  const make = () => { for (const m of meshes) { if (m.userData.film) continue; const r = m.userData.real, kind = m.userData.kind; if (kind === 'hair') { m.userData.film = r; continue; } if (kind === 'skin' || kind === 'hands') { const p = physical(r, { roughness: .76, specularIntensity: .9, ior: 1.42 });
         p.onBeforeCompile = (h) => { softShadow(h, 12, 1); // light goes a little way into skin: it wraps round the edge of the shadow, red the furthest
           h.fragmentShader = h.fragmentShader.replace(`#include <${LP}>`, backlight(THREE.ShaderChunk[LP]).replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution )', 'vec3 wr=vec3(.34,.13,.07);vec3 wn=clamp((vec3(dot(geometryNormal,directLight.direction))+wr)/((1.+wr)*(1.+wr)),0.,1.);reflectedLight.directDiffuse += wn*directLight.color * BRDF_Lambert( material.diffuseContribution )')); }; m.userData.film = p; }
-      else if (m === eyes) { const p = physical(r, { roughness: .4, clearcoat: 1, clearcoatRoughness: .015, envMapIntensity: 1.1 }); p.color = C(.80, .775, .76);   // white of the eye: never pure white. The lamp shows as one clear light in the wet surface
+      else if (kind === 'eyes') { const p = physical(r, { roughness: .4, clearcoat: 1, clearcoatRoughness: .015, envMapIntensity: 1.1 }); p.color = C(.80, .775, .76);   // white of the eye: never pure white. The lamp shows as one clear light in the wet surface
         p.onBeforeCompile = (h) => { Object.assign(h.uniforms, { cD: catchlight.d, cC: catchlight.c, cS: catchlight.s }); h.fragmentShader = 'uniform vec3 cD,cC;uniform vec2 cS;\n' + h.fragmentShader.replace(`#include <${LP}>`, backlight(THREE.ShaderChunk[LP])).replace('#include <opaque_fragment>', 'vec3 cr=inverseTransformDirection(reflect(-normalize(vViewPosition),normalize(vNormal)),viewMatrix),cx=normalize(cross(vec3(0.,1.,0.),cD)),cy=cross(cD,cx);float cf=dot(cr,cD);vec2 cq=abs(vec2(dot(cr,cx),dot(cr,cy)))-cS;outgoingLight+=cC*step(0.,cf)*smoothstep(.035,-.02,length(max(cq,0.))+min(max(cq.x,cq.y),0.));\n#include <opaque_fragment>'); }; m.userData.film = p; }
-      else if (m === lashes) m.userData.film = r; else { const p = r.clone(); p.onBeforeCompile = (h) => { softShadow(h, 12, 1); h.fragmentShader = h.fragmentShader.replace(`#include <${LP}>`, backlight(THREE.ShaderChunk[LP])); }; m.userData.film = p; } } };
+      else if (kind === 'lashes') m.userData.film = r; else { const p = r.clone(); p.onBeforeCompile = (h) => { softShadow(h, 12, 1); h.fragmentShader = h.fragmentShader.replace(`#include <${LP}>`, backlight(THREE.ShaderChunk[LP])); }; m.userData.film = p; } } };
 
   // ---- the plain light, kept to come back to
   const lights = [key, fill, rim], plain = { l: lights.map((l) => ({ p: l.position.clone(), c: l.color.clone(), i: l.intensity })), r: key.shadow.radius, env: scene.environment, ei: scene.environmentIntensity, bg: scene.background, fog: scene.fog };
@@ -111,12 +111,4 @@ export function makeFilm(R) {
     const F = mid('eye_l', 'eye_r'), df = camera.position.distanceTo(F), body_ = camera.position.distanceTo(P.set(bone.pelvis.matrixWorld.elements[12], camera.position.y, bone.pelvis.matrixWorld.elements[14])), k = ease((df - .9) / 1.2); U.foc.value += ((df - .055) * (1 - k) + (body_ - .05) * k - U.foc.value) * Math.min(1, dt * 6 + (ready ? 0 : 1)); ready = true; U.dof.value = 1; };
 
   return { PLACES, SHOTS, draw, tick, start, refit, dress, edge: () => edge, get on() { return on; }, set on(v) { on = v; ready = false; ctl.maxPolarAngle = Math.PI * (v ? .62 : .56); dress(); if (!v) shot = ''; }, get place() { return place; }, set place(k) { place = k; if (on) dress(); }, get shot() { return shot; }, get level() { return level; }, set level(v) { level = v; if (on) dress(); }, add: () => { if (on) make(); }, U };
-}
-
-// ---------------------------------------------------------------- quality: watches the speed and picks the level that holds 30 pictures per second
-export function makeQuality(apply, touch) {
-  const L = ['low', 'medium', 'high'], NAME = { low: 'Low', medium: 'Medium', high: 'High' }; let choice = 'auto', i = touch ? 1 : 2, top = 2, slow = 0, fast = 0, wait = 3;
-  const set = (n) => { i = n; slow = fast = 0; wait = 3; apply(L[i]); };
-  return { NAME, get level() { return L[i]; }, get choice() { return choice; }, text: () => (choice === 'auto' ? 'Auto: ' : '') + NAME[L[i]], choose(k) { choice = k; if (k !== 'auto') set(L.indexOf(k)); else { top = 2; set(touch ? 1 : 2); } }, rest() { wait = 3; slow = fast = 0; },
-    seen(fps) { if (choice !== 'auto') return; if (wait-- > 0) return; if (fps < 29) { fast = 0; if (++slow >= 3 && i > 0) { top = i - 1; set(i - 1); } } else { slow = 0; if (fps > 50 && i < top) { if (++fast >= 10) set(i + 1); } else fast = 0; } } };   // asked twice a second; a level that was too slow is not tried again by itself
 }

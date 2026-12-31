@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Model test room</title>
-<meta name="claude:search" content="A 3D test room for one character model of a woman. Turn the camera, zoom in, change her body size and skin tone, switch between real skin, grey clay and skeleton, try poses and face movements, play all poses, and take a picture. A cinematic mode adds four places, film light, camera moves and hair. Plain light grey room with a one metre floor grid, made for a phone.">
+<meta name="claude:search" content="A 3D test room for one character model of a woman. Turn the camera, zoom in, change her body size and skin tone, switch between real skin, grey clay and skeleton, try poses and face movements, play all poses, and take a picture. A cinematic mode adds four places, film light, camera moves and hair. Opens with a light model; full detail, single parts, hair and film scenes load on tap. Plain light grey room with a one metre floor grid, made for a phone.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 :root{color-scheme:light;--ink:#1c1d1f;--soft:#5b5f66;--card:#ffffffee;--line:#d3d5d9;--on:#1c1d1f}
@@ -19,12 +19,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #2f74d0;outline-offse
 label,.name{display:block;font-size:14px;color:var(--soft);margin:2px 0 4px}.row+.name{margin-top:10px}
 input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--on)}.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin:-6px 0 8px}
 #tones{display:flex;gap:10px}#tones button{flex:1;max-width:64px;min-height:44px;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}#tones button[aria-pressed=true]{box-shadow:0 0 0 3px var(--on)}
-#note{font-size:14px;color:var(--soft);margin:8px 2px 0}#note:empty{display:none}
+#note{font-size:14px;color:var(--soft);margin:8px 2px 0}#note:empty{display:none}#net{font-size:13px;color:var(--soft);margin:8px 2px 0}[hidden]{display:none!important}
 #load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#d9dadc;font-size:17px}#load progress{width:min(70vw,280px);accent-color:var(--on)}
 #pic{position:fixed;inset:0;background:#1c1d1ff2;display:none;grid-template-rows:minmax(0,1fr) auto auto;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));color:#fff;text-align:center}#pic.open{display:grid}#pic img{width:100%;height:100%;object-fit:contain;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}#pic div{display:flex;gap:8px;justify-content:center}#pic p{margin:0;font-size:15px}
 @media(min-width:900px){#panel{left:auto;right:14px;bottom:14px;margin:0;width:380px;border-radius:16px}}
 </style>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<script type="importmap">{"imports":{"three":"./lib/three.min.js"}}</script></head><body>
 <canvas id="c" aria-label="The model in the test room"></canvas>
 <div id="info">Loading</div><button id="shot">Take picture</button>
 <div id="panel"><div id="tabs" role="tablist"></div><div id="pages"></div><p id="note" role="status"></p></div>

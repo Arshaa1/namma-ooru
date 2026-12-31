@@ -3,3 +3,5 @@ set -e; T=$(cd "$(dirname "$0")"; pwd); mkdir -p "$2/out"; [ -d "$2/cap" ] || no
 "$3" "$T/build.py" "$2/cap" "$2/out"; "$3" "$T/hands.py" "$2/out"; cp "$T"/../../master/textures/hands_*.png "$2/out/"; "$3" "$T/pack.py" "$2/cap" "$2/out" pictures & "$3" "$T/pack.py" "$2/cap" "$2/out" lodin; (cd "$2" && node "$T/lod.mjs" out); wait
 "$3" "$T/pack.py" "$2/cap" "$2/out" glb & "$3" "$T/pack.py" "$2/cap" "$2/out" extras; wait
 for f in woman_master woman_phone hair_bun outfit_basic; do "$3" "$T/fbx.py" "$2/out/$f.glb" "$2/out/$f.fbx" 2>&1 | grep ^bones; done
+# the files of the test room, from the same source, then the size check
+"$3" "$T/room/pack_room.py" "$2/out" "$T/../../test-room" "$2/cap"; node "$T/room/check_size.js"

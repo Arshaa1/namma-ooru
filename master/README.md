@@ -34,3 +34,5 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 Fine pores, light through the skin, the wet film and depth of the eyes and the strand shine of the hair were programs of the game, not pictures: every engine needs its own. Hair looks darker than in the game. No smile movement exists. Blink is on or off. Raised arms have no bending shape of their own. Hip shapes are made up to 120 degrees forward, 60 to the side, 30 to the back. Pose_HalfSit has the new round hip and no longer copies the game. In the high kick and the squat a crease stays where the thigh meets the belly. The knee bent to about 80 degrees keeps a sharp fold inside: it belongs to the approved sitting shape. Between the three sizes the body is a straight blend.
 
 Made by `tools/master/all.sh`. Never goes to `main` with a game release.
+
+The test room does not open these files. It opens small packed copies of the same source (`test-room/data`, made by `tools/master/room/pack_room.py`). New games use the files here.
