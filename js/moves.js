@@ -1,7 +1,7 @@
 // How people move when they do something: every action has both feet on the ground (or really in the air), knees that bend and a back that bends.
 // Positions are in metres in front of the person: x to their left, y up, z forward.
 import * as THREE from 'three';
-import { laundryPoses } from './laundry.js?v=305';
+import { laundryPoses } from './laundry.js?v=306';
 const V = new THREE.Vector3(), W = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler();
 const cl = (x) => Math.max(0, Math.min(1, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, k) => a + (b - a) * k, sin = Math.sin, cos = Math.cos, abs = Math.abs;
 const pt = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
@@ -49,7 +49,7 @@ function overIt(av, t) {
 
 const M = {
   clap(av, t) { const o = Math.pow((sin(t * 9) + 1) / 2, 0.8), h = 1.3 + 0.01 * sin(t * 4.5); trunk(av, { drop: 0.012 + 0.012 * (1 - o), roll: 0.02 * sin(t * 2.2), lean: 0.03 }); for (const s of [1, -1]) { hand(av, s, [s * (0.035 + 0.13 * o), h - 0.02 * o, 0.3], 0.8 * s, -1, -0.2); face(av, s, [-s * 0.12 * o, 0.72, 0.68], [-s, -0.1 * o, 0.1 * o]); } },
-  cheer(av, t) { const u = (t * 1.7) % 1, j = u < 0.45 ? sin(u / 0.45 * Math.PI) : 0, d = u > 0.45 ? sin((u - 0.45) / 0.55 * Math.PI) : 0; trunk(av, { drop: 0.1 * d - 0.16 * j, L: [0.13, 0.15 * j, 0.03], R: [-0.13, 0.15 * j, 0], toeL: j * 0.8, toeR: j * 0.8, lean: -0.04, look: -0.12 }); for (const s of [1, -1]) hand(av, s, [s * (0.3 + 0.05 * d), 1.98 - 0.22 * d + 0.12 * j, 0.1 + 0.1 * d], s, 0.1, 0.4); },
+  cheer(av, t) { const u = (t * 1.7) % 1, j = av.grown ? 0 : u < 0.45 ? sin(u / 0.45 * Math.PI) : 0, d = u > 0.45 ? sin((u - 0.45) / 0.55 * Math.PI) : 0; trunk(av, { drop: (av.grown ? 0.03 : 0.1) * d - 0.16 * j, L: [0.13, 0.15 * j, 0.03], R: [-0.13, 0.15 * j, 0], toeL: j * 0.8, toeR: j * 0.8, lean: -0.04, look: -0.12 }); for (const s of [1, -1]) hand(av, s, [s * (0.3 + 0.05 * d), 1.98 - 0.22 * d + 0.12 * j, 0.1 + 0.1 * d], s, 0.1, 0.4); },
   jump(av, t) { const u = t % 1.35, dip = ss(0, 0.28, u) * (1 - ss(0.28, 0.42, u)), a = cl((u - 0.4) / 0.5), air = u > 0.4 && u < 0.9 ? 4 * a * (1 - a) : 0, land = ss(0.88, 0.98, u) * (1 - ss(1.0, 1.32, u)), H = 0.46 * air, arm = ss(0.26, 0.45, u) * (1 - ss(0.75, 1.05, u));
     trunk(av, { drop: 0.28 * dip + 0.2 * land - H, back: 0.12 * dip + 0.08 * land, lean: 0.5 * dip + 0.32 * land, L: [0.12, H * (1 + 0.12 * air), 0.02 - 0.1 * air], R: [-0.12, H * (1 + 0.22 * air), -0.02 - 0.18 * air], toeL: air, toeR: air }); for (const s of [1, -1]) hand(av, s, [s * mix(0.26, 0.34, arm), mix(mix(0.95, 0.8, dip), 1.85, arm) + H, mix(mix(0.1, -0.35, dip), 0.2, arm)], s * 0.5, -0.6, -0.6); },
   // the front crawl. The water line is 0.95 m above the feet of the figure (js/swim.js): hips just under it, one arm pulls while the other comes over

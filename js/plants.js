@@ -1,7 +1,7 @@
 // Realistic greenery without any image files: one picture sheet of leaves is painted once at start, and every palm, tree, shrub,
 // banana, flower bed and grass tuft is made of leafy cards cut out of it. Shapes only: where plants stand is decided elsewhere.
 import * as THREE from 'three';
-import { grit } from './surface.js?v=305';
+import { grit } from './surface.js?v=306';
 export const MEAT = { value: 0 };   // how far away from the eye we stand
 
 const W = 2048, H = 1024, CELL = { frond: [0, 0, 1024, 256], banana: [1024, 0, 1024, 256], leaf: [0, 256, 512, 512], broad: [512, 256, 512, 512], bloom: [1024, 256, 512, 512], needle: [1536, 256, 512, 512], grass: [0, 768, 512, 256], marigold: [512, 768, 256, 256], hibiscus: [768, 768, 256, 256], jasmine: [1024, 768, 256, 256], reed: [1280, 768, 512, 256], fan: [1792, 768, 256, 256] };

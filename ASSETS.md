@@ -123,3 +123,6 @@ All .ogg/.wav files under audio/ were converted to mono 80 kbps MP3 (for iPhone 
 | audio/ambience/adhan_fajr.mp3 | Developer_Athan-3_Fajr.mp3 from https://github.com/nandxorandor/athan | recited and recorded by Ahmed Khalaf | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ |
 
 The recitations are unchanged, only converted to mono 80 kbps and set to the same loudness. The second one is used only at Fajr.
+
+## Humanoit (methods only)
+The depth of the woman's eyes, the fibres of the iris (`js/living.js`, `tools/face/iris.py`, `img/iris_w.webp`) and the oily and flushed zones of her skin use methods ported from https://github.com/azakhary/humanoit, MIT License, Copyright (c) 2026 Avetis Zakharyan and Humanoit contributors; text in `lib/humanoit-LICENSE.txt`. None of its characters, textures or artwork are used: those are not under the MIT licence.

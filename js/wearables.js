@@ -1,10 +1,10 @@
 // Things we wear that are not cloth: hair made to fit the head, glasses, ghutra, footwear and the bag on the back.
 // Everything is measured on the body itself, so it fits a man, a woman and a child.
 import * as THREE from 'three';
-import { bloomGeo } from './blooms.js?v=305';
-import { topology, weldPoints } from './bodyfit.js?v=305';
-import { hairCards, herHair } from './herhair.js?v=305';
-import { toeForm } from './herlimbs.js?v=305';
+import { bloomGeo } from './blooms.js?v=306';
+import { topology, weldPoints } from './bodyfit.js?v=306';
+import { hairCards, hairNape, herHair } from './herhair.js?v=306';
+import { toeForm } from './herlimbs.js?v=306';
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const bix = (sk, n) => sk.bones.findIndex((b) => b.name === n);
@@ -50,7 +50,7 @@ function curls(x, y, z, f) { x *= f; y *= f; z *= f; const X = Math.floor(x), Y 
 // the part of a hair sheet that lies under the skin is taken away, so it never shows through a thin nose or eyelid
 function trim(g, H) { const P = g.attributes.position, ix = g.index, up = new Uint8Array(P.count), out = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i) - H.C[0], y = P.getY(i) - H.C[1], z = P.getZ(i) - H.C[2], r = Math.hypot(x, y, z); up[i] = r > H.R(Math.atan2(x, z), Math.acos(Math.max(-1, Math.min(1, y / r)))) - 0.008 ? 1 : 0; } for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2); if (up[a] || up[b] || up[c]) out.push(a, b, c); } g.setIndex(out); return g; }
 export function hairExtra(body, style, color, skin = '#b98a68', near = [body]) {
-  if (Math.abs(headOf(body).dh) < 0.01) { const K = kit(body, color, skin, near); K.body = body; const r = herHair(style, K, { sheet, closeSeam, tube, put, held, hangs, reachOf, std, curls, faded, plaitDown, frontPath }); if (r && K.cards) r.push(hairCards(K, held)); if (r) return r; }
+  if (Math.abs(headOf(body).dh) < 0.01) { const K = kit(body, color, skin, near); K.body = body; const r = herHair(style, K, { sheet, closeSeam, tube, put, held, hangs, reachOf, std, curls, faded, plaitDown, frontPath }); if (r && K.cards) r.push(hairCards(K, held)); { const n = r && hairNape(K, style); if (n) r.push(n); } if (r) return r; }
   if (STYLES[style]) return STYLES[style](kit(body, color, skin, near));
   if (style === 'crop') { const H = headOf(body), nu = 56, nv = 28; return [held(body, trim(closeSeam(sheet(nu, nv, (u, v) => { const a = u * 6.28319, q = v * 2.4, y = H.at(a, q)[1] - H.C[1], k = sm(line(a) + 0.004, line(a) + 0.022, y); return [...H.at(a, q, k * 0.0085 - (1 - k) * 0.013), u * 8, v]; }), nu, nv), H), () => [['Head', 1]], std(color, { roughness: 0.7, map: strandMap() }))]; }
   if (style !== 'pony' && style !== 'curly') return [];

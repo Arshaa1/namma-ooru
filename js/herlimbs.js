@@ -40,8 +40,16 @@ export function herBones(bones, sk) {
 // which bones carry the skin: a finger only listens to its own bones, the heel and the sole only to the foot, just like the shoe. Never more than four, always one in all
 export function herSkin(g, t, q0, bones) {
   const SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, n = t.n, I = new Uint16Array(n * 4), W = new Float32Array(n * 4), id = {}, name = bones.map((b) => b.name); name.forEach((k, i) => { id[k] = i; });
+  // around the armpit the pull of the arm fades out over more skin, so that the chest runs into the arm without a crease
+  const near = new Map(), pull = (v) => near.get(v);
+  { const raw = new Map(), seen = new Uint8Array(t.m); for (let i = 0; i < n; i++) { const v = t.id[i], ax = Math.abs(q0[v * 3]), y = q0[v * 3 + 1]; if (seen[v] || !(y > 1.24 && y < 1.5 && ax > 0.08 && ax < 0.28 || y > 1.43 && y < 1.62 && ax < 0.1)) continue; seen[v] = 1; const w = new Map(); for (let k = 0; k < 4; k++) { const e = SW.getComponent(i, k), b = SI.getComponent(i, k); if (e > 0) w.set(b, (w.get(b) || 0) + e); } raw.set(v, w); }
+    let cur = raw; for (let r = 0; r < 8; r++) { const next = new Map(); for (const [v, w] of cur) { const ax = Math.abs(q0[v * 3]), y = q0[v * 3 + 1], k = Math.max(r < 5 ? 0.6 * G(ax, 0.17, 0.035) * sm(1.27, 1.31, y) * (1 - sm(1.4, 1.44, y)) : 0, 0.6 * sm(1.465, 1.5, y) * (1 - sm(1.565, 1.6, y)) * (1 - sm(0.075, 0.095, ax)) * (1 - sm(0.018, 0.035, q0[v * 3 + 2])) * (t.reg.head[v] < 0.97 ? 1 : 0));   // the second: the head sinks a little into the neck, which must not fold under the jaw
+      if (k < 0.02) { next.set(v, w); continue; } const L = []; for (let j = t.start[v]; j < t.start[v + 1]; j++) if (cur.has(t.list[j])) L.push(cur.get(t.list[j])); if (L.length < 3) { next.set(v, w); continue; }
+      const o = new Map(); for (const [b, e] of w) o.set(b, e * (1 - k)); for (const u of L) for (const [b, e] of u) o.set(b, (o.get(b) || 0) + e * k / L.length); next.set(v, o); } cur = next; }
+    for (const [v, w] of cur) if (w !== raw.get(v)) near.set(v, w); }
   for (let i = 0; i < n; i++) {
     const v = t.id[i], x = q0[v * 3], y = q0[v * 3 + 1], z = q0[v * 3 + 2], s = x > 0 ? 'l' : 'r', w = new Map(); for (let k = 0; k < 4; k++) { const e = SW.getComponent(i, k); if (e > 0) w.set(SI.getComponent(i, k), (w.get(SI.getComponent(i, k)) || 0) + e); }
+    if (pull(v)) { w.clear(); for (const [b, e] of pull(v)) w.set(b, e); }
     const f = t.finger && t.reg.hand[v] >= 0.3 ? t.finger[v] : -1;
     if (f >= 0) { const u = (Math.abs(x) - FIN[f].x) / FIN[f].was[3], keep = 1 - sm(0.02, 0.13, u); for (const [b, e] of [...w]) { const nm = name[b]; if (/^(index|middle|ring|pinky|thumb)_/.test(nm) && !nm.startsWith(FIN[f].n)) { w.set(b, e * keep); w.set(id[FIN[f].n + '_01_' + s], (w.get(id[FIN[f].n + '_01_' + s]) || 0) + e * (1 - keep)); } } }
     else if (y < 0.15 && t.reg.hand[v] < 0.01) { const c = sm(0.07, 0.128, y - 0.3 * (z + 0.077)), k = tread(z); w.clear(); w.set(id['calf_' + s], c); w.set(id['foot_' + s], (1 - c) * (1 - k)); w.set(id['ball_' + s], (1 - c) * k); }
@@ -53,7 +61,7 @@ export function herSkin(g, t, q0, bones) {
 export function herFoot(p) {
   let [x, y, z] = p; const low = 1 - sm(0.05, 0.1, y), mx = 0.124, heel = 1 - sm(-0.06, 0.02, z);
   x = mx + (x - mx) * (1 - low * (0.11 + 0.09 * heel));                                                                                                                       // narrower, most of all at the heel
-  const back = sm(-0.075, -0.1, z); z += back * (0.007 * G(y, 0.098, 0.03) - 0.003 * G(y, 0.034, 0.02)); if (y < 0.03) z += back * 0.005 * sm(0.022, 0, y);                      // the heel is round, with the tendon above it
+  const back = sm(-0.075, -0.1, z); z += back * (0.007 * G(y, 0.098, 0.03) - 0.003 * G(y, 0.034, 0.02) - 0.0085 * G(y, 0.03, 0.026)); if (y < 0.03) z += back * 0.005 * sm(0.022, 0, y);                      // the heel is round, with the tendon above it
   if (x > mx) x -= 0.0032 * low * sm(0.02, 0.028, x - mx) * G(z, -0.074, 0.02);
   const inner = x < mx, by = inner ? 0.083 : 0.071, bz = inner ? -0.056 : -0.068; x += (inner ? -1 : 1) * 0.0055 * G(y, by, 0.015) * G(z, bz, 0.017) * sm(0.012, 0.025, Math.abs(x - mx));   // the ankle bones
   y += 0.003 * G(x, 0.112, 0.014) * G(z, -0.005, 0.03) * sm(0.03, 0.045, y);                                                                                               // the ridge of the instep
@@ -62,7 +70,7 @@ export function herFoot(p) {
   return [x, y, z];
 }
 export function herFeet(t, q, smooth) { const R = t.reg, M = new Float32Array(t.m); for (let v = 0; v < t.m; v++) { const i = v * 3; if (q[i + 1] > 0.135 || R.hand[v] > 0) continue; const s = q[i] < 0 ? -1 : 1, r = herFoot([Math.abs(q[i]), q[i + 1], q[i + 2]]); q[i] = s * r[0]; q[i + 1] = r[1]; q[i + 2] = r[2]; }
-  for (let v = 0; v < t.m; v++) { const i = v * 3, y = q[i + 1], z = q[i + 2]; if (y < 0.2 && !(R.hand[v] > 0)) M[v] = 0.55 * G(y, 0.105, 0.026) * sm(-0.065, -0.035, z); } smooth(t, q, M, 4);   // the foot runs softly into the shin
+  for (let v = 0; v < t.m; v++) { const i = v * 3, y = q[i + 1], z = q[i + 2]; if (y < 0.2 && !(R.hand[v] > 0)) M[v] = Math.max(0.55 * G(y, 0.105, 0.026) * sm(-0.065, -0.035, z), 0.5 * G(y, 0.11, 0.035) * sm(-0.07, -0.09, z)); } smooth(t, q, M, 4);   // the foot runs softly into the shin
   for (let v = 0; v < t.m; v++) { const i = v * 3, x = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; M[v] = y < 0.06 && z > 0.01 && z < 0.062 && !(R.hand[v] > 0) ? 0.5 * sm(0.157, 0.168, x) * sm(0.01, 0.022, z) * (1 - sm(0.05, 0.062, z)) : 0; } smooth(t, q, M, 3);   // one line along the outside to the little toe
   for (let v = 0; v < t.m; v++) { const i = v * 3; if (q[i + 1] > 0.05 || q[i + 2] < 0.035 || R.hand[v] > 0) continue; const s = q[i] < 0 ? -1 : 1, ax = Math.abs(q[i]), lim = 0.1665, r = herToe([ax > lim ? lim + (ax - lim) * 0.15 : ax, q[i + 1], q[i + 2]]); q[i] = s * r[0]; q[i + 1] = r[1]; q[i + 2] = r[2]; }
 }
@@ -92,7 +100,7 @@ export function herSteps(av) {
 }
 // Five round toes of their own on each foot: x and z of the root and of the tip, half the width, and the height of the upper side at the root,
 // at the bent joint, before the nail and on the nail. The toes of the old skin are too coarse; they stay inside as a thin core.
-const TOE = [[0.0955, 0.07, 0.0925, 0.1305, 0.0125, 0.0345, 0.031, 0.0245, 0.0225], [0.1165, 0.07, 0.1175, 0.122, 0.0082, 0.031, 0.029, 0.0205, 0.0175], [0.1325, 0.063, 0.1355, 0.1105, 0.0076, 0.0285, 0.0272, 0.0195, 0.0165], [0.1475, 0.055, 0.1513, 0.0955, 0.0070, 0.0258, 0.025, 0.0182, 0.0155], [0.1605, 0.043, 0.1652, 0.0745, 0.0064, 0.0205, 0.0215, 0.0168, 0.0145]];
+const TOE = [[0.0958, 0.083, 0.0932, 0.1295, 0.0128, 0.0325, 0.029, 0.0245, 0.0225], [0.1168, 0.083, 0.1155, 0.1205, 0.0087, 0.0285, 0.0265, 0.0205, 0.0175], [0.1332, 0.077, 0.1323, 0.111, 0.0083, 0.0262, 0.025, 0.0192, 0.0165], [0.1488, 0.068, 0.148, 0.0985, 0.0078, 0.0238, 0.0232, 0.018, 0.0155], [0.1625, 0.054, 0.1622, 0.0805, 0.0073, 0.0195, 0.0205, 0.0166, 0.0145]];
 const FLOOR = -0.003, BACK = 0.45, axisOf = (T, u) => [T[0] + (T[2] - T[0]) * u, T[1] + (T[3] - T[1]) * u], topOf = (T) => table([[-BACK, T[5] - 0.006], [0, T[5] - 0.002], [0.18, (T[5] + T[6]) / 2 - 0.0006], [0.4, T[6]], [0.72, T[7]], [0.95, T[8]]]);
 // a point on the skin of toe T: u from the root (0) to the tip (1), a round it (0 on top)
 function onToe(T, u, a) {
@@ -108,10 +116,13 @@ export function toeForm() {
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = b + j * nu + i, k1 = b + j * nu + (i + 1) % nu; if (s > 0) ix.push(k, k + nu, k1, k1, k + nu, k1 + nu); else ix.push(k, k1, k + nu, k1, k1 + nu, k + nu); } }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return toeShape = g;
 }
+// where the toes grow out of the foot both skins shine alike, so the join does not show: the way the upper side of the foot looks, blended in
+export function instep(n, q, N, only) { for (let v = 0; v < n; v++) { const i = v * 3, x = q[i], ax = Math.abs(x), y = q[i + 1], z = q[i + 2]; if (y > 0.05 || y < 0.012 || z < 0.03 || ax > 0.19) continue; const root = 0.1 - 0.62 * Math.max(0, ax - 0.108), k = sm(0.03, 0.048, z) * (1 - sm(root - 0.012, root + 0.004, z)) * sm(0.15, 0.6, N[i + 1]); if (!(k > 0)) continue;
+    const u = (ax - 0.112) / 0.055, nx = Math.sign(x) * (u > 0 ? 0.55 * u : 0.6 * u), nz = 0.26, l = Math.hypot(nx, 1, nz), a = [nx / l, 1 / l, nz / l]; let s = 0; for (let c = 0; c < 3; c++) { N[i + c] += (a[c] - N[i + c]) * k; s += N[i + c] ** 2; } s = Math.sqrt(s) || 1; for (let c = 0; c < 3; c++) N[i + c] /= s; } }
 let toeSkin = null;
 export function toesOn(body) {
   const sk = body.skeleton, at = (n) => sk.bones.findIndex((b) => b.name === n);
-  if (!toeSkin) { const g = toeSkin = toeForm().clone(), P = g.attributes.position, n = P.count, I = new Uint16Array(n * 4), W = new Float32Array(n * 4), U = new Float32Array(n * 2), K = new Float32Array(n * 3), B = body.geometry.attributes, Q = B.position; let best = 0, d = 9; for (let i = 0; i < Q.count; i++) { const e = Math.hypot(Q.getX(i) - 0.124, Q.getY(i) - 0.036, Q.getZ(i) - 0.04); if (e < d) { d = e; best = i; } }
+  if (!toeSkin) { const g = toeSkin = toeForm().clone(), P = g.attributes.position, _n = instep(P.count, P.array, g.attributes.normal.array), n = P.count, I = new Uint16Array(n * 4), W = new Float32Array(n * 4), U = new Float32Array(n * 2), K = new Float32Array(n * 3), B = body.geometry.attributes, Q = B.position; let best = 0, d = 9; for (let i = 0; i < Q.count; i++) { const e = Math.hypot(Q.getX(i) - 0.124, Q.getY(i) - 0.036, Q.getZ(i) - 0.04); if (e < d) { d = e; best = i; } }
     for (let i = 0; i < n; i++) { const s = P.getX(i) > 0 ? 'l' : 'r', k = tread(P.getZ(i)); I[i * 4] = at('foot_' + s); I[i * 4 + 1] = at('ball_' + s); W[i * 4] = 1 - k; W[i * 4 + 1] = k; const z = P.getZ(i), f = z < 0.046 ? z : 0.046 - (z - 0.046) * 0.45; U[i * 2] = 0.7 - 0.82 * f; U[i * 2 + 1] = 0.3735 + 0.85 * (Math.abs(P.getX(i)) - 0.128); for (let c = 0; c < 3; c++) K[i * 3 + c] = B.color ? B.color.getComponent(best, c) : 1; }   // the skin picture of the top of the foot goes on over the toes
     g.setAttribute('skinIndex', new BufferAttribute(I, 4)); g.setAttribute('skinWeight', new BufferAttribute(W, 4)); g.setAttribute('uv', new BufferAttribute(U, 2)); g.setAttribute('color', new BufferAttribute(K, 3)); g.setAttribute('aJaw', new BufferAttribute(new Float32Array(n * 2), 2)); }   // aJaw: the skin asks how far a point belongs to the mouth
   const m = new SkinnedMesh(toeSkin, body.material); m.bind(sk, body.bindMatrix); m.frustumCulled = false; m.userData.small = m.userData.shared = true; return m;

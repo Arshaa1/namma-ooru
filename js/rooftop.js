@@ -1,6 +1,6 @@
 // The top of our home: the terrace under the steel sheet, where clothes are washed and dried, and the roof garden with pots.
 import * as THREE from 'three';
-import { useCloth, PIECES, SIZE, HANG, TAKE, FOLD, WASH } from './laundry.js?v=305';
+import { useCloth, PIECES, SIZE, HANG, TAKE, FOLD, WASH } from './laundry.js?v=306';
 const X1 = 1.35, MIN = 60000;
 export const POT_PLANTS = {
   jasmine: { name: 'Jasmine', icon: '🤍', price: 5, min: 60, pick: 'flowers' }, rose: { name: 'Rose', icon: '🌹', price: 8, min: 90, pick: 'flowers' },

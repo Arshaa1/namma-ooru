@@ -1,13 +1,13 @@
-import { asMirror } from './mirror.js?v=305';
-import { laptop } from './laptop.js?v=305';
+import { asMirror } from './mirror.js?v=306';
+import { laptop } from './laptop.js?v=306';
 import * as THREE from 'three';
-import { FURN } from './furn.js?v=305';
-import { makeTank, makeCage, makePerch } from './creatures.js?v=305';
+import { FURN } from './furn.js?v=306';
+import { makeTank, makeCage, makePerch } from './creatures.js?v=306';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
-import { pbr, solid } from './materials.js?v=305';
-import { makeShower } from './water.js?v=305';
-import { kitchen, bathroom, bed, wardrobe, curtains } from './homefit.js?v=305';
-import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=305';
+import { pbr, solid } from './materials.js?v=306';
+import { makeShower } from './water.js?v=306';
+import { kitchen, bathroom, bed, wardrobe, curtains } from './homefit.js?v=306';
+import { viewTime, pane, fan, closeRoom } from './homeshell.js?v=306';
 
 // Two homes: 0 = the family home, 1 = our new home. Each interior is built far from the outside world, at z = OZ of that home.
 export const HOME_Z = [2000, 1945]; export let OZ = HOME_Z[0];

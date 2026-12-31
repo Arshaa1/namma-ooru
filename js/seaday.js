@@ -1,8 +1,8 @@
 // A day on the sea: jump from the boat into the water and climb back in, and what the pets do meanwhile.
 // Birds fly over a swimmer and rest on the head; dogs and cats come along in the boat, or wait on the shore.
 import * as THREE from 'three';
-import { isSea, isWater, onJetty } from './mapdata.js?v=305';
-import { heightAt, depthAt } from './waves.js?v=305';
+import { isSea, isWater, onJetty } from './mapdata.js?v=306';
+import { heightAt, depthAt } from './waves.js?v=306';
 const ease = (u) => u * u * (3 - 2 * u), turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export function createSeaDay({ state, me, boat, swim, say, sfx, spawn, send, sit, home, unlock, gain }) {
   const D = { out: null, hop: null, t: 0, ashore: 0 }, eye = new THREE.Frustum(), mat = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), 4.5);
