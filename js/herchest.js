@@ -41,7 +41,9 @@ export function herChest(T, q, build, smooth) { const R = T.reg, M = new Float32
   for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2], arm = armOf(R, v); if (y > 1.44 || y < 1.14 || z < 0 || ax > 0.19 || arm > 0.6) continue;
     const on = sm(0, 0.03, z) * (1 - sm(0.1, 0.55, arm)) * (1 - sm(1.4, 1.44, y)) * sm(1.14, 1.19, y) * (1 - sm(0.12, 0.168, ax / wide)); q[i + 2] = mix(z, wall(ax, y) + form(ax, y), on);
     M[v] = sm(0, 0.03, z) * (1 - sm(0.3, 0.6, arm)) * Math.max(0.1 * on, 0.6 * sm(0.105, 0.135, ax) * sm(1.17, 1.21, y) * (1 - sm(1.38, 1.42, y))); }
-  smooth(T, q, M, 10); }
+  smooth(T, q, M, 10);
+  // bigger sizes only: the fold under the chest and the step at the collarbone are filled softly
+  const big = Math.min(1, Math.max(0, (build - 1) / 2)); if (big > 0) { M.fill(0); for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1]; if (q[i + 2] < 0 || ax > 0.19 || y < 1.12 || y > 1.5) continue; M[v] = 0.62 * big * sm(0, 0.03, q[i + 2]) * (1 - sm(0.3, 0.6, armOf(R, v))) * (1 - sm(0.15, 0.19, ax)) * Math.min(1, 1.2 * G(y, 1.2, 0.026) + 1.1 * G(y, 1.432, 0.03)); } smooth(T, q, M, 46); } }
 // the collarbones: one soft line from the throat to the shoulder with a shallow hollow above it
 export function herBones(T, q, k, normals) { const N = normals(T, q); for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1]; if (y < 1.38 || y > 1.51 || ax > 0.19 || q[i + 2] < -0.07) continue; const u = ax / 0.16, line = 1.436 + 0.02 * u - 0.004 * Math.sin(u * 6.283), on = sm(0.004, 0.017, ax) * (1 - sm(0.13, 0.175, ax)) * sm(0.0, 0.35, N[i + 2]);
     const d = k * (on * (0.0058 * G(y, line, 0.0095) - 0.0042 * G(y, line + 0.022, 0.011) * (1 - 0.4 * sm(0.07, 0.12, ax))) - 0.002 * G(ax, 0, 0.011) * G(y, 1.45, 0.012) * sm(0, 0.3, N[i + 2])); for (let c = 0; c < 3; c++) q[i + c] += N[i + c] * d; } }
