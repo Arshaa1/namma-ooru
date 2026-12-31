@@ -32,6 +32,8 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 
 ## Grips and holding points
 `drivers.json` holds everything a game needs; no grip needs a shape of its own.
+
+Muscle between thumb and index finger: `fix_fill_50/65/80` (half closed, on the way to the fist), `fix_fill_fist`, `fix_fill_point`, each `_l/_r`. They work with the angles of the thumb and index joints (`keys` and `also` in `drivers.json`) and are 0 in relaxed, open, thumbs up, pistol and all grips. They also carry the knuckles and tendons of the closed hand.
 - `grips.types`: round, fingertip, tool, hook, two-hand, trigger. `grips.hands.<name>`: `type`, and for `right` and `left` the holding point in the space of the hand bone.
 - `hand_poses.poses.<name>`: the finger turns of that grip.
 - `things.<name>`: `grip` (which grip it uses), `both` (two hands), `points` (`right`, `left`, `shoulder`) in the space of the object, `parts` (the simple object).

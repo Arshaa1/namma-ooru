@@ -26,7 +26,11 @@ TENDON,KNUCKLE=.00047,.0006                                      # metres
 SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),'hand/pictures/')
 def hands(P,N,UV,T):                                             # the hand, always painted anew from hand/pictures (the first pictures, with the pink of the palm and the lines at the wrist)
     all_=lambda c:np.abs(c[:,0])<9;half=len(P)//2;t=T[(T<half).all(1)]
-    a,r=field(SRC+'hands_skin.png',P,UV,t,all_,np.c_[N[:,1],P]);g,ny=r[...,0],r[...,1];X=r[...,2:];c=a.astype('f8');on=g>0;back=sm(-.25,.35,ny)
+    # where the back of the hand ends and the palm begins: slow, over the skin itself, so the pink has no edge (at the thumb it had)
+    _,u,iv=np.unique(P.round(6),axis=0,return_index=True,return_inverse=True);iv=iv.ravel();from scipy import sparse
+    e=np.unique(np.sort(iv[np.vstack([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]])],1),axis=0);e=e[e[:,0]!=e[:,1]];M=sparse.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(len(u),)*2).tocsr();M=sparse.diags(1/np.maximum(np.asarray(M.sum(1)).ravel(),1))@M;vb=sm(-.45,.55,N[u,1])
+    for _ in range(60):vb=.4*vb+.6*(M@vb)
+    a,r=field(SRC+'hands_skin.png',P,UV,t,all_,np.c_[N[:,1],P,vb[iv]]);g,ny=r[...,0],r[...,1];X=r[...,2:5];c=a.astype('f8');on=g>0;back=np.clip(r[...,5],0,1)
     s_=30*a.shape[0]/2048;k=np.maximum(ndimage.gaussian_filter(on.astype('f8'),s_),1e-3);low=np.stack([ndimage.gaussian_filter(np.where(on,c[...,i],0),s_)/k for i in range(3)],-1)
     # one skin with the forearm: the back of the hand up to the knuckles; on the palm only the last 3 cm, there the pink comes in softly
     w_=back*(1-sm(.735,.86,g))+(1-back)*(1-sm(.704,.742,g));c+=(on*w_)[...,None]*(SKIN-low)
