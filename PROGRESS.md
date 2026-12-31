@@ -263,3 +263,12 @@ Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwat
 - Locked: standing 0.0000 mm, sitting 0.003 mm, all 89 older shapes 0.0 mm, nothing below 1.20 m height moves.
 - Pixels one could look through at the edge of the top, worst pose: master 1016 -> 0, phone 1029 -> 2, middle 1201 -> 5 (between hanging arm and waist not counted). FBX and GLB open in Blender.
 - Still not good: arm far back; arm at 30-60 degrees (crease of the armpit); arm across the chest; big size with the arm forward and up; small step at the armhole on phone and middle; the arm base is thinner than in the guide; files are 3 MB heavier.
+
+## TEST ROOM: playback and cinematic mode (room only, the model was not changed), waits for the owner's OK
+- Playback (`test-room/room.js`): soft moves between poses (legs lead, trunk, arms, hands last; feet held on the floor), tab "Play": play all poses, pause, slow motion, slider. "Natural life" (breathing, blinking, head and eyes) is laid over the pose; off = exactly the pose (0.00000 mm).
+- Cinematic (`test-room/film.js`), tab "Film": 4 places (studio, sunset, night city, daylight), key / fill / back light, soft shadow, contact shadow, skin with soft light edge, light in the eyes, 4 camera moves, blur, glow, dark edges, hair (`hair_bun.glb`), full screen (a tap brings the buttons back). The plain view stays the default and looks as before.
+- The low hero camera stays at chest height in squat, sit, kick and leg poses (owner's rule: no views between the legs).
+- Quality: Auto begins with Medium on a phone, steps down under 29 pictures per second, up over 50. Low (cinematic only) uses `woman_phone.glb` and `outfit_basic_phone.glb`. The plain view always shows the master.
+- `tools/master/room/playback.js <port>` measures the time line. `pictures.js` switches natural life off.
+- NOT measured: the speed on a real phone (here there is only a slow software picture: high 988 ms, medium 640, low 246 for one picture).
+- Does not look real yet: hairline and hair (dark, few strands, bare spot at the parting), eyelids (blink), eyes stare a little, skin has no fine wetness or hairs, cloth has no weave or folds, painted backgrounds, no shade where body parts touch.
