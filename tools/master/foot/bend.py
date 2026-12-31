@@ -45,7 +45,7 @@ _e={}
 for a,t in enumerate(Tw.tolist()):
     for j in range(3):_e.setdefault(tuple(sorted((t[j],t[j-1]))),[]).append(a)
 ED=np.array([(*k,*g) for k,g in _e.items() if len(g)==2]);_x=Vw[Tw];_a=unit(np.cross(_x[:,1]-_x[:,0],_x[:,2]-_x[:,0]));rest_c=(_a[ED[:,2]]*_a[ED[:,3]]).sum(1)
-nrm=lambda P:normals(P,Tw);n_r=nrm(Vw);HOW={'foot_down':([55,0,0],[0,0,0]),'foot_up':([-30,0,0],[0,0,0]),'toe_up':([0,0,0],[-60,0,0]),'foot_out':([0,0,-20],[0,0,0])};FIT={}
+nrm=lambda P:normals(P,Tw);n_r=nrm(Vw);HOW={'foot_down':([55,0,0],[0,0,0]),'foot_up':([-30,0,0],[0,0,0]),'toe_up':([0,0,0],[-60,0,0]),'foot_in':([0,0,-28],[0,0,0])};FIT={}
 for name,(fv,tv) in HOW.items():
     A,q,y=ideal(fv,tv);inv=np.linalg.inv(A);d=ap_(inv,y)-Vw;d[~us]=0;d[np.abs(d).max(1)<3e-6]=0;ny=nrm(y);dn=np.einsum('nij,nj->ni',inv[:,:3,:3],ny)
     dn=unit(dn)-unit(np.einsum('nij,nj->ni',inv[:,:3,:3],np.einsum('nij,nj->ni',A[:,:3,:3],n_r)));mv=(np.abs(d).max(1)>0)[:,None];dn=dn*mv
@@ -59,12 +59,12 @@ for name,(fv,tv) in HOW.items():
         lo=np.nonzero((R0[:seg['body'][1],0]*g[0]>0)&(R0[:seg['body'][1],1]<.2)&(R0[:seg['body'][1],1]>.07)&(np.abs(R0[:seg['body'][1],0])<.3))[0];pl=np.r_[lo,M['at']+np.nonzero(src>=of)[0]];_,t_,c_=nearest(R1[pl]*g,Vw,Tw);a[pl]=(d[Tw[t_]]*c_[...,None]).sum(1)*g;b[pl]=(dn[Tw[t_]]*c_[...,None]).sum(1)*g
         S1=np.concatenate([S1,a[None]]);S2=np.concatenate([S2,b[None]]);sh.append(f'fix_{name}_{s}')
 for name,ks in FIT.items():
-    b='ball_' if name[:3]=='toe' else 'foot_';side=name in('foot_in','foot_out');neg=name in('foot_up','toe_up','foot_out');k=[[-a if neg else a,v] for a,v in ks];k=k[::-1] if neg else k
+    b='ball_' if name[:3]=='toe' else 'foot_';side=name=='foot_in';neg=name in('foot_up','toe_up','foot_in');k=[[-a if neg else a,v] for a,v in ks];k=k[::-1] if neg else k
     for s in'lr':drv['correctives'].append({'shape':f'fix_{name}_{s}','bone':b+s,'angle':'foot_side' if side else 'foot','keys':k})
 ax={'foot':{},'foot_side':{}}
 for s,g in(('l',1),('r',-1)):
     for b,p in(('foot_','calf_'),('ball_','foot_')):ax['foot'][b+s]=[round(float(v),6) for v in N[bi[p+s],:3,:3].T@np.array([1,0,0.])];ax['foot_side'][b+s]=[round(float(v),6) for v in N[bi[p+s],:3,:3].T@np.array([0,0,1.*g])]
-drv['foot_axes']={'about':'angle foot: how far the foot is bent down (+) or up (-) at the ankle, or the toes at the toe bone. angle foot_side: how far the sole is turned in (+) or out (-). Both in degrees: take the turn of the bone against its resting place, both in the space of the bone above it (now times resting inverse), write it as axis times degrees, and take the part along the axis given here for the bone.',**ax}
+drv['foot_axes']={'about':'angle foot: how far the foot is bent down (+) or up (-) at the ankle, or the toes at the toe bone. angle foot_side: how far the sole is turned out (+) or in (-). Both in degrees: take the turn of the bone against its resting place, both in the space of the bone above it (now times resting inverse), write it as axis times degrees, and take the part along the axis given here for the bone.',**ax}
 for i,k in enumerate(ST):                                        # their strength in the standing and sitting poses
     for c in drv['correctives']:
         if str(c.get('angle'))[:4]!='foot':continue

@@ -46,12 +46,12 @@ def glb(f):
         if 'sparse' in a:q=a['sparse'];r=r.copy();r[raw(q['indices']['bufferView'],q['indices'].get('byteOffset',0),q['indices']['componentType'],1,q['count'])[:,0]]=raw(q['values']['bufferView'],q['values'].get('byteOffset',0),a['componentType'],c,q['count'])
         return r/({5121:255,5123:65535}[a['componentType']] if a.get('normalized') else 1)
     return g,acc,lambda i:Image.open(io.BytesIO(B[g['bufferViews'][g['images'][i]['bufferView']].get('byteOffset',0):][:g['bufferViews'][g['images'][i]['bufferView']]['byteLength']]))
-def cloth(old):                                                    # the same rule as in pack.py: which skin the basic outfit always covers
-    sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));ax,y,z=abs(old[:,0]),old[:,1],old[:,2];f=sm(-.03,.03,z);dn=.07*(1-f)+.1*f;q=(1.5-y)/dn;le=np.hypot(ax/.08,q);nk=np.where(q<0,ax-.08,(le-1)*le/np.maximum(.001,np.hypot(ax/.0064,q/dn)));xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,y-.115));return np.maximum(tank,leg)
-R0=W['R0'];old=np.fromfile(sys.argv[3]+'/rest1.raw','f4').reshape(-1,3).astype('f8');cv=np.full(len(R0),-1.);cv[:len(old)]=cloth(old)
+def cloth(old,low):                                                    # the same rule as in pack.py: which skin the basic outfit always covers
+    sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));ax,y,z=abs(old[:,0]),old[:,1],old[:,2];f=sm(-.03,.03,z);dn=.07*(1-f)+.1*f;q=(1.5-y)/dn;le=np.hypot(ax/.08,q);nk=np.where(q<0,ax-.08,(le-1)*le/np.maximum(.001,np.hypot(ax/.0064,q/dn)));xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,low-.098));return np.maximum(tank,leg)
+R0=W['R0'];old=np.fromfile(sys.argv[3]+'/rest1.raw','f4').reshape(-1,3).astype('f8');ol=len(old);FT=int(W['foot_from']);cv=cloth(np.vstack([old,R0[ol:]]),R0[:,1]);cv[ol:FT]=-1
 def split(ix,more=0):                                              # feet, rest, face; what the outfit covers is left out
     t=np.asarray(ix).reshape(-1,3).astype(int);r=reg[t].min(1);y=R0[t].mean(1)[:,1];hid=(cv[t]>.007).all(1);low=(r==2)&(y<.125+more)&(~hid|(cv[t]<=.007+more).any(1)&(more>0));face=np.isin(r,(0,3,6,7))   # more: the full foot goes this much higher under the hem, so no gap shows under the light leggings
-    feet=(r==8)|low;return [t[feet&(~hid|low)].ravel(),t[~feet&~face&~hid].ravel(),t[face&~hid].ravel()]
+    feet=(r==8)|low;return [t[feet&(~hid|low|(r==8))].ravel(),t[~feet&~face&~hid].ravel(),t[face&~hid].ravel()]
 sh=[str(x) for x in W['sh']];BS=[(s,W['SP'][i],W['SN'][i]) for i,s in enumerate(sh)];hs=[str(x) for x in H['sh']];HS=[(s,H['SP'][i],H['SN'][i]) for i,s in enumerate(hs)];huv=(H['UV']-[2.0695,.0745])/.895;eu=(W['eu']-[.4932,.4985])/.36720+.5
 one=lambda n:(np.tile([head,0,0,0],(n,1)),np.tile([1.,0,0,0],(n,1)));img=lambda n,s=None:(lambda i:i if s in(None,i.width) else i.resize((s,s),Image.LANCZOS))(Image.open(f'{out}/{n}.png'))
 def eyes(K,ei,li,fine,s=''):
@@ -111,7 +111,7 @@ def lite():
     skin(K,'',{'skin':img('skin',2048),'orm':img('orm',1024),'normal':img('normal',2048)},(92,90,90));K.picture('eye',img('eye',512),'colour',86);K.picture('lash',img('lash',512),'alpha');skin(K,'_hands',{n:img('hands_'+n) for n in('skin','orm','normal')});done('lite',K,t)
 F=split(W['IX'],.02)
 def part(k,i):
-    K=Pack();uv,pic=atlas(F[i]);t=mesh(K,{'face':'Face+','feet':'Feet+'}[k],k,'Skin',R0,W['n0'],uv,W['J'],W['W'],[F[i]],BS);skin(K,'',pic)
+    K=Pack();uv,pic=atlas(F[i]);t=mesh(K,{'face':'Face+','feet':'Feet+'}[k],k,'Skin',R0,W['n0'],uv,W['J'],W['W'],[F[i]],BS);skin(K,'',pic,*([(90,86,84)] if k=='feet' else []))   # the feet a little tighter: Full may not grow
     if k=='face':t+=eyes(K,W['ei'],W['li'],1,'+');K.picture('eye',img('eye'),'colour',92);K.picture('lash',img('lash'),'alpha')
     print(k,'picture',pic['skin'].size);done(k,K,t)
 def rest():

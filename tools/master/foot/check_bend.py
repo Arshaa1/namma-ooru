@@ -7,7 +7,7 @@ def mat(c,v):M=np.eye(4);M[:3,:3]=Ro.from_rotvec(np.radians(v)).as_matrix();M[:3
 def pose(foot=(0,0,0),toe=(0,0,0),fix=1):
     F=mat(N[bi['foot_l'],:3,3],foot);B=F@mat(N[bi['ball_l'],:3,3],toe);f,b=Z[:,bi['foot_l']],Z[:,bi['ball_l']];A=f[:,None,None]*F+b[:,None,None]*B+(1-f-b)[:,None,None]*np.eye(4);q=P.copy();n=n0.copy()
     if fix:
-        for m,a in(('foot_down',foot[0]),('foot_up',foot[0]),('toe_up',toe[0]),('foot_out',foot[2])):s=np.interp(a,*zip(*K[f'fix_{m}_l']));k=sh.index(f'fix_{m}_l');q=q+s*SP[k][u];n=n+s*SN[k][u]
+        for m,a in(('foot_down',foot[0]),('foot_up',foot[0]),('toe_up',toe[0]),('foot_in',foot[2])):s=np.interp(a,*zip(*K[f'fix_{m}_l']));k=sh.index(f'fix_{m}_l');q=q+s*SP[k][u];n=n+s*SN[k][u]
     n=np.einsum('nij,nj->ni',A[:,:3,:3],n);return np.einsum('nij,nj->ni',A[:,:3,:3],q)+A[:,:3,3],n/np.linalg.norm(n,axis=1,keepdims=True)
 _,wi=np.unique(np.round(P,6),axis=0,return_inverse=True);wi=wi.ravel();E=defaultdict(list)
 for a,tr in enumerate(wi[T].tolist()):
@@ -17,7 +17,7 @@ def folds(q):
     x=q[T];n=np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-15);return np.degrees(np.arccos(np.clip((n[ed[:,2]]*n[ed[:,3]]).sum(1),-1,1))),np.linalg.norm(q[fg[ed[:,0]]]-q[fg[ed[:,1]]],axis=1)*100
 _r=folds(P)[0];z=P[fg[ed[:,0]]];zone={'ankle':(z[:,1]>.035)&(z[:,2]<.05),'under toes':(z[:,1]<.03)&(z[:,2]>.03)&(z[:,2]<.09),'seam':(z[:,1]>.108)&(z[:,1]<.133),'toes':z[:,2]>.09}
 new=lambda an:(an>45)&(an-_r>15)   # sharper than at rest
-TEST={'standing':((0,0,0),(0,0,0)),'tiptoe':((38,0,0),(-52,0,0)),'push-off':((22,0,0),(-38,0,0)),'pointed':((55,0,0),(12,0,0)),'foot up':((-25,0,0),(-10,0,0)),'turned in':((5,0,25),(0,0,0)),'turned out':((0,0,-18),(0,0,0))};ims=[]
+TEST={'standing':((0,0,0),(0,0,0)),'tiptoe':((38,0,0),(-52,0,0)),'push-off':((22,0,0),(-38,0,0)),'pointed':((55,0,0),(12,0,0)),'foot up':((-25,0,0),(-10,0,0)),'turned out':((0,0,18),(0,0,0)),'turned in':((8,0,-25),(0,0,0))};ims=[]
 print('at rest, over 45:',', '.join(f'{a} {folds(P)[1][m&(_r>45)].sum():.1f} cm, {_r[m].max():.0f}' for a,m in zone.items()));zz=np.argwhere(_r>100).ravel();print('sharpest at rest',[(P[fg[ed[k,0]]].round(3).tolist(),round(_r[k])) for k in zz[:12]])
 for k,(f,v) in TEST.items():
     o=k.ljust(11)

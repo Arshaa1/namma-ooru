@@ -3603,6 +3603,222 @@
      ]
     }
    ]
+  },
+  {
+   "shape": "fix_foot_down_l",
+   "bone": "foot_l",
+   "angle": "foot",
+   "keys": [
+    [
+     2,
+     0.0
+    ],
+    [
+     13.8,
+     0.14
+    ],
+    [
+     27.5,
+     0.371
+    ],
+    [
+     41.2,
+     0.696
+    ],
+    [
+     55.0,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_foot_down_r",
+   "bone": "foot_r",
+   "angle": "foot",
+   "keys": [
+    [
+     2,
+     0.0
+    ],
+    [
+     13.8,
+     0.14
+    ],
+    [
+     27.5,
+     0.371
+    ],
+    [
+     41.2,
+     0.696
+    ],
+    [
+     55.0,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_foot_up_l",
+   "bone": "foot_l",
+   "angle": "foot",
+   "keys": [
+    [
+     -30.0,
+     1
+    ],
+    [
+     -22.5,
+     0.746
+    ],
+    [
+     -15.0,
+     0.468
+    ],
+    [
+     -7.5,
+     0.204
+    ],
+    [
+     -2,
+     0.0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_foot_up_r",
+   "bone": "foot_r",
+   "angle": "foot",
+   "keys": [
+    [
+     -30.0,
+     1
+    ],
+    [
+     -22.5,
+     0.746
+    ],
+    [
+     -15.0,
+     0.468
+    ],
+    [
+     -7.5,
+     0.204
+    ],
+    [
+     -2,
+     0.0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_toe_up_l",
+   "bone": "ball_l",
+   "angle": "foot",
+   "keys": [
+    [
+     -60.0,
+     1
+    ],
+    [
+     -45.0,
+     0.647
+    ],
+    [
+     -30.0,
+     0.364
+    ],
+    [
+     -15.0,
+     0.168
+    ],
+    [
+     -2,
+     0.0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_toe_up_r",
+   "bone": "ball_r",
+   "angle": "foot",
+   "keys": [
+    [
+     -60.0,
+     1
+    ],
+    [
+     -45.0,
+     0.647
+    ],
+    [
+     -30.0,
+     0.364
+    ],
+    [
+     -15.0,
+     0.168
+    ],
+    [
+     -2,
+     0.0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_foot_in_l",
+   "bone": "foot_l",
+   "angle": "foot_side",
+   "keys": [
+    [
+     -28.0,
+     1
+    ],
+    [
+     -21.0,
+     0.674
+    ],
+    [
+     -14.0,
+     0.39
+    ],
+    [
+     -7.0,
+     0.167
+    ],
+    [
+     -2,
+     0.0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_foot_in_r",
+   "bone": "foot_r",
+   "angle": "foot_side",
+   "keys": [
+    [
+     -28.0,
+     1
+    ],
+    [
+     -21.0,
+     0.674
+    ],
+    [
+     -14.0,
+     0.39
+    ],
+    [
+     -7.0,
+     0.167
+    ],
+    [
+     -2,
+     0.0
+    ]
+   ]
   }
  ],
  "arm_axes": {
@@ -10812,6 +11028,53 @@
      ],
      "look": "accent"
     }
+   ]
+  }
+ },
+ "foot_axes": {
+  "about": "angle foot: how far the foot is bent down (+) or up (-) at the ankle, or the toes at the toe bone. angle foot_side: how far the sole is turned out (+) or in (-). Both in degrees: take the turn of the bone against its resting place, both in the space of the bone above it (now times resting inverse), write it as axis times degrees, and take the part along the axis given here for the bone.",
+  "foot": {
+   "foot_l": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "ball_l": [
+    1.0,
+    -0.000198,
+    -0.000529
+   ],
+   "foot_r": [
+    1.0,
+    -0.0,
+    -0.0
+   ],
+   "ball_r": [
+    1.0,
+    0.000198,
+    0.000529
+   ]
+  },
+  "foot_side": {
+   "foot_l": [
+    0.0,
+    -0.037044,
+    -0.999314
+   ],
+   "ball_l": [
+    1.5e-05,
+    0.945538,
+    -0.325511
+   ],
+   "foot_r": [
+    0.0,
+    0.037044,
+    0.999314
+   ],
+   "ball_r": [
+    1.5e-05,
+    -0.945538,
+    0.325511
    ]
   }
  }
