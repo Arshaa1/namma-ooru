@@ -7,7 +7,7 @@ arc=lambda c,r,a,b,n:[[c[0]+r*np.cos(np.radians(t)),c[1]+r*np.sin(np.radians(t))
 def loop():                                                      # the handle of the cup: x out of the cup, y up
     q=[[36,90]]+arc((53,76),14,90,0,5)+arc((53,31),14,0,-90,5)+[[36,17]];return [[round(float(a),2),round(float(b),2),0] for a,b in q]
 def strap(x):                                                    # one strap of the bag, x = its side; the top runs flat over the fingers
-    q=[[-75,300]]+[[a,b] for a,b in arc((-22,508),22,180,90,6)]+[[a,b] for a,b in arc((22,508),22,90,0,6)]+[[75,300]];return [[round(x*(1+4.2*np.clip((500-b)/200,0,1)),2),round(float(b),2),round(float(a),2)] for a,b in q]
+    q=[[-75,300]]+[[a,b] for a,b in arc((-49,518),12,180,90,6)]+[[a,b] for a,b in arc((49,518),12,90,0,6)]+[[75,300]];return [[round(x*(1+4.2*np.clip((500-b)/200,0,1)),2),round(float(b),2),round(float(a),2)] for a,b in q]
 THINGS={
  'glass':{'parts':[{'lathe':[[0,0],[28,0],[29.5,1.5],[32,105],[31.4,106.5],[30,105],[27.5,7],[0,6]],'look':'glass'},{'lathe':[[0,6.5],[27.3,7.5],[29,72],[0,72]],'look':'water'}]},
  'cup':{'parts':[{'lathe':[[0,0],[33,0],[37,3],[39,10],[39,103],[38,105],[36,104],[35,10],[0,7]],'look':'red'},{'tube':loop(),'r':4.3,'look':'red'}]},
@@ -15,11 +15,12 @@ THINGS={
  'food':{'parts':[{'ball':[11,10.5,11],'at':[0,0,0],'look':'food'}]},
  'knife':{'parts':[{'box':[10.8,11.8,56],'round':9.5,'at':[0,0,0],'look':'wood'},{'box':[8,11.5,6],'round':4,'at':[0,0,59],'look':'steel'},{'plate':[[62,10],[190,9],[206,3],[196,-8],[178,-17],[70,-21],[64,-18]],'half':1.1,'look':'steel'}]},
  'pan':{'parts':[{'box':[11.3,11.8,72],'round':10,'at':[0,0,0],'look':'dark'},{'box':[6,5,20],'round':3,'at':[0,-4,86],'look':'steel'},{'lathe':[[0,-34],[92,-34],[108,8],[111,8],[96,-37],[0,-37]],'at':[0,0,212],'look':'dark'}]},
+ 'phone':{'parts':[{'box':[35.5,73.5,3.8],'round':3.4,'at':[0,0,0],'look':'dark'},{'box':[33.2,71,.5],'round':.4,'at':[0,0,3.5],'look':'screen'}]},
  'bag':{'parts':[{'box':[52,145,135],'round':14,'at':[0,160,0],'look':'cloth'},{'tube':strap(-5.2),'r':4.6,'look':'strap'},{'tube':strap(5.2),'r':4.6,'look':'strap'}]},
  'box':{'parts':[{'box':[150,80,100],'round':5,'at':[0,80,0],'look':'card'},{'box':[151,1,24],'round':.9,'at':[0,160,0],'look':'tape'}]}}
 # The holding points: where the hand takes the thing (mm), and in which plane the thing is its own mirror image (x or z), so that the left hand can take it in the same way. both = held with two hands. shoulder: for Part 2.
-POINTS={'glass':([0,62,0],'x'),'cup':([67,53,0],'z'),'spoon':([0,0,-14],'x'),'food':([0,0,0],'x'),'knife':([0,0,0],'x'),'pan':([0,0,0],'x'),'bag':([0,530,0],'x'),'box':([-150,125,0],'x','both')}
-TYPES={'round':'the whole hand round a glass, bottle or ball','fingertip':'small things between thumb, index and middle finger','tool':'a handle in the fist, thumb along the top','hook':'a handle or strap over the bent fingers','two-hand':'one thing between two hands','trigger':'for Part 2'}
+POINTS={'glass':([0,62,0],'x'),'cup':([67,53,0],'z'),'spoon':([0,0,-14],'x'),'food':([0,0,0],'x'),'knife':([0,0,0],'x'),'pan':([0,0,0],'x'),'phone':([0,-22,0],'x'),'bag':([0,530,0],'x'),'box':([-150,125,0],'x','both')}
+TYPES={'round':'the whole hand round a glass, bottle or ball','fingertip':'small things between thumb, index and middle finger','flat':'a flat thing on the fingers, held at its edges, thumb free','tool':'a handle in the fist, thumb along the top','hook':'a handle or strap over the bent fingers','two-hand':'one thing between two hands','trigger':'for Part 2'}
 def frame(q):m=np.eye(4);m[:3,3]=np.array(q.get('at',[0,0,0]))/1000;m[:3,:3]=Ro.from_euler('xyz',q.get('turn',[0,0,0]),degrees=True).as_matrix();return m
 def seg2(p,a,b):d=b-a;t=np.clip(((p-a)@d)/max(d@d,1e-18),0,1);return np.linalg.norm(p-a-t[:,None]*d,axis=1)
 def poly(p,q):                                                   # signed distance to a closed flat outline

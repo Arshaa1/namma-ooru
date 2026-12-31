@@ -304,3 +304,14 @@ Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwat
 - Room: Lite 2.56 -> 2.58 MB, 30,762 triangles (same). Full 5.98 -> 5.97 MB, 127,323 (same).
 - Still not good: in the fist, pressed fingers overlap up to 2.8 mm (inside, hidden); a shallow hollow is seen from the thumb side; Lite fingertips in the fist are slightly angular; the little finger stands 1.2-1.3 mm off the glass, knife and pan; the cup is held by three fingers, the little finger is free; small dent at the back of the wrist far down; glass has no water; the grips were made for the normal size only. NOT measured: a real phone.
 - PART 2 (only after the OK): one-hand and two-hand pistol, rifle, launcher, trigger finger alone, shoulder point (`shoulder` is empty in `things` now).
+
+## Hands, Part 1 again: the owner's list of 8 (Part 1 is NOT approved yet; no Part 2)
+The owner measured on the phone: 60 fps in Lite, and 60 fps with 87,911 triangles. Work in progress; each point is saved when it is finished.
+Built once, final look and checks still to do: thumb base (crease in the web + `fist_thumb` shape), dent and knuckles (new pressing shapes fist, fist_index, fist_thumb, point), wrist colour (`matte.py`), forearm outline (`hands.py`), bag / phone / little finger grips (`hand/grips.py`), Lite holds the full hands (`room/pack_room.py`).
+Not yet copied into `master/`: the new skin pictures and the FBX files.
+
+### Ideas for later (only after the hands are approved)
+From the review of threejs-skills (nothing was installed; blender-skills: skipped, do not open again):
+- Loading: `renderer.compileAsync(scene, camera)` before the first picture, so the room opens with less stutter.
+- Colour steps: `material.dithering = true` on the skin, so soft shadows show fewer visible colour steps.
+Test both in Lite first.

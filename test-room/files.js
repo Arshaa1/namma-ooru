@@ -2,15 +2,9 @@
 export default {
  "lite": {
   "file": "./data/lite.bin",
-  "bytes": 1906297,
-  "hash": "c5b3ef2c54cb76ab97f38c553e7147b8b7aa7603bb4c0963ed9701b599f7c077",
-  "triangles": 30762
- },
- "hands": {
-  "file": "./data/hands.bin",
-  "bytes": 1315097,
-  "hash": "d4a902800eccb4f1dd379dc21b607aeeea15430f6b98415e518d33283c8cc5a2",
-  "triangles": 42858
+  "bytes": 2968825,
+  "hash": "e79e4925cba84a478358a44d65fad51e653daaea3335b5b69de4f6d98dc563d5",
+  "triangles": 67985
  },
  "face": {
   "file": "./data/face.bin",
@@ -26,8 +20,8 @@ export default {
  },
  "rest": {
   "file": "./data/rest.bin",
-  "bytes": 3126556,
-  "hash": "0876e471829719418b84794522f4944cd930dd11267d1a1bec229c0251645e54",
+  "bytes": 3090668,
+  "hash": "1e4c581fa3f9151b40bc5691c765c123cf248fdcd2217ccc5f3dc16eca8c2df0",
   "triangles": 43683
  },
  "hair": {

@@ -16,11 +16,11 @@ class Pack:
         return [s.put(b''.join(((a>>(8*k))&255).astype('u1').tobytes() for k in range(B))),len(a)//c,c,B,int(diff)]
     def picture(s,name,im,kind,q=90):
         f=io.BytesIO()
-        if kind=='alpha':im.save(f,'WEBP',lossless=True,exact=True,method=6)
+        if kind in('alpha','exact'):(im if kind=='alpha' else im.convert('RGB')).save(f,'WEBP',lossless=True,exact=True,method=6)
         elif kind=='colour':im.convert('RGB').save(f,'WEBP',quality=q,method=6)
         elif kind=='grey':im.convert('RGB').split()[1].save(f,'JPEG',quality=q,optimize=True)
         else:im.convert('RGB').save(f,'JPEG',quality=q,subsampling=0,optimize=True)
-        b=f.getvalue();s.h['pictures'][name]=[s.put(b),len(b),'image/webp' if kind in('alpha','colour') else 'image/jpeg'];return len(b)
+        b=f.getvalue();s.h['pictures'][name]=[s.put(b),len(b),'image/webp' if kind in('alpha','colour','exact') else 'image/jpeg'];return len(b)
     def save(s,f):
         j=json.dumps(s.h,separators=(',',':')).encode();b=gzip.compress(struct.pack('<I',len(j))+j+b''.join(s.b),9,mtime=0);open(f,'wb').write(b);return len(b)
 def order(ix):                                                     # triangles in the order the graphics chip likes best
@@ -106,11 +106,10 @@ def lite():
         for c in a['channels']:
             if c['target']['node']<nb and c['target']['path']!='weights':o.setdefault(K.h['bones'][c['target']['node']][0],{})[{'rotation':'quaternion','translation':'position'}[c['target']['path']]]=[round(float(v),8) for v in acc(a['samplers'][c['sampler']]['output'])[0]]
         K.h['clips'][a['name']]=o
-    K.h['drivers']=json.load(open(MASTER+'drivers.json'));G=split(lod['body']);t=mesh(K,'Body','body','Skin',R0,W['n0'],W['UV'],W['J'],W['W'],G,BS,3)+mesh(K,'Hands','hands','Hands',H['P'],H['n'],huv,H['J'],H['W'],[np.array(lod['hands'])],HS,3)+eyes(K,np.array(lod['eyes']),np.array(lod['lash']),3)+clothes(K,MASTER+'outfit_basic_phone.glb',3)
-    skin(K,'',{'skin':img('skin',2048),'orm':img('orm',1024),'normal':img('normal',2048)},(92,90,90));K.picture('eye',img('eye',512),'colour',86);K.picture('lash',img('lash',512),'alpha');skin(K,'_hands',{n:img('hands_'+n,1024) for n in('skin','orm','normal')},(92,90,92));done('lite',K,t)
+    # the hands are in Lite with every triangle and picture of the master: one file less, and round knuckles
+    K.h['drivers']=json.load(open(MASTER+'drivers.json'));G=split(lod['body']);t=mesh(K,'Body','body','Skin',R0,W['n0'],W['UV'],W['J'],W['W'],G,BS,3)+mesh(K,'Hands','hands','Hands',H['P'],H['n'],huv,H['J'],H['W'],[H['IX']],HS)+eyes(K,np.array(lod['eyes']),np.array(lod['lash']),3)+clothes(K,MASTER+'outfit_basic_phone.glb',3)
+    skin(K,'',{'skin':img('skin',2048),'orm':img('orm',1024),'normal':img('normal',2048)},(92,90,90));K.picture('eye',img('eye',512),'colour',86);K.picture('lash',img('lash',512),'alpha');skin(K,'_hands',{n:img('hands_'+n) for n in('skin','orm','normal')});done('lite',K,t)
 F=split(W['IX'],.02)
-def hands():
-    K=Pack();t=mesh(K,'Hands+','hands','Hands',H['P'],H['n'],huv,H['J'],H['W'],[H['IX']],HS);skin(K,'_hands',{n:img('hands_'+n) for n in('skin','orm','normal')});done('hands',K,t)
 def part(k,i):
     K=Pack();uv,pic=atlas(F[i]);t=mesh(K,{'face':'Face+','feet':'Feet+'}[k],k,'Skin',R0,W['n0'],uv,W['J'],W['W'],[F[i]],BS);skin(K,'',pic)
     if k=='face':t+=eyes(K,W['ei'],W['li'],1,'+');K.picture('eye',img('eye'),'colour',92);K.picture('lash',img('lash'),'alpha')
@@ -132,8 +131,8 @@ def hair():
     done('hair',K,t)
 def picture_a(s,name,im):f=io.BytesIO();im.save(f,'WEBP',quality=88,alpha_quality=100,exact=True,method=6);b=f.getvalue();s.h['pictures'][name]=[s.put(b),len(b),'image/webp']
 Pack.picture_a=picture_a
-ALLF={'lite':lite,'hands':hands,'face':lambda:part('face',2),'feet':lambda:part('feet',0),'rest':rest,'hair':hair};only=sys.argv[4:]   # names after the third argument: only these are made again
-if only:rep.update(json.loads(open(room+'/files.js').read().split('export default ')[1].rstrip().rstrip(';')))
+ALLF={'lite':lite,'face':lambda:part('face',2),'feet':lambda:part('feet',0),'rest':rest,'hair':hair};only=sys.argv[4:]   # names after the third argument: only these are made again
+if only:rep.update({k:v for k,v in json.loads(open(room+'/files.js').read().split('export default ')[1].rstrip().rstrip(';')).items() if k in ALLF})
 for k,f in ALLF.items():
     if not only or k in only:f()
 open(room+'/files.js','w').write('// made by tools/master/room/pack_room.py: what can be loaded, how big it is, and the mark by which the phone knows a kept copy\nexport default '+json.dumps(rep,indent=1)+';\n')

@@ -10,13 +10,14 @@ def place(o,X,Y,Z,at=(0,0,0)):                                   # point at (mm)
 F=lambda m,p,k,s=0:[m,p,k,s]
 TILT=np.array([-.36,0,1.])                                       # a handle lies slanted over the palm: index end further out
 G_={ # type, start of the fingers, thumb starts, place of the thing, skin that must touch, how far the thing may move
- 'glass':dict(type='round',x=F(36,41,21,-1)+F(39,42,23,0)+F(38,40,20,1)+F(42,40,24,-2),thumb=[[23,13,18,10,23],[30,15,10,15,25]],m=place([-.7905,1.3185,-.1035],[1,0,0],[0,0,1],[0,-1,0],(0,62,0)),free=(1,1,.15,.15,.15,.15),grip=[(n,a) for n in FN for a in(1,2)]+[('index',0),('thumb',2)]),
+ 'glass':dict(little=1,type='round',x=F(36,41,21,-1)+F(39,42,23,0)+F(38,40,20,1)+F(42,40,24,-2),thumb=[[27,20,27,6,22],[23,13,18,10,23]],m=place([-.7905,1.3185,-.111],[1,0,0],[0,0,1],[0,-1,0],(0,62,0)),free=(1,1,.15,.15,.15,.15),grip=[(n,a) for n in FN for a in(1,2)]+[('index',0),('thumb',2)]),
  'cup':dict(type='hook',x=F(42,84,45,2)+F(44,84,45,0)+F(46,84,45,-1)+F(60,80,45,-6),thumb=[[10,-15,10,10,20],[0,-5,10,20,30]],m=place([-.808,1.334,-.101],[1,0,0],[0,0,1],[0,-1,0],(67,53,0)),push=[-1,0,0],grip=[('index',1),('middle',1),('ring',1),('thumb',2)],free=(1,1,1,.5,.5,.5)),
  'spoon':dict(type='fingertip',x=[43, 44, 25, -4]+[49, 46, 27, 4]+F(62,54,30,0)+F(66,58,30,-3),thumb=[[15, 0, 5, 14, 15],[19, 2, 5, 14, 15]],m=place([-0.809, 1.3099, -0.0923],0,[.35,-.85,.45],[-.80,-.40,-.34],(0,0,-14)),free=(1,1,1,.7,.7,.7),grip=[('index',2),('thumb',2),('middle',2)]),
  'food':dict(type='fingertip',x=F(48,42,22,-2)+F(50,42,20,4)+F(58,52,28,0)+F(62,56,30,-3),thumb=[[25,10,15,20,25],[35,5,5,20,20],[20,15,25,15,25]],m=place([-.838,1.312,-.082],[1,0,0],[0,1,0],[0,0,1]),grip=[('index',2),('thumb',2),('middle',2)]),
- 'knife':dict(type='tool',x=F(57,74,66,9)+F(72,84,56,6)+F(82,81,54,1)+F(84,68,44,-11),thumb=[[-13,-8,15,19,21],[0,-15,12,15,15]],m=place([-.790,1.337,-.105],0,[1,0,.36],TILT),grip=[(n,a) for n in FN for a in(0,1,2)]+[('thumb',2),'palm']),
- 'pan':dict(type='tool',x=F(57,73,60,9)+F(72,84,56,6)+F(82,81,54,1)+F(84,68,44,-11),thumb=[[-13,-8,15,19,21],[0,-15,12,15,15]],m=place([-.790,1.338,-.105],0,[1,0,.36],TILT),grip=[(n,a) for n in FN for a in(0,1,2)]+[('thumb',2),'palm']),
- 'bag':dict(type='hook',x=F(35,80,45,3)+F(35,82,45,1)+F(35,82,45,-1)+F(38,80,45,-5),thumb=[[10,0,20,25,30],[0,-5,20,30,40]],m=place([-.800,1.331,-.108],0,[1,0,0],[0,.05,1],(0,530,0)),push=[-1,-.1,0],grip=[(n,a) for n in FN for a in(0,1)],free=(1,1,1,.3,.3,.3)),
+ 'knife':dict(little=1,type='tool',x=F(57,74,66,9)+F(72,84,56,6)+F(82,81,54,1)+F(84,68,44,-11),thumb=[[-13,-8,15,19,21],[0,-15,12,15,15]],m=place([-.790,1.337,-.105],0,[1,0,.36],TILT),grip=[(n,a) for n in FN for a in(0,1,2)]+[('thumb',2),'palm']),
+ 'pan':dict(little=1,type='tool',x=F(57,73,60,9)+F(72,84,56,6)+F(82,81,54,1)+F(84,68,44,-11),thumb=[[-13,-8,15,19,21],[0,-15,12,15,15]],m=place([-.790,1.338,-.105],0,[1,0,.36],TILT),grip=[(n,a) for n in FN for a in(0,1,2)]+[('thumb',2),'palm']),
+ 'phone':dict(type='flat',x=F(38,48,30,3)+F(42,50,32,0)+F(46,52,34,-1)+F(50,54,36,-5),thumb=[[22,14,15,10,20],[32,8,8,8,18],[15,20,20,5,15]],m=place([-.7857,1.3336,-.0935],0,[-.345,-.14,.93],[.16,-.98,-.09],(0,-22,0)),grip=[(n,2) for n in FN]+['palm'],strong=('palm',('index',2),('middle',2),('ring',2),('pinky',2)),free=(1,1,1,.8,.8,.8)),
+ 'bag':dict(type='hook',x=F(60,80,50,11)+F(66,84,50,6)+F(66,80,50,0)+F(56,64,50,-11),thumb=[[14,2,14,16,24],[12,4,14,14,20]],m=place([-.800,1.331,-.117],0,[1,0,0],[0,.05,1],(0,530,0)),push=[-1,-.1,0],grip=[(n,1) for n in FN],strong=tuple((n,1) for n in FN),free=(1,1,.1,.3,.3,.3)),
  'box':dict(type='two-hand',x=F(8,14,8,3)+F(7,14,8,1)+F(7,14,8,0)+F(10,12,8,-5),thumb=[[4.5,14.4,12.5,23,28.5]],m=place([-.80,1.343,-.105],[0,1,0],[.33,0,1],[-1,0,.33],(-150,125,0)),push=[0,1,0],grip=[(n,2) for n in FN]+[('thumb',2),'palm'],free=(1,1,1,1,1,.4))}
 PADS={'spoon','food'}
 def check(name,x,M,P=None):                                      # on every point of the skin: deepest place inside and the gap of each part that must touch, mm
@@ -30,8 +31,8 @@ for q in list(SEG):
     if q!='palm':SEG[q]=SEG[q][pads(SUB[SEG[q]],q)]
 fb=bone[first];SUB_ALL={(n,a):np.nonzero(free[n][first]&(fb==BI[f'{n}_0{a+1}']))[0] for n in ALL for a in range(3)};SUB_ALL={q:I[pads(first[I],q)] for q,I in SUB_ALL.items()};SUB_ALL['palm']=np.nonzero(hand[first]&(N0[first][:,1]<-.3)&(P0[first][:,0]<-.735))[0]
 def run(name):
-    g=G_[name];pt=THINGS[name]['parts'];ps=TH.solid(pt);m0=g['m'].copy();ho=np.array({'glass':[0,62,0],'cup':[67,53,0],'bag':[0,530,0],'box':[-150,125,0]}.get(name,[0,0,0]))/1000;best=None
-    st=np.array([1,1,1,1]*4+[.5,.5,.5,.6,.6]);fr=g.get('free',(1,)*6)
+    g=G_[name];pt=THINGS[name]['parts'];ps=TH.solid(pt);m0=g['m'].copy();ho=np.array({'glass':[0,62,0],'cup':[67,53,0],'bag':[0,530,0],'phone':[0,-22,0],'box':[-150,125,0]}.get(name,[0,0,0]))/1000;best=None
+    st=np.array([1,1,1,1]*(3 if g.get('little') else 4)+([.25,.25,.25,2.] if g.get('little') else [])+([1.2]*5 if g.get('little') else [.5,.5,.5,.6,.6]))*(1 if name!='bag' else np.r_[np.ones(16),np.full(5,6.)]);fr=g.get('free',(1,)*6)
     for t in g['thumb']:
         x=np.array(g['x']+t,float);M=m0.copy()
         if 'push' in g:                                          # from free space towards the hand until the first touch
@@ -47,7 +48,12 @@ def run(name):
                 P_,n_=state(x_);m=moved(M,o_,c);return np.minimum(sd(line@m[:3,:3].T+m[:3,3],P_,n_)-.0016,0)*2500
             def lid(x_,o_,p_,M=M,c=c):                           # the thumb lies on the lid of the box, not on its edge
                 m=moved(M,o_,c);q=(p_[SEG[('thumb',2)]]-m[:3,3])@m[:3,:3]*1000;k=np.argsort(np.abs(q[:,1]-160.5))[:6];return np.r_[(q[k,1].mean()-160.5)*3,min(0,q[k,0].mean()+138)*1.5]
-            x,o,cost=solve(fun={'spoon':thin_,'box':lid}.get(name),x0=x,obj=obj,mob=c,grip=g['grip'],n=n,prior=pr,strong=('palm',) if name=='glass' else ('palm',('index',0)),stiff=st,free_mob=fr,clear=.0002,hard=2.5);M=moved(M,o,c)
+            def even(x_,o_,p_):                                  # the bag: four fingers bent alike, the same small gap between each two
+                P_,n_=state(x_);b=x_[:16].reshape(4,4)[:,:3];g_=[np.sort(sd(P_[SEG[a,1]],P_[SEG[c_,1]],n_[SEG[c_,1]]))[:5].mean()*1000 for a,c_ in zip(FN[:-1],FN[1:])];return np.r_[((b-b.mean(0))*.08).ravel(),(np.array(g_)-.7)*2.5,x_[[3,7,11,15]]*.1-np.array([11,6,0,-11])*.1]
+            keep=lambda x_,o_,p_:(x_[[3,7,11,15]]-np.array([1,0,-1,-1]))*1.
+            def free_(x_,o_,p_,M=M,c=c):                         # the phone: the ball of the thumb 9 mm over the middle of the screen, ready to touch
+                m=moved(M,o_,c);q=(p_[SEG[('thumb',2)]]-m[:3,3])@m[:3,:3]*1000;return np.r_[(q[:,2].min()-13)*2,(q[:,0].mean()-10)*.3,(q[:,1].mean()-22)*.15]
+            x,o,cost=solve(fun={'spoon':thin_,'box':lid,'bag':even,'phone':free_,'glass':keep}.get(name),x0=x,obj=obj,mob=c,grip=g['grip'],n=n,prior=pr,strong=g['strong'] if 'strong' in g else (('palm',('index',2),('middle',2)) if name=='glass' else ('palm',('index',0)))+((('pinky',1),('pinky',2),('pinky',0)) if g.get('little') else ()),stiff=st,free_mob=fr,clear=.0002,hard=2.5);M=moved(M,o,c)
         ins,gap,_=check(name,x,M);bad=cost+20*max(0,ins-1)**2+2*sum(max(0,v-.3)**2 for v in gap.values())
         if best is None or bad<best[0]:best=(bad,x,M,ins,gap)
     b,x,M,ins,gap=best;P=pose(x);k=np.argmin(dist(pt,(P-M[:3,3])@M[:3,:3]));print(name,'deepest at',[n for n,i in BI.items() if i==bone[k]] or 'hand',P0[k].round(3).tolist(),'cost %.1f inside mm %.2f'%(b,ins),'gaps',{k:v for k,v in gap.items() if v>.2},'in itself',{k:round(float(v),1) for k,v in through(P).items() if v<-.3});print('  bends',x.round(0).tolist())

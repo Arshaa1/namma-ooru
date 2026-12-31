@@ -74,7 +74,7 @@ def iron(P,T,c,r,n):                                             # one small cre
     w_=np.exp(-.5*(np.linalg.norm(X-c,axis=1)/r)**2);w_[w_<.02]=0
     for _ in range(n):X+=.5*w_[:,None]*((A@X)/d[:,None]-X)
     return X[i]
-P0_=P;P=iron(P,T,np.array([-.7590,1.3420,-.0797]),.0030,40);print('crease in the palm: moved mm %.2f'%(np.linalg.norm(P-P0_,axis=1).max()*1000))
+P0_=P;P=iron(P,T,np.array([-.7590,1.3420,-.0797]),.0030,40);P=iron(P,T,np.array([-.7583,1.3490,-.0752]),.0035,24);print('crease in the palm, and in the web of the thumb (it tore in every pose where the thumb moves): moved mm %.2f'%(np.linalg.norm(P-P0_,axis=1).max()*1000))
 ar=D['arm'].astype(int);onr=np.nonzero(ar>=0)[0];C=D['C'];ringR=R0x[ring['r']]
 assert np.abs(ex['r']-D['new']).max()<1e-6;pos0=(R0[ex['r'][:,0].astype(int)]*(1-ex['r'][:,2:])+R0[ex['r'][:,1].astype(int)]*ex['r'][:,2:]);dd_,rp=cKDTree(P[onr]).query(pos0);assert dd_.max()<1e-6   # rp: for each point of the arm's ring one of the hand that lies there
 wk=np.unique(np.round(P,6),axis=0,return_inverse=True)[1].ravel();nk=wk.max()+1;fst=np.zeros(nk,int);fst[wk]=np.arange(nh)
@@ -90,7 +90,7 @@ WH17=np.c_[WH,np.zeros(nh)];h=share(P[:,0]);WH17[:,:16]*=h[:,None];WH17[:,16]=1-
 rr=WN[ring['r']];WH17[onr,0]=rr[ar[onr]][:,bi['hand_r']];WH17[onr,16]=rr[ar[onr]][:,bi['lowerarm_twist_01_r']];assert np.abs(rr[:,bi['hand_r']]+rr[:,bi['lowerarm_twist_01_r']]-1).max()<1e-6
 x4=np.argsort(-WH17,1,kind='stable')[:,:4];v4=np.take_along_axis(WH17,x4,1);v4[v4<2e-3]=0;v4/=v4.sum(1,keepdims=True);WH17=np.zeros_like(WH17);np.put_along_axis(WH17,x4,v4,1)
 PR=P+lead(ringR-P[onr][rp])
-TOP=-.672                                                        # above this line nothing moves; from here down the old arm already widened to the old thumb
+TOP=-.672                                                        # above this line fair() moves nothing; from here down the old arm already widened to the old thumb
 def fair(P,reach=-.742):                                         # the wrist: the smoothest surface between the arm and the hand
     bm=np.nonzero(arms['r'])[0];tb=IX2[np.isin(IX2,bm).all(1)].astype(int);iv=np.full(nT,-1);iv[bm]=np.arange(len(bm));A=np.vstack([R0x[bm],P]);TA=np.vstack([iv[tb],T+len(bm)]);gk=np.unique(np.round(A,6),axis=0,return_inverse=True)[1].ravel();ng=gk.max()+1;V=np.zeros((ng,3));V[gk]=A;F=gk[TA];F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,2]!=F[:,0])];F=F[(V[F][:,:,0]>-.80).all(1)]
     I=[];K=[];X=[];ma=np.zeros(ng)
@@ -98,7 +98,7 @@ def fair(P,reach=-.742):                                         # the wrist: th
         i,j,o=F[:,k],F[:,(k+1)%3],F[:,(k+2)%3];u,v=V[i]-V[o],V[j]-V[o];cr=np.linalg.norm(np.cross(u,v),axis=1);c=np.clip((u*v).sum(1)/np.maximum(cr,1e-10),-3,8)*.5;I+=[i,j];K+=[j,i];X+=[c,c];np.add.at(ma,o,cr/6)
     L_=sp.coo_matrix((np.concatenate(X),(np.concatenate(I),np.concatenate(K))),(ng,ng)).tocsr();L_=sp.diags(np.asarray(L_.sum(1)).ravel())-L_;B=L_@sp.diags(1/np.maximum(ma,1e-9))@L_
     free=np.nonzero((V[:,0]>reach)&(V[:,0]<TOP)&(ma>0))[0];fix=np.setdiff1d(np.nonzero(ma>0)[0],free);from_=sp.linalg.spsolve(B[free][:,free].tocsc(),-(B[free][:,fix]@V[fix]));Y=V.copy();t=sm(reach,-.716,V[free,0])[:,None];Y[free]=V[free]*(1-t)+from_*t
-    y=Y[gk];nn=nor(y,TA,gk,ng);fg=np.zeros(ng,int);fg[gk]=np.arange(len(gk));AK=(L_!=0).astype('f8');AK.setdiag(0);dg=np.maximum(np.asarray(AK.sum(1)).ravel(),1);vn=nn[fg];z=sm(-TOP-.006,-TOP+.010,-V[:,0])*(1-sm(.714,.738,-V[:,0]))
+    y=Y[gk];nn=nor(y,TA,gk,ng);fg=np.zeros(ng,int);fg[gk]=np.arange(len(gk));AK=(L_!=0).astype('f8');AK.setdiag(0);dg=np.maximum(np.asarray(AK.sum(1)).ravel(),1);vn=nn[fg];z=sm(.666,.682,-V[:,0])*(1-sm(.714,.738,-V[:,0]))
     from scipy.spatial import cKDTree as KD_   # light directions across the join: a local straight-line fit, so the long thin triangles there do not show
     ii=np.where(z>0)[0];src=np.where((V[:,0]<-.655)&(V[:,0]>-.755))[0];kd=KD_(V[src]);v0=vn.copy()
     for i in ii:
@@ -106,7 +106,20 @@ def fair(P,reach=-.742):                                         # the wrist: th
         A_=np.c_[np.ones(len(j)),d];M=A_.T@(A_*w_[:,None]);M[1:,1:]+=np.eye(3)*1e-7*w_.sum();c_=np.linalg.solve(M,A_.T@(v0[j]*w_[:,None]))[0];vn[i]=v0[i]*(1-z[i])+c_/np.linalg.norm(c_)*z[i]
     vn=unit(vn)
     nn=vn[gk];print('the wrist made smooth: arm points most mm %.1f, hand %.1f'%tuple(np.linalg.norm(q,axis=1).max()*1000 for q in(y[:len(bm)]-A[:len(bm)],y[len(bm):]-P)));return bm,y[:len(bm)],nn[:len(bm)],y[len(bm):],nn[len(bm):]
-bmR,yb,nb_,PR,nHand=fair(PR);x_=R0x[bmR,0];mvd=x_<TOP;tn=sm(-TOP-.004,-TOP+.010,-x_)[:,None]
+bmR,yb,nb_,PR,nHand=fair(PR);x_=R0x[bmR,0]
+FA,FB=.612,.6935                                                 # the last 8 cm of the forearm: there was a step in the outline. Each line along the arm now runs in one soft curve from the arm (FA) into the wrist (FB, which stays)
+def slice_(V,F,x):                                               # the skin cut across at x: angle and distance from the middle
+    t=V[F];o=[];m=(t[:,:,0].min(1)<x)&(t[:,:,0].max(1)>x)
+    for i in range(3):p,q=t[m][:,i],t[m][:,(i+1)%3];k=(p[:,0]-x)*(q[:,0]-x)<0;u=((x-p[k,0])/(q[k,0]-p[k,0]))[:,None];o.append((p[k]+(q[k]-p[k])*u)[:,1:])
+    return np.vstack(o)
+inv_=np.full(nT,-1);inv_[bmR]=np.arange(len(bmR));tbR=inv_[IX2[np.isin(IX2,bmR).all(1)].astype(int)];Y_=R0x.copy();Y_[bmR]=yb;VA=np.vstack([Y_,PR]);F_=IX2.astype(int);F_=np.vstack([F_[(Y_[F_][:,:,0]<-.5).all(1)&(Y_[F_][:,:,1]>1.2).all(1)],T+nT]);mid=lambda q:(q.min(0)+q.max(0))/2;cA,cB=mid(slice_(VA,F_,-FA)),mid(slice_(VA,F_,-FB));cen=lambda x:cA+(cB-cA)*((np.abs(x)-FA)/(FB-FA))[:,None]
+def ray(V,F,x):
+    q=slice_(V,F,-x)-cen(np.array([x]))[0];th=np.arctan2(q[:,0],q[:,1]);o=np.argsort(th);th=th[o];r=np.linalg.norm(q,axis=1)[o];return lambda a:np.interp(a,np.r_[th-2*np.pi,th,th+2*np.pi],np.r_[r,r,r])
+AN=np.linspace(-np.pi,np.pi,181)[:-1];ro=lambda f,k:sum(np.roll(f(AN),i)*np.exp(-.5*(i/k)**2) for i in range(-12,13))/sum(np.exp(-.5*(i/k)**2) for i in range(-12,13))
+rA,rA_,rB,rB_=(ray(VA,F_,v) for v in(FA,FA-.03,FB,FB+.012));sA=(ro(rA,4)-ro(rA_,4))/.03;sB=(ro(rB_,4)-ro(rB,4))/.012;sB=np.clip(sB,-.45,.45);per=lambda v,a:np.interp(a,np.r_[AN,np.pi],np.r_[v,v[0]])
+m=(-x_>FA)&(-x_<FB)&~np.isin(bmR,ring['r']);q=yb[m][:,1:]-cen(yb[m][:,0]);a_=np.arctan2(q[:,0],q[:,1]);t=((-yb[m][:,0]-FA)/(FB-FA)).clip(0,1);h_=FB-FA;r_=(2*t**3-3*t**2+1)*rA(a_)+(t**3-2*t**2+t)*h_*per(sA,a_)+(3*t**2-2*t**3)*rB(a_)+(t**3-t**2)*h_*per(sB,a_);old_=yb.copy();yb[m,1:]=cen(yb[m][:,0])+np.c_[np.sin(a_),np.cos(a_)]*r_[:,None];print('forearm outline: points',m.sum(),'moved most mm %.1f'%(np.linalg.norm(yb-old_,axis=1).max()*1000))
+A_=np.vstack([yb,PR]);gk=np.unique(np.round(A_,6),axis=0,return_inverse=True)[1].ravel();n_=nor(A_,np.vstack([tbR,T+len(bmR)]),gk,gk.max()+1)[:len(bmR)];k_=(sm(.600,.625,-x_)*(1-sm(.672,.686,-x_)))[:,None];nb_=unit(nb_*(1-k_)+n_*k_)
+mvd=x_<-FA;tn=sm(.600,.625,-x_)[:,None]
 # the same on her left arm: each point takes the move of the mirrored place on the right
 dR=yb-R0x[bmR];bmL=np.nonzero(arms['l'])[0];tr=cKDTree(R0x[bmR]);dq,iq=tr.query(R0x[bmL]*MX,k=3);wq=1/np.maximum(dq,1e-7)**2;wq/=wq.sum(1,keepdims=True);print('left arm finds its mirror points, mm %.3f'%(dq[:,0].max()*1000))
 nR_=unit(n0x[bmR]*(1-tn)+nb_*tn);dn_=nR_-n0x[bmR]
@@ -196,7 +209,7 @@ for s in('l','r'):
         kk=[[round(q*k,1),v] for q,v in((0,0),(.25,.07),(.5,.26),(.75,.57),(1,1))] if k>0 else [[-a,v] for a,v in [[0,0],[5,0]]+DK[1:]];drv['correctives'].append({'shape':f'fix_wrist_{nm}_{s}','bone':f'hand_{s}','angle':'wrist','keys':kk if k>0 else kk[::-1]})
     drv['correctives'].append({'shape':f'fix_wrist_rest_{s}','bone':f'hand_{s}','angle':'wrist','keys':[[-15,0],[-5,1.25],[0,0]]})
 for s in('l','r'):                                               # hand/fist.py, KEYS
-    for k,b,b2 in(('fist',('middle_02',[[82,0],[100,1]]),('middle_01',[[60,0],[88,1]])),('fist_index',('index_02',[[82,0],[98,1]]),('index_01',[[60,0],[88,1]])),('point',('middle_01',[[35,0],[90,1]]),('index_01',[[10,1],[50,0]]))):drv['correctives'].append({'shape':f'fix_{k}_{s}','bone':f'{b[0]}_{s}','keys':b[1],'also':[{'bone':f'{b2[0]}_{s}','keys':b2[1]}]})
+    for k,b,b2 in(('fist_thumb',('thumb_03',[[25,0],[50,1]]),('middle_01',[[60,0],[88,1]])),('fist',('middle_02',[[82,0],[100,1]]),('middle_01',[[60,0],[88,1]])),('fist_index',('index_02',[[82,0],[98,1]]),('index_01',[[60,0],[88,1]])),('point',('middle_01',[[35,0],[90,1]]),('index_01',[[10,1],[50,0]]))):drv['correctives'].append({'shape':f'fix_{k}_{s}','bone':f'{b[0]}_{s}','keys':b[1],'also':[{'bone':f'{b2[0]}_{s}','keys':b2[1]}]})
 tb=N[bi['lowerarm_twist_01_r'],:3,:3];tl=N[bi['lowerarm_twist_01_l'],:3,:3];r6=lambda v:[round(float(x),6) for x in v]
 drv['wrist_axes']={'about':'angle: wrist is how far the hand is bent to its back (+) or to its palm (-), degrees. Take the line from hand to middle_01 in the space of lowerarm_twist_01 of the same side (turn that bone first, see twist), length 1: angle = arcsin of its part along back, less the same number at rest.','back_l':r6(tl.T@[0,1,0]),'back_r':r6(tb.T@[0,1,0])}
 drv['about']+=' angle: wrist, see wrist_axes. The finger shapes (fix_index_01_l and so on) and part of size, elbow, seat and wrist are on the mesh Hands: give every mesh the same strengths.'
@@ -209,9 +222,9 @@ def quatpose(R_):
 drv['hand_poses']={'about':'For each pose the turn of every finger bone against the bone above it (x, y, z, w), ready to be set. Things in the hand: place and turn against the bone hand_r (mirror for the left): object.','limits':'A finger bends 0-90, 0-105, 0-70 degrees at its three joints; the wrist 65 up, 75 down, 90 each way about its length.','poses':{k:quatpose(v['turn']) for k,v in POSE.items()}}
 def inhand(d):                                                   # middle and turn of an object in the space of the bone hand_r
     m=np.eye(4);m[:3,:3]=np.array(d.get('M',np.eye(3)));m[:3,3]=d['c'];return m
-hnd=NI[bi['hand_r']];ob={}
+hnd=NI[bi['hand_r']];ob={};GR_=json.load(open(H+'/grips.json'))   # a pose that is also a grip: the grip counts
 for k,v in POSE.items():
-    if 'obj' not in v:continue
+    if 'obj' not in v or k in GR_:continue
     kind,q=v['obj'];parts=[{'c':q[0],'r':q[1]}] if kind=='ball' else ([q] if kind=='phone' else q);ob[k]=[]
     for d in parts:m=hnd@inhand(d);ob[k].append({'at':r6(m[:3,3]),'turn':r6(Ro.from_matrix(m[:3,:3]).as_quat()),**({'radius':d['r']} if 'h' not in d else {'half':d['h'],'round':d['r']})})
 drv['hand_poses']['objects']=ob
