@@ -1,0 +1,235 @@
+# Female body, second pass
+
+Order: 1 body → 2 face (iris, lid line) → 3 poses → 4 clothes. Clothes are not touched until the body is approved.
+
+## Reference
+Approximate: summary values based on ANSUR II (women) and Drillis & Contini, worked out for her height of 1.767 m. The official tables could not be read here, so these are a guide (about 5%), not exact figures.
+
+## Measurements (rest pose, cm)
+| | Before | Target | Now |
+|---|---|---|---|
+| Knee bend in the rig rest pose | 8.2° | 0-5° | 1.1° |
+| Standing knee | 8.1° | 0-5° | 2.8° |
+| Other knee | 19.8° | 10-15° | 14.6° |
+| Distance between shoulder joints | 30.4 | about 33-34 | 33.6 |
+| Seat, furthest back (from the middle line) | 14.5 | less | 13.1 |
+| Thigh girth, 78 cm up | 49.2 | 58-61 | 52.0 |
+| Calf girth | 37.4 | 37.3 | 37.1 |
+| Ankle girth | 19.3 | 22.3 | 20.7 |
+| Upper arm girth | 26.4 | 28-31 | 28.8 |
+| Forearm girth | 22.5 | 26.0 | 24.3 |
+| Neck girth | 33.8 | 33.7 | 37.4 (too wide, to fix) |
+
+## Changes made
+- `js/herform.js` (new): straight rest pose for skin and bones together, wider shoulders, slightly longer arms, soft muscles, less seat with a smooth run into the thigh.
+- `js/herstance.js`: hip, knee and ankle over each other, less pelvis tilt, arms hang down.
+- `js/herlimbs.js`: shorter toes, close together.
+- Only the grown woman; man and girls keep their shape.
+
+## Second round (asked by the user)
+Leg line, shoulder joints and neck length kept. Head 4.5% bigger: height / head was 7.83, now 7.52. Waist narrower (69.5 -> 67.7), seat rounder, belly and thigh lines softer, arms and armpit evened out.
+Third pass: upper arm 27.3 (was 28.8, then 26.3), forearm 23.7 (was 24.3, then 23.0). Collarbones: `js/herfine.js` adds 2,223 points around them (7,376 -> 9,599).
+Clothes are NOT refitted to this body: do not publish this state. Backup and live version: v305, 4bcefae.
+
+## Surface pass (proportions approved and locked)
+Heel behind the ankle with an Achilles curve; finer mesh at knees, calves, elbows, heels, under the seat and on the shoulders; no fold under the jaw (weights of the neck spread out); hip dent filled; spine line and shoulder blades; feet level on a chair.
+Body mesh: v305 7,376 points / 12,812 triangles; approved body 9,599 / 17,126; now 12,603 / 22,952. Far away people use the small copy as before.
+Locked sizes checked on the mesh: height 172.6, head ratio 7.52, shoulder joints 32.9, neck to chin 4.95, knee bend and leg line the same, waist width 23.3 and upper arm 27.3 the same (all cm, standing).
+
+## Clothes
+Approved and locked: body with shoulders, c18, c01. Waiting for the user's OK: n05 (second round) and the poses below.
+How: list `FALL` in js/collection.js, `fall` in `robe` (js/outfits.js): straight skirt, the seam follows the bodice (`clothReach`). Short skirts (hem above 0.33) have a second shape for a seat (`userData.sit`). n05 is 6 cm longer, so the knee is covered.
+Poses of the grown woman (js/herstance.js): `lapHands` measures the cloth in the lap once per outfit and lays the hands on it; `herWalkHands` turns the palms to the body; short steps in narrow skirts and sarees; with arms up both feet stay on the ground.
+Next, after the OK, one picture sheet and one commit per group: sarees, long dresses, short dresses (kurta over palazzo: hem uneven on a seat; c06: a bit of the leggings shows), then c19 and n01. Then the man's right shoe. Pictures before publishing. Backup and live version: v305, 4bcefae.
+
+## Continued (branch claude/laughing-gauss-2tyqii)
+- Stance: the mesh was always the same left and right; the pose was not. `evenUp` in js/herstance.js: chest twist 8 -> 2 degrees, shoulders over the feet, hands equally far out (within about 1 cm).
+- Sarees done: all seven of the collection plus `saree` and `silk` (`own: DRAPE`). `meet` lays the waist cloth on the blouse, `seatEnd` ends the pallu on the seat (`userData.sit`), room for the heel at the back hem.
+- Face: `js/living.js` (methods from Humanoit, MIT): iris with depth, light in the eye, shadow of the lid, flush, mottling and oil zones. Hairline and tear line of Humanoit not taken yet.
+- Body sheet (`tools/body`): grey figure in plain inners (sports top and shorts, drawn in the shader, `inner()` in grey.html) with tape measurements. Run `node grey.js` then `python3 diagram.py` in that folder: makes body_diagram.png, front and back panels, all values from the mesh, inches and cm. Only for checking, not in the game.
+- Measured now, medium (cm): height 172.7, neck 32, bust 94, under bust 77, waist 67, hips 96, thigh 53, knee 36, calf 38, ankle 21, upper arm 27, forearm 24, wrist 13.5, shoulders 41, foot 25. Proposed, waiting for a yes: wrist 15, forearm 23, calf 36, knee 35, smooth waist to hip and seat to thigh, rounder shoulders; the rest stays.
+- Left/right chart: `node grey.js '?tape=1' tape.png` then `python3 chart.py` (makes lr_chart.png; `chart.py back` makes back_chart.png). Left and right agree within 2 mm everywhere. Shape faults seen in the numbers: arm does not taper (lower bicep 27.0, upper 26.6), thigh does not taper (upper 53.4, mid 53.1; hips 96), wrist 13.7 thin.
+- Movement faults found: `av.draw` is never set, so the bow is never pulled for the partner (no arrow, string does not follow); crawl never turns the head to breathe, low arm, bent knees; n35 tunic splits in front; eating: wrist bent back, fingers spread. No videos (usage): one picture sheet for each step.
+- Next: long dresses (c25 shawl through the skirt), short ones, c19, n01, the man's right shoe, then the release checks. Live stays v305 until the user writes PUBLISH.
+
+## Remaining
+1. Body: neck width, other knee, toe roots, nails, thumb base, collarbones; check of the skin weights after the new rest pose.
+2. Show the grey body (front, left, back) and wait for approval.
+3. Face: iris 5-8% smaller, softer upper lid line.
+4. Poses: heel strike, toe-off, opposite arm swing; arms up with flat feet, clavicle turn and corrective shapes.
+5. Clothes: refit, no ring creases, flat neckline points, pallu against the back when sitting.
+6. All checks (man, girls, village women, saves, console).
+
+## Grown woman: mature, fit build (js/herfit.js)
+- Last step of her shape, after herRest. Woman only; the man and the children do not use it. Medium, before -> now in cm: shoulder span 40.9 -> 42.7, bust 94.1 -> 96.9, waist 66.5 -> 67.2, high hip 87.6 -> 93.0, full hips 95.8 -> 101.6, upper thigh 53.4 -> 59.3, calf 37.7 -> 37.4, wrist 13.7 -> 14.7, height unchanged.
+- js/herfine.js adds mesh points at the seat and the front of the hip.
+- herSeat (last step of js/herfine.js): two round halves, middle line, fold at the thigh; HIP: hip line in one curve. `node shape.js '?v=180,145,90' out.png` in tools/body shows it close up.
+- Largest left/right difference: high hip 1.4 mm.
+- The user wants the body finished first; dresses come after. The dresses must be checked again on this shape.
+- Checked: game starts without errors. On the shape before the seat was rebuilt: c18, n05, c01, c15, c06, c25, n35, c20 in stand, run, sit. Not checked yet: the other dresses, slim / fuller / heavy types, speed on a phone.
+- Old faults still open: c06 leggings show through when running, n35 tunic splits in front, c25 green strip when sitting.
+- Humanoit: its repository holds no body model; the body data it downloads has separate terms (publisher terms, or Apache 2.0 for Momentum Human Rig). Nothing of it is used for the body.
+- The user chose the hips, legs and gap of commit db3966e as correct: do not change them. A version with longer hips (d2d3d6c) was turned down.
+- Seat: herSeat in js/herfit.js, after the user's four reference pictures (round forms, thin middle line, curved fold): points inside one of two eggs (EGG) go straight out to its skin. The outer line of hips and legs is the same to 0.01 cm. Waist, high hip, full hips, upper thigh now (67.2, 95.8, 105.0, 62.8) cm; largest left/right difference 2.7 mm at the full hips (to be brought down). Body mesh 14394 points. Checked: game starts, n35, c18, n05 in stand, walk, run, sit. Waiting for the user's OK.
+- After that: herForms (spine line, shoulder blades, lower belly, kneecaps), herBend (softer pull of thigh and pelvis at the front of the hip, no notch any more), top inside of the thighs closer (half gap 3.6 -> 2.5 cm in the rest pose). Now {'Bust': 97.4, 'Waist (narrowest)': 67.3, 'High hip': 96.5, 'Full hips': 105.4, 'Upper thigh': 63.2} cm, body mesh 15677 points.
+- Left/right: the differences of 1 to 3 mm reported before came from the measuring tool (3 mm steps at the middle line). Corrected; the real largest difference is 0.27 mm.
+- Then the user sent a reference picture (back, corner, side, same camera): matched with herLine (table LINE, millimetres by height and direction) and herSeat (FOLD = height of the fold, EGG = the round form), both in js/herfit.js. tools/body/outline.py compares; mean difference 0.2 to 0.7 mm, largest 3.8 mm (underside of the seat, side view). This replaces the earlier rule "do not change hips and legs of db3966e": the user asked for wider hips and fuller thighs. Hips and thighs have more points all round (body mesh 16419). grey.png has a second row: back, corner, side. Now {'Bust': 97.4, 'Waist (narrowest)': 69.4, 'Navel / lower waist': 78.4, 'High hip': 96.5, 'Full hips': 104.6, 'Upper thigh': 64.1, 'Mid thigh': 56.3, 'Lower thigh (above knee)': 43.6, 'Knee': 36.1, 'Calf (biggest)': 37.4} cm.
+- The user liked it and asked for a rounder seat: lower half fuller than the reference on purpose (side view up to 8 mm further out around the fold on average, 12 mm at one point), fold a full U, middle line closed, hip line smooth. So do not run outline.py fit without the word outside: it would take the roundness away. Waist 69.3, high hip 96.7, full hips 105.0, upper thigh 64.5 cm; body mesh 16995 points.
+- The user wants no dress checks until the body is approved. After approval: check every dress on this body, body types slim / fuller / heavy, speed on a phone (more mesh points).
+- Still open: face looks young.
+
+## Her face, a grown woman (30 Dec 2026)
+- The BODY IS LOCKED at commit 178df60 (approved by the user). Nothing below the neck may change; the places of all points below 1.47 m stayed exactly the same in this step.
+- `js/herface.js`: smaller eyes nearer together, upper lid resting on the iris, slimmer jaw, clear chin, higher nose bridge, cheekbones, softer cheeks, narrower mouth, lower brows with an arch. `js/face.js` calls it for grown women only and calms the red cheeks. `js/herfine.js` adds points on the outline of the head. `js/avatar3.js`: closed lids are one smooth ball.
+- Checked: all 8 face types, closed eyes, open mouth, no holes in the mesh, girls and men exactly as before (same points), game starts without errors, body measures.
+- Second round the same day ("still face is not perfect"): the upper lip stood 4 mm over the lower one and the corners of the mouth lay 4 to 5 mm too deep, like a child's. Now new lips, corners, groove under the nose, finer nose, ears nearer to the head (`tools/face/grown.py`, `models/characters/face_g.bin`), her own skin picture with natural lips, a real fold of the upper lid and no baby blush (`tools/face/grownpaint.py`, `img/face_g.webp`, `face_gn.webp`), calmer white of the eyes, hair thin at the roots. Finer net at lips and nose (20830 points). Girls and men: no pixel different.
+- Still open: the hijab leaves a small gap at her slimmer jaw (picture from the front, her left side), to do with the dresses. Not checked yet: face sliders at their ends, far-away version, eating and drinking poses, speed on the phone (20830 points now, 16995 before).
+
+## Her head fitted to the reference sheet of the user (30 Dec 2026), shape only
+- `tools/face/blender/`: `fit_face.py` (Blender, no window), `face_ref.png`, `face_preview.png` (clay: front, three quarter, side), README. The game is not changed by this yet.
+- Average distance to the reference, before → after: side outline 4.7 → 0.8 mm, jaw 4.8 → 0.6 mm, three quarter 2.6 → 0.9 mm. Chin 9 mm shorter, nose wings 24 → 34 mm. Eyelid edges 0.0 mm changed, ears 0.02 mm, neck 0, no triangle turned over, left and right within 0.5 mm.
+- Known: ears are protected, so they are not fitted (in the reference they sit about 10 mm further back). Largest error of the side outline 2.3 mm at the root of the nose.
+- Next, only after OK: put the shape into `face_g.bin`, all checks of the face again, then the skin.
+
+## Classic woman fitted to the reference face, now in the game branch (30 Dec 2026), shape approved
+Asked: "check out classic model fit with this face". Compared in the same four directions and corrected: `tools/face/blender/classic_vs_reference.png`.
+- Shape of the fit is now used by the game (face_g.bin, EYE_STEP). Ears longer by 7 mm and further out; head 15 mm less deep at the back (200 -> 186 mm).
+- Hair of grown women thinner, rounder hairline, down to the nape; the bun has no parting, sits lower and is a soft ring. Other hairstyles keep the parting. Eyebrows and skin detail from the reference.
+- Checked: body below 1.47 m same fingerprint (221125ea3a89a3), 0 open edges, girls and men same pixels, closed eyes, open mouth, 8 faces, 12 hairstyles, hijab seen, game starts in demo without errors.
+- Still different: neck 3-4 mm narrower on each side in front view (body is locked), lobe of the ear a little pointed, skin more tan than the picture, hair at nape and temples stiffer. Hijab: small gap beside the jaw. Not checked yet: face sliders at their ends, far-away version, eating and drinking, phone speed, dresses.
+
+## Four refinements of the face asked by the user (31 Dec 2026), approved
+The user said about the step before: "The overall face shape and alignment match well". Picture: `tools/face/blender/classic_vs_reference.png`.
+- Ears: real 3D ears (js/herear.js, ear_g.bin, 2521 points each), on every face, slider end, skin colour and with the mouth open. One pair takes about 4 ms on the test computer and is kept.
+- Hair and bun: every strand begins in the colour of the skin, finer and more curved hairs at the edge, no shine on the roots; the bun is a round twisted ring, dark in the middle.
+- Eyebrows and lids: outer third thinner, higher arch, longer tail; fold of the upper lid softer in colour and relief.
+- Nose and skin: round ball at the tip; skin of grown women less orange (blue x 1.16 in setSkin, face and body the same).
+- Checked: body below 1.47 m same fingerprint (221125ea3a89a3), 0 open edges, men same pixels, girls same (a few pixels of hair differ by 1-2 of 255), closed eyes, open mouth, 8 faces, slider ends, 12 hairstyles, hijab seen, game starts in demo without errors.
+- Still different from the picture: no loose fine hairs in the neck, lashes simpler, nostrils nearer together. The side parting of one plait is a zigzag line. Not checked yet: far-away version in the game, eating and drinking, phone speed, dresses.
+
+## Final polish of the face (31 Dec 2026), WAITING FOR OK
+The user: "The 4 changes look great". Asked: softer neck hairline with wisps, finer strands in the bun, warmer iris with light and a softer lid. Picture: `tools/face/blender/classic_vs_reference.png`.
+- Neck: `js/hernape.js`, a see-through layer of single hairs on the triangles of her own neck (drawn once, follows every turn of the head). Not under open hair or a scarf.
+- Bun: many fine locks, 120 thin strands laid over it, dark hole in the middle (`ring` in js/herhair.js).
+- Eyes: golden brown iris lit from above, larger soft light, whites a little cooler (js/living.js, grown only); lid 0.7 mm lower; fold and dark corner softer in the picture; lashes drawn on a strip (`lashCards` in js/face.js) in place of the thick black line.
+- Far-away copy: the thinner hair of the step before let the head come through; closed in js/lod.js, the bun is a ball there.
+- Checked: body fingerprint 221125ea3a89a3, 0 open edges, girls and men same pixels, 8 faces, slider ends, 12 hairstyles, closed eyes, open mouth, skin colours, head turned and bent, far copy from four sides, game starts in demo without errors.
+- To watch at the speed test: one woman close up has 106,000 triangles in 15 pieces (86,000 in 12 before the ears, the bun and the lashes); far away 2,500 as before.
+- Still different from the picture: fewer loose hairs standing off the head and bun, wisps in the neck a little straighter.
+
+## The list of 13 points for hair, eyes and skin (31 Dec 2026), face LOCKED by the user on 31 Dec 2026
+- Compared with the picture at the same angle, crop and light (soft light from the front and above). Sheet: `tools/face/blender/classic_vs_reference.png`.
+- Hair (js/hergroom.js new, js/herhair.js, js/hernape.js): near-black warm brown, shine along the strands that breaks up lock by lock, darker roots; round head without dip; hairline measured from the picture, fine baby hairs; the neck edge fades out in long thin hairs, also behind the ear; bun closer and tilted, uneven, hole off the middle, a wrapped strand, shadow on the scalp. Buzzed, curly and the fringe of "buns" got their own repair. The far copy has a fuller bun.
+- Eyes (js/face.js `ballEyes`, `lashCards`; js/living.js `deepEyes`; js/herface.js `restLid`): a round ball with a clear dome instead of the flat one, so the iris is seen from the side; window reflection; lighter white with soft shade; no black line, a brown shade at the roots; more arch; curved upper lashes, short lower lashes; pink wet corner, thin wet rim; the outer corner lies 3.4 mm further back. Closed eyes: brown edge with lashes.
+- Skin (tools/face/blender/photo_skin.py, js/living.js, js/herface.js `neckSoft`): the stains were light and shadow of the photo, only detail finer than about 2 mm stays. Face and body picture have the same colour (217,162,125). The band on the neck was no shadow: a small ridge in the shape where head and body meet, now smoothed (above 1.49 m), and the pores begin gradually.
+- Checked: body below 1.47 m same fingerprint (221125ea3a89a3), 0 open edges, girls and men same pixels (6 pictures, difference 0), 12 hairstyles, hijab, 8 faces, 4 skin colours, closed eyes, open mouth, far copy, game starts in demo without errors.
+- Still different from the picture: fewer loose hairs on the head, in front of the ear and at the bun; the hair in the neck is denser and straighter; the edge of the bun is a little bumpy from the side, and from 3/4 the head hides it; the skin is a little less pink and shines less on the forehead; the lashes are thinner; the outline of the jaw is slightly angular; from the side the eye is a little shorter; the join of the closed lid is faintly visible.
+- Old faults seen again, for the hijab step: small gap at the jaw, a few loose dots at the front edge from the side.
+- To watch at the speed test: one woman close up now has 138,000 triangles in 15 pieces (106,000 before); far away 2,460.
+
+## Her chest again (asked by the user, 31 Dec 2026; body unlocked for this part only). NOT live, waiting for the user's yes
+- `herChest` in js/herfit.js, after the other steps of herFit: a chest wall that slopes back to the throat, a round form on each side with a fold below, longer collarbones. Overall size about as before. Nothing below 1.14 m or on the arms moves. Seen in the slimmest, middle and biggest body and in 8 outfits.
+- Same form for every body size. The dress card pictures in img/dresses.webp still show the old chest: draw them again before release 307.
+
+## Dresses and scarves by themselves (asked by the user, 31 Dec 2026). Step 1 of 3 done, NOT live
+- Wish: choose the dress, then the scarf, then how to wear it. Sarees keep the pallu.
+- Step 1: no dress of the collection brings a scarf or shawl. The shawls of c04, c16, c19, c25 are scarves s04, s16, s19, s25 (17 in all). The sun hat is by itself (`outfit.sunhat`, over hair or scarf); a saved game with s29 keeps the hat. Card pictures drawn new, 7 x 7 in img/dresses.webp. The gold chain is hidden under a hijab.
+- Step 2: `outfit.wear`: hijab, one shoulder, neck, both shoulders. The old parts are still in `buildCollection`: `overShoulder` (`d.dupatta`, with `dupattaPaint` edge for navy) and `scarfOn(..., true)` (`d.wrap`). The end must not go through skirt or seat when sitting.
+- Step 2 STATE: PAUSED by the user (body first). Built and working: `outfit.wear` (hijab, shoulder, both, neck), "Wear as" buttons, sun hat moved to the Head tab. Still to do: small holes on top of the shoulder (dress shows through), jagged edge of the shawl seen from the side, stiff corners of the neck scarf at the shoulders, shawl longer than the short c06 top. "Nothing" in the Head tab also takes off the hat.
+- Step 3: all dresses; hip bulge of abayas and gowns (use the `FALL` way of the sarees).
+- Going back to 306 after this is live: 306 does not know s04, s16, s19, s25 and stops on them; the version that goes back must first change these to 'none'.
+
+## Release 306 (31 Dec 2026): the user asked to lock the face and to publish
+- Next, in this order: dresses and hairstyles, planned together with the user after a look at the live game.
+- Checked before: 71 outfits standing (front, back), walking, running, sitting, arms up; a saved game of 305 opens in 306 and goes back to 305 without a lost field; walk, sit, wardrobe in the game without errors.
+- Fixed: c08 inner dress came through the jacket at the waist. Hair strips and lashes (`userData.fine`) are hidden beyond about 10 m and throw no shadow.
+- Faults that 305 has too, for the dress step: c25 and c04 shawl goes through the skirt or seat when sitting; c06 bit of leggings at the seat; c09 stiff front corner when running; n01 and n17 a small patch of skin when running; capes of n06, n07, n08 fold badly on a seat; n02 bows stand above the shoulders.
+- The live branch `main` holds the game only: PROGRESS.md, tools/body and tools/face/blender stay on this branch (pictures and notes do not belong on the open web site).
+- The GitHub project is public. The reference photo and the comparison pictures named in older notes (`face_ref.png`, `face_preview.png`, `classic_vs_reference.png`) were deleted from the files on 31 Dec 2026 at the wish of the user; old commits still hold them. Never commit photos or picture sheets again.
+- One step back: on `main`, `git revert -m 1 <the merge commit of release 306>`, then set every `?v=306` to `?v=307`, so that phones load it. Version 305 is commit fccff65.
+
+## Body sizes of the woman look too alike (measured 30 Dec 2026), to do after the face
+- From Very slim to Very heavy: waist 23.0 → 31.8 cm wide but only 18.1 → 20.0 cm deep, hips 39.9 → 44.1 cm wide. Version 305: waist 23.3 → 31.4, hips 35.9 → 42.1. Weak before, and at the hips a little weaker on the new body. Wanted: slim clearly slimmer, heavy with belly, arms, thighs and face. The locked Normal size stays.
+
+## Reports from the user, for later (30 Dec 2026, seen in version 305). NOT now: first the body and the face, 100%
+- [ ] Scooter: the hands do not hold the handlebar, there is a gap (both hands float above and beside the grips). Seen near Green Leaf Plants (216.6, 146.4), the rider in the green dress.
+- [ ] Sleeping: the eyes stay open, they have to be closed. A comfortable sleeping position instead of lying stiff on the back like a dead body; also the head lies in the gap between the two pillows, it belongs on a pillow. Seen in the home, on the bed.
+
+## Chest, back and sizes, second version (not released, live is 306, waiting for OK)
+- `js/herchest.js` (new, add to modulepreload in index.html at release): `herSize` (arms, ribs, back by size), `herFrameSoft`, `herBack`, `herChest` (exact height curves), `herBones` (collarbones). Replaces the old `herChest` in herfit.js.
+- herfine.js adds chest points in rounds 2 and 3. They are ALWAYS appended last: face_g.bin / ear_g.bin depend on the numbering, `core` is the count they are checked against. Body points 20830 -> 29246, speed on the phone not measured.
+- `FRAME` in herform.js = finer shoulders, neck, arms. OFF until the user says yes. Before release replace the `globalThis.__frame` test hook with a fixed 0 or 1.
+- Necklace and sling strap are laid on the cloth (`frontAt`, `lay`, `strapWay` in collection.js). Halter cut follows the body width (`wideBy`).
+- The thin neck line was drawn by the grey test page, not by the body. Fixed in tools/body/grey.html and shape.html.
+- Not fixed: sling strap c21 small gap at the upper chest from the side; n02 bows and strings float; capes n06-n08 on the seat; c06 leggings when sitting; c09 stiff front corner running; c26 print stretched on the shoulder; c18 grey patches in the cloth; hip bulge on gowns; biggest size less evenly mirrored than normal. n28-n35 not checked with this body.
+- Before 307: redraw img/dresses.webp with the new body.
+
+## Round A: upper body (not released, live is 306, waiting for OK)
+- Backup before Round A: commit bf2e414. Locked by the user at all sizes: head, face, hair, everything from the hip line (rest y 1.05) to the ankles, shape of hands and feet. Only exception: the hollow at the front of the pelvis.
+- `js/hersoft.js` (new, add to modulepreload in index.html at release): `herSoft` smooths belly, sides and back (`round`), navel, spine line, wrists, pelvis front (`hollow`, `FILL`); `herNeck` makes the neck fuller and is called by js/face.js AFTER the face, because the face step would otherwise carry the change up into the jaw.
+- `LONG` in js/herform.js: arms 3.5 cm longer (elbow 2.2 cm out, wrist 3.5 cm out), bones and skin.
+- Measured: head and hip line to feet 0.0 mm moved in the standing pose at 3 sizes; pelvis front filled by up to 14.5 mm (it was real shape, not shading).
+- Open: neck on the biggest size 3.8 cm under the target (the locked jaw limits it), waist at the navel on the biggest 10 cm under the target (hips are locked), two faint dents beside the navel at the hip line, faint line under the chest, clothes not fitted to the new body and arms, poses with things in the hand not checked with the longer arms.
+- Next, only after OK: hands, feet; then clothes.
+
+## Sitting (not released, live is 306, waiting for OK). Round A was approved by the user
+- `js/hersit.js` (new, add to modulepreload in index.html at release): `herSit` = pose (trunk upright, knees over the ankles, feet flat, seat at 0.46), `shape` = shape key of the body on a chair, made the first time she sits (about 60 ms on the test computer), kept per body and height. `herStand` switches it off: standing is 0.0 mm changed, also after sitting and getting up.
+- Cause before: hunched back and shoulders = pose of the recorded clip (trunk 14 degrees forward). Flat buttocks = the skin moved rigidly with the thigh. Pinch at the neckline = pose only.
+- Used by all seated poses (sit, eat, read, sew, type, talk2, sitpray). NOT by riding (scooter, cab) and not on the ground. `sitHands` puts the hands on the thighs, `lapHands` lays them down.
+- Clothes are NOT touched: the user has not approved the body yet and does not want dresses adjusted now.
+- Open: knee 102 degrees (chairs are a little high for her legs), a woman 10 % shorter sinks 7 mm into the front edge of the seat, small edge at the lower back of the seat, lines above the knees.
+
+### Sitting, second round (waiting for OK)
+- The outline of the seat is led to two curves (`REAR`, `SIDES` in hersit.js), measured from the user's guide: side line 0.7 mm mean difference (max 2.8), before 13.7. Three shape keys: on the chair, half way down, elbows. They follow the bend of the hip and the elbow, not the clock.
+- The work (about 250 ms) is done ahead in small steps while the player stands (`herReady`); other women work it out when they first sit down.
+- `lapHands` lays every finger down. `armsDown` leads the hands over the thighs.
+- Open: from behind she is about 7 mm narrower than the guide (max 18 at the seat edge, that is her own size), small folds beside the middle line at the seat, a small crease at the elbow from behind, a woman 10 % shorter sinks 7 mm at the front edge.
+
+## FUTURE PLAN (user, not to be built now)
+The woman is the MASTER CHARACTER: for this game and for other, new games. The human model is 100 % the important thing; this village game is the simple, basic one, and its dresses are not important. Do not test with or work on village dresses. If a clothed test is needed: a fitted outfit in the style of a shooter game (own design, no copy of a brand), only when the user says so.
+Later activities: walk, run, sprint, jump, dance, swim, underwater, fight, shoot and more.
+Every body change from now on must keep:
+- One standard humanoid skeleton that works with common animation libraries, with full finger bones.
+- Clean bending at the extremes: arms overhead, deep squat, high kick, full twist, fist and grip.
+- One clean master file, exportable as GLB or FBX, separate from game code, clothes and hair.
+- Good speed on a normal phone, with lighter versions for far away.
+### Check of the present state
+- Skeleton: 65 bones, Unreal style names, three bones per finger and thumb, one toe bone. CC0. No twist bones in forearm, upper arm, thigh. The bones in use do not match the resting body: shin 42.9 cm against 46.4, thigh 40.0 against 40.9. Must be made one before the export.
+- Clips in use: 8 (dance, idle, idle talk, jog, sit, sit talk, sprint, walk). The source pack has 43.
+- Bends (tested by turning the bones): twist good; arms overhead usable, notch on top of the shoulder; squat: hips flat, knees pointed; high kick: deep fold where buttock and thigh meet; fist closes, rough. Only the chair pose has correcting shapes.
+- Master file: MISSING. woman.glb is the untouched source body (7,376 points); her real shape is made by about 15 js files when the game loads. No exporter in the project.
+- Speed: body 29,246 points, 55,722 triangles, one far version (lod.js), nothing in between. Not measured on a phone.
+
+## NEW MAIN GOAL (user): the human model. THE VILLAGE GAME IS PAUSED
+- The village game stays exactly as it is: do not change it, do not test in it any more. Saved state: version 306 live on `main`; work branch at commit 3b46d0b (sitting approved). It may only be used to copy her approved poses and to compare, until the master file is finished.
+- Order: 1. finish the MASTER FILE with all its checks, stop, wait for OK. 2. Only then build the MODEL TEST ROOM. 3. Hands and feet after that.
+### MODEL TEST ROOM (not to be started before the user says OK)
+Separate simple project or folder: no village code, dresses, houses or animals. Loads her only from the master GLB, like a new game would. Works on a phone with touch. Has a link of its own; the live village game stays untouched. Version 1:
+1. Plain light grey room, floor with a 1 metre grid, soft realistic light. 2. Camera turns round her, zooms close, buttons front, side, back, face, hands, feet. 3. Slider slimmest / normal / biggest, choice of skin tone. 4. View: real skin / grey clay / skeleton. 5. Clothes: only a simple fitted tank top and leggings. 6. Poses: stand, sit on a cube, arms up, squat, high kick, twist, open hand, fist. 7. Face: blink, open mouth, smile if we have it. 8. Small display: triangles and frames per second. 9. "Take picture" button.
+Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwater, fight, shoot; stairs, chair, pool, target area. A pose that looks bad is listed, not hidden. Then stop, give the link and say how to open it.
+
+## MASTER FILE - finished on the work branch, waits for the owner's OK
+- Files, sizes, shapes and known gaps: `master/README.md`. Rebuild: `tools/master/all.sh` (captures her from the game, game files not changed). Backup of the state before: commit 3b46d0b.
+- Checks passed on the final files: standing 0.002 mm, sitting 0.005 mm at worst against the game, 3 sizes, in empty Blender, in plain three.js and inside the running game (no errors).
+- The sitting shape is split: hip part follows the thigh, knee part follows the shin, so a straight-leg kick has no knee bump.
+- At a release leave out of `main`: PROGRESS.md, tools/body, tools/face/blender, tools/master, master.
+- NEXT, only after the owner's OK: MODEL TEST ROOM. Then hands and feet, then bending shapes for squat, kick, raised arms.
+
+## MASTER approved; small fixes done; MODEL TEST ROOM built, waits for the owner's OK
+- Master fixes: eye bones; feet turned up 3.77 degrees at the ankle and the standing body set down 2.03 mm higher, so the soles are on 0 (nothing above the ankle changed shape); shine picture in the FBX; seams of the clothes welded and covered skin listed (`covered_from`), so no light lines on phone and middle.
+- Test room: folder `test-room` (own copy of three.js, no village code; `test-room/master` points to `master`). Private page of the owner: https://claude.ai/artifact/A12CxdSs6yMi6Ea4ueLYEf . To update it: publish the changed files to the same page. Tests: `tools/master/room`.
+- It loads woman_master.glb, outfit_basic.glb and drivers.json. No hair (tank top and leggings only were asked for).
+- At a release leave out of `main` also: test-room.
+### Poses that look bad (seen in the test room)
+- Squat: seat flat and boxy with a ragged lower edge, a hard fold at the hip. High kick: a sharp flap under the thigh at the seat, a pinch at the front of the hip, small bumps above the knee. Arms up: the arm pinches at the shoulder, corners at the armpit. Fist: knuckles angular, fingers do not touch the palm, thumb does not lie fully over them. Twist: small points of cloth under the arms. Forearm: a small dark nick near the wrist when the hand is turned. Leggings hem at the ankle uneven.
+### LATER ROUNDS (do not start before the owner asks)
+- FACE: real closing eyelids (now a skin-coloured ball covers the eye), teeth, tongue, smile.
+- FEET: the toes are 10 separate pieces, join them to the foot.
+- HANDS: full detail, grip of a gun and a ball; the fist faults above. Bending shapes for squat, high kick, raised arms.
+- Room, leave space: walk, run, sprint, jump, dance, swim, underwater, fight, shoot; stairs, chair, pool, target area.
+
+## HIPS: squat and high kick (master and test room), waits for the owner's OK
+- Cause: the sitting shape (made for the chair) was switched on by the hip angle alone, so the flat seat came in the squat and the kick too. Now split: `fix_hip_bend40/80/120` (by angle, `tools/master/hips.py`) and `fix_seat` (switch `seated`, only on a chair). New too: `fix_knee_deep`, `fix_hip_side`, `fix_hip_back`.
+- Checked: standing 0.0000 mm, sitting 0.003 mm at most in 3 sizes; no jump from one degree to the next (0-130 forward, 0-60 side, 30 back); the standing side in a kick moves 0.3 mm at most from 3 cm beside the middle on; no new holes in the leggings on master, phone, middle; Blender opens FBX and GLB.
+- Still not good: two small lumps on the lower edge in the squat seen from below (inner thigh; a smoothing there was tried and was worse); short crease at the front of the hip in the kick; faint bump at the knee in the kick; heavy inner thigh with the leg far to the side; buttock a little pressed in with the leg back.
+- NOT touched (later): shoulder in squat and arms up, fist, face, feet.

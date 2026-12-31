@@ -11,7 +11,7 @@ export function readEars(buf) { const [m, nu, nr, ni] = new Uint16Array(buf, 0, 
 
 // the triangles of the old ears go to the end of the list and are left out when the body is drawn; t: the points of the body (bodyfit.js)
 const orders = new WeakMap(); export function hideOldEars(g, t) {
-  if (!EAR || EAR.m !== t.m || !g.index) return; let q = orders.get(g.index);
+  if (!EAR || EAR.m !== (t.core || t.m) || !g.index) return; let q = orders.get(g.index);
   if (!q) { const ix = g.index.array, gone = new Uint8Array(t.m), a = [], b = []; for (const s of EAR.S) for (const v of s.gone) gone[v] = 1; for (let i = 0; i < ix.length; i += 3) (gone[t.id[ix[i]]] || gone[t.id[ix[i + 1]]] || gone[t.id[ix[i + 2]]] ? b : a).push(ix[i], ix[i + 1], ix[i + 2]); q = { n: a.length, index: new THREE.BufferAttribute(new ix.constructor([...a, ...b]), 1) }; orders.set(g.index, q); }
   g.setIndex(q.index); g.setDrawRange(0, q.n); g.userData.ears = 1; }
 

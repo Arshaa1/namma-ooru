@@ -6,6 +6,11 @@ const G = (v, m, s) => Math.exp(-(((v - m) / s) ** 2)), sm = (a, b, x) => { cons
 const table = (T) => (x) => { if (x <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (x <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * sm(T[i - 1][0], T[i][0], x); return T[T.length - 1][1]; };
 // rest pose of the skeleton: heights of hip, knee and ankle, how far the knee goes back; how far shoulder, elbow and wrist go out
 const HIP = 0.944, KNEE = 0.535, ANKLE = 0.071, BACK = 0.027, OUT = [0.016, 0.027, 0.034], ARM = [0.152, 0.392, 0.641];
+// a finer frame: narrower shoulders, slimmer neck and upper arms. WAITS for the user's yes: 0 is off, 1 is on (js/herchest.js herFrameSoft does the skin)
+export const FRAME = { on: 1, in: 0.0095 };
+if (FRAME.on) for (let i = 0; i < 3; i++) OUT[i] -= FRAME.in * FRAME.on;
+// longer arms by measurement (ANSUR II): how much further out shoulder, elbow and wrist are. The bones get it here, the skin in js/hersoft.js
+export const LONG = [0, 0.022, 0.035];
 const legBack = (y) => y >= HIP || y <= ANKLE ? 0 : -BACK * (y > KNEE ? (HIP - y) / (HIP - KNEE) : (y - ANKLE) / (KNEE - ANKLE));
 const armOut = (ax) => ax >= ARM[2] ? OUT[2] : ax >= ARM[1] ? OUT[1] + (OUT[2] - OUT[1]) * (ax - ARM[1]) / (ARM[2] - ARM[1]) : ax >= ARM[0] ? OUT[0] + (OUT[1] - OUT[0]) * (ax - ARM[0]) / (ARM[1] - ARM[0]) : OUT[0] * sm(0.045, 0.15, ax);
 
@@ -64,7 +69,7 @@ export function herFrame(bones, sk) {
     const h = at('thigh_' + s), k = at('calf_' + s), f = at('foot_' + s), H = P(h), K = P(k), F = P(f), N = K.clone(); N.z -= BACK;
     for (const [i, a, b, na, nb] of [[h, H, K, H, N], [k, K, F, N, F]]) { const r = new Quaternion().setFromUnitVectors(nb.clone().sub(na).normalize(), b.clone().sub(a).normalize()); I[i] = I[i].clone().multiply(T(a)).multiply(new Matrix4().makeRotationFromQuaternion(r)).multiply(T(na, -1)); }
     if (bones['calf_' + s]) bones['calf_' + s].position.multiplyScalar(H.distanceTo(N) / H.distanceTo(K)); if (bones['foot_' + s]) bones['foot_' + s].position.multiplyScalar(N.distanceTo(F) / K.distanceTo(F));
-    const sg = s === 'l' ? 1 : -1, by = (n) => /^upperarm/.test(n) ? OUT[0] : /^lowerarm/.test(n) ? OUT[1] : OUT[2]; let last = 0;
+    const sg = s === 'l' ? 1 : -1, by = (n) => /^upperarm/.test(n) ? OUT[0] : /^lowerarm/.test(n) ? OUT[1] + LONG[1] : OUT[2] + LONG[2]; let last = 0;
     for (const n of ['upperarm_', 'lowerarm_', 'hand_']) { const b = bones[n + s], i = at(n + s), p = b && at(b.parent.name); if (!b || p < 0) continue; b.position.add(new Vector3(sg * (by(n) - last), 0, 0).transformDirection(I[p]).multiplyScalar((by(n) - last))); last = by(n); }
     sk.bones.forEach((b, i) => { if (b.name.endsWith('_' + s) && /^(upperarm|lowerarm|hand|index|middle|ring|pinky|thumb)/.test(b.name)) I[i] = I[i].clone().multiply(T(new Vector3(-sg * by(b.name), 0, 0))); });
   }

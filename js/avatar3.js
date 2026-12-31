@@ -6,7 +6,7 @@ import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
 import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=306';
 import { herBones, toesOn, sinkOf, herSteps } from './herlimbs.js?v=306';
 import { herFrame } from './herform.js?v=306';
-import { flatFeet, herWalkHands, lapHands, herStance, endStance } from './herstance.js?v=306';
+import { herWalkHands, lapHands, herStance, endStance } from './herstance.js?v=306'; import { herSit, herStand, sitHands, sitArms, herReady } from './hersit.js?v=306';
 import { HairSwing } from './hairswing.js?v=306';
 import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=306';
 
@@ -243,7 +243,7 @@ export class Avatar3 {
     if (p === 'kite') this.kitePose(this.poseT);
     if (p === 'cook') this.cookPose(this.poseT);
     if (p === 'chop') this.chopPose(this.poseT);
-    if (this.grown && !this.isFar && !this.onSw && (p === 'sit' || p === 'eat' || p === 'read' || p === 'sew' || p === 'type')) flatFeet(this, this.sitK);
+    if (this.grown && !this.isFar) { const w = Math.min(1, (this.w.Sitting_Idle_Loop || 0) + (this.w.Sitting_Talking_Loop || 0)), k = this.satK = p && SEATED.has(p) ? w : p ? 0 : Math.min(this.satK || 0, w); if (k > 0.01) herSit(this, k > 0.99 ? 1 : k, this.poseT, this.onSw || this.dangle ? 0 : 1); else { herStand(this); if (this.star && !p && (this.idleN = (this.idleN || 0) + 1) > 120 && this.idleN % 6 === 0) herReady(this); } }
     if (p === 'drink') this.drinkPose(this.poseT);
     if (p === 'net') this.netPose(this.poseT);
     if (p === 'fish') this.fishPose(this.poseT);
@@ -254,7 +254,7 @@ export class Avatar3 {
     if (p === 'munch') this.drinkPose(this.poseT, true); this.toolHold(p);
     if (p === 'ride') this.ridePose(dt);
     if (!p && this.carryArms === 'two') this.carryPose(); else if (!p && (this.carryArms === 'hip' || this.carryArms === 'down' || this.carryArms === 'head')) this.holdPose(this.carryArms); else if (!p && this.rainArm) this.rainPose(this.rainArm);
-    if (!this.isFar) this.holding(p); if (this.onSw && p === 'sit') onSwing(this, this.onSw); else if (this.grown && !this.isFar && p === 'sit') lapHands(this, dt); else this.lapK = 0;
+    if (!this.isFar) this.holding(p); if (this.onSw && p === 'sit') onSwing(this, this.onSw); else if (this.grown && !this.isFar && p === 'sit') { sitHands(this); lapHands(this, dt); } else this.lapK = 0; if (this.satK > 0.01) sitArms(this);
     if (this.carryType === 'broom' && this.carryObj) this.broomHold(p); else if (this.carryType === 'can' && this.carryObj) this.canHold(p, dt);
     if (this.swing && !this.isFar) this.swing.step(dt, this.bones.Head, this.group.rotation.y, p === 'sleep', this.seat && !(this.seat.veh.userData.rig || {}).two ? 0.08 : 1);
     if (p === 'fall') { const k = Math.min(1, this.poseT * 4), up = Math.max(0, Math.min(1, (this.poseT - 2.2) * 2.5)); b.rotation.x = -1.45 * k * (1 - up); b.position.y = 0.1 * k * (1 - up); }
@@ -288,7 +288,7 @@ export class Avatar3 {
     this.body.position.y += Math.max(-0.06, Math.min(0.12, y0 - low())); g.updateWorldMatrix(false, true);
   }
   skirts(on) { // 0 walking, 1 bowing, kneeling or bending: a skirt follows the legs, 2 on a seat: the shirt lies in the lap too
-     if (this.skirtOn === on) return; this.skirtOn = on; for (const m of this.layers) if (m.userData.sit && (on === 2 || m.userData.seated)) { const u = m.userData, [P, N] = on === 2 ? u.sit.seat : u.sit.stand, a = on === 2 ? u.sit.skin : u.skins[on ? 1 : 0]; u.seated = on === 2; m.geometry.setAttribute('position', P); m.geometry.setAttribute('normal', N); m.geometry.setAttribute('skinIndex', a[0]); m.geometry.setAttribute('skinWeight', a[1]); } else if (m.userData.skins) { const a = m.userData.skins[on === 2 || on && m.userData.robe ? 1 : 0]; m.geometry.setAttribute('skinIndex', a[0]); m.geometry.setAttribute('skinWeight', a[1]); } }
+     if (this.skirtOn === on) return; this.skirtOn = on; for (const m of this.layers) if (m.userData.sit && (on === 2 || m.userData.seated)) { const u = m.userData, [P, N] = on === 2 ? u.sit.seat : u.sit.stand, a = on === 2 ? u.sit.skin : u.skins[on ? 1 : 0]; u.seated = on === 2; m.geometry.setAttribute('position', P); m.geometry.setAttribute('normal', N); m.geometry.setAttribute('skinIndex', a[0]); m.geometry.setAttribute('skinWeight', a[1]); } else if (m.userData.skins) { const a = m.userData.skins[on === 2 || on && (m.userData.robe || m.userData.shawl) ? 1 : 0]; m.geometry.setAttribute('skinIndex', a[0]); m.geometry.setAttribute('skinWeight', a[1]); } }
   // chairs are made for one height: a shorter or taller person still sits on the seat, with the feet on the floor
   chairFit(k) { const B = this.bones, g = this.group, sc = g.scale.y, up = 0.46 * (1 - sc) / sc * k, F = []; g.updateWorldMatrix(true, true); for (const s of ['l', 'r']) F.push(B['foot_' + s].getWorldPosition(new THREE.Vector3())); this.body.position.y += up; if (this.dangle) return; g.updateWorldMatrix(false, true); ['l', 'r'].forEach((s, i) => this.reach(B['thigh_' + s], B['calf_' + s], B['foot_' + s], F[i], 0, 0.5, 1, k)); }
   // riding: this person sits on veh as 'driver' or 'pillion'. Hips go to the seat, hands to the grips, feet to the pedals or foot rests
