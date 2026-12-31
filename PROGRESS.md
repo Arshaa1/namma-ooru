@@ -2,6 +2,10 @@
 
 Order: 1 body → 2 face (iris, lid line) → 3 poses → 4 clothes. Clothes are not touched until the body is approved.
 
+## RULE FOR ALL TEST PICTURES (user, 31 Dec 2026), always valid
+- Every test picture shows her FULLY DRESSED in the tank top and leggings, also in grey clay. No undressed renders. No close-ups between the legs. Only normal full-body camera views.
+- Corners and folds are checked by NUMBERS (angles between neighbouring surfaces), not by close-up pictures.
+
 ## Reference
 Approximate: summary values based on ANSUR II (women) and Drillis & Contini, worked out for her height of 1.767 m. The official tables could not be read here, so these are a guide (about 5%), not exact figures.
 
