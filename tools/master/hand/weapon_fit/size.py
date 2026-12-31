@@ -3,9 +3,9 @@ f=os.path.dirname(os.path.abspath(__file__))+'/../shoulder.json';S=json.load(ope
 for z,nm in((-1,'slim'),(1,'big')):
     ev(f"R.resize({z});return 1")
     for wp in('rifle','launcher'):
-        w=GU.WEAPONS[wp];k=w['shoulder'][1];ax=2 if k=='pocket' else 1;part=[q for q in w['parts'] if q.get('turn') in([-20,0,0],[16,0,43])];off=np.zeros(3)
+        w=GU.WEAPONS[wp];k=w['shoulder'][1];ax=2 if k=='pocket' else 1;part=[q for q in w['parts'] if q.get('turn') in([-20,0,0],[16,0,43])];off=spine()[1].inv().apply([-.0045,0,0]) if (wp,nm)==('launcher','big') else np.zeros(3)
         for i in range(3):
-            ev(f"R.drivers.grips.shoulder['{k}'].right['{nm}']={json.dumps(off.tolist())};return 1");go(wp);d,O,m=skin();c=np.vstack([d['TankTop'][1],d['Body_rest'][1]]);P=(O@np.r_[np.array(w['shoulder'][0])/1000,1])[:3];n=c[(np.linalg.norm(c-P,axis=1)<.16)&(c[:,1]<(1.43 if k=='pocket' else 1.46))];lo,hi=-.08,.08
+            ev(f"R.drivers.grips.shoulder['{k}'].right['{nm}']={json.dumps(off.tolist())};return 1");go(wp);d,O,m=skin();c=np.vstack([d['TankTop'][1],d['Body_rest'][1]]);P=(O@np.r_[np.array(w['shoulder'][0])/1000,1])[:3];n=c[(np.linalg.norm(c-P,axis=1)<.16)&(c[:,1]<(1.43 if k=='pocket' else 1.46))];lo,hi=-.03,.03
             if i==2:break
             for _ in range(30):
                 q=(lo+hi)/2;O2=O.copy();O2[ax,3]+=q;(lo,hi)=(q,hi) if dist(part,n,O2).min()<-.0005 else (lo,q)
