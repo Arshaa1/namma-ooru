@@ -22,7 +22,8 @@ SKIN=np.array([225.,174.,139.]);FLAT=np.array([128,128,255.])   # a colour that 
 def paint(f,*q):
     f=os.path.realpath(f);a,g=field(f,*q);c=a.astype('f8');n='normal' in f;on=g>0;hand='hands' in f
     if hand:
-        near=on*(1-sm(.703,.752,g))
+        near=on*(1-sm(.703,.752,g)) if not n else on*(1-sm(.722,.775,g))      # the relief comes in later than the colour: a crease of the old hand picture lay as a line across the inside of the wrist
+       
         if n:c+=(near[...,None])*(FLAT-c)
         else:
             s_=30*a.shape[0]/2048;k=np.maximum(ndimage.gaussian_filter(on.astype('f8'),s_),1e-3);low=np.stack([ndimage.gaussian_filter(np.where(on,c[...,i],0),s_)/k for i in range(3)],-1);c+=(on*(1-sm(.712,.86,g)))[...,None]*(SKIN-low);c+=near[...,None]*(SKIN-c)

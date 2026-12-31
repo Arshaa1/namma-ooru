@@ -315,3 +315,8 @@ From the review of threejs-skills (nothing was installed; blender-skills: skippe
 - Loading: `renderer.compileAsync(scene, camera)` before the first picture, so the room opens with less stutter.
 - Colour steps: `material.dithering = true` on the skin, so soft shadows show fewer visible colour steps.
 Test both in Lite first.
+
+### Hands, Part 1, second round: point 10 (muscle between thumb and index finger), forearm finer (done, not yet online)
+- New `tools/master/hand/web.py` (run after `fist.py`): shapes `fix_web_*` and `fix_web_grip_*`. Outline from the back, index knuckle to wrist: dip fist 8.7 -> 1.9 mm, pointing 9.8 -> 1.8 mm; sharpest turn 73 -> 25 and 68 -> 26 degrees.
+- How far it is on: fist 1, pointing 1, pan .65, bag .65, knife .36, cup .26; relaxed, open, thumbs up, pistol, glass, phone, ball, box, spoon, food 0.00.
+- Forearm: the last 8 cm have more points (+432 points, +772 triangles in the master, nothing taken away), the outline has no corner any more.

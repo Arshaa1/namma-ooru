@@ -11,10 +11,29 @@ w=dict(np.load(out+'/body_work.npz'));wj=json.load(open(out+'/body_work.json'));
 unit=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12);sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));MX=np.array([-1.,1,1])
 bn=[b[0] for b in wj['bones']];par=[b[1] for b in wj['bones']];bi={n:i for i,n in enumerate(bn)};nb=len(bn);R0,n0,J,W=w['R0'].copy(),w['n0'].copy(),w['J'],w['W'].astype('f8');N=w['N'].copy();L=w['L'].copy();sh=[str(s) for s in w['sh']];SP=w['SP'];SN=w['SN'];ST=[str(s) for s in w['st']];SEG={str(k):(int(a),int(b)) for k,a,b in w['seg']};IX=w['IX'].reshape(-1,3).astype(int);nR=len(R0)
 FN=('index','middle','ring','pinky','thumb');BO=['hand']+[f'{n}_0{a}' for n in FN for a in(1,2,3)]+['lowerarm_twist_01'];SD=('r','l')
+CUT=.6990;IB=np.zeros(nR,bool);IB[:SEG['body'][1]]=True
+def finer(lo=.605):                                              # the last 8 cm of the forearm had 16 points round and 3 cm between them, so every bend showed corners: each long edge there gets a point in its middle. Nothing is taken away; the triangles at the cut stay as they are
+    global R0,n0,J,W,SP,SN,IX,IB,nR
+    x=np.abs(R0[:,0]);up=R0[:,1]>1.2;gk=np.unique(R0.round(6),axis=0,return_inverse=True)[1].ravel();ed=np.stack([IX,np.roll(IX,-1,1)],-1);key=np.sort(gk[ed],-1);key=key[...,0]*(gk.max()+1)+key[...,1]
+    ok=IB[IX].all(1)&up[IX].all(1);cr=ok&(x[IX].max(1)>=CUT-1e-6);good=ok[:,None]&((x[ed]>lo)&(x[ed]<CUT-1e-4)).all(-1)&(np.linalg.norm(R0[ed[...,0]]-R0[ed[...,1]],axis=-1)>.006);good&=~np.isin(key,key[cr])
+    c={};new=[]
+    def mid_(a,b):
+        k=(min(a,b),max(a,b))
+        if k not in c:c[k]=nR+len(new);new.append(k)
+        return c[k]
+    o=[]
+    for t,g in zip(IX,good):
+        if not g.any():o.append(tuple(t));continue
+        k=int(g.sum());a=[int(v) for v in t]
+        if k==3:m=[mid_(a[i],a[(i+1)%3]) for i in range(3)];o+=[(a[0],m[0],m[2]),(m[0],a[1],m[1]),(m[2],m[1],a[2]),tuple(m)]
+        elif k==1:i=int(np.argmax(g));p,q,e=a[i],a[(i+1)%3],a[(i+2)%3];m=mid_(p,q);o+=[(p,m,e),(m,q,e)]
+        else:i=int(np.argmin(g));p,q,e=a[i],a[(i+1)%3],a[(i+2)%3];m,n=mid_(q,e),mid_(e,p);o+=[(m,e,n),(p,q,m),(p,m,n)]
+    a,b=np.array(new).T;av=lambda v:np.concatenate([v,(v[a]+v[b])/2]);Z=dense(J,W,nR);Z=(Z[a]+Z[b])/2;j=np.argsort(-Z,1,kind='stable')[:,:4];v=np.take_along_axis(Z,j,1);v[v<2e-3]=0;v/=v.sum(1,keepdims=True);n1=len(IX)
+    J=np.vstack([J,np.where(v>0,j,0)]);W=np.vstack([W,v]);R0=av(R0);n0=np.vstack([n0,unit(n0[a]+n0[b])]);w['UV']=av(w['UV']);SP=np.stack([av(q) for q in SP]);SN=np.stack([av(q) for q in SN]);IX=np.array(o);IB=np.r_[IB,np.ones(len(a),bool)];nR=len(R0);print('finer forearm: points +%d, triangles +%d'%(len(a),len(IX)-n1))
 dense=lambda J,W,n:(lambda Z:(np.add.at(Z,(np.arange(n)[:,None],J),W),Z)[1])(np.zeros((n,nb)))
 def four(Z):
     o=np.argsort(-Z,1,kind='stable')[:,:4];v=np.take_along_axis(Z,o,1);v[v<2e-3]=0;v/=v.sum(1,keepdims=True);return np.where(v>0,o,0),v
-WD=dense(J,W,nR);NI0=np.linalg.inv(N);skin=lambda Z,M:np.einsum('nb,bij->nij',Z,M);ap=lambda A,p:np.einsum('nij,nj->ni',A[:,:3,:3],p)+A[:,:3,3];apn=lambda A,p:np.einsum('nij,nj->ni',A[:,:3,:3],p);inv=np.linalg.inv
+finer();WD=dense(J,W,nR);NI0=np.linalg.inv(N);skin=lambda Z,M:np.einsum('nb,bij->nij',Z,M);ap=lambda A,p:np.einsum('nij,nj->ni',A[:,:3,:3],p)+A[:,:3,3];apn=lambda A,p:np.einsum('nij,nj->ni',A[:,:3,:3],p);inv=np.linalg.inv
 WJ=.7006;share=lambda x:sm(WJ-.052,WJ+.052,np.abs(x))             # how much a point goes with the hand when the wrist bends: half at the joint, all of it 5 cm on
 # ---------------------------------------------------------------- the cut through the wrist, both sides
 def knife(V,T,f):
@@ -34,9 +53,9 @@ def knife(V,T,f):
             if (f[a]>0)!=(f[b]>0):o.append(edge(a,b))
         for i in range(1,len(o)-1):o_.append((o[0],o[i],o[i+1]))
     return np.array(new),np.array(o_)
-CUT=.6990;ex={};kp=[];cut=np.zeros(len(IX),bool);base=nR;ring={}
+ex={};kp=[];cut=np.zeros(len(IX),bool);base=nR;ring={}
 for s,g in zip(SD,(-1,1)):
-    arm=(g*R0[:,0]>.3)&(R0[:,1]>1.2);t=(IX<SEG['body'][1]).all(1)&arm[IX].all(1);new,keep=knife(R0,IX[t],CUT-g*R0[:,0]);keep=np.where(keep>=nR,keep-nR+base,keep);ring[s]=np.arange(base,base+len(new));base+=len(new);ex[s]=new;kp.append(keep);cut|=t
+    arm=(g*R0[:,0]>.3)&(R0[:,1]>1.2);t=IB[IX].all(1)&arm[IX].all(1);new,keep=knife(R0,IX[t],CUT-g*R0[:,0]);keep=np.where(keep>=nR,keep-nR+base,keep);ring[s]=np.arange(base,base+len(new));base+=len(new);ex[s]=new;kp.append(keep);cut|=t
 nails=(IX>=SEG['nail'][0]).all(1)&(IX<SEG['nail'][1]).all(1)&(np.abs(R0[IX][:,:,0])>.6).all(1);cut|=nails
 IX2=np.vstack([IX[~cut]]+kp).astype('u4');nw=np.vstack([ex['r'],ex['l']]);ia,ib,it=nw[:,0].astype(int),nw[:,1].astype(int),nw[:,2:]
 grow=lambda a:np.concatenate([a,a[ia]*(1-it)+a[ib]*it])
@@ -44,7 +63,7 @@ print('ring points',{s:len(ring[s]) for s in SD},'triangles',len(IX),'->',len(IX
 # ---------------------------------------------------------------- weights of the forearm: no finger or thumb pulls at it any more (that was the dark mark), the bend of the wrist is shared softly
 nT=nR+len(nw);R0x,n0x,WDx=grow(R0),unit(grow(n0)),grow(WD);WN=WDx.copy();arms={};used_=np.zeros(nT,bool);used_[np.unique(IX2)]=True
 for s,g in zip(SD,(-1,1)):
-    hb=[i for i,b in enumerate(bn) if b.endswith('_'+s) and b.split('_')[0] in FN+('hand',)];tw,lo=bi['lowerarm_twist_01_'+s],bi['lowerarm_'+s];m=np.zeros(nT,bool);m[:SEG['body'][1]]=True;m[nR:]=True;m&=used_;m&=(g*R0x[:,0]>.6)&(R0x[:,1]>1.2);arms[s]=m;h=share(R0x[m,0]);a=WDx[m][:,lo];t=WDx[m][:,tw];q=np.where(a+t>1e-6,a/np.maximum(a+t,1e-6),0);Z=WN[m];Z[:]=0;Z[:,hb[[bn[i] for i in hb].index('hand_'+s)]]=h;Z[:,lo]=(1-h)*q;Z[:,tw]=(1-h)*(1-q);WN[m]=Z
+    hb=[i for i,b in enumerate(bn) if b.endswith('_'+s) and b.split('_')[0] in FN+('hand',)];tw,lo=bi['lowerarm_twist_01_'+s],bi['lowerarm_'+s];m=np.zeros(nT,bool);m[:nR]=IB;m[nR:]=True;m&=used_;m&=(g*R0x[:,0]>.6)&(R0x[:,1]>1.2);arms[s]=m;h=share(R0x[m,0]);a=WDx[m][:,lo];t=WDx[m][:,tw];q=np.where(a+t>1e-6,a/np.maximum(a+t,1e-6),0);Z=WN[m];Z[:]=0;Z[:,hb[[bn[i] for i in hb].index('hand_'+s)]]=h;Z[:,lo]=(1-h)*q;Z[:,tw]=(1-h)*(1-q);WN[m]=Z
 Jn,Wn=four(WN);am=arms['r']|arms['l'];Jn[:nR][~am[:nR]]=J[~am[:nR]];Wn[:nR][~am[:nR]]=W[~am[:nR]];WN=dense(Jn,Wn,nT)
 row=lambda A:np.vstack([A,A[ia]*(1-it)+A[ib]*it]).astype('f8')
 S={k:[row(SP[i]),row(SN[i])] for i,k in enumerate(sh)};wt=wj['weights']
@@ -116,7 +135,7 @@ inv_=np.full(nT,-1);inv_[bmR]=np.arange(len(bmR));tbR=inv_[IX2[np.isin(IX2,bmR).
 def ray(V,F,x):
     q=slice_(V,F,-x)-cen(np.array([x]))[0];th=np.arctan2(q[:,0],q[:,1]);o=np.argsort(th);th=th[o];r=np.linalg.norm(q,axis=1)[o];return lambda a:np.interp(a,np.r_[th-2*np.pi,th,th+2*np.pi],np.r_[r,r,r])
 AN=np.linspace(-np.pi,np.pi,181)[:-1];ro=lambda f,k:sum(np.roll(f(AN),i)*np.exp(-.5*(i/k)**2) for i in range(-12,13))/sum(np.exp(-.5*(i/k)**2) for i in range(-12,13))
-rA,rA_,rB,rB_=(ray(VA,F_,v) for v in(FA,FA-.03,FB,FB+.012));sA=(ro(rA,4)-ro(rA_,4))/.03;sB=(ro(rB_,4)-ro(rB,4))/.012;sB=np.clip(sB,-.45,.45);per=lambda v,a:np.interp(a,np.r_[AN,np.pi],np.r_[v,v[0]])
+rA,rA_,rB,rB_=(ray(VA,F_,v) for v in(FA,FA-.03,FB,FB+.024));sA=(ro(rA,4)-ro(rA_,4))/.03;sB=(ro(rB_,4)-ro(rB,4))/.024;sB=np.clip(sB,-.45,.45);per=lambda v,a:np.interp(a,np.r_[AN,np.pi],np.r_[v,v[0]])
 m=(-x_>FA)&(-x_<FB)&~np.isin(bmR,ring['r']);q=yb[m][:,1:]-cen(yb[m][:,0]);a_=np.arctan2(q[:,0],q[:,1]);t=((-yb[m][:,0]-FA)/(FB-FA)).clip(0,1);h_=FB-FA;r_=(2*t**3-3*t**2+1)*rA(a_)+(t**3-2*t**2+t)*h_*per(sA,a_)+(3*t**2-2*t**3)*rB(a_)+(t**3-t**2)*h_*per(sB,a_);old_=yb.copy();yb[m,1:]=cen(yb[m][:,0])+np.c_[np.sin(a_),np.cos(a_)]*r_[:,None];print('forearm outline: points',m.sum(),'moved most mm %.1f'%(np.linalg.norm(yb-old_,axis=1).max()*1000))
 A_=np.vstack([yb,PR]);gk=np.unique(np.round(A_,6),axis=0,return_inverse=True)[1].ravel();n_=nor(A_,np.vstack([tbR,T+len(bmR)]),gk,gk.max()+1)[:len(bmR)];k_=(sm(.600,.625,-x_)*(1-sm(.672,.686,-x_)))[:,None];nb_=unit(nb_*(1-k_)+n_*k_)
 mvd=x_<-FA;tn=sm(.600,.625,-x_)[:,None]
@@ -209,7 +228,7 @@ for s in('l','r'):
         kk=[[round(q*k,1),v] for q,v in((0,0),(.25,.07),(.5,.26),(.75,.57),(1,1))] if k>0 else [[-a,v] for a,v in [[0,0],[5,0]]+DK[1:]];drv['correctives'].append({'shape':f'fix_wrist_{nm}_{s}','bone':f'hand_{s}','angle':'wrist','keys':kk if k>0 else kk[::-1]})
     drv['correctives'].append({'shape':f'fix_wrist_rest_{s}','bone':f'hand_{s}','angle':'wrist','keys':[[-15,0],[-5,1.25],[0,0]]})
 for s in('l','r'):                                               # hand/fist.py, KEYS
-    for k,b,b2 in(('fist_thumb',('thumb_03',[[25,0],[50,1]]),('middle_01',[[60,0],[88,1]])),('fist',('middle_02',[[82,0],[100,1]]),('middle_01',[[60,0],[88,1]])),('fist_index',('index_02',[[82,0],[98,1]]),('index_01',[[60,0],[88,1]])),('point',('middle_01',[[35,0],[90,1]]),('index_01',[[10,1],[50,0]]))):drv['correctives'].append({'shape':f'fix_{k}_{s}','bone':f'{b[0]}_{s}','keys':b[1],'also':[{'bone':f'{b2[0]}_{s}','keys':b2[1]}]})
+    for k,b,*b2 in(('fist_thumb',('thumb_03',[[25,0],[50,1]]),('middle_01',[[60,0],[88,1]])),('fist',('middle_02',[[82,0],[100,1]]),('middle_01',[[60,0],[88,1]])),('fist_index',('index_02',[[82,0],[98,1]]),('index_01',[[60,0],[88,1]])),('point',('middle_01',[[35,0],[90,1]]),('index_01',[[10,1],[50,0]])),('web',('thumb_03',[[30,0],[45,1]]),('middle_01',[[57,0],[75,1]])),('web_grip',('thumb_01',[[20,1],[30,0]]),('index_01',[[45,0],[60,1]]),('thumb_03',[[30,1],[45,0]]))):drv['correctives'].append({'shape':f'fix_{k}_{s}','bone':f'{b[0]}_{s}','keys':b[1],'also':[{'bone':f'{q[0]}_{s}','keys':q[1]} for q in b2]})
 tb=N[bi['lowerarm_twist_01_r'],:3,:3];tl=N[bi['lowerarm_twist_01_l'],:3,:3];r6=lambda v:[round(float(x),6) for x in v]
 drv['wrist_axes']={'about':'angle: wrist is how far the hand is bent to its back (+) or to its palm (-), degrees. Take the line from hand to middle_01 in the space of lowerarm_twist_01 of the same side (turn that bone first, see twist), length 1: angle = arcsin of its part along back, less the same number at rest.','back_l':r6(tl.T@[0,1,0]),'back_r':r6(tb.T@[0,1,0])}
 drv['about']+=' angle: wrist, see wrist_axes. The finger shapes (fix_index_01_l and so on) and part of size, elbow, seat and wrist are on the mesh Hands: give every mesh the same strengths.'

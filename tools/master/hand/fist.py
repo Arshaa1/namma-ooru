@@ -5,7 +5,9 @@ from PIL import Image
 REST=[-20,-25,-30,0,0];CURL=[]
 for s,b in zip((9,3,-3,-9),(100,109,110,110)):CURL+=[88,b,58 if s==9 else 70,s]
 ramp=lambda a,b:(lambda x:float(np.clip((x-a)/(b-a),0,1)))
-KEYS={'fist_thumb':{'thumb_03':[25,50],'middle_01':[60,88]},'fist':{'middle_02':[82,100],'middle_01':[60,88]},'fist_index':{'index_02':[82,98],'index_01':[60,88]},'point':{'middle_01':[35,90],'index_01':[50,10]}}
+KEYS={'fist_thumb':{'thumb_03':[25,50],'middle_01':[60,88]},'fist':{'middle_02':[82,100],'middle_01':[60,88]},'fist_index':{'index_02':[82,98],'index_01':[60,88]},'point':{'middle_01':[35,90],'index_01':[50,10]},
+    # the muscle between thumb and index finger (web.py): on when the thumb presses on the closed hand; web_grip: a thumb that lies stretched beside bent fingers (knife, pan, cup). Both 0 when the thumb is away from the hand or the fingers are open
+    'web':{'thumb_03':[30,45],'middle_01':[57,75]},'web_grip':{'thumb_01':[30,20],'index_01':[45,60],'thumb_03':[45,30]}}
 on=lambda k:(lambda B:float(np.prod([ramp(*v)(B[BI[n]]) for n,v in KEYS[k].items()])))
 def lie(a,b,z,x_,w=(300,250)):                                # the thumb lies on the fingers a (its middle) and b (its tip)
     def f(p,n):
