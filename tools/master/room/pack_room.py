@@ -111,7 +111,7 @@ def lite():
     skin(K,'',{'skin':img('skin',2048),'orm':img('orm',1024),'normal':img('normal',2048)},(92,90,90));K.picture('eye',img('eye',512),'colour',86);K.picture('lash',img('lash',512),'alpha');skin(K,'_hands',{n:img('hands_'+n) for n in('skin','orm','normal')});done('lite',K,t)
 F=split(W['IX'],.02)
 def part(k,i):
-    K=Pack();uv,pic=atlas(F[i]);t=mesh(K,{'face':'Face+','feet':'Feet+'}[k],k,'Skin',R0,W['n0'],uv,W['J'],W['W'],[F[i]],BS);skin(K,'',pic,*([(90,86,84)] if k=='feet' else []))   # the feet a little tighter: Full may not grow
+    K=Pack();uv,pic=atlas(F[i]);t=mesh(K,{'face':'Face+','feet':'Feet+'}[k],k,'Skin',R0,W['n0'],uv,W['J'],W['W'],[F[i]],BS,3 if k=='feet' else 1);skin(K,'',pic,*([(88,84,82)] if k=='feet' else []))   # the feet a little tighter: Full may not grow
     if k=='face':t+=eyes(K,W['ei'],W['li'],1,'+');K.picture('eye',img('eye'),'colour',92);K.picture('lash',img('lash'),'alpha')
     print(k,'picture',pic['skin'].size);done(k,K,t)
 def rest():

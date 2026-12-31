@@ -7,7 +7,7 @@ def mat(c,v):M=np.eye(4);M[:3,:3]=Ro.from_rotvec(np.radians(v)).as_matrix();M[:3
 def pose(foot=(0,0,0),toe=(0,0,0),fix=1):
     F=mat(N[bi['foot_l'],:3,3],foot);B=F@mat(N[bi['ball_l'],:3,3],toe);f,b=Z[:,bi['foot_l']],Z[:,bi['ball_l']];A=f[:,None,None]*F+b[:,None,None]*B+(1-f-b)[:,None,None]*np.eye(4);q=P.copy();n=n0.copy()
     if fix:
-        for m,a in(('foot_down',foot[0]),('foot_up',foot[0]),('toe_up',toe[0]),('foot_in',foot[2])):s=np.interp(a,*zip(*K[f'fix_{m}_l']));k=sh.index(f'fix_{m}_l');q=q+s*SP[k][u];n=n+s*SN[k][u]
+        for m,a in(('foot_down',foot[0]),('foot_up',foot[0]),('toe_up',toe[0]),('foot_in',foot[2]),('foot_out',foot[2])):s=np.interp(a,*zip(*K[f'fix_{m}_l']));k=sh.index(f'fix_{m}_l');q=q+s*SP[k][u];n=n+s*SN[k][u]
     n=np.einsum('nij,nj->ni',A[:,:3,:3],n);return np.einsum('nij,nj->ni',A[:,:3,:3],q)+A[:,:3,3],n/np.linalg.norm(n,axis=1,keepdims=True)
 _,wi=np.unique(np.round(P,6),axis=0,return_inverse=True);wi=wi.ravel();E=defaultdict(list)
 for a,tr in enumerate(wi[T].tolist()):

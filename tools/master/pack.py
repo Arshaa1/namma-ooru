@@ -105,7 +105,8 @@ if what=='glb':
             l=local(Wk['L'][i]);q=quat(l).astype('f4');q/=np.linalg.norm(q,axis=1,keepdims=True);an={'name':'Pose_'+{'stand':'Stand','half':'HalfSit','sit':'Sit'}[s[:-1]]+{'0':'_slim','1':'','3':'_big'}[s[-1]],'channels':[],'samplers':[]}
             def ch(node,path,val,kind):an['samplers'].append({'input':tm,'output':G.acc(np.ascontiguousarray(val),kind),'interpolation':'LINEAR'});an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':node,'path':path}})
             for b in range(len(bone)):ch(b,'rotation',np.stack([q[b]]*2),'VEC4')
-            for b in(0,1):ch(b,'translation',np.stack([l[b,:3,3].astype('f4')]*2),'VEC3')
+            rl=local(N);mv=[b for b in range(len(bone)) if b>1 and np.abs(l[b,:3,3]-rl[b,:3,3]).max()>1e-4 and bone[b].startswith('foot')]
+            for b in(0,1,*mv):ch(b,'translation',np.stack([l[b,:3,3].astype('f4')]*2),'VEC3')
             ch(a[0],'weights',np.tile(np.array([wj['weights'][s][k[0]] for k in sel],'f4'),2),'SCALAR');ch(h_[0],'weights',np.tile(np.array([wj['weights'][s].get(k,0) for k in hk],'f4'),2),'SCALAR');G.g['animations'].append(an)
         G.save(f'{out}/{f}.glb');rep[f]=[t,v,len(G.b)/1e6,len(sel)];print(f,'triangles',t,'points',v,'shapes',len(sel),'MB %.1f'%(len(G.b)/1e6))
     json.dump(rep,open(out+'/report.json','w'))
@@ -152,9 +153,10 @@ if what=='extras':
     # a plain fitted top and leggings, cut out of her own skin and lifted off it: they have all her shapes and bends
     old=rf('rest1').reshape(-1,3).astype('f8');old=worn(old);n_=len(old);lod=json.load(open(out+'/lod.json'));WD=np.zeros((n_,len(bone)));np.add.at(WD,(np.arange(n_)[:,None],J[:n_]),W[:n_]);ks=[i for i,s in enumerate(sh) if s.startswith(('size','fix'))]
     tank,leg=cloth(old,R0[:,1]);tank[len_:]=-1;leg[len_:FT]=-1
+    # (as worn, and at rest: the ring where the new feet begin)
     # points that lie on each other must be lifted the same way, or a light line opens along the seam
     from scipy.spatial import cKDTree;import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components
-    pr=cKDTree(old).query_pairs(3e-6,output_type='ndarray');gr=connected_components(sp.coo_matrix((np.ones(len(pr)),(pr[:,0],pr[:,1])),shape=(n_,n_)))[1]
+    pr=np.vstack([cKDTree(old).query_pairs(3e-6,output_type='ndarray'),cKDTree(R0).query_pairs(3e-6,output_type='ndarray')]);gr=connected_components(sp.coo_matrix((np.ones(len(pr)),(pr[:,0],pr[:,1])),shape=(n_,n_)))[1]
     def weld(a):
         s=np.zeros((gr.max()+1,3));np.add.at(s,gr,a[:n_]);return (s/np.bincount(gr)[:,None])[gr]
     full=np.hstack([weld(Wk['R0']),weld(Wk['n0']),Wk['UV'][:n_],WD]+[weld(SP[i]) for i in ks]+[weld(SN[i]) for i in ks])

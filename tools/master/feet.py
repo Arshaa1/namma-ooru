@@ -25,7 +25,7 @@ for k in range(len(ST)):
         if ST[k][:5]!='stand':                                  # sitting: the foot stands flat, its sole on 0 (the old heel was 8 mm up)
             f=bi['foot_'+s];A_=L[k][f]@NI[f];y_=np.arctan2(A_[0,2],A_[2,2]);M_=np.eye(4);M_[:3,:3]=Ro.from_euler('y',y_).as_matrix()@N[f][:3,:3];M_[:3,3]=L[k][f][:3,3];M_[1,3]=N[f][1,3];print('sitting foot',ST[k],s,'down mm %.1f'%((L[k][f][1,3]-M_[1,3])*1000)) if ST[k][-1]=='0' else 0;L[k][f]=M_
         for a,b in(('foot_','ball_'),('ball_','ball_leaf_')):
-            a,b=bi[a+s],bi[b+s];r=np.linalg.inv(w['L'][k][a])@w['L'][k][b];r[:3,3]=(NI[a]@N[b])[:3,3];L[k][b]=L[k][a]@r
+            a,b=bi[a+s],bi[b+s];L[k][b]=L[k][a]@NI[a]@N[b]
 # ---------------------------------------------------------------- sewing: one side at a time, in the space of the left foot
 V,Q,UVq,ring,Qup,UVup=G['V'],G['Q'].astype(int),G['UV'],G['ring'].astype(int),G['Qup'].astype(int),G['UVup']
 P_,n__,U_,J_,W_,T_,SPn,SNn,made=[],[],[],[],[],[],[],[],{};base=n_
@@ -50,11 +50,13 @@ for s,g in(('l',1),('r',-1)):
     if way(PA)<0:A,PA=A[::-1],PA[::-1]
     B=ring if way(V[ring])>0 else ring[::-1];B=np.roll(B,-int(np.argmin(np.linalg.norm(V[B]-PA[0],axis=1))));na,nb_=len(A),len(B);PP=np.vstack([V,PA]);of=len(V)
     # the band between the two rings: of all ways to lay it, the one with the shortest edges
-    dd=np.linalg.norm(PP[of+np.arange(na+1)%na][:,None]-PP[B[np.arange(nb_+1)%nb_]][None],axis=2)**2;co=np.full((na+1,nb_+1),np.inf);co[0,0]=0;fr=np.zeros((na+1,nb_+1),int)
+    ou_=unit(np.vstack([normals(V,two(np.vstack([Q,Qup]))),n0[A]*m]));co=np.full((na+1,nb_+1),np.inf);co[0,0]=0;fr=np.zeros((na+1,nb_+1),int)
+    def cost(a,b,c):                                              # long edges are bad, and so are slivers and triangles that do not lie in the skin
+        x=PP[[a,b,c]];e=((x-np.roll(x,1,0))**2).sum(1);nn=np.cross(x[1]-x[0],x[2]-x[0]);l=np.linalg.norm(nn);q=3.4641*l/e.sum();return e.max()+1.2e-3*(1-abs(nn@unit(ou_[[a,b,c]].sum(0)))/max(l,1e-12))+2e-4*(1-q)**2+(4e-4 if q<.12 else 0)
     for i in range(na+1):
         for j in range(nb_+1):
-            if i and co[i-1,j]+dd[i,j]<co[i,j]:co[i,j]=co[i-1,j]+dd[i,j];fr[i,j]=1
-            if j and co[i,j-1]+dd[i,j]<co[i,j]:co[i,j]=co[i,j-1]+dd[i,j];fr[i,j]=2
+            if i and co[i-1,j]<9 and (k_:=co[i-1,j]+cost(of+(i-1)%na,B[j%nb_],of+i%na))<co[i,j]:co[i,j]=k_;fr[i,j]=1
+            if j and co[i,j-1]<9 and (k_:=co[i,j-1]+cost(of+i%na,B[(j-1)%nb_],B[j%nb_]))<co[i,j]:co[i,j]=k_;fr[i,j]=2
     i,j,band=na,nb_,[]
     while i or j:
         if fr[i,j]==1:band.append((of+(i-1)%na,B[j%nb_],of+i%na));i-=1
@@ -75,7 +77,7 @@ for s,g in(('l',1),('r',-1)):
     # weights
     leg=kk;lp=R0*m;lo=oldf[(g*R0[oldf][:,:,0]>0).all(1)];_,tt,bc=nearest(pt,lp,np.vstack([lo,leg]));tw=np.vstack([lo,leg])[tt];Zo=(WD[tw]*bc[...,None]).sum(1);fo,to=share(pt);Z=np.zeros((len(pt),nb));up=sm(.088,.114,pt[:,1]);cf=bi['calf_'+s],bi['foot_'+s],bi['ball_'+s];fo=fo*(1-up)+(Zo[:,cf[1]]+Zo[:,cf[2]])*up;Z[:,cf[0]]=1-fo;Z[:,cf[1]]=fo*(1-to);Z[:,cf[2]]=fo*to;j_,v_=four(Z);j_[onA],v_[onA]=J[A[src[onA]-of]],W[A[src[onA]-of]]
     # light directions: the ring keeps those of the leg
-    nw_=normals(welded,np.vstack([wT]));nv=nw_[src];nA=n0[A]*m
+    x_=welded[band];c_=np.cross(x_[:,1]-x_[:,0],x_[:,2]-x_[:,0]);l_=np.linalg.norm(c_,axis=1);print(s,'band: flattest triangle against the skin %.2f'%(np.abs((c_/l_[:,None]*unit(ou_[band].sum(1))).sum(1)).min()),'smallest mm2 %.2f'%(l_.min()*5e5));nw_=normals(welded,np.vstack([wT]));nv=nw_[src];nA=n0[A]*m
     tr=cKDTree(PA);dd,ii=tr.query(pt,k=4);ww=1/np.maximum(dd,1e-6)**2;ww/=ww.sum(1,keepdims=True);cor=(nA-nw_[of:])[ii]*ww[...,None];fade=(1-sm(.0,.010,dd[:,0]))[:,None];ys=sm(.104,.120,pt[:,1])[:,None]
     nl=unit((n0*m)[tw]);nold=unit((nl*bc[...,None]).sum(1));nv=unit(nv*(1-ys)+nold*ys);nv[onA]=nA[src[onA]-of]
     made[s]=dict(pt=pt,src=src,T=T,nv=nv,onA=onA,A=A,Z=dense(j_,v_),of=of,welded=welded,wT=wT,tw=tw,bc=bc,lp=lp,lo=np.vstack([lo,leg]),m=m)

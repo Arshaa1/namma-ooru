@@ -32,7 +32,7 @@ for c,t,hw,hl in(((.0787,.0225,.1298),(0,-.12,1),.0077,.0087),((.1055,.0124,.131
     c,t=np.array(c),unit(np.array(t,float));s=unit(np.cross([0,1.,0],t));up=np.cross(t,s);q=P-c;a,b,e=q@s/hw,q@t/hl,q@up;r=(abs(a)**2.8+abs(b)**np.where(b>0,3.5,2.6))**(1/2.8);m=(1-sm(.90,1.04,r))*(np.abs(e)<.0045)*sm(.1,.35,N@up);nail=np.maximum(nail,m);moon=np.maximum(moon,m*(1-sm(.28,.5,np.hypot(a*1.0,(b+.95)*1.1))))
 # colour
 rng=np.random.default_rng(5);noise=lambda s,k=1:(lambda q:q/q.std()*k)(ndimage.gaussian_filter(rng.standard_normal((HH,WW)),s));low=ndimage.gaussian_filter(1-sm(-.90,.10,N[...,1]),5);sole=low*(1-sm(.004,.030,y));blob=lambda c,r:np.exp(-.5*(((P-np.array(c))/np.array(r))**2).sum(-1))
-arch=blob([.085,.012,.0],[.020,.02,.032]);pink=np.zeros((HH,WW));pink+=sole*(.62-.40*arch);pink+=.55*blob([.0985,.012,-.108],[.030,.020,.022])*(1-sole);pink+=.45*sm(.112,.137,z+.62*np.maximum(x-.079,0));pink+=.25*sm(.085,.105,z+.62*np.maximum(x-.079,0))*(1-sole)
+arch=blob([.085,.012,.0],[.020,.02,.032]);pink=np.zeros((HH,WW));pink+=sole*(.48-.30*arch);pink+=.55*blob([.0985,.012,-.108],[.030,.020,.022])*(1-sole);pink+=.45*sm(.112,.137,z+.62*np.maximum(x-.079,0));pink+=.25*sm(.085,.105,z+.62*np.maximum(x-.079,0))*(1-sole)
 for c,r in(((.0755,.003,.066),(.014,.012,.016)),((.128,.003,.046),(.012,.012,.016)),((.079,.004,.126),(.010,.010,.010)),((.0985,.002,-.092),(.022,.012,.020))):pink+=.40*sole*blob(c,r)
 for c in((.0615,.075,-.064),(.1335,.066,-.077)):pink+=.16*blob(c,[.014,.012,.012])
 pink=np.clip(pink,0,1.15)*(1+.10*noise(18))*(1-sm(.070,.098,y));c=SKIN*(1+pink[...,None]*np.array([.012,-.088,-.070]));c=c*(1+noise(5,.004)+noise(1.2,.004))[...,None]
@@ -44,7 +44,7 @@ for i,(s0,dp) in enumerate(((.0850,.00016),(.0905,.00012))):crease(ln+wob*1.2-s0
 for i,s0 in enumerate((-.045,-.022,-.004,.013,.028)):crease(z+wb2*2.2+.25*(x-.095)*(-1)**i-s0,.00040,.00009,sole*blob([.095+.012*(-1)**i,.004,s0],[.017,.03,.02]))
 crease(x-.092+wb2*2+.12*(z-.0),.0005,.00007,sole*blob([.092,.004,.005],[.02,.03,.030]))
 back=sm(.35,.75,-N[...,2])
-for s0,dp in((.0455,.00012),(.0525,.00016),(.0595,.00014),(.0665,.00009)):crease(y+wob*.8-s0,.00042,dp,back*blob([.0985,s0,-.112],[.013,.03,.02]))
+for s0,dp,cx,w_,b_ in((.0470,.00006,.1005,.0075,.05),(.0535,.00010,.0970,.0100,-.04),(.0610,.00008,.0995,.0085,.07)):crease(y+wob*1.3+b_*(x-.0985)-9*(x-.0985)**2-s0,.00050,dp,back*blob([cx,s0,-.112],[w_,.03,.02]))
 for tx,tz,hw in((.079,.104,.010),(.1035,.1135,.0055),(.1185,.1035,.0052),(.1315,.0935,.0050)):
     for q,dp in((-.0016,.00009),(.0002,.00012),(.0019,.00008)):crease(z+wob*.45-(tz+q),.00030,dp,sm(.35,.7,N[...,1])*np.exp(-.5*((x-tx)/hw)**4))
 line+=noise(1.6,.0000035)*(1-nail)*(1-sm(.09,.106,y));line=ndimage.gaussian_filter(line*(1-nail),.7);c*=(1+np.clip(line/.00016,-1,0)*.075)[...,None]
