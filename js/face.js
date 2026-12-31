@@ -1,9 +1,9 @@
 // The shape of the face: one smooth change of the space round the head. Skin, eyes, eyebrows, beard and hair all go through the same change, so they stay together.
 import * as THREE from 'three';
-import { skinZones, skinOil } from './living.js?v=305';
-import { topology, weldPoints, weldNormals } from './bodyfit.js?v=305';
-import { loadEars, hideOldEars, earShape, earJaw } from './herear.js?v=305';
-import { grownFace, restLid, noseLine, noseFlat, EYE_STEP, neckSoft, neckWeight } from './herface.js?v=305';
+import { skinZones, skinOil } from './living.js?v=306';
+import { topology, weldPoints, weldNormals } from './bodyfit.js?v=306';
+import { loadEars, hideOldEars, earShape, earJaw } from './herear.js?v=306';
+import { grownFace, restLid, noseLine, noseFlat, EYE_STEP, neckSoft, neckWeight } from './herface.js?v=306';
 
 // every part from -1 to 1, 0 is the face as it was made
 export const FACE_PARTS = [['w', 'Face', 'Narrow', 'Wide'], ['fw', 'Forehead', 'Narrow', 'Wide'], ['l', 'Length', 'Short', 'Long'], ['c', 'Cheeks', 'Thin', 'Full'], ['j', 'Jaw', 'Narrow', 'Wide'], ['h', 'Chin', 'Small', 'Long'], ['cw', 'Chin width', 'Pointed', 'Broad'], ['n', 'Nose', 'Small', 'Big'], ['nb', 'Nose bridge', 'Thin', 'Broad'], ['nw', 'Nose width', 'Narrow', 'Wide'], ['nt', 'Nose tip', 'Fine', 'Round'], ['li', 'Lips', 'Thin', 'Full'], ['mw', 'Mouth', 'Small', 'Wide'], ['s', 'Smile', 'None', 'More'], ['e', 'Eyes', 'Small', 'Big'], ['eh', 'Eye opening', 'Soft', 'Open'], ['es', 'Eye distance', 'Close', 'Apart'], ['b', 'Eyebrows', 'Thin', 'Thick'], ['bt', 'Brow shape', 'Straight', 'Curved'], ['by', 'Brow height', 'Low', 'High']];
@@ -54,8 +54,8 @@ export function readFace(buf) { const D = new DataView(buf), n = D.getUint16(0, 
 let GROWN = null;
 export function readGrown(buf) { const D = new DataView(buf), m = D.getUint16(0, true), n = D.getUint16(2, true); GROWN = { m, n, id: new Uint16Array(buf, 4, n), d: Float32Array.from(new Int16Array(buf, 4 + n * 2, n * 3), (v) => v / 1e6) }; }
 const isHer = (t) => HER && (t.of || t.m) === 6408 && Math.abs(t.dh) < 0.01;
-export const herPics = {}; const loadGrown = () => fetch('models/characters/face_g.bin?v=305').then((r) => { if (!r.ok) throw new Error('face_g ' + r.status); return r.arrayBuffer(); }).then(readGrown).catch(() => {});
-export const loadFace = () => Promise.all([Promise.all([loadGrown(), loadEars()]), fetch('models/characters/face_w.bin?v=305').then((r) => { if (!r.ok) throw new Error('face ' + r.status); return r.arrayBuffer(); }), ...['face_w', 'face_wn', 'eye_w', 'iris_w', 'face_g', 'face_gn'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=305').then((t) => { t.flipY = false; t.anisotropy = 4; if (!n.endsWith('n')) t.colorSpace = THREE.SRGBColorSpace; return [n, t]; }))]).then(([, b, ...t]) => { t.forEach(([n, x]) => { herPics[n] = x; }); readFace(b); }).catch(() => {});   // without these files she simply keeps the plain face
+export const herPics = {}; const loadGrown = () => fetch('models/characters/face_g.bin?v=306').then((r) => { if (!r.ok) throw new Error('face_g ' + r.status); return r.arrayBuffer(); }).then(readGrown).catch(() => {});
+export const loadFace = () => Promise.all([Promise.all([loadGrown(), loadEars()]), fetch('models/characters/face_w.bin?v=306').then((r) => { if (!r.ok) throw new Error('face ' + r.status); return r.arrayBuffer(); }), ...['face_w', 'face_wn', 'eye_w', 'iris_w', 'face_g', 'face_gn'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=306').then((t) => { t.flipY = false; t.anisotropy = 4; if (!n.endsWith('n')) t.colorSpace = THREE.SRGBColorSpace; return [n, t]; }))]).then(([, b, ...t]) => { t.forEach(([n, x]) => { herPics[n] = x; }); readFace(b); }).catch(() => {});   // without these files she simply keeps the plain face
 // a grown woman's skin: pores and fine lines in the relief and in the shine, and light that goes a little way into the skin, so the edge of a shadow is warm and soft instead of grey
 function livingSkin(sh) {
   sh.fragmentShader = `float sk1(vec3 p){ p = fract(p * vec3(0.1031, 0.103, 0.0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
@@ -167,7 +167,7 @@ function patch(geo, f, dh, kind) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.pos, 3)); g.setIndex(d.idx); warpGeo(g, f, dh, true); g.computeVertexNormals(); return g;
 }
 // beard and hairline are drawn hair by hair in small pictures that lie on the skin like the skin picture does
-const TX = {}; export const loadHairPics = () => Promise.all(['beard', 'stubble', 'hairline_m', 'hairline_w', 'brow_m', 'brow_w', 'brow_g', 'smile', 'smile_w'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=305').then((t) => { t.flipY = false; if (n === 'brow_g') { t.repeat.set(1 / 0.225, 1 / 0.225); t.offset.set(-0.075 / 0.225, -0.0479 / 0.225); } else if (n.startsWith('brow')) { t.repeat.set(1 / 0.1875, 1 / 0.1875); t.offset.set(-0.0933 / 0.1875, -0.0667 / 0.1875); } else t.repeat.set(1 / 0.375, 1 / 0.375); t.anisotropy = 4; TX[n] = t; }).catch(() => {})));
+const TX = {}; export const loadHairPics = () => Promise.all(['beard', 'stubble', 'hairline_m', 'hairline_w', 'brow_m', 'brow_w', 'brow_g', 'smile', 'smile_w'].map((n) => new THREE.TextureLoader().loadAsync('img/' + n + '.webp?v=306').then((t) => { t.flipY = false; if (n === 'brow_g') { t.repeat.set(1 / 0.225, 1 / 0.225); t.offset.set(-0.075 / 0.225, -0.0479 / 0.225); } else if (n.startsWith('brow')) { t.repeat.set(1 / 0.1875, 1 / 0.1875); t.offset.set(-0.0933 / 0.1875, -0.0667 / 0.1875); } else t.repeat.set(1 / 0.375, 1 / 0.375); t.anisotropy = 4; TX[n] = t; }).catch(() => {})));
 const overlays = new Map();
 function overlay(body, plain, pic, color, dh, lift) {
   if (!TX[pic]) return null; const top = pic.startsWith('hairline'), brow = pic.startsWith('brow'), key = plain.uuid + (top ? 't' : brow ? 'e' : 'b'); let o = overlays.get(key), P = plain.attributes.position; const G = body.geometry;

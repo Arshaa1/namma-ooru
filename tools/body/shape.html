@@ -1,5 +1,5 @@
 <body style="margin:0"><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script><canvas id=c width=2000 height=1300></canvas><script type="module">
-import * as THREE from 'three';import {Avatar3,loadCharacters} from './js/avatar3.js?v=305';import * as W from './js/outfits.js?v=305';
+import * as THREE from 'three';import {Avatar3,loadCharacters} from './js/avatar3.js?v=306';import * as W from './js/outfits.js?v=306';
 await loadCharacters();const Q=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setScissorTest(true);r.autoClear=false;
 const o=W.defaultOutfit(0);W.wearDress(o,'n05');o.head='none';o.hair='bun';const s=new THREE.Scene();s.background=new THREE.Color('#f4f5f6');s.add(new THREE.HemisphereLight('#fff','#6b7079',1.1));const l=new THREE.DirectionalLight('#fff',2.4);s.add(l);
 const a=new Avatar3({build:1,girth:+(Q.get('g')||1),skin:'#bbbbbb',outfit:o});s.add(a.group);for(let i=0;i<20;i++)a.update(.05,0);if(Q.get('t'))a.bodyMesh.skeleton.pose();else{{const K=a.bodyMesh.skeleton,Q=()=>new THREE.Quaternion(),flip=q=>new THREE.Quaternion(q.x,-q.y,-q.z,q.w),D=new Map(),W0=new Map(),N=new Map(),at=b=>b.getWorldQuaternion(Q());a.group.updateMatrixWorld(true);

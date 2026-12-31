@@ -1,11 +1,11 @@
 // Turns the base character meshes into ordinary village people: soft slim, medium or heavier bodies instead of muscles,
 // level eyebrows, a relaxed way of standing. Also the shared mesh helpers the wardrobe uses to hang cloth loosely on them.
 import * as THREE from 'three';
-import { herBody } from './herbody.js?v=305';
-import { herForm, herRest } from './herform.js?v=305';
-import { herFit } from './herfit.js?v=305';
-import { herCollar } from './herfine.js?v=305';
-import { herHands, herFeet, herSkin, instep } from './herlimbs.js?v=305';
+import { herBody } from './herbody.js?v=306';
+import { herForm, herRest } from './herform.js?v=306';
+import { herFit } from './herfit.js?v=306';
+import { herCollar } from './herfine.js?v=306';
+import { herHands, herFeet, herSkin, instep } from './herlimbs.js?v=306';
 
 const topo = new WeakMap();
 // welded points, neighbours and body regions of a mesh (worked out once per character model)

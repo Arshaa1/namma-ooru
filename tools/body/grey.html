@@ -1,5 +1,5 @@
 <body style="margin:0"><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script><canvas id=c width=3000 height=3350></canvas><script type="module">
-import * as THREE from 'three';import {Avatar3,loadCharacters} from './js/avatar3.js?v=305';import * as W from './js/outfits.js?v=305';
+import * as THREE from 'three';import {Avatar3,loadCharacters} from './js/avatar3.js?v=306';import * as W from './js/outfits.js?v=306';
 await loadCharacters();const r=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setScissorTest(true);r.autoClear=false;
 const o=W.defaultOutfit(0);W.wearDress(o,'n05');o.head='none';o.hair='bun';const s=new THREE.Scene();s.background=new THREE.Color('#f4f5f6');s.add(new THREE.HemisphereLight('#fff','#8b9099',1.7));const l=new THREE.DirectionalLight('#fff',1.9);l.position.set(0,4,4);s.add(l);const l2=l.clone();l2.position.set(0,4,-4);l2.intensity=1.9;s.add(l2);
 const a=new Avatar3({build:1,girth:1,skin:'#bbbbbb',outfit:o});s.add(a.group);for(let i=0;i<60;i++)a.update(.05,0);

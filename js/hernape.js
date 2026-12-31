@@ -1,7 +1,7 @@
 // The soft end of the hair in the neck of a grown woman: single fine hairs that run out over the skin below the hairline and lead to the middle.
 // It is a thin see-through layer made of the triangles of her own neck, so it follows every turn of the head. The picture is drawn once.
 import * as THREE from 'three';
-import { hairTone } from './hergroom.js?v=305';
+import { hairTone } from './hergroom.js?v=306';
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const SPAN = 1.75, TOP = -0.025, LOW = -0.165;   // angle from the middle of the neck to each side; heights measured from the middle of the head
@@ -24,5 +24,5 @@ export function napeHair(body, C, line, color) {
   if (!o) { const uv = new Float32Array(P.count * 2), on = new Uint8Array(P.count), ix = [], I = G.index; for (let i = 0; i < P.count; i++) { const y = P.getY(i) - C[1], z = P.getZ(i) - C[2], t = Math.atan2(P.getX(i), -z); uv[i * 2] = t / SPAN * 0.5 + 0.5; uv[i * 2 + 1] = 1 - (TOP - y) / (TOP - LOW); on[i] = y < TOP + 0.012 && y > LOW - 0.012 && Math.abs(t) < SPAN + 0.15 && Math.hypot(P.getX(i), z) < 0.13 ? 1 : 0; }
     for (let i = 0; i < Math.min(I.count, G.drawRange.count); i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2); if (on[a] && on[b] && on[c]) ix.push(a, b, c); } parts.set(G, o = { uv, ix }); }
   const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, G.attributes[k]); g.setAttribute('uv', new THREE.BufferAttribute(o.uv, 2)); g.setIndex(o.ix);
-  const m = new THREE.SkinnedMesh(g, new THREE.MeshLambertMaterial({ color: hairTone(color, 0.42), transparent: true, alphaMap: picture(line), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); m.bind(body.skeleton, body.bindMatrix); m.frustumCulled = false; m.castShadow = false; m.userData.small = true; return m;
+  const m = new THREE.SkinnedMesh(g, new THREE.MeshLambertMaterial({ color: hairTone(color, 0.42), transparent: true, alphaMap: picture(line), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); m.bind(body.skeleton, body.bindMatrix); m.frustumCulled = false; m.castShadow = false; m.userData.small = m.userData.fine = true; return m;
 }

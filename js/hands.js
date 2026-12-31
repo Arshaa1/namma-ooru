@@ -1,6 +1,6 @@
 // Hands: how the fingers and the thumb stand for each thing we do, and how the wrist turns. Directions are worked out from the bones once, so the same shapes fit everybody.
 import * as THREE from 'three';
-import { TOES, toeForm } from './herlimbs.js?v=305';
+import { TOES, toeForm } from './herlimbs.js?v=306';
 const FN = ['index', 'middle', 'ring', 'pinky'], V = () => new THREE.Vector3(), Qn = () => new THREE.Quaternion(), _q = Qn(), _p = Qn(), _t = Qn(), _w = Qn(), _a = V(), _b = V(), _m = new THREE.Matrix4();
 const all = (a, b, c) => [[a, b, c], [a * 1.03, b * 1.02, c], [a * 1.06, b * 1.04, c], [a * 1.1, b * 1.06, c]];
 // f: bend of the three joints of the four fingers. t: where the three thumb bones point (along the hand, to the index side, to the palm). s: how far the fingers stand apart

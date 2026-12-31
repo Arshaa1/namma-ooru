@@ -1,8 +1,8 @@
 // The hair of women and girls. One smooth cap that ends exactly at the hairline in single strands, a real parting with the hair combed out from it,
 // buns, plaits and open hair with the soft shine that runs across the strands. Men's hair is made in wearables.js as before.
 import * as THREE from 'three';
-import { napeHair } from './hernape.js?v=305';
-import { coil, combed as overHair, groomMat, roundHead } from './hergroom.js?v=305';
+import { napeHair } from './hernape.js?v=306';
+import { coil, combed as overHair, groomMat, roundHead } from './hergroom.js?v=306';
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, TAU = 6.28319, mix = (a, b, t) => a + (b - a) * t;
 const turn = (a) => Math.abs(((a + Math.PI) % TAU + TAU) % TAU - Math.PI);   // angle from the front, 0 to pi
@@ -103,6 +103,6 @@ export function herHair(style, K, T) {
   return null;
 }
 // see-through hairs over the base; the light copy for far away is made without them
-export const hairCards = (K, held) => { const m = held(K.body, merge(K.cards), () => [['Head', 1]], groomMat(K.color, K.skin, { card: 1 })); m.castShadow = false; m.renderOrder = 1; m.userData.small = true; return m; };
+export const hairCards = (K, held) => { const m = held(K.body, merge(K.cards), () => [['Head', 1]], groomMat(K.color, K.skin, { card: 1 })); m.castShadow = false; m.renderOrder = 1; m.userData.small = m.userData.fine = true; return m; };
 // the soft end of the hair in the neck; not where open hair hangs over it
 export const hairNape = (K, style) => K.body.geometry.userData.grown && !/^(buzzed|long|verylong|waves|curly)$/.test(style) ? napeHair(K.body, K.H.C, grownLine, K.color) : null;

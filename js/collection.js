@@ -1,13 +1,13 @@
 // The dress collection: real sewn clothes with their own cut, cloth, borders, dupatta or pallu and matching scarf.
 // Cloth pictures come from fabrics.js; the garments are cut from the body or hung on it here, so they move with her.
 import * as THREE from 'three';
-import { topology } from './bodyfit.js?v=305';
-import { boutique, westernHat } from './boutique.js?v=305';
-import { royal, crown } from './royal.js?v=305';
-import { fashion, FASHION } from './fashion.js?v=305';
-import { headOf } from './wearables.js?v=305';
-import { clothReach } from './outfits.js?v=305';
-import { fabric, trims, yoke, piece, BORDER as B, YOKE as Y } from './fabrics.js?v=305';
+import { topology } from './bodyfit.js?v=306';
+import { boutique, westernHat } from './boutique.js?v=306';
+import { royal, crown } from './royal.js?v=306';
+import { fashion, FASHION } from './fashion.js?v=306';
+import { headOf } from './wearables.js?v=306';
+import { clothReach } from './outfits.js?v=306';
+import { fabric, trims, yoke, piece, BORDER as B, YOKE as Y } from './fabrics.js?v=306';
 
 const TAU = Math.PI * 2, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, bell = (x, w) => Math.exp(-(x * x) / (w * w));
 const GOLD = '#d9b24a', SILVER = '#dfe3ea';
@@ -383,7 +383,7 @@ export function sew(kit, body, o) {
   dye(t, mat({ map: 0, tuck: d.puff === 1 ? 1 : d.puff === 2 ? 2 : 0 })); out.push(t);
   const g = d.gather || 1, sk = skirt(t.userData.ring, { yHem: d.hem, rHem: d.flare, legFollow: abaya ? 0.55 : kurti ? 0.9 : d.legs ? 0.85 : 0.72, pad: abaya ? 0.024 : kurti ? 0.02 : 0.016, fold: kurti ? gathers(0.005, 7) : abaya ? gathers(0.017, 8) : gathers((fall ? 0.026 : 0.021) * g, 12, fall), flare: kurti ? 0.7 : 0.6 }, t);
   dye(sk, mat({ map: kurti || abaya ? 0 : 1, gore: 12, neck: 0, yr: long ? yr : d.yoke && !chest && !kurti ? null : yr, slit: kurti ? d.hem + (d.cut === 'tee' ? 0.07 : 0.12) : 0 })); out.push(sk);
-  if (d.cut === 'jacket') { const of = fabric(...d.outer), j = top(0.5, { t: 0.027, e: 0.01, drape: 1, r: 0.07, soft: 7 }); j.material.side = THREE.DoubleSide; dye(j, { fab: of, map: 0, open: 0.062, up }); const js = skirt(j.userData.ring, { yHem: 0.19, rHem: 0.4, pad: 0.036, over: 0.012, fold: gathers(0.016, 11) }, j); dye(js, { fab: of, map: 1, gore: 10, open: 0.062, up }); out.push(j, js); }
+  if (d.cut === 'jacket') { const of = fabric(...d.outer), j = top(0.5, { t: 0.027, e: 0.01, drape: 1, r: 0.07, soft: 7 }); j.material.side = THREE.DoubleSide; dye(j, { fab: of, map: 0, open: 0.062, up }); const js = skirt(j.userData.ring, { yHem: 0.19, rHem: 0.4, pad: 0.036, over: body.geometry.userData.grown ? 0.03 : 0.012, fold: gathers(0.016, 11) }, j); if (body.geometry.userData.grown) { const P = js.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), k = 0.014 * Math.exp(-(((y - 1.045) / 0.022) ** 2)) * Math.max(0, Math.min(1, -P.getZ(i) / 0.05)), r = Math.hypot(P.getX(i), P.getZ(i) + 0.03) || 1; P.setX(i, P.getX(i) * (1 + k / r)); P.setZ(i, (P.getZ(i) + 0.03) * (1 + k / r) - 0.03); } js.geometry.computeVertexNormals(); }   /* room for the bodice below it at the back */ dye(js, { fab: of, map: 1, gore: 10, open: 0.062, up }); out.push(j, js); }
   let rel = new Relief(body, out);
   if (d.sash || d.tie || d.buckle) { const ties = waistTies(body, rel, d); if (fall) ties.forEach((m) => alongSkirt(m, sk)); out.push(...ties); }
   if (d.frill) out.push(...frills(body, d.sleeve, d.frill, up));

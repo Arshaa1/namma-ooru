@@ -3,18 +3,18 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=305';
-import { herBones, toesOn, sinkOf, herSteps } from './herlimbs.js?v=305';
-import { herFrame } from './herform.js?v=305';
-import { flatFeet, herWalkHands, lapHands, herStance, endStance } from './herstance.js?v=305';
-import { HairSwing } from './hairswing.js?v=305';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=305';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=306';
+import { herBones, toesOn, sinkOf, herSteps } from './herlimbs.js?v=306';
+import { herFrame } from './herform.js?v=306';
+import { flatFeet, herWalkHands, lapHands, herStance, endStance } from './herstance.js?v=306';
+import { HairSwing } from './hairswing.js?v=306';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=306';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=305';
-import { deepEyes } from './living.js?v=305';
-import { wetEyes, wetMat, cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics, loadFace, lashesOn, herEyes, herSkin, herPics, earsOf, earsJaw, lashCards, lashMat } from './face.js?v=305';
-import { farPerson } from './lod.js?v=305';
-import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=305';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=306';
+import { deepEyes } from './living.js?v=306';
+import { wetEyes, wetMat, cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics, loadFace, lashesOn, herEyes, herSkin, herPics, earsOf, earsJaw, lashCards, lashMat } from './face.js?v=306';
+import { farPerson } from './lod.js?v=306';
+import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=306';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -102,7 +102,7 @@ export class Avatar3 {
   shapeFace() { const f = this.opts.face, dh = this.woman ? 0 : 0.043; if (this.bodyMesh.geometry.userData.own) this.bodyMesh.geometry.dispose(); const g = this.bodyMesh.geometry = faceBody(this.plain, this.bodyMesh.skeleton.bones, f, !f || this.opts.ready); if (f && !this.opts.ready) g.userData.own = 1;
     const part = (m, base, fn) => { if (!m) return; if (m.geometry !== base && !m.userData.kept) m.geometry.dispose(); const k = !f || this.opts.ready ? base.uuid + faceKey(f) + (this.grown ? 'g' : '') : ''; let q = k && partFit.get(k); if (!q) { q = this.grown && m === this.eyeM ? herEyes(base, f, dh, true) : fn(base, f, dh); if (k) partFit.set(k, q); } m.geometry = q; m.userData.kept = !!k; }; part(this.eyeM, this.eyeG, this.woman ? herEyes : warpGeo); if (this.woman && this.browM && herPics.face_w) { const k = !f || this.opts.ready ? this.plain.uuid + faceKey(f) + 'lash' : '', m = this.browM; if (!m.userData.kept && m.geometry !== this.browG) m.geometry.dispose(); m.geometry = (k && partFit.get(k)) || lashesOn(g, this.bodyMesh.skeleton.bones); m.userData.kept = !!k; if (k) partFit.set(k, m.geometry); } else part(this.browM, this.browG, warpLashes);
     if (this.grown) { const k = !f || this.opts.ready ? this.plain.uuid + faceKey(f) + 'ear' : '', q = (k && partFit.get(k)) || earsOf(g, this.plain, this.bodyMesh.skeleton.bones); if (q) { if (k) partFit.set(k, q); if (!this.earM) { this.earM = new THREE.SkinnedMesh(q, this.bodyMesh.material); this.earM.bind(this.bodyMesh.skeleton, this.bodyMesh.bindMatrix); this.earM.frustumCulled = false; this.earM.castShadow = true; this.earM.userData.small = true; this.bodyMesh.add(this.earM); } else { if (!this.earM.userData.kept) this.earM.geometry.dispose(); this.earM.geometry = q; } this.earM.userData.kept = !!k; } }
-    if (this.grown && this.eyeM && herPics.eye_w) { const k = !f || this.opts.ready ? this.plain.uuid + faceKey(f) + 'wet' : '', q = (k && partFit.get(k)) || wetEyes(this.eyeM.geometry, g, this.bodyMesh.skeleton.bones); if (q) { if (k) partFit.set(k, q); if (!this.wetM) { this.wetM = new THREE.SkinnedMesh(q, wetMat()); this.wetM.bind(this.bodyMesh.skeleton, this.bodyMesh.bindMatrix); this.wetM.frustumCulled = false; this.wetM.renderOrder = 2; this.wetM.visible = this.eyeM.visible; this.bodyMesh.parent.add(this.wetM); } else { if (!this.wetM.userData.kept) this.wetM.geometry.dispose(); this.wetM.geometry = q; } this.wetM.userData.kept = !!k; } const lk = k && k.slice(0, -3) + 'hers', l = (lk && partFit.get(lk)) || lashCards(g, this.bodyMesh.skeleton.bones); if (l && this.wetM) { if (lk) partFit.set(lk, l); if (!this.lashM) { this.lashM = new THREE.SkinnedMesh(l, lashMat()); this.lashM.bind(this.bodyMesh.skeleton, this.bodyMesh.bindMatrix); this.lashM.frustumCulled = false; this.lashM.renderOrder = 3; this.lashM.userData.small = true; this.wetM.add(this.lashM); } else { if (!this.lashM.userData.kept) this.lashM.geometry.dispose(); this.lashM.geometry = l; } this.lashM.userData.kept = !!lk; } } if (this.browO) { this.browO.removeFromParent(); this.browO.geometry.dispose(); this.browO.material.dispose(); } this.browO = browsOn(this.bodyMesh, this.plain, this.opts.hair, f, dh); if (this.browO) { this.browO.visible = this.bodyMesh.visible; this.bodyMesh.parent.add(this.browO); if (this.smileO) { this.smileO.geometry.dispose(); this.smileO.material.dispose(); } this.smileO = smileOn(this.bodyMesh, this.plain, this.opts.skin, f, dh); if (this.smileO) this.browO.add(this.smileO); } }
+    if (this.grown && this.eyeM && herPics.eye_w) { const k = !f || this.opts.ready ? this.plain.uuid + faceKey(f) + 'wet' : '', q = (k && partFit.get(k)) || wetEyes(this.eyeM.geometry, g, this.bodyMesh.skeleton.bones); if (q) { if (k) partFit.set(k, q); if (!this.wetM) { this.wetM = new THREE.SkinnedMesh(q, wetMat()); this.wetM.bind(this.bodyMesh.skeleton, this.bodyMesh.bindMatrix); this.wetM.frustumCulled = false; this.wetM.renderOrder = 2; this.wetM.visible = this.eyeM.visible; this.bodyMesh.parent.add(this.wetM); } else { if (!this.wetM.userData.kept) this.wetM.geometry.dispose(); this.wetM.geometry = q; } this.wetM.userData.kept = !!k; } const lk = k && k.slice(0, -3) + 'hers', l = (lk && partFit.get(lk)) || lashCards(g, this.bodyMesh.skeleton.bones); if (l && this.wetM) { if (lk) partFit.set(lk, l); if (!this.lashM) { this.lashM = new THREE.SkinnedMesh(l, lashMat()); this.lashM.bind(this.bodyMesh.skeleton, this.bodyMesh.bindMatrix); this.lashM.frustumCulled = false; this.lashM.renderOrder = 3; this.lashM.userData.small = this.lashM.userData.fine = true; this.wetM.add(this.lashM); } else { if (!this.lashM.userData.kept) this.lashM.geometry.dispose(); this.lashM.geometry = l; } this.lashM.userData.kept = !!lk; } } if (this.browO) { this.browO.removeFromParent(); this.browO.geometry.dispose(); this.browO.material.dispose(); } this.browO = browsOn(this.bodyMesh, this.plain, this.opts.hair, f, dh); if (this.browO) { this.browO.visible = this.bodyMesh.visible; this.bodyMesh.parent.add(this.browO); if (this.smileO) { this.smileO.geometry.dispose(); this.smileO.material.dispose(); } this.smileO = smileOn(this.bodyMesh, this.plain, this.opts.skin, f, dh); if (this.smileO) this.browO.add(this.smileO); } }
   setSkin(c) { this.skin = this.opts.skin = c; if (!this.bodyMesh) return; const sc = new THREE.Color(c); if (this.grown) { this.bodyMesh.material.color.setRGB(Math.min(1.8, sc.r / BASE_SKIN.r) * 1.0, Math.min(1.8, sc.g / BASE_SKIN.g) * 1.0, Math.min(1.8, sc.b / BASE_SKIN.b) * 1.16); return; }   // a little less orange than the picture of the skin
     this.bodyMesh.material.color.setRGB(Math.min(1.25, sc.r / BASE_SKIN.r), Math.min(1.25, sc.g / BASE_SKIN.g), Math.min(1.25, sc.b / BASE_SKIN.b)); }
   // another face; quick = while a slider moves (clothes and scarf stay as they are)
@@ -114,8 +114,9 @@ export class Avatar3 {
   lod(d) {
     if (!this.mixer || this.half) return; if (!this.far) { if (!mayBuild(24)) return; this.far = farPerson(this); this.host.add(this.far); this.isFar = null; built(); }
     const own = this.outfit && /^[cn]\d\d$/.test(this.outfit.full || '') ? 3.4 : 1, want = this.isFar ? d > 16 * own : d > 18.5 * own;   // the dress collection keeps its pallu and borders much further
-    if (want === this.isFar) return; this.isFar = want; this.far.material = want ? this.far.userData.farMat : this.far.userData.ghost;
-    this.model.traverse((o) => { if (o.isMesh && o !== this.far) { o.visible = !want && !(this.bagOff && this.bagMeshes && this.bagMeshes.includes(o)); o.castShadow = false; } });
+    const slim = !!this.grown && d > (this.slim ? 9 : 10.5), trim = () => { if (slim === this.slim) return; this.slim = slim; if (!want) this.model.traverse((o) => { if (o.userData.fine) o.visible = !slim; }); };   // hair strips and lashes only where they can be seen
+    if (want === this.isFar) return trim(); this.slim = null; this.isFar = want; this.far.material = want ? this.far.userData.farMat : this.far.userData.ghost;
+    this.model.traverse((o) => { if (o.isMesh && o !== this.far) { o.visible = !want && !(this.bagOff && this.bagMeshes && this.bagMeshes.includes(o)); o.castShadow = false; } }); trim();
   }
 
   // long robes hide the legs underneath, so a swinging thigh can never poke through the cloth
