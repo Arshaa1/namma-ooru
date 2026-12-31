@@ -171,3 +171,10 @@ The user: "The 4 changes look great". Asked: softer neck hairline with wisps, fi
 - Measured: head and hip line to feet 0.0 mm moved in the standing pose at 3 sizes; pelvis front filled by up to 14.5 mm (it was real shape, not shading).
 - Open: neck on the biggest size 3.8 cm under the target (the locked jaw limits it), waist at the navel on the biggest 10 cm under the target (hips are locked), two faint dents beside the navel at the hip line, faint line under the chest, clothes not fitted to the new body and arms, poses with things in the hand not checked with the longer arms.
 - Next, only after OK: hands, feet; then clothes.
+
+## Sitting (not released, live is 306, waiting for OK). Round A was approved by the user
+- `js/hersit.js` (new, add to modulepreload in index.html at release): `herSit` = pose (trunk upright, knees over the ankles, feet flat, seat at 0.46), `shape` = shape key of the body on a chair, made the first time she sits (about 60 ms on the test computer), kept per body and height. `herStand` switches it off: standing is 0.0 mm changed, also after sitting and getting up.
+- Cause before: hunched back and shoulders = pose of the recorded clip (trunk 14 degrees forward). Flat buttocks = the skin moved rigidly with the thigh. Pinch at the neckline = pose only.
+- Used by all seated poses (sit, eat, read, sew, type, talk2, sitpray). NOT by riding (scooter, cab) and not on the ground. `sitHands` puts the hands on the thighs, `lapHands` lays them down.
+- Clothes are NOT touched: the user has not approved the body yet and does not want dresses adjusted now.
+- Open: knee 102 degrees (chairs are a little high for her legs), a woman 10 % shorter sinks 7 mm into the front edge of the seat, small edge at the lower back of the seat, lines above the knees.

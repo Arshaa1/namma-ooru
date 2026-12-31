@@ -58,7 +58,7 @@ const GX = 90, GZ = 100, C = 0.01, X0 = -0.45, Z0 = -0.2, JOINT = /^(hand|index_
 function lapMap(av) {
   const H = new Float32Array(GX * GZ).fill(-1), v = V(), inv = av.group.matrixWorld.clone().invert();
   for (const m of [av.bodyMesh, ...av.layers]) { if (!m.isSkinnedMesh || !m.visible) continue; const P = m.geometry.attributes.position, bind = m.userData.sit ? m.userData.sit.stand[0] : P, ix = m.geometry.index, n = P.count, X = new Float32Array(n * 3), ok = new Uint8Array(n); m.skeleton.update();
-    for (let i = 0; i < n; i++) if (bind.getY(i) < 1.0 && bind.getY(i) > 0.3 && Math.abs(bind.getX(i)) < 0.45) { v.fromBufferAttribute(P, i); m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld).applyMatrix4(inv); ok[i] = 1; X[i * 3] = (v.x - X0) / C; X[i * 3 + 1] = v.y; X[i * 3 + 2] = (v.z - Z0) / C; }
+    for (let i = 0; i < n; i++) if (bind.getY(i) < 1.0 && bind.getY(i) > 0.3 && Math.abs(bind.getX(i)) < 0.45) { m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld).applyMatrix4(inv); ok[i] = 1; X[i * 3] = (v.x - X0) / C; X[i * 3 + 1] = v.y; X[i * 3 + 2] = (v.z - Z0) / C; }
     const N = ix ? ix.count : n; for (let t = 0; t < N; t += 3) { const a = ix ? ix.getX(t) : t, b = ix ? ix.getX(t + 1) : t + 1, c = ix ? ix.getX(t + 2) : t + 2; if (!ok[a] || !ok[b] || !ok[c]) continue;
       const ax = X[a * 3], az = X[a * 3 + 2], bx = X[b * 3] - ax, bz = X[b * 3 + 2] - az, cx = X[c * 3] - ax, cz = X[c * 3 + 2] - az, d = bx * cz - cx * bz; if (Math.abs(d) < 1e-5) continue;
       const x0 = Math.max(0, Math.ceil(ax + Math.min(0, bx, cx))), x1 = Math.min(GX - 1, Math.floor(ax + Math.max(0, bx, cx))), z0 = Math.max(0, Math.ceil(az + Math.min(0, bz, cz))), z1 = Math.min(GZ - 1, Math.floor(az + Math.max(0, bz, cz)));
