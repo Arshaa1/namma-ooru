@@ -179,7 +179,11 @@ for k in D.files:
         for s in SD:add(s,f'fix_{k[3:]}_{s}',D[k].astype('f8')*(MX if s=='l' else 1)*sm(CUT,CUT+.012,-P[:,0])[:,None])
 FX=np.load(H+'/fist.npz')                                       # flesh pressed together in the closed hand, and the skin beside a straight index finger (hand/fist.py)
 for k in FX.files:
+    if k[:2]=='n_':continue
     for s in SD:add(s,f'fix_{k}_{s}',FX[k].astype('f8')*(MX if s=='l' else 1)*sm(CUT,CUT+.012,-P[:,0])[:,None])
+for k in FX.files:                                               # hand/full.py: the light directions of these are exact in the pose they are made for
+    if k[:2]=='n_':
+        for s in SD:HS[s][f'fix_{k[2:]}_{s}'][1]=FX[k].astype('f8')*(MX if s=='l' else 1)
 fing=WH[:,1:].sum(1)
 for k in S:                                                      # what the body's shapes do at the ring
     for s in SD:
@@ -239,6 +243,9 @@ for s in('l','r'):
     drv['correctives'].append({'shape':f'fix_wrist_rest_{s}','bone':f'hand_{s}','angle':'wrist','keys':[[-15,0],[-5,1.25],[0,0]]})
 for s in('l','r'):                                               # hand/fist.py, KEYS
     for k,b,*b2 in(('fist_thumb',('thumb_03',[[25,0],[50,1]]),('middle_01',[[60,0],[88,1]])),('fist',('middle_02',[[82,0],[100,1]]),('middle_01',[[60,0],[88,1]])),('fist_index',('index_02',[[82,0],[98,1]]),('index_01',[[60,0],[88,1]])),('point',('middle_01',[[35,0],[90,1]]),('index_01',[[10,1],[50,0]])),('web',('thumb_03',[[30,0],[45,1]]),('middle_01',[[57,0],[75,1]])),('web_grip',('thumb_01',[[20,1],[30,0]]),('index_01',[[45,0],[60,1]]),('thumb_03',[[30,1],[45,0]]))):drv['correctives'].append({'shape':f'fix_{k}_{s}','bone':f'{b[0]}_{s}','keys':b[1],'also':[{'bone':f'{q[0]}_{s}','keys':q[1]} for q in b2]})
+sys.path.insert(0,H);from fillkeys import KEYS as FK
+for s in('l','r'):                                               # hand/fillkeys.py
+    for k,q in FK.items():q=[{'bone':f'{b}_{s}','keys':v} for b,v in q.items()];drv['correctives'].append({'shape':f'fix_{k}_{s}',**q[0],'also':q[1:]})
 tb=N[bi['lowerarm_twist_01_r'],:3,:3];tl=N[bi['lowerarm_twist_01_l'],:3,:3];r6=lambda v:[round(float(x),6) for x in v]
 drv['wrist_axes']={'about':'angle: wrist is how far the hand is bent to its back (+) or to its palm (-), degrees. Take the line from hand to middle_01 in the space of lowerarm_twist_01 of the same side (turn that bone first, see twist), length 1: angle = arcsin of its part along back, less the same number at rest.','back_l':r6(tl.T@[0,1,0]),'back_r':r6(tb.T@[0,1,0])}
 drv['about']+=' angle: wrist, see wrist_axes. The finger shapes (fix_index_01_l and so on) and part of size, elbow, seat and wrist are on the mesh Hands: give every mesh the same strengths.'

@@ -1,38 +1,51 @@
 # python matte.py <work folder>/out : one skin from the elbow to the hand. 1. colour: the forearm gets one clean skin colour (the old picture had greenish and dark patches there), the hand comes to the same colour over 8 cm; fine relief and shade fade out at the join, so no line shows in any skin tone. 2. the skin of the forearm is made less glossy (roughness .62 -> .88 between hand and elbow), so no pale band of light lies on it when the wrist is bent and the arm is seen along its length.
-# Only the gloss pictures orm.png and hands_orm.png are touched, same size. Doing it twice changes nothing.
+# The colour and relief of the hand are painted anew from hand/pictures each time; the rest can be done twice without a change.
 import sys,os,numpy as np
 from PIL import Image
 from scipy import ndimage
 o=sys.argv[1];sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));TOP=.88
-def field(f,P,UV,T,where):                                       # for every point of the picture its |x| on the body (-1: not skin of this part)
-    a=np.array(Image.open(f).convert('RGB'));H,W=a.shape[:2];x=np.abs(P[:,0]);g=np.full((H,W),-1.,'f4');px=UV%1*[W,H]-.5
+def field(f,P,UV,T,where,vals=None):                             # for every point of the picture its |x| on the body (-1: not skin of this part); vals: more values of the points that are wanted there too
+    a=np.array(Image.open(f).convert('RGB'));H,W=a.shape[:2];x=np.abs(P[:,0])[:,None] if vals is None else np.c_[np.abs(P[:,0]),vals];g=np.full((H,W,x.shape[1]),-1.,'f4');px=UV%1*[W,H]-.5
     for t in T[where(P[T].mean(1))]:
         q=px[t];lo=np.floor(q.min(0)).astype(int);hi=np.ceil(q.max(0)).astype(int)
         if (hi-lo).max()>1500:print('left out, too wide',hi-lo);continue
-        X,Y=np.meshgrid(np.arange(lo[0],hi[0]+1),np.arange(lo[1],hi[1]+1));M=np.array([[q[0,0]-q[2,0],q[1,0]-q[2,0]],[q[0,1]-q[2,1],q[1,1]-q[2,1]]]);d=np.linalg.det(M)
+        X,Y=np.meshgrid(np.arange(lo[0],hi[0]+1),np.arange(lo[1],hi[1]+1));e,h=q[0]-q[2],q[1]-q[2];d=e[0]*h[1]-e[1]*h[0]
         if abs(d)<1e-9:continue
-        u,v=np.einsum('ij,jab->iab',np.linalg.inv(M),np.array([X-q[2,0],Y-q[2,1]]));m=(u>-.02)&(v>-.02)&(u+v<1.02)&(X>=0)&(Y>=0)&(X<W)&(Y<H);g[Y[m],X[m]]=(u*x[t[0]]+v*x[t[1]]+(1-u-v)*x[t[2]])[m]
-    k=g>0;dist,i=ndimage.distance_transform_edt(~k,return_indices=True);return a,np.where(dist<8*W/4096+4,g[i[0],i[1]],-1)
+        X_,Y_=X-q[2,0],Y-q[2,1];u=(h[1]*X_-h[0]*Y_)/d;v=(e[0]*Y_-e[1]*X_)/d;m=(u>-.02)&(v>-.02)&(u+v<1.02)&(X>=0)&(Y>=0)&(X<W)&(Y<H);u,v=u[m][:,None],v[m][:,None];g[Y[m],X[m]]=u*x[t[0]]+v*x[t[1]]+(1-u-v)*x[t[2]]
+    k=g[...,0]>0;dist,i=ndimage.distance_transform_edt(~k,return_indices=True);r=np.where((dist<8*W/4096+4)[...,None],g[i[0],i[1]],-1);return a,r[...,0] if vals is None else r
 def lift(f,*q):
     f=os.path.realpath(f);a,g=field(f,*q)
     r=np.where(g>0,.60+(TOP-.60)*sm(.43,.52,g)*(1-sm(.715,.765,g)),0);b=a.copy();b[...,1]=np.maximum(a[...,1],np.where(r>.601,r*255+.5,0).astype('u1'))
     b[...,1]=np.where(a[...,1]<115,a[...,1],b[...,1]) if 'hands' in f else b[...,1]        # nails stay glossy
     Image.fromarray(b).save(f,compress_level=9);print(os.path.basename(f),'points changed %.1f %%'%((a!=b).any(-1).mean()*100))
 SKIN=np.array([225.,174.,139.]);FLAT=np.array([128,128,255.])   # a colour that every picture format keeps exactly; flat relief
-def paint(f,*q):
-    f=os.path.realpath(f);a,g=field(f,*q);c=a.astype('f8');n='normal' in f;on=g>0;hand='hands' in f
-    if hand:
-        near=on*(1-sm(.703,.752,g)) if not n else on*(1-sm(.722,.775,g))      # the relief comes in later than the colour: a crease of the old hand picture lay as a line across the inside of the wrist
-       
-        if n:c+=(near[...,None])*(FLAT-c)
-        else:
-            s_=30*a.shape[0]/2048;k=np.maximum(ndimage.gaussian_filter(on.astype('f8'),s_),1e-3);low=np.stack([ndimage.gaussian_filter(np.where(on,c[...,i],0),s_)/k for i in range(3)],-1);c+=(on*(1-sm(.712,.86,g)))[...,None]*(SKIN-low);c+=near[...,None]*(SKIN-c)
-    else:c+=(on*sm(.44,.55,g))[...,None]*((FLAT if n else SKIN)-c)
-    if hand and not n:c+=(on*sm(.700,.704,g)*(1-sm(.80,.86,g)))[...,None]*(np.random.default_rng(1).random(g.shape)[...,None]-.5)   # the change is so slow that whole steps of colour would show: mix them
-    b=np.clip(c+.5,0,255).astype('u1');Image.fromarray(b).save(f,compress_level=9);print(os.path.basename(f),'points changed %.1f %%'%((a!=b).any(-1).mean()*100))
+def paint(f,*q):                                                 # the forearm (the picture of the body)
+    f=os.path.realpath(f);a,g=field(f,*q);c=a.astype('f8');on=g>0;c+=(on*sm(.44,.55,g))[...,None]*((FLAT if 'normal' in f else SKIN)-c);save(f,a,c)
+def save(f,a,c):b=np.clip(c+.5,0,255).astype('u1');Image.fromarray(b).save(f,compress_level=9);print(os.path.basename(f),'points changed %.1f %%'%((a!=b).any(-1).mean()*100))
+TENDON,KNUCKLE=.00055,.0006                                      # metres
+SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),'hand/pictures/')
+def hands(P,N,UV,T):                                             # the hand, always painted anew from hand/pictures (the first pictures, with the pink of the palm and the lines at the wrist)
+    all_=lambda c:np.abs(c[:,0])<9;half=len(P)//2;t=T[(T<half).all(1)]
+    a,r=field(SRC+'hands_skin.png',P,UV,t,all_,np.c_[N[:,1],P]);g,ny=r[...,0],r[...,1];X=r[...,2:];c=a.astype('f8');on=g>0;back=sm(-.25,.35,ny)
+    s_=30*a.shape[0]/2048;k=np.maximum(ndimage.gaussian_filter(on.astype('f8'),s_),1e-3);low=np.stack([ndimage.gaussian_filter(np.where(on,c[...,i],0),s_)/k for i in range(3)],-1)
+    # one skin with the forearm: the back of the hand up to the knuckles; on the palm only the last 3 cm, there the pink comes in softly
+    w_=back*(1-sm(.735,.86,g))+(1-back)*(1-sm(.704,.742,g));c+=(on*w_)[...,None]*(SKIN-low)
+    pink=on*(1-back)*sm(.712,.765,g);tips=on*sm(.835,.875,g)*(1-back*.7);c*=1+(pink[...,None]*np.array([.012,-.026,-.018])+tips[...,None]*np.array([.0,-.03,-.022]))
+    near=on*(1-sm(.7005,.708,g));c+=near[...,None]*(SKIN-c);c+=(on*sm(.700,.704,g)*(1-sm(.80,.86,g)))[...,None]*(np.random.default_rng(1).random(g.shape)[...,None]-.5)   # the change is slow: whole steps of colour would show, mix them
+    save(o+'/hands_skin.png',a,c)
+    b=np.array(Image.open(SRC+'hands_normal.png').convert('RGB'));c=b.astype('f8');c+=(on*(1-sm(.7005,.708,g)))[...,None]*(FLAT-c)
+    # soft tendons and knuckles on the back of the hand: only in the relief picture, the shape of the open hand stays as it is
+    J=np.load(os.path.join(SRC,'../hand.npz'))['joints'];up=sm(.2,.65,ny)*sm(.704,.724,g);h_=np.zeros_like(g);W0=np.array([-.722,-.1075])
+    for i in range(4):
+        q=X[...,[0,2]];a_=J[i,0][[0,2]];b_=W0+[0,(i-1.5)*-.0052];t_=np.clip((q-a_)@(b_-a_)/((b_-a_)@(b_-a_)),0,1);e=np.linalg.norm(q-a_-t_[...,None]*(b_-a_),axis=-1);h_+=TENDON*[.8,1.,.95,.8][i]*np.exp(-.5*(e/(.0017+.0006*t_))**2)*sm(.02,.2,t_)*(1-sm(.5,1.,t_));h_+=KNUCKLE*np.exp(-.5*(np.linalg.norm((q-a_-[.001,0])/[.0058,.0048],axis=-1))**2)
+        if i<3:m_=(a_+J[i+1,0][[0,2]])/2;h_-=KNUCKLE*.7*np.exp(-.5*(np.linalg.norm((q-m_)/[.008,.0032],axis=-1))**2)
+    h_=ndimage.gaussian_filter(h_*up,2.);Xs=ndimage.gaussian_filter(X,(1,1,0));du=np.maximum(np.linalg.norm(np.gradient(Xs,axis=1),axis=-1),1e-5);dv=np.maximum(np.linalg.norm(np.gradient(Xs,axis=0),axis=-1),1e-5);z=on*(ndimage.minimum_filter(on,9))*up;c[...,0]-=np.clip(np.gradient(h_,axis=1)/du,-.5,.5)*z*127;c[...,1]+=np.clip(np.gradient(h_,axis=0)/dv,-.5,.5)*z*127
+    save(o+'/hands_normal.png',b,c)
 w=np.load(o+'/work.npz');h=np.load(o+'/hands.npz')
-lift(o+'/orm.png',w['R0'],w['UV'],w['IX'].reshape(-1,3),lambda c:(np.abs(c[:,0])>.40)&(c[:,1]>1.2))
-lift(o+'/hands_orm.png',h['P'],(h['UV']-[2.0695,.0745])/.895,h['IX'].reshape(-1,3),lambda c:np.abs(c[:,0])<.78)
-for n in('skin','normal'):
-    paint(f'{o}/{n}.png',w['R0'],w['UV'],w['IX'].reshape(-1,3),lambda c:(np.abs(c[:,0])>.40)&(c[:,1]>1.2))
-    paint(f'{o}/hands_{n}.png',h['P'],(h['UV']-[2.0695,.0745])/.895,h['IX'].reshape(-1,3),lambda c:np.abs(c[:,0])<.82)
+A=(w['R0'],w['UV'],w['IX'].reshape(-1,3),lambda c:(np.abs(c[:,0])>.40)&(c[:,1]>1.2));B=((h['UV']-[2.0695,.0745])/.895,h['IX'].reshape(-1,3))
+JOBS={'orm':lambda:lift(o+'/orm.png',*A),'hands_orm':lambda:lift(o+'/hands_orm.png',h['P'],*B,lambda c:np.abs(c[:,0])<.78),'skin':lambda:paint(o+'/skin.png',*A),'normal':lambda:paint(o+'/normal.png',*A),'hands':lambda:hands(h['P'],h['n'],*B)}
+import multiprocessing as mp                                     # the pictures do not depend on each other: side by side
+R=[mp.get_context('fork').Process(target=JOBS[k]) for k in (sys.argv[2:] or JOBS)]
+for r in R:r.start()
+for r in R:r.join()
+if any(r.exitcode for r in R):sys.exit(1)

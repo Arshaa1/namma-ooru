@@ -3,7 +3,9 @@ from griplib import *
 import griplib as G,things as TH,fist as FI,sys
 from things import THINGS,dist,mesh
 _f=np.load(HERE+'/fist.npz')
-for k in _f.files:EXTRA[k]=[_f[k].astype('f8'),FI.on(k)]
+import full as FU
+for k in _f.files:
+    if k[:2]!='n_':EXTRA[k]=[_f[k].astype('f8'),(FU if k[:4]=='fill' else FI).on(k)]
 G.HI[[1,5,9,13]]=88
 def place(o,X,Y,Z,at=(0,0,0)):                                   # point at (mm) of the thing lies at o, its axes point along X, Y, Z (space of the resting hand: fingers -x, palm -y, thumb +z)
     m=np.eye(4);Z=unit(np.array(Z,float));Y=np.array(Y,float);Y=unit(Y-Y@Z*Z);m[:3,:3]=np.c_[np.cross(Y,Z),Y,Z];m[:3,3]=np.array(o)-m[:3,:3]@np.array(at)/1000;return m

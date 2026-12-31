@@ -11,7 +11,7 @@ def outline(P):                                                  # seen from the
     for x in xs:k=(A[:,0]-x)*(B[:,0]-x)<0;f=(x-A[k,0])/(B[k,0]-A[k,0]);o.append((A[k,2]+f*(B[k,2]-A[k,2])).max()*1000)
     o=np.array(o);n=len(o);H=np.array([o[i] if i in(0,n-1) else max(o[a]+(o[b]-o[a])*(i-a)/(b-a) for a in range(i) for b in range(i+1,n)) for i in range(n)]);s=np.degrees(np.arctan(np.gradient(np.convolve(np.pad(o,2,'edge'),np.ones(5)/5,'valid'))));return round((H-o).max(),1),round(np.abs(s[6:]-s[:-6]).max())
 if __name__=='__main__':
-    F=dict(np.load(HERE+'/fist.npz'));J=json.load(open(HERE+'/fist.json'));[F.pop(k,None) for k in('web','web_grip')]
+    F=dict(np.load(HERE+'/fist.npz'));J=json.load(open(HERE+'/fist.json'));[F.pop(k) for k in list(F) if k in('web','web_grip') or 'fill' in k]
     for k in F:EXTRA[k]=[F[k].astype('f8'),fist.on(k)]
     t0,t1,a=CJ[13],CJ[14],CJ[BI['index_01']];n=unit(np.cross(a-t0,t1-t0));n*=np.sign(n[1]);h=(P0-t0)@n;b,c=tri(P0,t0,a,t1);fr=N0@n;x=np.array(J['fist']);P=pose(x);nn=normals(P);d0=unit(nn[(b>.1)&(c>.1)&(b+c<.9)&(fr>.3)].mean(0))
     m=sm(-.12,.2,b)*sm(-.3,.05,c)*(1-sm(1.,1.18,b+c))*sm(-.75,-.2,fr)*(np.abs(h)<.035)*(1-sm(.1,.4,W[:,1:13].sum(1)))*(1-sm(.5,.95,W[:,14:].sum(1)));m=smooth(m[:,None],None,8)[:,0]*(1-sm(-.735,-.715,P0[:,0]))
