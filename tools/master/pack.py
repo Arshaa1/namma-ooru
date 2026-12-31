@@ -20,14 +20,15 @@ if what=='pictures':
     d/=np.linalg.norm(d,axis=-1,keepdims=True);Image.fromarray(((d+1)*127.5+.5).astype('u1')).save(out+'/normal.png',compress_level=1)
     a=raw('eye',1024);Image.fromarray(spread(a[...,:3],a[...,3]>0)).save(out+'/eye.png');a=raw('lash',1024).copy();m=a[...,3]>40;a[...,:3]=spread(a[...,:3],m);Image.fromarray(a).save(out+'/lash.png')
     print('pictures done')
-bone=[b[0] for b in wj['bones']];R0,J,W=Wk['R0'],Wk['J'],Wk['W']
+Hd=np.load(out+'/hands.npz');bone=[b[0] for b in wj['bones']];R0,J,W=Wk['R0'],Wk['J'],Wk['W']
 if what=='lodin':
     reg=np.full(len(R0),2,'u1');hand=np.zeros(len(R0))
     for i,b in enumerate(bone):
         if b.startswith(('hand','index','middle','ring','pinky','thumb')): hand+=(W*(J==i)).sum(1)
     reg[(R0[:,1]>1.475)&(abs(R0[:,0])<.13)]=0;reg[hand>.5]=1
     for i,k in enumerate(('ear','toe','nail','lid','mouth')): reg[SEG[k]]=3+i
-    for k,a,t in(('bp',R0,'f4'),('bn',Wk['n0'],'f4'),('bu',Wk['UV'],'f4'),('bi',Wk['IX'],'u4'),('breg',reg,'u1'),('ep',Wk['ep'],'f4'),('en',Wk['en'],'f4'),('eu',Wk['eu'],'f4'),('ei',Wk['ei'],'u4'),('lp',Wk['lp'],'f4'),('ln',Wk['ln'],'f4'),('lu',Wk['lu'],'f4'),('li',Wk['li'],'u4')): a.astype(t).tofile(f'{out}/{k}.raw')
+    lk=np.zeros(len(R0),'u1');lk[Hd['body_ring']]=1;nh=len(Hd['P'])//2;hl=np.zeros(nh,'u1');hl[Hd['ring'][Hd['ring']<nh]]=1   # the ring at the wrist stays point for point; the left hand is thinned as the right one
+    for k,a,t in(('block',lk,'u1'),('hp',Hd['P'][:nh],'f4'),('hn',Hd['n'][:nh],'f4'),('hu',Hd['UV'][:nh],'f4'),('hi',Hd['IX'][:len(Hd['IX'])//2],'u4'),('hlock',hl,'u1'),('bp',R0,'f4'),('bn',Wk['n0'],'f4'),('bu',Wk['UV'],'f4'),('bi',Wk['IX'],'u4'),('breg',reg,'u1'),('ep',Wk['ep'],'f4'),('en',Wk['en'],'f4'),('eu',Wk['eu'],'f4'),('ei',Wk['ei'],'u4'),('lp',Wk['lp'],'f4'),('ln',Wk['ln'],'f4'),('lu',Wk['lu'],'f4'),('li',Wk['li'],'u4')): a.astype(t).tofile(f'{out}/{k}.raw')
 class Glb:
     def __init__(s):s.b=bytearray();s.g={'asset':{'version':'2.0','generator':'namma-ooru tools/master'},'scene':0,'scenes':[],'nodes':[],'meshes':[],'skins':[],'materials':[],'textures':[],'images':[],'samplers':[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071}],'accessors':[],'bufferViews':[],'animations':[]}
     def view(s,d,target=None):
@@ -76,18 +77,23 @@ def skinmat(G,sizes):
     if sizes[2]:m['normalTexture']=o('normal',sizes[2])
     G.g['materials']+=[m,{'name':'Eyes','pbrMetallicRoughness':{'baseColorTexture':o('eye',sizes[3]),'metallicFactor':0,'roughnessFactor':.12}}]
     if sizes[4]:G.g['materials'].append({'name':'Lashes','alphaMode':'BLEND','doubleSided':True,'pbrMetallicRoughness':{'baseColorTexture':o('lash',sizes[4],False),'metallicFactor':0,'roughnessFactor':.9}})
+def handmat(G,z):                                                # the picture of the hands: one for both
+    o=lambda n:G.tex((lambda i:i if i.width==z else i.resize((z,z),Image.LANCZOS))(Image.open(f'{out}/{n}.png')),n);m={'name':'Hands','pbrMetallicRoughness':{'baseColorTexture':o('hands_skin'),'metallicFactor':0,'roughnessFactor':1 if z>200 else .6}}
+    if z>200:m['pbrMetallicRoughness']['metallicRoughnessTexture']=o('hands_orm');m['normalTexture']=o('hands_normal')
+    G.g['materials'].append(m);return len(G.g['materials'])-1
 def cloth(old):                                                  # how far inside the top and the leggings each point of the skin lies
     ax,y,z=abs(old[:,0]),old[:,1],old[:,2];f=sm(-.03,.03,z);dn=.07*(1-f)+.1*f;q=(1.5-y)/dn;le=np.hypot(ax/.08,q);nk=np.where(q<0,ax-.08,(le-1)*le/np.maximum(.001,np.hypot(ax/.0064,q/dn)));xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,y-.115))
     return tank,leg
 if what=='glb':
     drv=json.load(open(out+'/drivers.json'));lod=json.load(open(out+'/lod.json'));sh=list(Wk['sh']);SP,SN=Wk['SP'],Wk['SN'];eu=(Wk['eu']-[.4932,.4985])/.36720+.5;head=int(Wk['head']);one=lambda n:(np.tile([head,0,0,0],(n,1)),np.tile([1,0,0,0],(n,1)))
-    keep={'woman_master':sh,'woman_phone':sh,'woman_middle':[s for s in sh if not s.startswith(('blink'))],'woman_far':['size_slim','size_big']+[s for s in sh if s.startswith(('fix_hip_bend80','fix_hip_bend120','fix_hip_open','fix_seat','fix_knee_sit','fix_knee_mid','fix_knee_deep','fix_arm_front90','fix_arm_side135','fix_arm_front135','fix_arm_up180'))]};pics={'woman_master':(S,2048,S,1024,1024),'woman_phone':(2048,1024,1024,512,512),'woman_middle':(1024,512,512,256,256),'woman_far':(512,0,0,128,0)};rep={}
+    keep={'woman_master':sh,'woman_phone':sh,'woman_middle':[s for s in sh if not s.startswith(('blink'))],'woman_far':['size_slim','size_big']+[s for s in sh if s.startswith(('fix_hip_bend80','fix_hip_bend120','fix_hip_open','fix_seat','fix_knee_sit','fix_knee_mid','fix_knee_deep','fix_arm_front90','fix_arm_side135','fix_arm_front135','fix_arm_up180'))]};pics={'woman_master':(S,2048,S,1024,1024),'woman_phone':(2048,1024,1024,512,512),'woman_middle':(1024,512,512,256,256),'woman_far':(512,0,0,128,0)};rep={};hz={'woman_master':2048,'woman_phone':1024,'woman_middle':512,'woman_far':128};hs=[str(k) for k in Hd['sh']]
     old=np.fromfile(cap+'/rest1.raw','f4').reshape(-1,3).astype('f8');cv=np.full(len(R0),-1.);cv[:len(old)]=np.maximum(*cloth(old))
     for f in keep:
-        L=lod.get(f.split('_')[1]) or {'body':Wk['IX'],'eyes':Wk['ei'],'lash':Wk['li']};G=Glb();skeleton(G,{'drivers':drv,'licence':'CC0: made from Universal Base Characters by Quaternius'});skinmat(G,pics[f]);sel=[(s,SP[i],SN[i]) for i,s in enumerate(sh) if s in keep[f]]
+        L=lod.get(f.split('_')[1]) or {'body':Wk['IX'],'eyes':Wk['ei'],'lash':Wk['li'],'hands':Hd['IX']};G=Glb();skeleton(G,{'drivers':drv,'licence':'CC0: made from Universal Base Characters by Quaternius; hands from the Blender Studio Human Base Meshes (CC0)'});skinmat(G,pics[f]);sel=[(s,SP[i],SN[i]) for i,s in enumerate(sh) if s in keep[f]]
         bt=np.array(L['body'],'u4').reshape(-1,3);under=(cv[bt]>.007).all(1);bt=np.vstack([bt[~under],bt[under]])   # the skin that the basic outfit always covers comes last
         a=mesh(G,'Body',R0,Wk['n0'],Wk['UV'],J,W,bt.ravel(),0,sel);G.g['meshes'][-1]['extras']['covered_from']=int((~under).sum()*3);e=mesh(G,'Eyes',Wk['ep'],Wk['en'],eu,np.c_[Wk['ej'],np.zeros((len(eu),3),int)],one(len(eu))[1],np.array(L['eyes'],'u4'),1,[]);t=a[1]+e[1];v=a[2]+e[2]
         if len(L['lash']):l=mesh(G,'Lashes',Wk['lp'],Wk['ln'],Wk['lu'],*one(len(Wk['lp'])),np.array(L['lash'],'u4'),2,[(k,Wk['lb'][i],np.zeros_like(Wk['lp'])) for i,k in enumerate(('blink_l','blink_r')) if k in keep[f]]);t+=l[1];v+=l[2]
+        hk=[k for k in hs if k in keep[f] or (f!='woman_far' and k not in sh)];h_=mesh(G,'Hands',Hd['P'],Hd['n'],(Hd['UV']-[2.0695,.0745])/.895,Hd['J'],Hd['W'],np.array(L['hands'],'u4'),handmat(G,hz[f]),[(k,Hd['SP'][hs.index(k)],Hd['SN'][hs.index(k)]) for k in hk]);t+=h_[1];v+=h_[2]
         # the approved poses, one picture each, with the strength of every shape
         tm=G.acc(np.array([0,1],'f4'),'SCALAR',True)
         for i,s in enumerate(Wk['st']):
@@ -95,7 +101,7 @@ if what=='glb':
             def ch(node,path,val,kind):an['samplers'].append({'input':tm,'output':G.acc(np.ascontiguousarray(val),kind),'interpolation':'LINEAR'});an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':node,'path':path}})
             for b in range(len(bone)):ch(b,'rotation',np.stack([q[b]]*2),'VEC4')
             for b in(0,1):ch(b,'translation',np.stack([l[b,:3,3].astype('f4')]*2),'VEC3')
-            ch(a[0],'weights',np.tile(np.array([wj['weights'][s][k[0]] for k in sel],'f4'),2),'SCALAR');G.g['animations'].append(an)
+            ch(a[0],'weights',np.tile(np.array([wj['weights'][s][k[0]] for k in sel],'f4'),2),'SCALAR');ch(h_[0],'weights',np.tile(np.array([wj['weights'][s].get(k,0) for k in hk],'f4'),2),'SCALAR');G.g['animations'].append(an)
         G.save(f'{out}/{f}.glb');rep[f]=[t,v,len(G.b)/1e6,len(sel)];print(f,'triangles',t,'points',v,'shapes',len(sel),'MB %.1f'%(len(G.b)/1e6))
     json.dump(rep,open(out+'/report.json','w'))
 def knife(V,T,f):                                                # keeps the side where f>0, cutting the triangles on the line

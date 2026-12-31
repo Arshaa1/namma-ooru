@@ -15,14 +15,14 @@ for i in list(bpy.data.images):
     j=i.file_format=='JPEG';n=i.name.split('.')[0]+('.jpg' if j else '.png');f=os.path.join(tmp,n);open(f,'wb').write(bytes(i.packed_file.data));k=bpy.data.images.load(f);k.colorspace_settings.name=i.colorspace_settings.name;i.user_remap(k);bpy.data.images.remove(i);k.name=n
 rough={}
 for i in bpy.data.images:                                        # FBX knows no packed picture: the roughness (its green) goes in as a grey picture of its own
-    if not i.name.startswith('orm'): continue
+    if not('orm' in i.name): continue
     from PIL import Image as P
-    f=os.path.join(tmp,'skin_roughness.jpg');P.open(os.path.join(tmp,i.name)).convert('RGB').split()[1].save(f,quality=94);rough['Skin']=bpy.data.images.load(f);rough['Skin'].colorspace_settings.name='Non-Color'
+    m_='Hands' if 'hands' in i.name else 'Skin';f=os.path.join(tmp,m_.lower()+'_roughness.jpg');P.open(os.path.join(tmp,i.name)).convert('RGB').split()[1].save(f,quality=94);rough[m_]=bpy.data.images.load(f);rough[m_].colorspace_settings.name='Non-Color'
 for m in bpy.data.materials:                                     # the plain numbers say 'matt', for programs that do not read the picture
     if not m.node_tree: continue
     for n in list(m.node_tree.nodes):
         if n.type!='BSDF_PRINCIPLED': continue
-        for k,x in(('Roughness',.62 if m.name=='Skin' else None),('Metallic',0),('Specular IOR Level',.15)):
+        for k,x in(('Roughness',.62 if m.name in('Skin','Hands') else None),('Metallic',0),('Specular IOR Level',.15)):
             i=n.inputs[k]
             for l in list(i.links): m.node_tree.links.remove(l)
             if x is not None and not(m.name=='Eyes' and k!='Metallic'): i.default_value=x
