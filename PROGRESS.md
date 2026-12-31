@@ -117,6 +117,16 @@ The user: "The 4 changes look great". Asked: softer neck hairline with wisps, fi
 - To watch at the speed test: one woman close up has 106,000 triangles in 15 pieces (86,000 in 12 before the ears, the bun and the lashes); far away 2,500 as before.
 - Still different from the picture: fewer loose hairs standing off the head and bun, wisps in the neck a little straighter.
 
+## The list of 13 points for hair, eyes and skin (31 Dec 2026), WAITING FOR OK. Not called final: see "Still different"
+- Compared with the picture at the same angle, crop and light (soft light from the front and above). Sheet: `tools/face/blender/classic_vs_reference.png`.
+- Hair (js/hergroom.js new, js/herhair.js, js/hernape.js): near-black warm brown, shine along the strands that breaks up lock by lock, darker roots; round head without dip; hairline measured from the picture, fine baby hairs; the neck edge fades out in long thin hairs, also behind the ear; bun closer and tilted, uneven, hole off the middle, a wrapped strand, shadow on the scalp. Buzzed, curly and the fringe of "buns" got their own repair. The far copy has a fuller bun.
+- Eyes (js/face.js `ballEyes`, `lashCards`; js/living.js `deepEyes`; js/herface.js `restLid`): a round ball with a clear dome instead of the flat one, so the iris is seen from the side; window reflection; lighter white with soft shade; no black line, a brown shade at the roots; more arch; curved upper lashes, short lower lashes; pink wet corner, thin wet rim; the outer corner lies 3.4 mm further back. Closed eyes: brown edge with lashes.
+- Skin (tools/face/blender/photo_skin.py, js/living.js, js/herface.js `neckSoft`): the stains were light and shadow of the photo, only detail finer than about 2 mm stays. Face and body picture have the same colour (217,162,125). The band on the neck was no shadow: a small ridge in the shape where head and body meet, now smoothed (above 1.49 m), and the pores begin gradually.
+- Checked: body below 1.47 m same fingerprint (221125ea3a89a3), 0 open edges, girls and men same pixels (6 pictures, difference 0), 12 hairstyles, hijab, 8 faces, 4 skin colours, closed eyes, open mouth, far copy, game starts in demo without errors.
+- Still different from the picture: fewer loose hairs on the head, in front of the ear and at the bun; the hair in the neck is denser and straighter; the edge of the bun is a little bumpy from the side, and from 3/4 the head hides it; the skin is a little less pink and shines less on the forehead; the lashes are thinner; the outline of the jaw is slightly angular; from the side the eye is a little shorter; the join of the closed lid is faintly visible.
+- Old faults seen again, for the hijab step: small gap at the jaw, a few loose dots at the front edge from the side.
+- To watch at the speed test: one woman close up now has 138,000 triangles in 15 pieces (106,000 before); far away 2,460.
+
 ## Body sizes of the woman look too alike (measured 30 Dec 2026), to do after the face
 - From Very slim to Very heavy: waist 23.0 → 31.8 cm wide but only 18.1 → 20.0 cm deep, hips 39.9 → 44.1 cm wide. Version 305: waist 23.3 → 31.4, hips 35.9 → 42.1. Weak before, and at the hips a little weaker on the new body. Wanted: slim clearly slimmer, heavy with belly, arms, thighs and face. The locked Normal size stays.
 

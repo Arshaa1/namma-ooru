@@ -19,11 +19,21 @@ export function grownFace(p) {
   return [X < 0.0015 && y > 1.6 && y < 1.71 && z > 0.05 ? 0 : x + dx, y + dy, z + dz];   // the middle line of the nose is one line
 }
 // the upper lid of a grown woman lies over the top of the iris. rim: the points round the opening of one eye (js/face.js), one: a list of places [x, y, z] by point
-export function restLid(q, m, rim, drop = 0.0014) {
+export function restLid(q, m, rim, drop = 0.0014, corner = null) {
   const at = (v) => [q[v * 3], q[v * 3 + 1], q[v * 3 + 2]], up = [rim[rim.length - 1], ...rim.slice(0, 8)].map(at).sort((a, b) => Math.abs(a[0]) - Math.abs(b[0])), x0 = Math.abs(up[0][0]), x1 = Math.abs(up[up.length - 1][0]), s = up[0][0] < 0 ? -1 : 1, cx = (x0 + x1) / 2, cy = EYE.y, cz = EYE.z;
   const line = (X) => { for (let i = 1; i < up.length; i++) if (X <= Math.abs(up[i][0])) { const a = up[i - 1], b = up[i], k = (X - Math.abs(a[0])) / (Math.abs(b[0]) - Math.abs(a[0]) || 1); return a[1] + (b[1] - a[1]) * k; } return up[up.length - 1][1]; };
-  for (let v = 0; v < m; v++) { const i = v * 3, X = q[i] * s, y = q[i + 1], z = q[i + 2]; if (X <= x0 || X >= x1 || z < 0.05 || Math.abs(y - cy) > 0.022) continue; const h = y - line(X), k = sm(-0.0035, -0.0008, h) * (1 - sm(0.0015, 0.0095, h)) * Math.sin(Math.PI * (X - x0) / (x1 - x0)) ** 0.8; if (k <= 0) continue;
-    const d2 = (X - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2, Y = y - drop * k, Z = cz + Math.sqrt(Math.max(1e-6, d2 - (X - cx) ** 2 - (Y - cy) ** 2)); q[i + 1] = Y; q[i + 2] = z + Math.max(0, Z - z) * (1 - sm(0.002, 0.007, h)); }   // it slides over the ball of the eye
+  for (let v = 0; v < m; v++) { const i = v * 3, X = q[i] * s, y = q[i + 1]; let z = q[i + 2]; if ((!corner && (X <= x0 || X >= x1)) || z < 0.05 || Math.abs(y - cy) > 0.022) continue; const h = y - line(X), inside = X > x0 && X < x1; let k = inside ? sm(-0.0035, -0.0008, h) * (1 - sm(0.0015, 0.0095, h)) * Math.sin(Math.PI * (X - x0) / (x1 - x0)) ** 0.8 : 0;
+    if (corner) { const near = (p, w) => Math.exp(-((X - Math.abs(p[0])) ** 2 + ((y - p[1]) * 1.15) ** 2) / (w * w)); k += (corner[0] * near(up[up.length - 1], 0.0082) + corner[1] * near(up[0], 0.0062)) / drop; k -= corner[2] / drop * (inside ? sm(-0.0125, -0.0085, h) * (1 - sm(-0.0065, -0.004, h)) * Math.sin(Math.PI * (X - x0) / (x1 - x0)) : 0); }   // the photo: both corners lower, the lower lid a little higher
+    if (corner && corner[3]) { const p = up[up.length - 1], g = Math.exp(-((Math.max(0, Math.abs(p[0]) - 0.0015 - X) / 0.0085) ** 2 + (Math.max(0, X - Math.abs(p[0]) - 0.001) / 0.0105) ** 2 + ((y - p[1]) / 0.0125) ** 2)); z -= corner[3] * g; q[i + 2] = z; }   // from the side: the outer corner lies further back than the middle of the lid
+    if (Math.abs(k) < 0.002) continue;
+    const d2 = (X - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2, Y = y - drop * k, Z = cz + Math.sqrt(Math.max(1e-6, d2 - (X - cx) ** 2 - (Y - cy) ** 2)); q[i + 1] = Y; q[i + 2] = z + (inside || !corner ? Math.max(0, Z - z) * (1 - sm(0.002, 0.007, h)) * (corner ? sm(0, 0.004, Math.min(X - x0, x1 - X)) : 1) : 0); }   // it slides over the ball of the eye
+}
+// the side and the back of the neck had a small ridge all round where head and body meet, it showed as a band: the points there move to the middle of their neighbours a few times. Below 1.49 m nothing changes
+export const neckWeight = (x, y, z) => sm(1.492, 1.512, y) * (1 - sm(1.562, 1.584, y)) * (1 - sm(0.012, 0.04, z - Math.max(0, 1.545 - y) * 1.2));
+export function neckSoft(q, m, idx, id, moved) {
+  const near = new Map(), W = new Float32Array(m); for (let v = 0; v < m; v++) { W[v] = Math.abs(q[v * 3]) < 0.09 ? neckWeight(q[v * 3], q[v * 3 + 1], q[v * 3 + 2]) : 0; if (W[v] > 0.01) near.set(v, new Set()); }
+  for (let i = 0; i < idx.length; i += 3) for (let k = 0; k < 3; k++) { const a = id[idx[i + k]], b = id[idx[i + (k + 1) % 3]]; near.get(a)?.add(b); near.get(b)?.add(a); }
+  for (let k = 0; k < 40; k++) { const to = new Map(); for (const [v, S] of near) { let x = 0, y = 0, z = 0, n = 0; for (const o of S) if (o !== v) { x += q[o * 3]; y += q[o * 3 + 1]; z += q[o * 3 + 2]; n++; } if (n > 2) to.set(v, [x / n, y / n, z / n]); } for (const [v, p] of to) { moved[v] = 1; for (let c = 0; c < 3; c++) q[v * 3 + c] += (p[c] - q[v * 3 + c]) * 0.55 * W[v]; } }
 }
 // the middle line of the nose holds a few triangles without width, their light came from the side: every point there looks straight ahead like its neighbour
 export function noseLine(pos, nor, n) {
