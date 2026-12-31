@@ -27,6 +27,7 @@ if what=='lodin':
         if b.startswith(('hand','index','middle','ring','pinky','thumb')): hand+=(W*(J==i)).sum(1)
     reg[(R0[:,1]>1.475)&(abs(R0[:,0])<.13)]=0;reg[hand>.5]=1
     for i,k in enumerate(('ear','toe','nail','lid','mouth')): reg[SEG[k]]=3+i
+    if 'foot_from' in Wk:reg[int(Wk['foot_from']):]=8                # the new feet (feet.py)
     lk=np.zeros(len(R0),'u1');lk[Hd['body_ring']]=1;nh=len(Hd['P'])//2;hl=np.zeros(nh,'u1');hl[Hd['ring'][Hd['ring']<nh]]=1   # the ring at the wrist stays point for point; the left hand is thinned as the right one
     for k,a,t in(('block',lk,'u1'),('hp',Hd['P'][:nh],'f4'),('hn',Hd['n'][:nh],'f4'),('hu',Hd['UV'][:nh],'f4'),('hi',Hd['IX'][:len(Hd['IX'])//2],'u4'),('hlock',hl,'u1'),('bp',R0,'f4'),('bn',Wk['n0'],'f4'),('bu',Wk['UV'],'f4'),('bi',Wk['IX'],'u4'),('breg',reg,'u1'),('ep',Wk['ep'],'f4'),('en',Wk['en'],'f4'),('eu',Wk['eu'],'f4'),('ei',Wk['ei'],'u4'),('lp',Wk['lp'],'f4'),('ln',Wk['ln'],'f4'),('lu',Wk['lu'],'f4'),('li',Wk['li'],'u4')): a.astype(t).tofile(f'{out}/{k}.raw')
 class Glb:
@@ -89,7 +90,7 @@ if what=='glb':
     keep={'woman_master':sh,'woman_phone':sh,'woman_middle':[s for s in sh if not s.startswith(('blink'))],'woman_far':['size_slim','size_big']+[s for s in sh if s.startswith(('fix_hip_bend80','fix_hip_bend120','fix_hip_open','fix_seat','fix_knee_sit','fix_knee_mid','fix_knee_deep','fix_arm_front90','fix_arm_side135','fix_arm_front135','fix_arm_up180'))]};pics={'woman_master':(S,2048,S,1024,1024),'woman_phone':(2048,1024,1024,512,512),'woman_middle':(1024,512,512,256,256),'woman_far':(512,0,0,128,0)};rep={};hz={'woman_master':2048,'woman_phone':1024,'woman_middle':512,'woman_far':128};hs=[str(k) for k in Hd['sh']]
     old=np.fromfile(cap+'/rest1.raw','f4').reshape(-1,3).astype('f8');cv=np.full(len(R0),-1.);cv[:len(old)]=np.maximum(*cloth(old))
     for f in keep:
-        L=lod.get(f.split('_')[1]) or {'body':Wk['IX'],'eyes':Wk['ei'],'lash':Wk['li'],'hands':Hd['IX']};G=Glb();skeleton(G,{'drivers':drv,'licence':'CC0: made from Universal Base Characters by Quaternius; hands from the Blender Studio Human Base Meshes (CC0)'});skinmat(G,pics[f]);sel=[(s,SP[i],SN[i]) for i,s in enumerate(sh) if s in keep[f]]
+        L=lod.get(f.split('_')[1]) or {'body':Wk['IX'],'eyes':Wk['ei'],'lash':Wk['li'],'hands':Hd['IX']};G=Glb();skeleton(G,{'drivers':drv,'licence':'CC0: made from Universal Base Characters by Quaternius; hands and feet from the Blender Studio Human Base Meshes (CC0)'});skinmat(G,pics[f]);sel=[(s,SP[i],SN[i]) for i,s in enumerate(sh) if s in keep[f]]
         bt=np.array(L['body'],'u4').reshape(-1,3);under=(cv[bt]>.007).all(1);bt=np.vstack([bt[~under],bt[under]])   # the skin that the basic outfit always covers comes last
         a=mesh(G,'Body',R0,Wk['n0'],Wk['UV'],J,W,bt.ravel(),0,sel);G.g['meshes'][-1]['extras']['covered_from']=int((~under).sum()*3);e=mesh(G,'Eyes',Wk['ep'],Wk['en'],eu,np.c_[Wk['ej'],np.zeros((len(eu),3),int)],one(len(eu))[1],np.array(L['eyes'],'u4'),1,[]);t=a[1]+e[1];v=a[2]+e[2]
         if len(L['lash']):l=mesh(G,'Lashes',Wk['lp'],Wk['ln'],Wk['lu'],*one(len(Wk['lp'])),np.array(L['lash'],'u4'),2,[(k,Wk['lb'][i],np.zeros_like(Wk['lp'])) for i,k in enumerate(('blink_l','blink_r')) if k in keep[f]]);t+=l[1];v+=l[2]
@@ -145,7 +146,7 @@ if what=='extras':
         if h['nh']: G.g['meshes'][-1]['primitives'][0]['attributes']['COLOR_0']=G.acc(np.ascontiguousarray(P[6]).astype('f4'),'VEC4',False,34962)
     G.g['samplers'][0].update(wrapS=10497,wrapT=10497);G.save(out+'/hair_bun.glb');print('hair triangles',tri,'MB %.1f'%(len(G.b)/1e6))
     # a plain fitted top and leggings, cut out of her own skin and lifted off it: they have all her shapes and bends
-    old=rf('rest1').reshape(-1,3).astype('f8');n_=len(old);lod=json.load(open(out+'/lod.json'));WD=np.zeros((n_,len(bone)));np.add.at(WD,(np.arange(n_)[:,None],J[:n_]),W[:n_]);ks=[i for i,s in enumerate(sh) if s.startswith(('size','fix'))]
+    old=rf('rest1').reshape(-1,3).astype('f8');n_=len(old);lod=json.load(open(out+('/hand_lod.json' if 'IXc' in Wk else '/lod.json')))   # the leggings are cut from the skin as it was before the new feet;WD=np.zeros((n_,len(bone)));np.add.at(WD,(np.arange(n_)[:,None],J[:n_]),W[:n_]);ks=[i for i,s in enumerate(sh) if s.startswith(('size','fix'))]
     tank,leg=cloth(old)
     # points that lie on each other must be lifted the same way, or a light line opens along the seam
     from scipy.spatial import cKDTree;import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components
@@ -153,16 +154,16 @@ if what=='extras':
     def weld(a):
         s=np.zeros((gr.max()+1,3));np.add.at(s,gr,a[:n_]);return (s/np.bincount(gr)[:,None])[gr]
     full=np.hstack([weld(Wk['R0']),weld(Wk['n0']),Wk['UV'][:n_],WD]+[weld(SP[i]) for i in ks]+[weld(SN[i]) for i in ks])
-    for nm,ix in(('outfit_basic',Wk['IX']),('outfit_basic_phone',np.array(lod['phone']['body'],'u4')),('outfit_basic_middle',np.array(lod['middle']['body'],'u4'))):
+    for nm,ix in(('outfit_basic',Wk['IXc' if 'IXc' in Wk else 'IX']),('outfit_basic_phone',np.array(lod['phone']['body'],'u4')),('outfit_basic_middle',np.array(lod['middle']['body'],'u4'))):
         G=Glb();skeleton(G,{'use':'join to the bones of the same name; give it the same strengths of size_... and fix_... as the body'});tri=0;more={'outfit_basic_phone':.0016,'outfit_basic_middle':.0034}.get(nm,0);ix=ix.reshape(-1,3);ix=ix[(ix<n_).all(1)]
         for name,fld,lift,col in(('Leggings',leg,.0022,[.045,.05,.062]),('TankTop',tank,.0034,[.32,.36,.42])):
             lift+=more;v,t=knife(full,ix,fld);G.g['materials'].append({'name':name,'doubleSided':True,'pbrMetallicRoughness':{'baseColorFactor':col+[1],'metallicFactor':0,'roughnessFactor':.85}});nb=len(bone);w=v[:,8:8+nb];j=np.argsort(-w,1,kind='stable')[:,:4];w=np.take_along_axis(w,j,1);w[w<1e-3]=0;w/=w.sum(1,keepdims=True);j[w==0]=0;nn=v[:,3:6]/np.linalg.norm(v[:,3:6],axis=1,keepdims=True);o=8+nb;m=len(ks);D=[]
             for a,i in enumerate(ks):
                 dp=v[:,o+3*a:o+3*a+3];dn_=v[:,o+3*(m+a):o+3*(m+a)+3];D.append((sh[i],dp+dn_*lift,dn_))
             V_=v[:,:3]+nn*lift;U_=v[:,6:8];w=w.astype('f4')
-            if name=='TankTop':                                  # a hem: the cut edge goes in to the skin, so nobody can look in under the cloth (that was the white line at the armhole)
+            if 1:                                  # a hem: the cut edge goes in to the skin, so nobody can look in under the cloth (that was the white line at the armhole)
                 deep={'phone':.004,'middle':.014}.get(nm.split('_')[-1],.0012)   # large triangles bend less exactly: there it has to go in further
-                gk=cKDTree(v[:,:3]).query_ball_point(v[:,:3],2e-6);rp=np.array([min(a) for a in gk]);E=np.vstack([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]).astype(int);q=np.sort(rp[E],1);_,inv,cn=np.unique(q,axis=0,return_inverse=True,return_counts=True);E=E[(cn[inv.ravel()]==1)&(q[:,0]!=q[:,1])];b=np.unique(E);m_=np.full(len(v),-1);m_[b]=np.arange(len(b))+len(v);add_=lambda a:np.vstack([a,a[b]])
+                gk=cKDTree(v[:,:3]).query_ball_point(v[:,:3],2e-6);rp=np.array([min(a) for a in gk]);E=np.vstack([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]).astype(int);q=np.sort(rp[E],1);_,inv,cn=np.unique(q,axis=0,return_inverse=True,return_counts=True);E=E[(cn[inv.ravel()]==1)&(q[:,0]!=q[:,1])];E=E if name=='TankTop' else E[v[E][:,:,1].max(1)<.1155]   # leggings: only the hem at the ankles;b=np.unique(E);m_=np.full(len(v),-1);m_[b]=np.arange(len(b))+len(v);add_=lambda a:np.vstack([a,a[b]])
                 D=[(k,np.vstack([dp,(dp-dn_*(lift+deep))[b]]),add_(dn_)) for k,dp,dn_ in D];V_=np.vstack([V_,(v[:,:3]-nn*deep)[b]]);nn=add_(nn);U_=add_(U_);j=add_(j);w=add_(w);t=np.vstack([t,np.c_[E[:,1],E[:,0],m_[E[:,0]]],np.c_[E[:,1],m_[E[:,0]],m_[E[:,1]]]]).astype('u4');print('hem',len(E),'edges')
             e=mesh(G,name,V_,nn,U_,j,w,t.ravel(),len(G.g['materials'])-1,D);tri+=e[1]
         G.save(f'{out}/{nm}.glb');print(nm,'triangles',tri,'MB %.1f'%(len(G.b)/1e6))

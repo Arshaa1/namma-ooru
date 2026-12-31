@@ -1,6 +1,6 @@
 import numpy as np;from scipy.spatial import cKDTree
 u=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12);sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
-w=np.load('../w/out/work.npz');nb=int(w['seg'][0][2]);R0=w['R0'][:nb];IX=w['IX'].reshape(-1,3).astype(int);IB=IX[(IX<nb).all(1)]
+w=np.load('../w/out/hand_work.npz');nb=int(w['seg'][0][2]);R0=w['R0'][:nb];IX=w['IX'].reshape(-1,3).astype(int);IB=IX[(IX<nb).all(1)]
 LEN,WID,AX,HEEL,TOEIN,HX=.2600,.0950,.1055,None,1.5,.0985
 def tri(Q):return np.vstack([Q[:,[0,1,2]],Q[:,[0,2,3]]])
 old=R0[(R0[:,0]>0)&(R0[:,1]<.07)];HEEL=old[:,2].min()
@@ -86,3 +86,6 @@ if __name__=='__main__':
     for c,p in L:
         y=V[p][:,1]
         if c and .095<y.mean()<.14 and len(p)>14:print('ring',len(p),'y mean %.4f span %.4f'%(y.mean(),np.ptp(y)))
+def level(V,Q,ring,y0,hi):                                       # the rows round the ankle lie level: each point slides on the skin
+    from mathutils_free import nearest
+    x=V[ring];c=(x.min(0)+x.max(0))/2;a=np.arctan2(x[:,0]-c[0],x[:,2]-c[2]);o=np.argsort(a);a,y=a[o],x[o,1];b=np.arctan2(V[:,0]-c[0],V[:,2]-c[2]);d=np.interp(b,np.r_[a-2*np.pi,a,a+2*np.pi],np.r_[y,y,y]);W=V.copy();k=sm(.055,y0-.004,V[:,1]);W[:,1]+=(y0-d)*k;m=k>0;W[m]=nearest(W[m],*hi)[0];return W

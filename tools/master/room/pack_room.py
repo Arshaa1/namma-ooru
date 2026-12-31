@@ -51,7 +51,7 @@ def cloth(old):                                                    # the same ru
 R0=W['R0'];old=np.fromfile(sys.argv[3]+'/rest1.raw','f4').reshape(-1,3).astype('f8');cv=np.full(len(R0),-1.);cv[:len(old)]=cloth(old)
 def split(ix,more=0):                                              # feet, rest, face; what the outfit covers is left out
     t=np.asarray(ix).reshape(-1,3).astype(int);r=reg[t].min(1);y=R0[t].mean(1)[:,1];hid=(cv[t]>.007).all(1);low=(r==2)&(y<.125+more)&(~hid|(cv[t]<=.007+more).any(1)&(more>0));face=np.isin(r,(0,3,6,7))   # more: the full foot goes this much higher under the hem, so no gap shows under the light leggings
-    feet=np.isin(r,(4,5))|low;return [t[feet&(~hid|low)].ravel(),t[~feet&~face&~hid].ravel(),t[face&~hid].ravel()]
+    feet=(r==8)|low;return [t[feet&(~hid|low)].ravel(),t[~feet&~face&~hid].ravel(),t[face&~hid].ravel()]
 sh=[str(x) for x in W['sh']];BS=[(s,W['SP'][i],W['SN'][i]) for i,s in enumerate(sh)];hs=[str(x) for x in H['sh']];HS=[(s,H['SP'][i],H['SN'][i]) for i,s in enumerate(hs)];huv=(H['UV']-[2.0695,.0745])/.895;eu=(W['eu']-[.4932,.4985])/.36720+.5
 one=lambda n:(np.tile([head,0,0,0],(n,1)),np.tile([1.,0,0,0],(n,1)));img=lambda n,s=None:(lambda i:i if s in(None,i.width) else i.resize((s,s),Image.LANCZOS))(Image.open(f'{out}/{n}.png'))
 def eyes(K,ei,li,fine,s=''):
