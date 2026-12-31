@@ -127,6 +127,10 @@ The user: "The 4 changes look great". Asked: softer neck hairline with wisps, fi
 - Old faults seen again, for the hijab step: small gap at the jaw, a few loose dots at the front edge from the side.
 - To watch at the speed test: one woman close up now has 138,000 triangles in 15 pieces (106,000 before); far away 2,460.
 
+## Her chest again (asked by the user, 31 Dec 2026; body unlocked for this part only). NOT live, waiting for the user's yes
+- `herChest` in js/herfit.js, after the other steps of herFit: a chest wall that slopes back to the throat, a round form on each side with a fold below, longer collarbones. Overall size about as before. Nothing below 1.14 m or on the arms moves. Seen in the slimmest, middle and biggest body and in 8 outfits.
+- Same form for every body size. The dress card pictures in img/dresses.webp still show the old chest: draw them again before release 307.
+
 ## Dresses and scarves by themselves (asked by the user, 31 Dec 2026). Step 1 of 3 done, NOT live
 - Wish: choose the dress, then the scarf, then how to wear it. Sarees keep the pallu.
 - Step 1: no dress of the collection brings a scarf or shawl. The shawls of c04, c16, c19, c25 are scarves s04, s16, s19, s25 (17 in all). The sun hat is by itself (`outfit.sunhat`, over hair or scarf); a saved game with s29 keeps the hat. Card pictures drawn new, 7 x 7 in img/dresses.webp. The gold chain is hidden under a hijab.
