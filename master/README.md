@@ -41,6 +41,15 @@ Muscle between thumb and index finger: `fix_fill_50/65/80` (half closed, on the 
 - A NEW OBJECT: take a grip whose handle has about the same thickness, set `points.right` (and `left`) on the handle the same way as on the old object. A handle of another thickness needs new finger turns: add it to `tools/master/hand/things.py`, run `grips.py <name>`, then `grips.py save` and `all.sh`.
 - `test-room/grips.js` does this for three.js and can be copied into another game: `makeGrips({...})` gives `build`, `reach`, `follow`, `handAt`, `thingAt`.
 
+### Weapons (Hands Part 2)
+- Things with `weapon: true`: `handgun`, `handgun_two`, `rifle`, `launcher`. They have `grips` (`right`, `left`: the grip of each hand) and, for rifle and launcher, `shoulder` (`pocket` or `top`) with `points.shoulder` on the weapon.
+- Trigger grip: `grips.hands.trigger`. The index finger moves alone: `grips.finger` names the finger turns for `straight`, `resting` and `pressed` in `hand_poses.poses`; only index_01, 02, 03 differ. The part of the weapon with `move` slides that far (mm) when pressed.
+- Left hand: `support` (over the right hand on a pistol), `fore` (under the front of a rifle, round, 39 mm thick), `post` (upright front handle, 23 mm thick).
+- Shoulder: `grips.shoulder.pocket` and `.top`, `right` and `left`, in the space of `spine_03`, with `slim` and `big` = how far the place moves on the slimmest and biggest body. World of weapon = world of `spine_03` x shoulder point x inverse of `points.shoulder`. Then both hands go to their points.
+- A NEW WEAPON: copy `HANDLE` and `FRAME` from `tools/master/hand/guns.py` (or give your handle the same size and set `points.right` in its middle), set `points.left` on a round part of the thickness above, `points.shoulder` in the middle of the butt or under the tube. Nothing else is needed.
+- `test-room/grips.js`: `shoulderAt(thing, side, size)`, `handsTo(thing, matrix, poles)`, `press(object, 0..1)`. Aiming: turn the spine as one piece for a weapon on the shoulder (`aiming` in room.js), then call these two.
+- Made by `tools/master/hand/guns_solve.py`, `weapons.py`, `shoulder.json`; `tools/master/put_drivers.py` writes them into the files without a full build. Measuring: `tools/master/hand/weapon_fit` (start `node probe.js 8501`, then `touch.py`, `live.py`; `fit.py`, `comb.py`, `size.py` find the shoulder place).
+
 ## Known gaps
 Fine pores, light through the skin, the wet film and depth of the eyes and the strand shine of the hair were programs of the game, not pictures: every engine needs its own. Hair looks darker than in the game. No smile movement exists. Blink is on or off. Raised arms have no bending shape of their own. Hip shapes are made up to 120 degrees forward, 60 to the side, 30 to the back. Pose_HalfSit has the new round hip and no longer copies the game. In the high kick and the squat a crease stays where the thigh meets the belly. The knee bent to about 80 degrees keeps a sharp fold inside: it belongs to the approved sitting shape. Between the three sizes the body is a straight blend.
 

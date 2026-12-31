@@ -2,8 +2,8 @@
 export default {
  "lite": {
   "file": "./data/lite.bin",
-  "bytes": 3315991,
-  "hash": "86ca1a988965e3bd5c84bf2174ac8f36e1efc2befefca4823865a7b304489f70",
+  "bytes": 3316041,
+  "hash": "9b755436c99db61d4e4ac5a1c76f9366d44f81e842103e80317adfa6fb85b67d",
   "triangles": 68045
  },
  "face": {

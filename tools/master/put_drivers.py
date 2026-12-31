@@ -1,4 +1,4 @@
-# python put_drivers.py [work folder] : Hands Part 2 without a full build. Adds the weapons to master/drivers.json and writes that file into the master GLBs (only the text part "extras" changes: the number part is copied byte for byte) and into test-room/data/lite.bin (only its header).
+# python put_drivers.py [work folder] : Hands Part 2 without a full build. Adds the weapons to master/drivers.json and writes that file into the master GLBs that carry the grips (woman_far has a short list without them and stays; only the text part "extras" changes: the number part is copied byte for byte) and into test-room/data/lite.bin (only its header).
 import sys,os,json,hashlib,struct,gzip,numpy as np
 T=os.path.dirname(os.path.abspath(__file__));R=T+'/../..';sys.path.insert(0,T+'/hand');import weapons
 M=R+'/master/';drv=json.load(open(M+'drivers.json'))
@@ -23,6 +23,6 @@ if __name__=='__main__':
             if not f.endswith('.glb'):continue
             b=open(M+f,'rb').read();h,rest=glb(b);hit=0
             for x in h.get('scenes',[])+h['nodes']+[h.get('asset',{})]:
-                if 'drivers' in x.get('extras',{}):x['extras']['drivers']=drv;hit=1
+                if 'grips' in x.get('extras',{}).get('drivers',{}):x['extras']['drivers']=drv;hit=1
             if hit:t=json.dumps(h,separators=(',',':')).encode();t+=b' '*(-len(t)%4);open(M+f,'wb').write(b'glTF'+struct.pack('<II',2,20+len(t)+len(rest))+struct.pack('<I',len(t))+b'JSON'+t+rest);print(f,len(b),'->',20+len(t)+len(rest))
     p=R+'/test-room/data/lite.bin';b=gzip.decompress(open(p,'rb').read());n=struct.unpack('<I',b[:4])[0];h=json.loads(b[4:4+n]);h['drivers']=drv;t=json.dumps(h,separators=(',',':')).encode();o=os.path.getsize(p);open(p,'wb').write(gzip.compress(struct.pack('<I',len(t))+t+b[4+n:],9,mtime=0));z=open(p,'rb').read();print('lite.bin',o,'->',len(z));p=R+'/test-room/files.js';a,j=open(p).read().split('export default ');j=json.loads(j.rstrip().rstrip(';'));j['lite'].update(bytes=len(z),hash=hashlib.sha256(z).hexdigest());open(p,'w').write(a+'export default '+json.dumps(j,indent=1)+';\n')
