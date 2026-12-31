@@ -10,7 +10,7 @@ export const wideBy = (build) => WIDE(build);
 const armOf = (R, v) => Math.min(1, R.uarm[v] + R.larm[v] + R.hand[v]);
 export function herSize(T, q, build) { if (build === 1) return; const R = T.reg, ka = ARMS(build) - 1, wd = WIDE(build), dp = DEEP(build), Y = T.arm.y, Z = T.arm.z;
   for (let v = 0; v < T.m; v++) { const i = v * 3, ax = Math.abs(q[i]), s = q[i] < 0 ? -1 : 1, y = q[i + 1], z = q[i + 2], arm = armOf(R, v), h = 1 - sm(0.1, 0.6, R.head[v]);
-    if (arm > 0.02 && y > 1.2) { const k = ka * sm(0.02, 0.6, arm) * (1 - sm(0.36, 0.66, ax) * 0.75) * (1 - sm(0.62, 0.68, ax)); q[i + 1] = Y + (y - Y) * (1 + k); q[i + 2] = Z + (z - Z) * (1 + k); }   // the arms, most at the top
+    if (arm > 0.02 && y > 1.2) { const k = ka * sm(0.02, 0.6, arm) * (1 - sm(0.27, 0.48, ax) * (ka > 0 ? 0.62 : 0.75)) * (1 - sm(0.62, 0.68, ax)); q[i + 1] = Y + (y - Y) * (1 + k); q[i + 2] = Z + (z - Z) * (1 + k); }   // the arms, most at the top
     if (y > 1.1 && y < 1.56 && h > 0) { const body = 1 - sm(0.2, 0.8, arm), up = sm(1.1, 1.24, y), low = 1 - sm(1.4, 1.47, y);
       q[i] += s * wd * body * up * low * sm(0.03, 0.14, ax);                                                              // the ribs and the broad muscle of the back
       q[i + 2] -= dp * body * h * up * (1 - sm(1.42, 1.52, y)) * sm(0.0, -0.06, z) * (1 - 0.5 * sm(0.1, 0.17, ax));       // the back

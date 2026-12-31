@@ -2,6 +2,7 @@
 // new points are added at the end of the lists, so every old point keeps its number and the clothes, the face and the skin work as before.
 import { BufferAttribute } from 'three';
 import { wideBy, herSize, herBack, herChest, herBones, herFrameSoft } from './herchest.js?v=306';
+import { herSoft } from './hersoft.js?v=306';
 import { herSeat, herForms, herLine, herBend } from './herfit.js?v=306';
 const G = (v, m, s) => Math.exp(-(((v - m) / s) ** 2)), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const plans = new WeakMap();
@@ -33,7 +34,7 @@ function grow(g, pair, ix) {
 // g: the finished body. topology, weldPoints, weldNormals come from bodyfit.js
 export function herCollar(g, t, bones, kit, build) {
   const { fine, pair, ix, near, core } = plan(g.userData.base, t), n0 = t.n, o = grow(g, pair, ix), P = o.attributes.position, N = o.attributes.normal, p = P.array, nn = N.array, slim = 1 - 0.6 * Math.min(1, Math.max(0, build - 1));
-  o.userData = { ...g.userData, base: fine, wideBy: wideBy(build) };   // wideBy: how much further out the side of the chest is than at normal size, for the cut of the clothes
+  o.userData = { ...g.userData, base: fine, wideBy: wideBy(build), girth: build };   // wideBy: how much further out the side of the chest is than at normal size, for the cut of the clothes
   const T = kit.topology(o, bones); T.arm = t.arm; T.dh = t.dh; T.set = 1; T.of = t.m; T.core = core;   // core: the points the files of the face and the ears know
   { const seen = new Set(); T.halves = []; pair.forEach(([a, b], j) => { const v = T.id[n0 + j]; if (!seen.has(v)) { seen.add(v); T.halves.push([v, T.id[a], T.id[b]]); } }); o.userData.halves = T.halves; }
   // the new points lie on the round of the skin, not on the flat of the old triangles
@@ -41,7 +42,7 @@ export function herCollar(g, t, bones, kit, build) {
   // the bone: a soft S from the notch of the throat to the shoulder, a shallow hollow above it
   const q = kit.weldPoints(T, P), S = new Float32Array(T.m); for (let v = 0; v < T.m; v++) { const ax = Math.abs(q[v * 3]), y = q[v * 3 + 1], z = q[v * 3 + 2]; S[v] = 0.6 * sm(1.385, 1.405, y) * (1 - sm(1.485, 1.5, y)) * (1 - sm(0.13, 0.165, ax)) * sm(-0.04, -0.025, z); if (y < 0.95 && z < -0.04) S[v] = 0.6 * Math.max(G(y, 0.85, 0.035), 0.7 * G(y, 0.92, 0.05)) * sm(-0.045, -0.08, z); else if (y > 0.85 && y < 1.06 && z > 0.01) S[v] = 0.6 * G(y, 0.955, 0.04); if (y > 0.55 && y < 0.84) S[v] = Math.max(S[v], 0.45 * sm(0.57, 0.64, y) * (1 - sm(0.78, 0.83, y))); } kit.smooth(T, q, S, 9);
   herSeat(T, q, 1, kit.smooth); herForms(T, q, slim); herLine(T, q, slim, kit.weldNormals, kit.smooth); herBend(T, q, o);
-  herSize(T, q, build); herFrameSoft(T, q, kit.smooth); herBack(T, q, kit.smooth); herChest(T, q, build, kit.smooth); herBones(T, q, slim, kit.weldNormals);
+  herSize(T, q, build); herFrameSoft(T, q, kit.smooth); herBack(T, q, kit.smooth); herChest(T, q, build, kit.smooth); herBones(T, q, slim, kit.weldNormals); herSoft(T, q, build, kit.smooth);
   const L = kit.weldNormals(T, q); for (let i = 0; i < T.n; i++) if (near[i]) { const v = T.id[i] * 3, f = q[v + 1] > 1.3 && Math.abs(q[v]) < 0.2 ? 1 - sm(1.46, 1.492, q[v + 1]) : 1; let l = 0; for (let c = 0; c < 3; c++) { p[i * 3 + c] = q[v + c]; nn[i * 3 + c] += (L[v + c] - nn[i * 3 + c]) * f; l += nn[i * 3 + c] ** 2; } l = Math.sqrt(l) || 1; for (let c = 0; c < 3; c++) nn[i * 3 + c] /= l; }
   return o;
 }

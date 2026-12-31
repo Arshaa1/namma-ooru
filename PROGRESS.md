@@ -163,3 +163,11 @@ The user: "The 4 changes look great". Asked: softer neck hairline with wisps, fi
 - The thin neck line was drawn by the grey test page, not by the body. Fixed in tools/body/grey.html and shape.html.
 - Not fixed: sling strap c21 small gap at the upper chest from the side; n02 bows and strings float; capes n06-n08 on the seat; c06 leggings when sitting; c09 stiff front corner running; c26 print stretched on the shoulder; c18 grey patches in the cloth; hip bulge on gowns; biggest size less evenly mirrored than normal. n28-n35 not checked with this body.
 - Before 307: redraw img/dresses.webp with the new body.
+
+## Round A: upper body (not released, live is 306, waiting for OK)
+- Backup before Round A: commit bf2e414. Locked by the user at all sizes: head, face, hair, everything from the hip line (rest y 1.05) to the ankles, shape of hands and feet. Only exception: the hollow at the front of the pelvis.
+- `js/hersoft.js` (new, add to modulepreload in index.html at release): `herSoft` smooths belly, sides and back (`round`), navel, spine line, wrists, pelvis front (`hollow`, `FILL`); `herNeck` makes the neck fuller and is called by js/face.js AFTER the face, because the face step would otherwise carry the change up into the jaw.
+- `LONG` in js/herform.js: arms 3.5 cm longer (elbow 2.2 cm out, wrist 3.5 cm out), bones and skin.
+- Measured: head and hip line to feet 0.0 mm moved in the standing pose at 3 sizes; pelvis front filled by up to 14.5 mm (it was real shape, not shading).
+- Open: neck on the biggest size 3.8 cm under the target (the locked jaw limits it), waist at the navel on the biggest 10 cm under the target (hips are locked), two faint dents beside the navel at the hip line, faint line under the chest, clothes not fitted to the new body and arms, poses with things in the hand not checked with the longer arms.
+- Next, only after OK: hands, feet; then clothes.

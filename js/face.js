@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { skinZones, skinOil } from './living.js?v=306';
 import { topology, weldPoints, weldNormals } from './bodyfit.js?v=306';
+import { herNeck } from './hersoft.js?v=306';
 import { loadEars, hideOldEars, earShape, earJaw } from './herear.js?v=306';
 import { grownFace, restLid, noseLine, noseFlat, EYE_STEP, neckSoft, neckWeight } from './herface.js?v=306';
 
@@ -204,6 +205,7 @@ export function faceBody(geo, bones, f, share) {
   if (geo.userData.grown && isHer(t)) { for (let v = 0; v < t.m; v++) { if (t.reg.head[v] + t.reg.neck[v] < 0.2) continue; const a = v * 3, r = grownFace([q[a], q[a + 1], q[a + 2]]); if (Math.abs(r[0] - q[a]) + Math.abs(r[1] - q[a + 1]) + Math.abs(r[2] - q[a + 2]) > 1e-6) { moved[v] = 1; q[a] = r[0]; q[a + 1] = r[1]; q[a + 2] = r[2]; } }
     for (let e = 0; e < 2; e++) restLid(q, t.m, Array.from(HER.rim.subarray(e * HER.r, (e + 1) * HER.r)), 0.0011, [0.0019, 0.0011, 0.0005, 0.0034]); noseFlat(q, geo.index.array, t.id, moved); neckSoft(q, t.m, geo.index.array, t.id, moved);
     if (GROWN && GROWN.m === (t.core || t.m)) for (let i = 0; i < GROWN.n; i++) { const v = GROWN.id[i]; moved[v] = 1; for (let c = 0; c < 3; c++) q[v * 3 + c] += GROWN.d[i * 3 + c]; } }   // lips, nose, ears and the skin round the mouth of a grown woman, sculpted by tools/face/grown.py
+  if (geo.userData.grown && isHer(t)) herNeck(q, t.m, t.reg, geo.userData.girth ?? 1, moved);
   const neck = geo.userData.grown && isHer(t), after = weldNormals(t, q), pos = new Float32Array(P.array), nor = new Float32Array(t.n * 3);
   for (let i = 0; i < t.n; i++) { const v = t.id[i], a = v * 3; let x = N0.getX(i), y = N0.getY(i), z = N0.getZ(i); if (moved[v]) { pos[i * 3] = q[a]; pos[i * 3 + 1] = q[a + 1]; pos[i * 3 + 2] = q[a + 2]; } x += after[a] - before[a]; y += after[a + 1] - before[a + 1]; z += after[a + 2] - before[a + 2]; if (neck) { const w = Math.abs(q[a]) < 0.09 ? neckWeight(q[a], q[a + 1], q[a + 2]) : 0; if (w > 0) { x += (after[a] - x) * w; y += (after[a + 1] - y) * w; z += (after[a + 2] - z) * w; } } const L = Math.hypot(x, y, z) || 1; nor[i * 3] = x / L; nor[i * 3 + 1] = y / L; nor[i * 3 + 2] = z / L; }
   if (geo.userData.grown && isHer(t)) noseLine(pos, nor, t.n);
