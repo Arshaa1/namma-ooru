@@ -1,6 +1,7 @@
 // Flowers for the hair, and fruit from our own garden. Any flower in the village can be picked; it is worn in the hair for two days, or given.
+import { DAY_MS, HOUR_MS } from './clock.js?v=307';
 export const FLO = { 1: ['malli', 'a string of jasmine', '🤍 A string of fresh jasmine'], 2: ['marigold', 'a marigold', '🌼 A marigold'], 3: ['hibiscus', 'a red hibiscus', '🌺 A red hibiscus'], 4: ['bougain', 'pink bougainvillea', '🌸 A sprig of bougainvillea'], 5: ['rose', 'a rose', '🌹 A rose'] };
-export function createFlowers(c) { const L = c.life, D = 48 * 3600e3, P = () => c.profile.outfit, she = () => !!c.profile.build;
+export function createFlowers(c) { const L = c.life, D = 2 * DAY_MS, P = () => c.profile.outfit, she = () => !!c.profile.build;
   const NEED = 3, NAME = Object.fromEntries(Object.entries(FLO).map(([n, q]) => [n, q[1]])), OF = Object.fromEntries(Object.entries(FLO).map(([n, q]) => [q[0], +n]));
   const COVER = ['veil', 'hijab', 'khimar', 'ghutra', 'turban', 'cap', 'topi'];
   function look() { c.saveProfile(); c.save(); c.rebuild(); c.send(); }
@@ -8,7 +9,7 @@ export function createFlowers(c) { const L = c.life, D = 48 * 3600e3, P = () => 
   const off = () => { P().flo = 0; L.floT = 0; look(); };
   // taken out of the hair it goes into the bag; the two days go on counting
   function takeOut(quiet) { const n = P().flo; if (!n) return; const t = L.floT; off(); L.floKeep = { n, t }; const k = FLO[n] && FLO[n][0]; if (k && c.bagAdd(k, 1)) c.say('You took it out. It is in your bag.', 2800); else if (!quiet) c.say('You took the flower out', 2400); c.save(); }
-  const left = () => { const h = Math.max(1, Math.round(((L.floT || 0) - Date.now()) / 3600e3)); return h > 1 ? h + ' hours' : '1 hour'; };
+  const left = () => { const h = Math.max(1, Math.round(((L.floT || 0) - Date.now()) / HOUR_MS)); return h > 1 ? h + ' hours' : '1 hour'; };
   const has = (k, s) => s === 'bag' ? L.bag[k] || 0 : c.homeGet(k), take = (k, s, n = 1) => { if (s === 'bag') { L.bag[k] -= n; if (L.bag[k] < 1) delete L.bag[k]; } else c.homeSet(k, c.homeGet(k) - n); c.save(); };
   // from the bag or the kitchen shelf. True when this thing is a flower and we have dealt with it
   function use(k, s) {
@@ -22,11 +23,11 @@ export function createFlowers(c) { const L = c.life, D = 48 * 3600e3, P = () => 
   // for the wardrobe: what is in the hair and what could be
   const choices = () => Object.keys(FLO).map((n) => ({ n: +n, name: NAME[n], on: P().flo === +n, s: has(FLO[n][0], 'bag') > 0 ? 'bag' : has(FLO[n][0], 'home') > 0 ? 'home' : null })).filter((q) => q.on || q.s);
   function put(n, s) { const k = FLO[n][0]; if (has(k, s) < 1) return; if (P().flo) takeOut(true); take(k, s); wear(n); }
-  function check() { if (P().flo && !(L.floT > Date.now())) { off(); c.say('The flower in your hair has dried after two days. You can pick a fresh one.', 3800); } if (P().flo && L.floT > Date.now() + D) L.floT = Date.now() + D; const now = Date.now(); for (const k in L.pick) if (now - L.pick[k] > 7 * 3600e3) delete L.pick[k]; }
+  function check() { if (P().flo && !(L.floT > Date.now())) { off(); c.say('The flower in your hair has dried after two days. You can pick a fresh one.', 3800); } if (P().flo && L.floT > Date.now() + D) L.floT = Date.now() + D; const now = Date.now(); for (const k in L.pick) if (now - L.pick[k] > 7 * HOUR_MS) delete L.pick[k]; }
   function onAct(d) { if (d.k === 'fpick') { if (typeof d.key === 'string' && /^[a-z]+-?[-_a-z0-9]{1,24}$/.test(d.key) && Object.keys(L.pick).length < 400) { L.pick[d.key] = Date.now(); c.again(); } return true; } if (d.k !== 'flo') return false; if (Object.hasOwn(FLO, d.n) && c.near()) { if (she()) wear(+d.n, c.partnerName()); else { L.bag[FLO[d.n][0]] = (L.bag[FLO[d.n][0]] || 0) + 1; c.save(); c.say('💛 ' + c.partnerName() + ' gave you ' + NAME[d.n] + '. It is in your bag.', 4200); } c.gain('love', 12); } return true; }
   // ---- picking: everything grows back in six hours
   const KIND = { jasmine: ['jasmineb', 3, 'Pick jasmine flowers', 'jasmine flowers'], marigold: ['marigold', 2, 'Pick marigolds', 'marigolds'], hibiscus: ['hibiscus', 1, 'Pick a hibiscus', 'red hibiscus'], bougain: ['bougain', 1, 'Pick bougainvillea', 'sprig of bougainvillea'], rose: ['rose', 1, 'Pick a rose', 'rose'], ban: ['banana', 3, 'Pick ripe bananas', 'ripe bananas'], gua: ['guava', 3, 'Pick guavas', 'guavas'] }; L.pick = L.pick && typeof L.pick === 'object' ? L.pick : {};
-  const ripe = (key) => Date.now() - (L.pick[key] || 0) > 6 * 3600e3;
+  const ripe = (key) => Date.now() - (L.pick[key] || 0) > 6 * HOUR_MS;
   // kind: what grows there; key: which plant; h: how high the flowers are
   function pick(kind, key, y, x, z, h = 0.4) { const [k, n, , t] = KIND[kind]; if (!ripe(key)) return; if (Number.isFinite(x)) c.stepTo(x, z, kind === 'ban' || kind === 'gua' || kind === 'bougain' ? 0.75 : 0.62); c.startBusy('Picking', 4, { pose: kind === 'ban' ? 'pluck' : h > 0.62 || kind === 'gua' ? 'pickmid' : 'squat', y, onEnd() { const got = c.bagAdd(k, n); if (!got) return; L.pick[key] = Date.now(); c.act({ k: 'fpick', key }); c.again(); c.save(); c.gain('fun', 4); if (OF[k]) { c.say('+' + got + ' ' + t, 2400); return ask(OF[k], 'bag'); } c.say('+' + got + ' ' + t + (k === 'jasmineb' ? '. Open the bag to tie them into a string.' : '. Eat them from your bag, or share them.'), 4200); } }); }
   setInterval(check, 30000); setTimeout(check, 4000);

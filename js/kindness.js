@@ -1,5 +1,5 @@
 // The neighbours keep in mind what we did for them: they speak about it, wave to us on the street, and come by with something to eat.
-import { dayKey } from './clock.js?v=306';
+import { dayKey, HOUR_MS } from './clock.js?v=307';
 const TOLD = {
   food: ['That plate you brought us! My mother asked for the recipe, and then she asked again.', 'I still think of the food you brought. You even remembered that I like it hot.', 'Your plate is washed and waiting at my house. It will not come back empty, I promise.'],
   tea: ['It was so good to sit with you two. We should not wait so long next time.', 'After our tea I went home and laughed about your story all evening.', 'You always have time for people. That is worth more than sugar in the tea.'],
@@ -11,7 +11,7 @@ const WAVE = { food: ['There they are, the best cooks of the street!', 'Salaam! 
 const DISH = { Fati: ['a pot of chicken biryani', 2], Affu: ['warm paniyaram', 1], Yusuf: ['fish curry from this morning', 2], Jira: ['sweet kesari', 1], Hamza: ['dosa and coconut chutney', 1], Imran: ['mangoes and lemon rice', 1], Bilal: ['mutton curry that Fati made', 2], Farzu: ['a slightly crooked cake', 1] };
 export function createKindness(c) {
   const L = c.life; L.kind = Array.isArray(L.kind) ? L.kind.filter((q) => q && typeof q.n === 'string' && TOLD[q.k]).slice(-40) : []; let seen = {}, wait = 6;
-  const hours = (q) => (Date.now() - q.t) / 36e5, last = (n) => L.kind.filter((q) => q.n === n).pop();
+  const hours = (q) => (Date.now() - q.t) / HOUR_MS, last = (n) => L.kind.filter((q) => q.n === n).pop();
   // what we did: one entry per neighbour, kind and day
   function deed(n, k) { if (!TOLD[k] || !c.npcs().some((o) => o.n.name === n)) return; const d = dayKey(); if (L.kind.some((q) => q.n === n && q.k === k && q.d === d)) return; L.kind.push({ n, k, d, t: Date.now(), told: 0 }); if (L.kind.length > 40) L.kind.shift(); c.save(); }
   // said once in a conversation, some hours after it happened

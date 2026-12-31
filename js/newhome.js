@@ -1,15 +1,16 @@
 // Our new home on the plot across the road from Masjid Rahman: white walls with mustard lines, a carved wooden door, stairs up
 // the yellow side wall to a terrace with a pergola, a sloping sheet roof on wooden posts, a small garden, and a big cage of love birds under the stairs.
 // Local directions: +z is the front (it looks east, to the road), +x is on the right when you look at the front from outside.
+import { DAY_MS } from './clock.js?v=307';
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
-import { HouseKit } from './houses.js?v=306';
-import { plantKind } from './plants.js?v=306';
-import { createGreens } from './greens.js?v=306';
-import { boardMesh } from './boards.js?v=306';
-import { makeSmallBird } from './creatures.js?v=306';
-import { hungCloth, ripple } from './rooftop.js?v=306'; import { PIECES } from './laundry.js?v=306';
-import { grit } from './surface.js?v=306';
+import { HouseKit } from './houses.js?v=307';
+import { plantKind } from './plants.js?v=307';
+import { createGreens } from './greens.js?v=307';
+import { boardMesh } from './boards.js?v=307';
+import { makeSmallBird } from './creatures.js?v=307';
+import { hungCloth, ripple } from './rooftop.js?v=307'; import { PIECES } from './laundry.js?v=307';
+import { grit } from './surface.js?v=307';
 
 export const NEWHOME = { x: 230.3, z: 173.8, ry: Math.PI / 2 };
 const F1 = 3.3, Zf = 4.2, Zb = -4.8, ZB = -0.9, ST = { x0: 6.2, x1: 7.35, z0: 0.7, z1: -3.75, n: 18 }, SG = 2.0;   // ST: the stairs, SG: where the small side gate stands
@@ -181,7 +182,7 @@ export function buildNewHome(c) {
   function water(q, y) { const p = loc(), L0 = Math.max(0.2, d(p, q.x, q.z)), r = q.p ? 0.92 : 1.0, w = nhAt(q.x + (p.x - q.x) / L0 * r, q.z + (p.z - q.z) / L0 * r), up = s.y; if (zone) { s.x = w.x; s.z = w.z; clamp(); } else if (Math.hypot(w.x - s.x, w.z - s.z) < 1.2) c.stand(w.x, w.z); const k0 = nhAt(q.x, q.z); s.ry = Math.atan2(k0.x - s.x, k0.z - s.z);
     c.startBusy('Watering the plants', 6, { pose: 'sweep', prop: 'bucket', at: [k0.x, y, k0.z], y: up, onEnd() { const k = c.day(); c.gain('fun', 5); if (L.nhWater !== k) { L.nhWater = k; c.gain('love', 4); c.save(); c.say('Fresh green leaves everywhere. The plants thank you.', 3000); } else c.say('Watered. The leaves shine.', 2500); } }); }
   // ---- the love birds: 12 of them, always here, never lost. They are happier when somebody feeds them
-  const A = L.aviary = L.aviary && typeof L.aviary === 'object' ? L.aviary : { fed: 0, leaf: 0, n: 0 }, hungry = () => Date.now() - (A.fed || 0) > 4 * 3600e3;
+  const A = L.aviary = L.aviary && typeof L.aviary === 'object' ? L.aviary : { fed: 0, leaf: 0, n: 0 }, hungry = () => Date.now() - (A.fed || 0) > DAY_MS / 2;
   const share = () => { c.save(); c.send({ k: 'avi', f: A.fed, l: A.leaf }); };
   const eye = () => { const q = nhAt(CX + 0.1, CZ + 0.12); return { p: { rec: { x: q.x, z: q.z, ry: NEWHOME.ry + Math.PI / 2 } }, y: 0.98, d: 2.0, k: 1.1, tall: 1.22 }; }, stand = () => face(CX + 1.17, CZ + 0.62, CX, CZ + 0.62);
   function aviary() { const eatM = Math.floor((Date.now() - (A.fed || 0)) / 60000); c.showDialog('💚 Our love birds\n\nTwelve of them live under the steps: five green ones with peach faces, four blue and three yellow.\n' + (hungry() ? 'They look at you. The seed bowl is almost empty.' : 'The seed bowl is full' + (eatM < 2 ? '.' : eatM < 60 ? ', filled ' + eatM + ' minutes ago.' : ', filled today.')), [

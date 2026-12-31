@@ -1,6 +1,6 @@
 // Royal costumes for the clothes shops: a velvet coat with a half cape, a parade uniform with a long cape, a king's robe with a fur edge, a court tunic, and a crown.
 import * as THREE from 'three';
-import { trims, yoke, piece, fabric } from './fabrics.js?v=306';
+import { trims, yoke, piece, fabric } from './fabrics.js?v=307';
 const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const V = (...a) => new THREE.Vector3(...a), G1 = '#d3a63c', G2 = '#f0d48a', METAL = { metalness: 0.35, roughness: 0.3, emissive: '#4a3206', emissiveIntensity: 0.45 };
 const shade = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();

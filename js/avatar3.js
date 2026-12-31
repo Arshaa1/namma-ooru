@@ -3,18 +3,18 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=306';
-import { herBones, toesOn, sinkOf, herSteps } from './herlimbs.js?v=306';
-import { herFrame } from './herform.js?v=306';
-import { flatFeet, herWalkHands, lapHands, herStance, endStance } from './herstance.js?v=306';
-import { HairSwing } from './hairswing.js?v=306';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=306';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=307';
+import { herBones, toesOn, sinkOf, herSteps } from './herlimbs.js?v=307';
+import { herFrame } from './herform.js?v=307';
+import { flatFeet, herWalkHands, lapHands, herStance, endStance } from './herstance.js?v=307';
+import { HairSwing } from './hairswing.js?v=307';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=307';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=306';
-import { deepEyes } from './living.js?v=306';
-import { wetEyes, wetMat, cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics, loadFace, lashesOn, herEyes, herSkin, herPics, earsOf, earsJaw, lashCards, lashMat } from './face.js?v=306';
-import { farPerson } from './lod.js?v=306';
-import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=306';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=307';
+import { deepEyes } from './living.js?v=307';
+import { wetEyes, wetMat, cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics, loadFace, lashesOn, herEyes, herSkin, herPics, earsOf, earsJaw, lashCards, lashMat } from './face.js?v=307';
+import { farPerson } from './lod.js?v=307';
+import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=307';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;

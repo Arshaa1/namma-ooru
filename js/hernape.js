@@ -1,7 +1,7 @@
 // The soft end of the hair in the neck of a grown woman: single fine hairs that run out over the skin below the hairline and lead to the middle.
 // It is a thin see-through layer made of the triangles of her own neck, so it follows every turn of the head. The picture is drawn once.
 import * as THREE from 'three';
-import { hairTone } from './hergroom.js?v=306';
+import { hairTone } from './hergroom.js?v=307';
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const SPAN = 1.75, TOP = -0.025, LOW = -0.165;   // angle from the middle of the neck to each side; heights measured from the middle of the head

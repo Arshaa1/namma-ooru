@@ -3,8 +3,8 @@
 // passage under a slanted arch, and an outside staircase on the far side.
 // Local directions: +z looks at the street (west in the world), +x is the gate side (south).
 import * as THREE from 'three';
-import { rgb } from './houses.js?v=306';
-import { paint, addTamil, boardLang, FACE } from './boards.js?v=306';
+import { rgb } from './houses.js?v=307';
+import { paint, addTamil, boardLang, FACE } from './boards.js?v=307';
 
 const CREAM = '#ecd9c4', MAROON = '#5c2f2c', WHITE = '#f2efe8', TILE = '#94503f', FLOOR = 0.36, STEP = 1.0, FRONT = 8.3, GATE = 6.05;
 export const PRAYER_TIMES = [['Fajr', 5.25], ['Zuhr', 12.5], ['Asr', 15.75], ['Maghrib', 18.5], ['Isha', 19.75]];

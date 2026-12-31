@@ -1,11 +1,11 @@
 // What we can do inside the working rooms: Panchayat office, youth club, fishermen's sangam, marine police station and the wholesale store.
-import { GOODS } from './goods.js?v=306';
-import { dayKey, dayNo, hourNow } from './clock.js?v=306';
+import { GOODS } from './goods.js?v=307';
+import { dayKey, dayNo, hourNow, villageMs } from './clock.js?v=307';
 export function createWorkDo(c) {
   const L = () => c.life(), at = (u, v, ry) => { const h = c.hall(); if (h) c.faceTo(u, h.Z + v, ry); };
   const act = (name, secs, pose, end, prop) => c.startBusy(name, secs, { pose, prop, onEnd() { end(); c.saveLife(); c.drawNeeds(); } });
   const view = (t, lines) => c.showDialog(t + '\n\n' + lines, [{ label: 'Close', cls: 'primary' }]);
-  const sea = () => { const w = c.weather(), n = c.weather(Date.now() + 6 * 36e5); return [w, n, /rain|storm/i.test(w)]; };
+  const sea = () => { const w = c.weather(), n = c.weather(villageMs() + 6 * 36e5); return [w, n, /rain|storm/i.test(w)]; };
   const D = {
     // ---- Panchayat office ----
     clerk() { c.showDialog('Grama Nirvaga Office\n\n"Welcome. This is where the village looks after itself. What can I do for you?"', [

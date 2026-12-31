@@ -3,7 +3,7 @@
 // h gives places: lm(id), beach(x, back), nb(name). A step is a place to look at (with a small thing lying there) or a neighbour to ask.
 export function mysteryBook(h) {
   const look = (t, at, prop, note) => ({ t: () => t, at, r: 3.2, btn: 'Look closely', prop, note }), ask = (who, note, text) => ({ t: () => 'Ask ' + who + ' about it', at: () => h.nb(who), r: 2.8, btn: 'Ask ' + who, who, note, text });
-  const night = (s) => Object.assign(s, { need: () => (h.hour() >= 18.8 || h.hour() < 5) ? null : 'There is nothing to see in daylight. Come back after 7 in the evening (India time).' });
+  const night = (s) => Object.assign(s, { need: () => (h.hour() >= 18.8 || h.hour() < 5) ? null : 'There is nothing to see in daylight. Come back after 7 in the evening (village time).' });
   return {
     boat: { t: 'The missing boat', from: 'Yusuf', intro: 'Yusuf: "Last evening I tied my boat at the jetty. This morning it stood high on the dry sand, a hundred steps away. Nothing is stolen. Who moved it?"', meet: 'Sunset Bench', at: () => h.lm('sunsetBench'),
       a: { d: 'Look around the jetty and the sand', s: [ask('Yusuf', 'Nothing was stolen, and somebody even covered the nets with a sheet.', 'Not one hook is missing! Somebody even covered my nets with a sheet. What kind of thief is that?'), look('Look at the mooring rope by the jetty', () => h.beach(185, 2), 'rope', 'The rope was not cut. The knot was opened by hands that know boats.'), look('Look at the marks in the sand', () => h.beach(196, 9), 'steps', 'Footprints beside the drag marks: two bare feet and the round dots of a walking stick.')] },

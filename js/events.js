@@ -1,4 +1,5 @@
 // Life events: one or two a week, happy, sad, challenge or adventure. No punishment: every choice is kind of fine. Each one goes into the shared diary.
+import { DAY_MS } from './clock.js?v=307';
 const E = [
   // happy
   { id: 'rainbow', kind: 'happy', title: 'A rainbow over the backwater', text: 'After a light shower a bright rainbow stretches over the backwater. What do you do?', ch: [
@@ -48,13 +49,13 @@ const E = [
     { l: 'Count them as a game', fx: { fun: 16, love: 6 }, out: 'Twenty-three! Or maybe twenty-five. You argued happily about it.' }] },
 ];
 const KIND = { happy: 'Happy moment', sad: 'A quiet day', challenge: 'Challenge', adventure: 'Adventure' };
-const DAY = 86400000;
+const DAY = DAY_MS;
 
 export function createEvents(c) {
   const L = c.life; L.ev = L.ev || { next: 0, seen: [] }; L.diary = L.diary || [];
   const get = (id) => E.find((e) => e.id === id);
   function schedule(from) { L.ev.next = (from || Date.now()) + (2 + Math.random() * 2.5) * DAY; }
-  if (!L.ev.next) schedule();
+  if (!L.ev.next || L.ev.next > Date.now() + 5 * DAY) schedule();
   function apply(fx) { for (const k in fx) { if (k === 'coins') L.coins = Math.max(0, L.coins + fx[k]); else c.gain(k, fx[k]); } }
   function run(id, remote) {
     const ev = get(id); if (!ev) return;

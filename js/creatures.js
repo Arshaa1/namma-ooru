@@ -1,4 +1,5 @@
 // Real-shaped fish and small birds, and the things they live in at home: a fish tank, a love bird cage and a parrot stand.
+import { DAY_MS } from './clock.js?v=307';
 import * as THREE from 'three';
 const C = new THREE.Color(), rnd = (s) => { let a = s; return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; };
 const paintMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.12, side: THREE.DoubleSide }), featherMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
@@ -94,7 +95,7 @@ export function makeTank() {
     food = Math.max(0, food - dt); flakes.visible = food > 0; flakes.scale.setScalar(Math.max(0.15, food / 7));
     for (const s of swim) { s.ph += dt * (4 + s.sp * 60); const fast = food > 0 ? 2.4 : 1; let ty = 0; if (food > 0) { const dx = 0.1 - s.x; if (Math.abs(dx) > 0.12) s.dir = Math.sign(dx); ty = (H - 0.13 - s.y) * 0.9; } else ty = Math.sin(t * 0.4 + s.ph * 0.02 + s.sp * 90) * 0.025; s.x += s.dir * s.sp * fast * dt; s.y = Math.max(0.12, Math.min(H - 0.12, s.y + ty * dt)); if (Math.abs(s.x) > W / 2 - 0.12) { s.x = Math.sign(s.x) * (W / 2 - 0.12); s.dir = -Math.sign(s.x); } const want = s.dir > 0 ? Math.PI / 2 : -Math.PI / 2; s.ry += (want - s.ry) * Math.min(1, dt * 3.5); s.o.position.set(s.x, Y + s.y, s.z); s.o.rotation.set(0, s.ry + Math.sin(s.ph) * 0.07, 0); s.o.userData.tail.rotation.y = Math.sin(s.ph) * 0.45; }
     plants.forEach((p, i) => { p.rotation.z = Math.sin(t * 0.8 + i) * 0.05; }); bs.forEach((b, i) => { bs[i] = (b + dt * (0.28 + (i % 4) * 0.04)) % 1; m4.makeTranslation(0.46 + Math.sin(bs[i] * 14 + i) * 0.008, Y + 0.08 + bs[i] * (H - 0.17), -0.12 + (i % 3) * 0.012); bub.setMatrixAt(i, m4); }); bub.instanceMatrix.needsUpdate = true;
-    const old = life.tank && life.tank.clean ? (Date.now() - life.tank.clean) / 86400000 : 0; water.material.color.setHex(old > 5 ? 0x8fb86a : 0x8fdcf2); water.material.opacity = 0.16 + Math.min(0.16, old * 0.02); };
+    const old = life.tank && life.tank.clean ? (Date.now() - life.tank.clean) / DAY_MS : 0; water.material.color.setHex(old > 5 ? 0x8fb86a : 0x8fdcf2); water.material.opacity = 0.16 + Math.min(0.16, old * 0.02); };
   return g;
 }
 export function makeCage() {
@@ -105,7 +106,7 @@ export function makeCage() {
   put(g, new THREE.CylinderGeometry(0.009, 0.009, R * 1.9, 8), wood, 0, Y + 0.24, 0.02, 0, 0, Math.PI / 2); put(g, new THREE.CylinderGeometry(0.007, 0.007, 0.14, 8), wood, 0.02, Y + 0.4, -0.08, 0, 0, Math.PI / 2); for (const x of [-0.05, 0.09]) put(g, new THREE.CylinderGeometry(0.0015, 0.0015, 0.32, 4), brass, x, Y + 0.56, -0.08);
   for (const [x, c] of [[-0.19, 0x3f7fc4], [0.19, 0xc8a24a]]) put(g, new THREE.CylinderGeometry(0.035, 0.028, 0.03, 14), std(c), x, Y + 0.09, 0.1); const nest = put(g, new THREE.TorusGeometry(0.05, 0.02, 7, 16), std(0xa8803f, { roughness: 1 }), -0.12, Y + 0.075, -0.12, Math.PI / 2);
   const A = makeSmallBird('peach', 1.15), B = makeSmallBird('blue', 1.1), chicks = [makeSmallBird('yellow', 0.6), makeSmallBird('peach', 0.55)]; g.add(A, B, ...chicks); chicks.forEach((c, k) => c.position.set(-0.135 + k * 0.035, Y + 0.07, -0.12)); let gap = 0.1, side = 1, nt = 4;
-  g.userData.tick = (dt, t, life) => { const on = !!life.lovebirds; A.visible = B.visible = on; nest.visible = on; const days = on ? (Date.now() - life.lovebirds.t0) / 86400000 : 0; chicks.forEach((c, k) => { c.visible = on && days > 5 + k; c.userData.idle(dt, t); }); if (!on) return; nt -= dt; if (nt < 0) { nt = 5 + Math.random() * 9; side = Math.random() * 1.2 - 0.6; gap = Math.random() < 0.75 ? 0.031 : 0.09; } const cx = side * 0.12;
+  g.userData.tick = (dt, t, life) => { const on = !!life.lovebirds; A.visible = B.visible = on; nest.visible = on; const days = on ? (Date.now() - life.lovebirds.t0) / DAY_MS : 0; chicks.forEach((c, k) => { c.visible = on && days > 5 + k; c.userData.idle(dt, t); }); if (!on) return; nt -= dt; if (nt < 0) { nt = 5 + Math.random() * 9; side = Math.random() * 1.2 - 0.6; gap = Math.random() < 0.75 ? 0.031 : 0.09; } const cx = side * 0.12;
     A.position.x += (cx - gap - A.position.x) * Math.min(1, dt * 1.6); B.position.x += (cx + gap - B.position.x) * Math.min(1, dt * 1.6); for (const [b, tx] of [[A, cx - gap], [B, cx + gap]]) { const d = Math.abs(tx - b.position.x); b.position.y = Y + 0.247 + (d > 0.01 ? Math.abs(Math.sin(t * 14)) * 0.012 : 0); b.position.z = 0.02; b.userData.idle(dt, t); } A.rotation.z = gap < 0.04 ? -0.1 : 0; B.rotation.z = gap < 0.04 ? 0.1 : 0; };
   return g;
 }

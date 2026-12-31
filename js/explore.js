@@ -1,7 +1,7 @@
 // The places of our village: one place to visit each day with a small, real reason to go there, and a book that remembers where we have been.
 // A visit has two parts. Together each of us does one of them, alone we do both. Nothing is lost on a day without a visit.
-import { dayKey, openInfo } from './clock.js?v=306';
-import { placeIcon, placeShort } from './placepick.js?v=306';
+import { dayKey, openInfo, dayNo, dayNum } from './clock.js?v=307';
+import { placeIcon, placeShort } from './placepick.js?v=307';
 
 const NAME = { lm_gmid: 'Kabristan, Middle Street', lm_gsw: 'Kabristan by the west shore', v_beach: 'Jetty and beach' };
 const MAX = 3;   // visits with a reward in one day
@@ -100,7 +100,7 @@ export function createExplore(c) {
   if (V.run && !known(V.run.id)) V.run = null; if (V.run && V.run.d.day !== dayKey()) V.run.d.day = dayKey();
   const usable = (p) => { const o = p.hours ? openInfo(p.hours) : { open: true }; return o.open; }, dist = (p) => Math.hypot(p.at.x - c.state.x, p.at.z - c.state.z);
   // the order of the day: first places we have never seen, then those without a visit, then the ones longest ago. The day turns the wheel, so both phones begin with the same one
-  function choose(not = []) { const n = Math.floor(Date.parse(dayKey()) / 864e5), list = P.map((p, i) => ({ p, w: (V.did[p.id] ? 2e6 + Date.parse(V.did[p.id]) / 864e5 : V.seen[p.id] ? 1e6 : p.late ? 5e5 : 0) + ((i * 37 + n * 11) % P.length) / 1000 })).sort((a, b) => a.w - b.w).map((q) => q.p).filter((p) => !not.includes(p.id));
+  function choose(not = []) { const n = dayNo(), list = P.map((p, i) => ({ p, w: (V.did[p.id] ? 2e6 + dayNum(V.did[p.id]) : V.seen[p.id] ? 1e6 : p.late ? 5e5 : 0) + ((i * 37 + n * 11) % P.length) / 1000 })).sort((a, b) => a.w - b.w).map((q) => q.p).filter((p) => !not.includes(p.id));
     return (list.find(usable) || list[0]).id; }
   const today = () => { const d = dayKey(); if (!V.t || V.t.d !== d || !known(V.t.id)) V.t = { d, id: V.run ? V.run.id : choose(), n: 0, no: [] }; return V.t; };
   function send(extra) { c.net.sendAct(Object.assign({ k: 'vi', d: dayKey(), id: V.run ? V.run.id : today().id, on: V.run ? 1 : 0, got: V.run ? V.run.d.got | 0 : 0, seen: P.map((p) => (V.seen[p.id] ? 1 : 0)).join('') }, extra)); }

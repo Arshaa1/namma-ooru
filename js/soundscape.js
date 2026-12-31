@@ -1,7 +1,8 @@
 // The sounds of the village around you: vehicles going past, people at the school, the market and the fair, tools, water, and the azan near a masjid.
 // Everything has a place. It is loud next to you, softer further away, and comes from the side it really is on.
-import { LANDMARKS as L, FAC } from './mapdata.js?v=306';
-import { audioCtx } from './audio.js?v=306';
+import { LANDMARKS as L, FAC } from './mapdata.js?v=307';
+import { audioCtx } from './audio.js?v=307';
+import { secsSince, DAY_MINUTES } from './clock.js?v=307';
 
 export const MASJIDS = ['masjid', 'jaami', 'midMasjid', 'noorMasjid', 'masjidRahman'].map((k) => L[k]);
 export const AZAN = { near: 12, far: 45 };   // metres from the masjid: full voice, silence
@@ -37,13 +38,13 @@ export function createSoundscape({ prayers, hourNow }) {
 
   // ---- the azan ---- it follows the real clock, so both phones hear the same moment; walk towards a masjid and it grows, walk away and it fades
   let az = null, azBuf, azOf = '', tried = false, rung = '';
-  const now = () => { const h = hourNow(); for (const [n, p] of prayers) if (h >= p && h < p + 0.15) return { n, s: (h - p) * 3600 }; return null; };
+  const LONG = DAY_MINUTES ? 105 : 540, now = () => { let q = null; for (const [n, p] of prayers) { const s = secsSince(p); if (s < LONG && (!q || s < q.s)) q = { n, s }; } return q; };   // the call has its real length, however fast the village day is
   function azan(gain, dt) {
     const A = audioCtx(), P = gain > 0.002 || az ? now() : null; if (!A) return 0;
     const file = P && (P.n === 'Fajr' ? 'ambience/adhan_fajr.mp3' : 'ambience/adhan.mp3'); if (P && !az && file !== azOf) { azOf = file; azBuf = undefined; tried = false; }   // Fajr has its own azan, with the line that belongs only to it
     if (P && !tried) { tried = true; A.load(file).then((b) => { if (file !== azOf) return; azBuf = b || null; if (!b) setTimeout(() => { tried = false; }, 9000); }); }
     if (P && azBuf === null && rung !== P.n && P.s < 60 && gain > 0.02) { rung = P.n; [392, 523, 659].forEach((f, i) => ring([f], 1.6, 0.12 * gain, i * 0.5)); }   // no recording in the folder: only a soft chime. We never imitate the azan
-    if (P && azBuf && !az && P.s < azBuf.duration - 1) { const C = A.ctx; az = { n: P.n, g: C.createGain(), f: C.createBiquadFilter(), q: C.createBufferSource(), v: 0 }; az.g.gain.value = 0; az.f.type = 'lowpass'; az.q.buffer = azBuf; az.q.connect(az.f); az.f.connect(az.g); az.g.connect(A.out); az.q.start(0, P.s); const me_ = az; az.q.onended = () => { if (az === me_) az = null; me_.g.disconnect(); }; }
+    if (P && azBuf && !az && P.s < azBuf.duration - 1) { const C = A.ctx; az = { n: P.n, g: C.createGain(), f: C.createBiquadFilter(), q: C.createBufferSource(), v: 0 }; az.g.gain.value = 0; az.f.type = 'lowpass'; az.q.buffer = azBuf; az.q.connect(az.f); az.f.connect(az.g); az.g.connect(A.out); az.q.start(0, P.s < 20 ? 0 : P.s); const me_ = az; az.q.onended = () => { if (az === me_) az = null; me_.g.disconnect(); }; }
     if (!az) return 0; az.v += (gain - az.v) * Math.min(1, dt * 1.6); az.g.gain.value = az.v * 0.9; az.f.frequency.value = 1400 + 7600 * az.v; if (gain < 0.002 && az.v < 0.003) { const q = az; az = null; q.q.onended = null; try { q.q.stop(); } catch (_) {} q.g.disconnect(); } return az ? az.v : 0;
   }
 
@@ -61,7 +62,7 @@ export function createSoundscape({ prayers, hourNow }) {
       spot('fount', looped('house/shower_running.mp3'), L.chowk.x, L.chowk.z, 0.3, 17, { bus: 'amb', cut: 4200 });
       const day = h >= 6.5 && h < 21.5; spot('busSt', people(false), L.busStation.x, L.busStation.z, day ? 0.32 : 0, 36, { bus: 'amb', cut: 3800 }); spot('sangam', people(false), L.meenavar.x, L.meenavar.z, h >= 5.5 && h < 11 ? 0.34 : 0, 34, { bus: 'amb', cut: 3800 }); spot('hotel', people(false), L.hotel.x, L.hotel.z, (h >= 7 && h < 10) || (h >= 12 && h < 15) || (h >= 18.5 && h < 22) ? 0.26 : 0, 24, { bus: 'amb', cut: 3500 }); if (c.market) spot('market', people(false), c.market.x, c.market.z, 0.4, 36, { bus: 'amb', cut: 4000 });
       if (c.fair) { spot('fairP', people(false), L.fair.x + 8, L.fair.z - 6, 0.45, 60, { bus: 'amb', cut: 4200 }); spot('fairK', people(true), L.fair.x - 6, L.fair.z + 2, 0.4, 52, { bus: 'amb', cut: 5200 }); }
-      if (school) { const k = [9, 11, 12.75, 13.6].find((t) => h >= t && h < t + 0.02); if (k && bellKey !== k + ':' + wk) { bellKey = k + ':' + wk; const g = Math.max(fall(L.primary.x, L.primary.z, 90), fall(L.girls.x, L.girls.z, 90)); for (let i = 0; i < 6; i++) ring([880, 2210, 3480], 0.9, 0.2 * g, i * 0.38); } }
+      if (school) { const k = [9, 11, 12.75, 13.6].find((t) => secsSince(t) < (DAY_MINUTES ? 5 : 72)); if (k && bellKey !== k + ':' + wk) { bellKey = k + ':' + wk; const g = Math.max(fall(L.primary.x, L.primary.z, 90), fall(L.girls.x, L.girls.z, 90)); for (let i = 0; i < 6; i++) ring([880, 2210, 3480], 0.9, 0.2 * g, i * 0.38); } }
       // carpenters at the builder's and the furniture shop
       toolT -= dt; if (toolT <= 0) { toolT = toolN % 5 === 4 ? 4 + Math.random() * 7 : 0.42; toolN++; if (h >= 8.5 && h < 18 && wk !== 5) for (const p of [FAC.builder, FAC.furniture]) hit('impacts/wood_light.mp3', p[0], p[1], 0.4, 32, 0.8 + Math.random() * 0.12); }
     }

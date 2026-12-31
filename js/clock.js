@@ -1,11 +1,35 @@
-// One clock for both phones: the village lives on India time (UTC+5:30, no summer time), wherever the players are.
-const OFF = 5.5 * 3600000;
+// One clock for both phones. The village has its own fast day; the calendar (festivals, birthdays) stays the real one in India (UTC+5:30).
+// ======================================================================
+// HOW LONG IS ONE VILLAGE DAY? Change only this number: real minutes for one full day.
+//   20 = a day in 20 minutes · 40 = a day in 40 minutes · 0 = the real clock in India, as in version 306
+// 60 is the longest that still feels like a game day; below 5 the evening is over too quickly.
+export const DAY_MINUTES = 20;
+// ======================================================================
+// How the day is divided: [from hour, to hour, parts of 20]. Early morning 3, day 8, evening 3, night 6.
+const PARTS = [[5, 8, 3], [8, 17, 8], [17, 20, 3], [20, 29, 6]];
+const OFF = 5.5 * 3600000, FAST = DAY_MINUTES > 0, REAL_DAY = 86400000;
+export const DAY_MS = FAST ? DAY_MINUTES * 60000 : REAL_DAY, HOUR_MS = DAY_MS / 24;   // one village day, one village hour, in real milliseconds
 const at = (t = Date.now()) => new Date(t + OFF);   // read it with the getUTC... functions
-export const hourNow = () => { if (window.__hour !== undefined) return window.__hour; const d = at(); return d.getUTCHours() + d.getUTCMinutes() / 60; };
-export const dayKey = (t) => window.__day && t === undefined ? window.__day : at(t).toISOString().slice(0, 10);
-export const weekday = () => window.__dow ?? at().getUTCDay();   // 0 = Sunday
-export const dayNo = () => Math.floor(Date.parse(dayKey()) / 86400000);
-export const yearDay = () => { const d = at(); return Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 86400000); };
+// the share of the day (0..1, counted from 5 in the morning) at a village hour, and the way back
+const shareAt = (h) => { if (h < 5) h += 24; let s = 0; for (const [a, b, m] of PARTS) { if (h < b) return (s + m * (h - a) / (b - a)) / 20; s += m; } return 1; };
+const hourAt = (u) => { let s = u * 20; for (const [a, b, m] of PARTS) { if (s < m) return a + (b - a) * s / m; s -= m; } return 29; };
+const MID = shareAt(0) * DAY_MS;   // a new village day begins at midnight
+const nth = (t) => Math.floor((t - MID) / DAY_MS);   // which village day it is. The same on both phones, because both count from the real time
+// the village's own calendar in milliseconds: it runs smoothly, 24 village hours for every village day. For the moon and the weather
+export const villageMs = (t = Date.now()) => { if (!FAST) return t; const n = nth(t), h = hourAt((((t % DAY_MS) + DAY_MS) % DAY_MS) / DAY_MS) % 24; return n * REAL_DAY + h * 3600000 - OFF; };
+export const hourNow = () => { if (window.__hour !== undefined) return window.__hour; if (FAST) return hourAt((Date.now() % DAY_MS) / DAY_MS) % 24; const d = at(); return d.getUTCHours() + d.getUTCMinutes() / 60; };
+// real seconds since the clock last showed this hour
+export const secsSince = (h) => { const n = hourNow(); if (!FAST) return ((n - h + 24) % 24) * 3600; return ((shareAt(n) - shareAt(h) + 1) % 1) * DAY_MS / 1000; };
+// the real date in India: festivals, birthdays, the diary
+export const dateKey = (t) => window.__day && t === undefined ? window.__day.slice(0, 10) : at(t).toISOString().slice(0, 10);
+// the name of a village day, for everything that is there once a day: the real date and time at which that day began. It sorts like a date, and older saves and older versions can read it
+const keyOf = (n) => FAST ? at(n * DAY_MS + MID).toISOString().slice(0, 16) : new Date(n * REAL_DAY).toISOString().slice(0, 10);
+export const dayKey = (t) => window.__day && t === undefined ? window.__day : FAST ? keyOf(nth(t ?? Date.now())) : dateKey(t);
+export const dayNum = (key) => key.length > 10 && FAST ? Math.round((Date.parse(key + ':00Z') - OFF - MID) / DAY_MS) : Math.floor(Date.parse(key.slice(0, 10)) / REAL_DAY);
+export const dayNo = () => dayNum(dayKey());
+export const dayShift = (k) => keyOf(dayNo() + k);   // the day after (1) or before (-1)
+export const weekday = () => window.__dow ?? (FAST ? (nth(Date.now()) + 4) % 7 : at().getUTCDay());   // 0 = Sunday
+export const yearDay = () => { if (FAST) return nth(Date.now()) % 365; const d = at(); return Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 0)) / REAL_DAY); };
 export function clockText() { const h = hourNow(), H = Math.floor(h), m = Math.floor((h - H) * 60 + 1e-6); return ((H % 12) || 12) + ':' + String(m).padStart(2, '0') + (H < 12 ? ' am' : ' pm'); }
 export const hourText = (h) => { const H = Math.floor(h), m = Math.round((h - H) * 60); return ((H % 12) || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (H % 24 < 12 ? ' am' : ' pm'); };
 

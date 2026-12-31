@@ -1,8 +1,9 @@
 // Sky dome, sun and moon, stars, clouds, and weather (clear / cloudy / rain / fog).
 // Weather is a pure function of the clock, so both phones always see the same sky and crops grow identically.
 import * as THREE from 'three';
+import { DAY_MINUTES } from './clock.js?v=307';
 
-const SLOT = 3 * 3600e3;
+const SLOT = (DAY_MINUTES ? 6 : 3) * 3600e3;   // the weather stays the same this long, in village time
 function hash(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
 export function weatherAt(ms) { const r = hash(Math.floor(ms / SLOT)); return r < 0.58 ? 'clear' : r < 0.8 ? 'cloudy' : r < 0.95 ? 'rain' : 'fog'; }
 // milliseconds of rain between two times (rain waters the crops, so they grow 50% faster in it)
@@ -108,7 +109,9 @@ export function createSky(scene, lights, camera) {
     st.flash = Math.max(0, (st.flash || 0) - dt * 3.2); st.nextBolt = (st.nextBolt ?? 12) - dt;
     if (st.rain > 0.8 && !inside && st.nextBolt <= 0) { st.nextBolt = 14 + Math.random() * 30; st.flash = 1; setTimeout(() => st.onThunder && st.onThunder(), 600 + Math.random() * 1800); setTimeout(() => { st.flash = 0.7; }, 160); }
     if (st.flash > 0.02) { lights.hemi.intensity += st.flash * 2.2; lights.sun.intensity += st.flash * 0.8; }
-    const sd = dir.y > 0 ? dir.clone() : moonDir.y > 0.25 ? moonDir.clone() : dir.clone().multiplyScalar(-1); lights.sun.position.copy(sd.multiplyScalar(70)).add(new THREE.Vector3(camera.position.x, 0, camera.position.z)); if (lights.sun.target) { lights.sun.target.position.set(camera.position.x, 0, camera.position.z); lights.sun.target.updateMatrixWorld(); }
+    // from the sun to the light of the night and back: the light turns over slowly while there are no shadows, so nothing jumps
+    const ease = (a, b, v) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); }, tn = ease(0.02, 0.28, -dir.y), sd = dir.clone(); if (dir.y < 0.02) { sd.y = 0.02; sd.normalize(); }
+    if (tn > 0) { vA.copy(dir).multiplyScalar(-1).lerp(moonDir, ease(0.15, 0.4, moonDir.y)).normalize(); sd.lerp(vA, tn); sd.y += Math.sin(tn * Math.PI) * 0.8; sd.normalize(); } st.shade = dir.y > 0 ? Math.min(1, dir.y / 0.05) : ease(0.3, 0.42, -dir.y); lights.sun.position.copy(sd.multiplyScalar(70)).add(new THREE.Vector3(camera.position.x, 0, camera.position.z)); if (lights.sun.target) { lights.sun.target.position.set(camera.position.x, 0, camera.position.z); lights.sun.target.updateMatrixWorld(); }
     // fog follows the horizon colour; thicker in rain, thick in fog
     const near = 60 - st.rain * 35 - st.fog * 52, far = 150 - st.rain * 55 - st.fog * 100; scene.background = hor.clone(); if (!scene.fog) scene.fog = new THREE.Fog(hor, near, far); scene.fog.color.copy(hor); scene.fog.near = near; scene.fog.far = far;
     // rain

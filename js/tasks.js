@@ -1,14 +1,14 @@
 // What there is to do each day: step-by-step jobs, one task for the two of us, neighbours who need help over several days, and our family goals.
 // Everything happens at its real place: walk there, do the step, carry the thing to the next place. Nothing is lost if you stop in the middle.
-import { mysteryBook, clueProp } from './mysteries.js?v=306';
-import { hourNow, dayKey, dayNo, openInfo, clockText } from './clock.js?v=306';
-import { createExplore } from './explore.js?v=306';
-import { createWeekPlan } from './weekplan.js?v=306';
+import { mysteryBook, clueProp } from './mysteries.js?v=307';
+import { hourNow, dayKey, dayNo, openInfo, clockText, dayShift, dayNum } from './clock.js?v=307';
+import { createExplore } from './explore.js?v=307';
+import { createWeekPlan } from './weekplan.js?v=307';
 
 const SEA = ['sardine', 'mackerel', 'prawn', 'crab', 'seer', 'snapper', 'tuna'];
 const FISH_NAME = { sardine: 'sardines', mackerel: 'mackerel', prawn: 'prawns', crab: 'crabs', seer: 'seer fish', snapper: 'red snapper', tuna: 'tuna' };
 const TEAS = ['Strong tea, little sugar', 'Ginger tea', 'Cardamom tea', 'Tea without sugar', 'Hot milk with turmeric'];
-const nextDay = () => new Date(Date.parse(dayKey()) + 86400000).toISOString().slice(0, 10);
+const nextDay = () => dayShift(1);
 
 export function createTasks(c) {
   const L = c.life; L.co = L.co && typeof L.co === 'object' ? L.co : {}; L.story = L.story || { cur: null, done: {} }; L.perk = L.perk || {}; L.rel = L.rel || {};
@@ -133,12 +133,12 @@ export function createTasks(c) {
     tiffin: { t: 'Lunch for an elder', d: 'One cooks, the other carries it.', a: 'Cook and pack a lunch at home', b: 'Carry the lunch to the Chathiram', dep: 1,
       A: [Object.assign({ t: () => 'Cook and pack a lunch at home', btn: 'Cook and pack a lunch', busy: ['Packing a lunch', 7, 'cook'] }, inKitchen)], B: [Object.assign({ t: () => 'Take the lunch box from our kitchen', btn: 'Take the lunch box' }, inKitchen), carry('Carry the lunch to the old man at the Chathiram', () => lm('chathiram'), 'tiffin', 'Give him the lunch')], end: 'He ate slowly and said it tasted like his mother\'s cooking.' },
   };
-  const CO_IDS = Object.keys(CO), dayCo = (day) => CO_IDS[Math.floor(Date.parse(day) / 86400000) % CO_IDS.length], prevDay = () => new Date(Date.parse(dayKey()) - 86400000).toISOString().slice(0, 10);
+  const CO_IDS = Object.keys(CO), dayCo = (day) => CO_IDS[dayNum(day) % CO_IDS.length], prevDay = () => dayShift(-1);
   function coOf(day) { return L.co[day] || (L.co[day] = { id: dayCo(day), a: 0, b: 0, done: 0 }); }   // a, b: 0 open, 1 done by me, 2 done by my partner
   function coList() { const t = dayKey(), y = prevDay(); Object.keys(L.co).forEach((k) => { if (k !== t && k !== y) delete L.co[k]; }); const out = [[t, coOf(t)]], o = L.co[y]; if (o && !o.done && (o.a || o.b)) out.unshift([y, o]); return out; }
   function coSend(day) { const o = L.co[day]; if (o) c.net.sendAct({ k: 'co', day, a: o.a ? 1 : 0, b: o.b ? 1 : 0 }); }
   function coMerge(day, a, b, quiet) {
-    if (!/^\d{4}-\d\d-\d\d$/.test(day) || (day !== dayKey() && day !== prevDay())) return false; const o = coOf(day); let news = 0; const T = CO[o.id];
+    if (!/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(day) || (day !== dayKey() && day !== prevDay())) return false; const o = coOf(day); let news = 0; const T = CO[o.id];
     if (a && !o.a) { o.a = 2; news = 'a'; } if (b && !o.b) { o.b = 2; news = 'b'; } if (!news) return false; if (L.coPart && L.coPart.day === day && o[L.coPart.p]) L.coPart = null;
     c.saveLife(); refresh(); coCheck(day); if (!o.done && !quiet) c.say('💞 ' + c.partnerName() + ' did their part: ' + T[news] + '. Your turn!', 7000); return true;
   }
@@ -151,7 +151,7 @@ export function createTasks(c) {
   // a link carries my part to the other phone when we are not online together. It holds only the date and which part is done.
   function shareCo(day) { const o = L.co[day], url = location.origin + location.pathname + '#co=' + day + '.' + (o.a ? 1 : 0) + '.' + (o.b ? 1 : 0), text = 'I did my part of "' + CO[o.id].t + '" in Namma Ooru. Your turn! 💞';
     if (navigator.share) navigator.share({ text, url }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(() => c.say('Message copied. Paste it in your chat.', 4000), () => c.say(url, 9000)); }
-  function readLink() { const m = /^#co=(\d{4}-\d\d-\d\d)\.([01])\.([01])$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { if (!coMerge(m[1], +m[2], +m[3])) c.say('That shared task is already up to date.', 3500); }, 3500); }
+  function readLink() { const m = /^#co=(\d{4}-\d\d-\d\d(?:T\d\d:\d\d)?)\.([01])\.([01])$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { if (!coMerge(m[1], +m[2], +m[3])) c.say('That shared task is already up to date.', 3500); }, 3500); }
 
   // ================= Village Mysteries: two halves, one meeting place, one answer =================
   const MY = mysteryBook({ lm, nb, beach, hour: hourNow }), MY_IDS = Object.keys(MY); L.my = L.my && typeof L.my === 'object' && L.my.done ? L.my : { done: {}, cur: null, part: null };

@@ -1,9 +1,10 @@
 // Namma Ooru Nagar: the open land east of the village, where plots are measured, sold and built on step by step.
 // Straight streets, numbered plots, fences, half-built houses, a park kept by the residents, and around it the sand, the palms, the pond and the Eidgah.
+import { DAY_MS } from './clock.js?v=307';
 import * as THREE from 'three';
-import { wallBoard, tr, paint, addTamil, FACE } from './boards.js?v=306';
-import { plantKind, plantMany, palmGeos, barkMat, leafMat } from './plants.js?v=306';
-import { EAST, POOL, coastZ, isWater } from './mapdata.js?v=306';
+import { wallBoard, tr, paint, addTamil, FACE } from './boards.js?v=307';
+import { plantKind, plantMany, palmGeos, barkMat, leafMat } from './plants.js?v=307';
+import { EAST, POOL, coastZ, isWater } from './mapdata.js?v=307';
 addTamil({ 'Namma Ooru Nagar': 'நம்ம ஊர் நகர்', 'Plot office': 'மனை அலுவலகம்', 'Plots for sale': 'மனைகள் விற்பனைக்கு', 'For sale': 'விற்பனைக்கு', 'Our plot': 'எங்கள் மனை', 'Sold': 'விற்றது', 'Residents\' Park': 'குடியிருப்போர் பூங்கா', 'Eidgah Prayer Ground': 'ஈத்கா தொழுகைத் திடல்', 'Marine Research Centre': 'கடல் ஆராய்ச்சி மையம்', 'Our house': 'எங்கள் வீடு', 'Rate per cent': 'ஒரு சென்ட் விலை' });
 const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const COLS = [300.8, 309.8, 318.8, 327.8, 346.2, 355.2, 364.2, 373.2], ROWS = [[81.2, 0], [98.8, Math.PI], [110.2, 0], [127.8, Math.PI]], W = 9, D = 11;
@@ -12,7 +13,7 @@ const STATE = ['61S63106', '062SPP41', '10615' + '0S6', '6310' + '6S10'];
 export const PLOTS = []; ROWS.forEach(([z, ry], r) => COLS.forEach((x, c) => PLOTS.push({ n: r * 8 + c + 1, x, z, ry, r, c, s: STATE[r][c], corner: c === 3 || c === 4 || c === 0 || c === 7, main: c === 3 || c === 4 })));
 export const FOR_SALE = PLOTS.filter((p) => p.s === 'S');
 // ---- the sums: 1 cent is 435.6 square feet. Corner plots and plots on the wide street cost more; stamp duty 7% and registration 4%. Land gains a little every day. ----
-export const RATE = 300, UPKEEP = 10, DAY = 86400000; const SQFT = W * D * 10.764, CENTS = Math.round(SQFT / 435.6 * 100) / 100;
+export const RATE = 300, UPKEEP = 10, DAY = DAY_MS; const SQFT = W * D * 10.764, CENTS = Math.round(SQFT / 435.6 * 100) / 100;
 export function bill(p, now = Date.now()) { const land = Math.round(CENTS * RATE), corner = p.corner ? Math.round(land * 0.08) : 0, main = p.main ? Math.round(land * 0.07) : 0, sum = land + corner + main, duty = Math.round(sum * 0.07), reg = Math.round(sum * 0.04); return { sqft: Math.round(SQFT), cents: CENTS, land, corner, main, sum, duty, reg, total: sum + duty + reg }; }
 export const worth = (p, since, now = Date.now()) => Math.round(bill(p).sum * (1 + Math.min(0.6, Math.max(0, (now - since) / DAY) * 0.006)));
 export const STAGES = [{ n: 'Boundary stones' }, { n: 'Fence and gate', cost: 60, h: 0 }, { n: 'Foundation', cost: 160, h: 5 }, { n: 'Brick walls', cost: 220, h: 8 }, { n: 'Roof slab', cost: 200, h: 8 }, { n: 'Plaster', cost: 120, h: 6 }, { n: 'Paint, doors and gate', cost: 140, h: 5 }];

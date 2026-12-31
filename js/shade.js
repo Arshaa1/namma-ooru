@@ -15,8 +15,8 @@ export function createShade({ sun, scene, renderer }) {
     update(dt, { x, z, yaw, inside, sky, off }) {
       const L = LEVEL[level]; if (inside) { renderer.shadowMap.autoUpdate = false; if (first || n++ % 2 === 0) renderer.shadowMap.needsUpdate = true; first = 0; return; } renderer.shadowMap.autoUpdate = false; if (!L) return;
       dir.copy(sun.position).sub(sun.target.position).normalize(); const high = dir.y; if (dir.y < 0.3) { dir.y = 0.3; dir.normalize(); }   // near sunset the shadows stay within reach
-      if (dir.angleTo(D) > 0.006) D.copy(dir);
-      const h = Math.max(0, Math.min(1, high / 0.12)); P.intensity = off ? 0 : h * (1 - Math.min(1, sky.cloud * 0.45 + sky.rain * 0.7 + sky.fog * 0.75)) * 0.92;
+      if (dir.angleTo(D) > 0.003) D.copy(dir);
+      const h = Math.max(0, Math.min(1, high / 0.12)); P.intensity = off ? 0 : h * (1 - Math.min(1, sky.cloud * 0.45 + sky.rain * 0.7 + sky.fog * 0.75)) * 0.92 * (sky.shade ?? 1);
       // the middle lies a little ahead of us, on a whole step of the shadow picture
       C.set(x - Math.sin(yaw) * L.half * 0.35, 0, z - Math.cos(yaw) * L.half * 0.35); X.crossVectors(UP, D).normalize(); Y.crossVectors(D, X); const g = L.half * 2 / L.size, u = Math.round(C.dot(X) / g) * g, v = Math.round(C.dot(Y) / g) * g, w = C.dot(D);
       C.set(0, 0, 0).addScaledVector(X, u).addScaledVector(Y, v).addScaledVector(D, Math.round(w)); sun.target.position.copy(C); sun.position.copy(C).addScaledVector(D, 95); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
