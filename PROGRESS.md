@@ -199,3 +199,11 @@ Every body change from now on must keep:
 - Bends (tested by turning the bones): twist good; arms overhead usable, notch on top of the shoulder; squat: hips flat, knees pointed; high kick: deep fold where buttock and thigh meet; fist closes, rough. Only the chair pose has correcting shapes.
 - Master file: MISSING. woman.glb is the untouched source body (7,376 points); her real shape is made by about 15 js files when the game loads. No exporter in the project.
 - Speed: body 29,246 points, 55,722 triangles, one far version (lod.js), nothing in between. Not measured on a phone.
+
+## NEW MAIN GOAL (user): the human model. THE VILLAGE GAME IS PAUSED
+- The village game stays exactly as it is: do not change it, do not test in it any more. Saved state: version 306 live on `main`; work branch at commit 3b46d0b (sitting approved). It may only be used to copy her approved poses and to compare, until the master file is finished.
+- Order: 1. finish the MASTER FILE with all its checks, stop, wait for OK. 2. Only then build the MODEL TEST ROOM. 3. Hands and feet after that.
+### MODEL TEST ROOM (not to be started before the user says OK)
+Separate simple project or folder: no village code, dresses, houses or animals. Loads her only from the master GLB, like a new game would. Works on a phone with touch. Has a link of its own; the live village game stays untouched. Version 1:
+1. Plain light grey room, floor with a 1 metre grid, soft realistic light. 2. Camera turns round her, zooms close, buttons front, side, back, face, hands, feet. 3. Slider slimmest / normal / biggest, choice of skin tone. 4. View: real skin / grey clay / skeleton. 5. Clothes: only a simple fitted tank top and leggings. 6. Poses: stand, sit on a cube, arms up, squat, high kick, twist, open hand, fist. 7. Face: blink, open mouth, smile if we have it. 8. Small display: triangles and frames per second. 9. "Take picture" button.
+Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwater, fight, shoot; stairs, chair, pool, target area. A pose that looks bad is listed, not hidden. Then stop, give the link and say how to open it.
