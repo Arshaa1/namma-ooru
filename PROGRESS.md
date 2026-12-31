@@ -214,3 +214,16 @@ Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwat
 - The sitting shape is split: hip part follows the thigh, knee part follows the shin, so a straight-leg kick has no knee bump.
 - At a release leave out of `main`: PROGRESS.md, tools/body, tools/face/blender, tools/master, master.
 - NEXT, only after the owner's OK: MODEL TEST ROOM. Then hands and feet, then bending shapes for squat, kick, raised arms.
+
+## MASTER approved; small fixes done; MODEL TEST ROOM built, waits for the owner's OK
+- Master fixes: eye bones; feet turned up 3.77 degrees at the ankle and the standing body set down 2.03 mm higher, so the soles are on 0 (nothing above the ankle changed shape); shine picture in the FBX; seams of the clothes welded and covered skin listed (`covered_from`), so no light lines on phone and middle.
+- Test room: folder `test-room` (own copy of three.js, no village code; `test-room/master` points to `master`). Private page of the owner: https://claude.ai/artifact/A12CxdSs6yMi6Ea4ueLYEf . To update it: publish the changed files to the same page. Tests: `tools/master/room`.
+- It loads woman_master.glb, outfit_basic.glb and drivers.json. No hair (tank top and leggings only were asked for).
+- At a release leave out of `main` also: test-room.
+### Poses that look bad (seen in the test room)
+- Squat: seat flat and boxy with a ragged lower edge, a hard fold at the hip. High kick: a sharp flap under the thigh at the seat, a pinch at the front of the hip, small bumps above the knee. Arms up: the arm pinches at the shoulder, corners at the armpit. Fist: knuckles angular, fingers do not touch the palm, thumb does not lie fully over them. Twist: small points of cloth under the arms. Forearm: a small dark nick near the wrist when the hand is turned. Leggings hem at the ankle uneven.
+### LATER ROUNDS (do not start before the owner asks)
+- FACE: real closing eyelids (now a skin-coloured ball covers the eye), teeth, tongue, smile.
+- FEET: the toes are 10 separate pieces, join them to the foot.
+- HANDS: full detail, grip of a gun and a ball; the fist faults above. Bending shapes for squat, high kick, raised arms.
+- Room, leave space: walk, run, sprint, jump, dance, swim, underwater, fight, shoot; stairs, chair, pool, target area.

@@ -14,7 +14,44 @@ def rot(M):
     u,_,v=np.linalg.svd(M[...,:3,:3]);return u@v
 I_old=mats('inverse');O=np.linalg.inv(I_old);Ro=rot(O);STATES=[s+g for s in('stand','half','sit') for g in'013'];L_old={s:mats(s+'.bones') for s in STATES}
 # ---- the clean skeleton: the turns of the old one, the lengths the body really has when she stands; no bone has a size of its own
-S1=L_old['stand1'];Rs=rot(S1);N=np.tile(np.eye(4),(nb,1,1));order=[]
+# ---- the soles: the game lets her feet hang about four degrees toes down when she stands. The foot is turned at the ankle, as it is, until heel and
+# front carry alike, and she is set down with the lowest point on 0. The chair poses keep their feet. OV holds the changed points.
+_C=C;OV={}
+def C(k,*s):
+    a=OV.get(k);return _C(k,*s) if a is None else a.reshape(*s) if s else a
+KEYS=('body','ear','toe','nail','eye','lash');UPY=np.array([0,1.,0])
+def turn(ax,a):
+    x,y,z=ax;K=np.array([[0,-z,y],[z,0,-x],[-y,x,0]]);return np.eye(3)+np.sin(a)*K+(1-np.cos(a))*K@K
+FEET={'l':[ID['foot_l'],ID['ball_l']],'r':[ID['foot_r'],ID['ball_r']]};LIFT={}
+for s in STATES:
+    if s.startswith('sit'): LIFT[s]=0.;continue
+    pts={k:C(f'{s}.{k}.p',-1,3).copy() for k in KEYS};nrm={k:C(f'{s}.{k}.n',-1,3).copy() for k in KEYS}
+    if s.startswith('stand'):
+        for sd,(f,b) in FEET.items():
+            an=L_old[s][f,:3,3].copy();d=L_old[s][b,:3,3]-an;d[1]=0;d/=np.linalg.norm(d);ax=np.cross(UPY,d);wt={}
+            for k in('body','toe','nail'):
+                j=_C(k+'.j',-1,4).astype(int);w=_C(k+'.w',-1,4).astype('f8');w/=w.sum(1,keepdims=True);wt[k]=(w*np.isin(j,(f,b))).sum(1)
+            def put(k,a): return pts[k]+wt[k][:,None]*((pts[k]-an)@turn(ax,a).T+an-pts[k])
+            def gap(a):
+                q=np.vstack([put(k,a)[wt[k]>.5] for k in('body','toe')]);t=(q-an)@d;return q[t<.02,1].min()-q[t>.08,1].min()
+            lo,hi=-.2,.2;up=gap(lo)>gap(hi)
+            for _ in range(50):
+                m=(lo+hi)/2
+                if (gap(m)>0)==up: lo=m
+                else: hi=m
+            for k in wt: p=put(k,m);nrm[k]+=wt[k][:,None]*(nrm[k]@turn(ax,m).T-nrm[k]);pts[k]=p
+            for i in(f,b): L_old[s][i,:3,:3]=turn(ax,m)@L_old[s][i,:3,:3];L_old[s][i,:3,3]=turn(ax,m)@(L_old[s][i,:3,3]-an)+an
+            if s=='stand1': print('foot',sd,'turned up by %.2f degrees'%abs(np.degrees(m)))
+    LIFT[s]=-min(pts[k][:,1].min() for k in('body','toe'));L_old[s][1:,1,3]+=LIFT[s]
+    for k in KEYS: OV[f'{s}.{k}.p']=pts[k]+UPY*LIFT[s];OV[f'{s}.{k}.n']=nrm[k]
+print('set down by mm',{k:round(v*1000,2) for k,v in LIFT.items()});os.makedirs(out+'/target',exist_ok=True)
+for s in STATES:
+    for k in KEYS: C(f'{s}.{k}.p').astype('f8').tofile(f'{out}/target/{s}.{k}.p.raw')
+S1=L_old['stand1'];Rs=rot(S1);
+for f in(i for v in FEET.values() for i in v):                   # and flat in the resting pose too
+    u=Ro[f]@Rs[f].T@UPY;c=np.cross(u,UPY);n_=np.linalg.norm(c)
+    if n_>1e-9: Ro[f]=turn(c/n_,np.arctan2(n_,u@UPY))@Ro[f]
+N=np.tile(np.eye(4),(nb,1,1));order=[]
 def walk(i):
     order.append(i)
     for c in range(nb):
@@ -23,7 +60,7 @@ walk(ID['root']);assert len(order)==nb
 for i in order:
     N[i,:3,:3]=Ro[i];p=parent[i]
     if p>=0: N[i,:3,3]=N[p,:3,3]+Ro[p]@Rs[p].T@(S1[i,:3,3]-S1[p,:3,3])
-move=np.array([0,O[ID['foot_l'],1,3]-N[ID['foot_l'],1,3],O[ID['thigh_l'],2,3]-N[ID['thigh_l'],2,3]])
+move=np.array([0,(S1[ID['foot_l'],1,3]+S1[ID['foot_r'],1,3])/2-N[ID['foot_l'],1,3],O[ID['thigh_l'],2,3]-N[ID['thigh_l'],2,3]])
 for i in order[1:]: N[i,:3,3]+=move
 for n in names:                                                  # left and right alike
     if n.endswith('_l'): a,b=ID[n],ID[n[:-1]+'r'];m=(N[a,:3,3]*[1,1,1]+N[b,:3,3]*[-1,1,1])/2;N[a,:3,3]=m;N[b,:3,3]=m*[-1,1,1]
@@ -33,14 +70,19 @@ bones=[(n,parent[i],N[i]) for i,n in enumerate(names)];twist={}
 for a,b,at,_ in TW:
     for s in 'lr':
         i,j=ID[f'{a}_{s}'],ID[f'{b}_{s}'];M=N[i].copy();M[:3,3]=N[i,:3,3]*(1-at)+N[j,:3,3]*at;twist[f'{a}_{s}']=len(bones);bones.append((f'{a}_twist_01_{s}',i,M))
-N=np.array([b[2] for b in bones]);NI=np.linalg.inv(N);nb2=len(bones)
+hang=[(ID[k],j) for k,j in twist.items()];N=np.array([b[2] for b in bones]);NI=np.linalg.inv(N);nb2=len(bones)
 def posed(st):                                                   # the clean bones in one of her poses
     L=L_old[st];M=np.tile(np.eye(4),(nb2,1,1));R=rot(L)
     for i in order:
         M[i,:3,:3]=R[i];p=parent[i];M[i,:3,3]=L[i,:3,3] if p<=0 else M[p,:3,3]+M[p,:3,:3]@N[p,:3,:3].T@(N[i,:3,3]-N[p,:3,3])
     M[0]=N[0]                                                   # the root stays on the floor, the hips carry her
-    for k,j in twist.items(): M[j]=M[ID[k]]@NI[ID[k]]@N[j]
+    for i,j in hang: M[j]=M[i]@NI[i]@N[j]
     return M
+# the eyes: a bone in the middle of each ball, lying straight with the world, so Y looks left and right and X up and down
+h_=ID['Head'];q=C('stand1.eye.p',-1,3);T_=N[h_]@np.linalg.inv(posed('stand1')[h_]);q=q@T_[:3,:3].T+T_[:3,3]
+for sd,m in(('l',q[:,0]>0),('r',q[:,0]<=0)):
+    e=q[m];w_=np.linalg.lstsq(np.c_[2*e,np.ones(len(e))],(e*e).sum(1),rcond=None)[0];c=w_[:3];rr=np.sqrt(w_[3]+c@c);d_=np.linalg.norm(e-c,axis=1);print('eye',sd,'middle',np.round(c,4),'radius mm %.2f, points %.2f to %.2f'%(rr*1000,d_.min()*1000,d_.max()*1000),'covers degrees',np.round(np.degrees(np.arccos(np.clip((e-c)[:,2]/d_,-1,1))).max()));M=np.eye(4);M[:3,3]=c;hang.append((h_,len(bones)));bones.append((f'eye_{sd}',h_,M))
+N=np.array([b[2] for b in bones]);NI=np.linalg.inv(N);nb2=len(bones)
 L={s:posed(s) for s in STATES};off=max(np.abs(L[s][:nb,:3,3]-L_old[s][:,:3,3]).max() for s in STATES);print('joints: clean skeleton against the game, all poses, worst mm %.3f'%(off*1000))
 # ---- the parts
 def split(j,w,p):                                                # part of a limb's weight goes to its twist bone; four bones a point at most
@@ -69,7 +111,7 @@ print('head, eyes, hands the same in all sizes? mm',{k:round(float(max(np.abs(PA
 ATLAS=meta['size'];PATCH={'nail':(3240,90,64),'mouth':(3400,90,64),'lid':(2850,70,256)};mid=lambda k:[(PATCH[k][0]+PATCH[k][2]/2)/ATLAS,(PATCH[k][1]+PATCH[k][2]/2)/ATLAS]
 eye=PARTS['eye'];side=lambda p:np.where(p[:,0]>0,0,1);cen=[];ER=eye['p']['stand1']
 for s in(0,1): q=ER[side(ER)==s];c=(q.min(0)+q.max(0))/2;r=(q[:,0].max()-q[:,0].min())/2;c[2]=q[:,2].max()-r;cen.append(c)
-cen=np.array(cen);lp=h3(C('lid.p',-1,3));ls=side(lp);lc=cen[ls];lh=lc+(lp-lc)*.86;ln=unit(C('lid.n',-1,3));dl=C('lid.dl',-1,2);q=PATCH['lid']
+cen=np.array(cen);lp=h3(C('lid.p',-1,3));ls=side(lp);lc=cen[ls];lh=lc+(lp-lc)*.45;ln=unit(C('lid.n',-1,3));dl=C('lid.dl',-1,2);q=PATCH['lid']
 lid={'p':lh,'n':ln,'d':lp-lh,'s':ls,'ix':C('lid.ix').astype('u4'),'uv':np.c_[(q[0]+q[2]*np.clip(dl[:,0]/.05+.5,.02,.98))/ATLAS,(q[1]+q[2]*np.clip(.5-dl[:,1]/.05,.02,.98))/ATLAS]}
 B=PARTS['body'];tri=B['ix'].reshape(-1,3);dark=tri[B['rim'][tri].mean(1)>.11];du,di=np.unique(dark,return_inverse=True);dark=di.reshape(-1,3)
 SEG={};pos=0
@@ -119,7 +161,7 @@ for s in'lr':
     DR+=[{'shape':f'fix_knee_half_{s}','bone':f'calf_{s}','keys':[[round(k0,1),0],[round(k1,1),1],[round(k2,1),0]]},{'shape':f'fix_knee_sit_{s}','bone':f'calf_{s}','keys':[[round(k1,1),0],[round(k2,1),1]]}]
     DR+=[{'shape':f'fix_hip_half_{s}','bone':f'thigh_{s}','keys':[[round(h0,1),0],[round(h1,1),1],[round(h2,1),0]]},{'shape':f'fix_hip_sit_{s}','bone':f'thigh_{s}','keys':[[round(h1,1),0],[round(h2,1),1]]},{'shape':f'fix_elbow_{s}','bone':f'lowerarm_{s}','keys':[[round(e0,1),0],[round(e0+12,1),round(float(line(e0+12)),3)],[round(float(np.degrees(1.2)),1),1],[round(float(np.degrees(1.305)),1),1.1]]}]
 drivers={'about':'The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise.','correctives':DR,
- 'twist':[{'bone':f'{a}_twist_01_{s}','rule':r.replace('_s','_'+s)} for a,r in(('upperarm','turn about its own length by minus the twist of upperarm_s (so the shoulder does not wring)'),('lowerarm','turn about its own length by the full twist of hand_s (so the wrist does not wring)'),('thigh','turn about its own length by minus the twist of thigh_s')) for s in'lr'],'face':{'jaw_open':'0 shut, 1 open','blink_l':'0 open, 1 closed: switch it, do not stop half way','blink_r':'as blink_l'},'size':{'size_slim':'1 = slimmest','size_big':'1 = biggest','both 0':'normal'}}
+ 'twist':[{'bone':f'{a}_twist_01_{s}','rule':r.replace('_s','_'+s)} for a,r in(('upperarm','turn about its own length by minus the twist of upperarm_s (so the shoulder does not wring)'),('lowerarm','turn about its own length by the full twist of hand_s (so the wrist does not wring)'),('thigh','turn about its own length by minus the twist of thigh_s')) for s in'lr'],'face':{'jaw_open':'0 shut, 1 open','blink_l':'0 open, 1 closed: switch it, do not stop half way','blink_r':'as blink_l'},'eyes':{'eye_l':'turn about Y: + looks to her left, - to her right, up to 30 degrees; about X: + down, - up, up to 20','eye_r':'the same turn as eye_l'},'size':{'size_slim':'1 = slimmest','size_big':'1 = biggest','both 0':'normal'}}
 json.dump(drivers,open(out+'/drivers.json','w'),indent=1)
 def strength(d,x):
     k=d['keys'];return float(np.interp(x,[a[0] for a in k],[a[1] for a in k]))
@@ -137,7 +179,7 @@ for s in STATES:
 seam=0
 from scipy.spatial import cKDTree
 b=SEG['body'];bo=B['old'];pr=cKDTree(bo).query_pairs(1e-7,output_type='ndarray');print('seams: points that lie on each other stay together, worst mm %.5f'%(max(np.abs(P[s][pr[:,0]]-P[s][pr[:,1]]).max() for s in STATES)*1000))
-np.savez(out+'/work.npz',R0=R0,n0=n0,UV=UV,IX=IX,J=J,W=W,sh=np.array(order_sh),SP=np.array([SH[k][0] for k in order_sh],'f4'),SN=np.array([SH[k][1] for k in order_sh],'f4'),N=N,ep=eye['p']['stand1'],en=eye['n']['stand1'],eu=eye['uv'],ei=eye['ix'],lp=lr,ln=la['n']['stand1'],lu=la['uv'],li=la['ix'],lb=np.array([LSH['blink_l'][0],LSH['blink_r'][0]],'f4'),seg=np.array([[k,v.start,v.stop] for k,v in SEG.items()]),head=head,L=np.array([L[s] for s in STATES]),st=np.array(STATES))
+np.savez(out+'/work.npz',R0=R0,n0=n0,UV=UV,IX=IX,J=J,W=W,sh=np.array(order_sh),SP=np.array([SH[k][0] for k in order_sh],'f4'),SN=np.array([SH[k][1] for k in order_sh],'f4'),N=N,ep=eye['p']['stand1'],en=eye['n']['stand1'],eu=eye['uv'],ei=eye['ix'],lp=lr,ln=la['n']['stand1'],lu=la['uv'],li=la['ix'],lb=np.array([LSH['blink_l'][0],LSH['blink_r'][0]],'f4'),seg=np.array([[k,v.start,v.stop] for k,v in SEG.items()]),head=head,lift=LIFT['stand1'],ej=np.where(eye['p']['stand1'][:,0]>0,len(bones)-2,len(bones)-1),L=np.array([L[s] for s in STATES]),st=np.array(STATES))
 json.dump({'bones':[[b[0],b[1]] for b in bones],'weights':WGT},open(out+'/work.json','w'))
 print('body',nv,'points',len(IX)//3,'triangles; eyes',len(eye['ix'])//3,'lashes',len(la['ix'])//3)
 i=ID;print('leg cm: thigh %.1f shin %.1f; direction thigh %s shin %s'%(np.linalg.norm(N[i['calf_l'],:3,3]-N[i['thigh_l'],:3,3])*100,np.linalg.norm(N[i['foot_l'],:3,3]-N[i['calf_l'],:3,3])*100,np.round(unit(N[i['calf_l'],:3,3]-N[i['thigh_l'],:3,3]),3),np.round(unit(N[i['foot_l'],:3,3]-N[i['calf_l'],:3,3]),3)))

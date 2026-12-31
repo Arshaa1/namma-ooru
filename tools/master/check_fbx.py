@@ -18,4 +18,7 @@ for i,s in enumerate(w['st']):
         L=arm.data.bones[b.name];M=D[b.name]@rest[b.name];local=(aw.inverted()@M);p=b.parent
         rl=(arm.data.bones[p.name].matrix_local.inverted()@L.matrix_local) if p else L.matrix_local;pm=(aw.inverted()@D[p.name]@rest[p.name]) if p else mathutils.Matrix.Identity(4);b.matrix_basis=rl.inverted()@pm.inverted()@local
     bpy.context.view_layer.update();e=B.evaluated_get(bpy.context.evaluated_depsgraph_get());m=e.data;v=np.empty(len(m.vertices)*3,'f4');m.vertices.foreach_get('co',v);v=v.reshape(-1,3);W=np.array(e.matrix_world);v=v@W[:3,:3].T+W[:3,3];v=np.c_[v[:,0],v[:,2],-v[:,1]];g=np.concatenate([np.fromfile(f'{cap}/{s}.{k}.p.raw','f8').reshape(-1,3) for k in('body','ear','toe','nail')])
+    if len(v)<len(np.unique(w['IX'])):                                # a lighter version: its points are some of hers
+        from scipy.spatial import cKDTree
+        d=np.sort(cKDTree(g).query(v)[0])*1000;print(s,'points of hers within 0.01 mm: %d of %d'%((d<.01).sum(),len(d)));continue
     u=np.unique(w['IX']);n=(u<len(g)).sum();d=np.linalg.norm(v[:n]-g[u[:n]],axis=1);print(s,'worst mm %.4f'%(d.max()*1000))

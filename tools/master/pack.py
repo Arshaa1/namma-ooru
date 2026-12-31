@@ -76,12 +76,17 @@ def skinmat(G,sizes):
     if sizes[2]:m['normalTexture']=o('normal',sizes[2])
     G.g['materials']+=[m,{'name':'Eyes','pbrMetallicRoughness':{'baseColorTexture':o('eye',sizes[3]),'metallicFactor':0,'roughnessFactor':.12}}]
     if sizes[4]:G.g['materials'].append({'name':'Lashes','alphaMode':'BLEND','doubleSided':True,'pbrMetallicRoughness':{'baseColorTexture':o('lash',sizes[4],False),'metallicFactor':0,'roughnessFactor':.9}})
+def cloth(old):                                                  # how far inside the top and the leggings each point of the skin lies
+    ax,y,z=abs(old[:,0]),old[:,1],old[:,2];f=sm(-.03,.03,z);dn=.07*(1-f)+.1*f;q=(1.5-y)/dn;le=np.hypot(ax/.08,q);nk=np.where(q<0,ax-.08,(le-1)*le/np.maximum(.001,np.hypot(ax/.0064,q/dn)));xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,y-.115))
+    return tank,leg
 if what=='glb':
     drv=json.load(open(out+'/drivers.json'));lod=json.load(open(out+'/lod.json'));sh=list(Wk['sh']);SP,SN=Wk['SP'],Wk['SN'];eu=(Wk['eu']-[.4932,.4985])/.36720+.5;head=int(Wk['head']);one=lambda n:(np.tile([head,0,0,0],(n,1)),np.tile([1,0,0,0],(n,1)))
     keep={'woman_master':sh,'woman_phone':sh,'woman_middle':[s for s in sh if not s.startswith(('blink'))],'woman_far':['size_slim','size_big']+[s for s in sh if s.startswith(('fix_hip_sit','fix_knee_sit'))]};pics={'woman_master':(S,2048,S,1024,1024),'woman_phone':(2048,1024,1024,512,512),'woman_middle':(1024,512,512,256,256),'woman_far':(512,0,0,128,0)};rep={}
+    old=np.fromfile(cap+'/rest1.raw','f4').reshape(-1,3).astype('f8');cv=np.full(len(R0),-1.);cv[:len(old)]=np.maximum(*cloth(old))
     for f in keep:
         L=lod.get(f.split('_')[1]) or {'body':Wk['IX'],'eyes':Wk['ei'],'lash':Wk['li']};G=Glb();skeleton(G,{'drivers':drv,'licence':'CC0: made from Universal Base Characters by Quaternius'});skinmat(G,pics[f]);sel=[(s,SP[i],SN[i]) for i,s in enumerate(sh) if s in keep[f]]
-        a=mesh(G,'Body',R0,Wk['n0'],Wk['UV'],J,W,np.array(L['body'],'u4'),0,sel);e=mesh(G,'Eyes',Wk['ep'],Wk['en'],eu,*one(len(eu)),np.array(L['eyes'],'u4'),1,[]);t=a[1]+e[1];v=a[2]+e[2]
+        bt=np.array(L['body'],'u4').reshape(-1,3);under=(cv[bt]>.007).all(1);bt=np.vstack([bt[~under],bt[under]])   # the skin that the basic outfit always covers comes last
+        a=mesh(G,'Body',R0,Wk['n0'],Wk['UV'],J,W,bt.ravel(),0,sel);G.g['meshes'][-1]['extras']['covered_from']=int((~under).sum()*3);e=mesh(G,'Eyes',Wk['ep'],Wk['en'],eu,np.c_[Wk['ej'],np.zeros((len(eu),3),int)],one(len(eu))[1],np.array(L['eyes'],'u4'),1,[]);t=a[1]+e[1];v=a[2]+e[2]
         if len(L['lash']):l=mesh(G,'Lashes',Wk['lp'],Wk['ln'],Wk['lu'],*one(len(Wk['lp'])),np.array(L['lash'],'u4'),2,[(k,Wk['lb'][i],np.zeros_like(Wk['lp'])) for i,k in enumerate(('blink_l','blink_r')) if k in keep[f]]);t+=l[1];v+=l[2]
         # the approved poses, one picture each, with the strength of every shape
         tm=G.acc(np.array([0,1],'f4'),'SCALAR',True)
@@ -117,7 +122,7 @@ if what=='extras':
     # hair, a file of its own on the same bones: the shine that the game computes along each hair is not in it
     G=Glb();skeleton(G,{'use':'join to the bones of the same name'});tri=0;ID_HEAD=int(Wk['head'])
     for k,h in enumerate(meta['hair']):
-        g=lambda n,c:rf(f'hair{k}.{n}').reshape(-1,c);p,n,uv,j,w=g('p',3).astype('f8'),g('n',3).astype('f8'),g('uv',2),g('j',4).astype(int),g('w',4);ix=rf(f'hair{k}.ix','u4').astype(int);w=w/w.sum(1,keepdims=True);j=np.where(w>0,j,0);A=np.einsum('nk,nkab->nab',w,M[j]);B=np.linalg.inv(A);p=np.einsum('nab,nb->na',B[:,:3,:3],p-A[:,:3,3]);n=np.einsum('nab,nb->na',np.linalg.inv(A[:,:3,:3]),n);n/=np.linalg.norm(n,axis=1,keepdims=True)
+        g=lambda n,c:rf(f'hair{k}.{n}').reshape(-1,c);p,n,uv,j,w=g('p',3).astype('f8'),g('n',3).astype('f8'),g('uv',2),g('j',4).astype(int),g('w',4);ix=rf(f'hair{k}.ix','u4').astype(int);w=w/w.sum(1,keepdims=True);j=np.where(w>0,j,0);A=np.einsum('nk,nkab->nab',w,M[j]);B=np.linalg.inv(A);p=np.einsum('nab,nb->na',B[:,:3,:3],p+[0,float(Wk['lift']),0]-A[:,:3,3]);n=np.einsum('nab,nb->na',np.linalg.inv(A[:,:3,:3]),n);n/=np.linalg.norm(n,axis=1,keepdims=True)
         pic=rf(f'hair{k}.pic','u1').reshape(h['w'],h['w'],4)[...,:3]/255.;col=np.array(h['color']);H=g('h',2) if h['nh'] else None;c4=np.ones((len(p),4),'f4')
         if h['flipY']: uv=np.c_[uv[:,0],1-uv[:,1]]
         t=ix.reshape(-1,3)
@@ -135,12 +140,17 @@ if what=='extras':
     G.g['samplers'][0].update(wrapS=10497,wrapT=10497);G.save(out+'/hair_bun.glb');print('hair triangles',tri,'MB %.1f'%(len(G.b)/1e6))
     # a plain fitted top and leggings, cut out of her own skin and lifted off it: they have all her shapes and bends
     old=rf('rest1').reshape(-1,3).astype('f8');n_=len(old);lod=json.load(open(out+'/lod.json'));WD=np.zeros((n_,len(bone)));np.add.at(WD,(np.arange(n_)[:,None],J[:n_]),W[:n_]);ks=[i for i,s in enumerate(sh) if s.startswith(('size','fix'))]
-    ax,y,z=abs(old[:,0]),old[:,1],old[:,2];f=sm(-.03,.03,z);dn=.07*(1-f)+.1*f;q=(1.5-y)/dn;le=np.hypot(ax/.08,q);nk=np.where(q<0,ax-.08,(le-1)*le/np.maximum(.001,np.hypot(ax/.0064,q/dn)));xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,y-.115))
-    full=np.hstack([Wk['R0'][:n_],Wk['n0'][:n_],Wk['UV'][:n_],WD]+[SP[i][:n_] for i in ks]+[SN[i][:n_] for i in ks])
+    tank,leg=cloth(old)
+    # points that lie on each other must be lifted the same way, or a light line opens along the seam
+    from scipy.spatial import cKDTree;import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components
+    pr=cKDTree(old).query_pairs(3e-6,output_type='ndarray');gr=connected_components(sp.coo_matrix((np.ones(len(pr)),(pr[:,0],pr[:,1])),shape=(n_,n_)))[1]
+    def weld(a):
+        s=np.zeros((gr.max()+1,3));np.add.at(s,gr,a[:n_]);return (s/np.bincount(gr)[:,None])[gr]
+    full=np.hstack([weld(Wk['R0']),weld(Wk['n0']),Wk['UV'][:n_],WD]+[weld(SP[i]) for i in ks]+[weld(SN[i]) for i in ks])
     for nm,ix in(('outfit_basic',Wk['IX']),('outfit_basic_phone',np.array(lod['phone']['body'],'u4')),('outfit_basic_middle',np.array(lod['middle']['body'],'u4'))):
-        G=Glb();skeleton(G,{'use':'join to the bones of the same name; give it the same strengths of size_... and fix_... as the body'});tri=0;ix=ix.reshape(-1,3);ix=ix[(ix<n_).all(1)]
+        G=Glb();skeleton(G,{'use':'join to the bones of the same name; give it the same strengths of size_... and fix_... as the body'});tri=0;more={'outfit_basic_phone':.0016,'outfit_basic_middle':.0034}.get(nm,0);ix=ix.reshape(-1,3);ix=ix[(ix<n_).all(1)]
         for name,fld,lift,col in(('Leggings',leg,.0022,[.045,.05,.062]),('TankTop',tank,.0034,[.32,.36,.42])):
-            v,t=knife(full,ix,fld);G.g['materials'].append({'name':name,'doubleSided':True,'pbrMetallicRoughness':{'baseColorFactor':col+[1],'metallicFactor':0,'roughnessFactor':.85}});nb=len(bone);w=v[:,8:8+nb];j=np.argsort(-w,1,kind='stable')[:,:4];w=np.take_along_axis(w,j,1);w[w<1e-3]=0;w/=w.sum(1,keepdims=True);j[w==0]=0;nn=v[:,3:6]/np.linalg.norm(v[:,3:6],axis=1,keepdims=True);o=8+nb;m=len(ks);D=[]
+            lift+=more;v,t=knife(full,ix,fld);G.g['materials'].append({'name':name,'doubleSided':True,'pbrMetallicRoughness':{'baseColorFactor':col+[1],'metallicFactor':0,'roughnessFactor':.85}});nb=len(bone);w=v[:,8:8+nb];j=np.argsort(-w,1,kind='stable')[:,:4];w=np.take_along_axis(w,j,1);w[w<1e-3]=0;w/=w.sum(1,keepdims=True);j[w==0]=0;nn=v[:,3:6]/np.linalg.norm(v[:,3:6],axis=1,keepdims=True);o=8+nb;m=len(ks);D=[]
             for a,i in enumerate(ks):
                 dp=v[:,o+3*a:o+3*a+3];dn_=v[:,o+3*(m+a):o+3*(m+a)+3];D.append((sh[i],dp+dn_*lift,dn_))
             e=mesh(G,name,v[:,:3]+nn*lift,nn,v[:,6:8],j,w.astype('f4'),t.ravel(),len(G.g['materials'])-1,D);tri+=e[1]

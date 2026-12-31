@@ -205,6 +205,10 @@
   "blink_l": "0 open, 1 closed: switch it, do not stop half way",
   "blink_r": "as blink_l"
  },
+ "eyes": {
+  "eye_l": "turn about Y: + looks to her left, - to her right, up to 30 degrees; about X: + down, - up, up to 20",
+  "eye_r": "the same turn as eye_l"
+ },
  "size": {
   "size_slim": "1 = slimmest",
   "size_big": "1 = biggest",
