@@ -178,3 +178,24 @@ The user: "The 4 changes look great". Asked: softer neck hairline with wisps, fi
 - Used by all seated poses (sit, eat, read, sew, type, talk2, sitpray). NOT by riding (scooter, cab) and not on the ground. `sitHands` puts the hands on the thighs, `lapHands` lays them down.
 - Clothes are NOT touched: the user has not approved the body yet and does not want dresses adjusted now.
 - Open: knee 102 degrees (chairs are a little high for her legs), a woman 10 % shorter sinks 7 mm into the front edge of the seat, small edge at the lower back of the seat, lines above the knees.
+
+### Sitting, second round (waiting for OK)
+- The outline of the seat is led to two curves (`REAR`, `SIDES` in hersit.js), measured from the user's guide: side line 0.7 mm mean difference (max 2.8), before 13.7. Three shape keys: on the chair, half way down, elbows. They follow the bend of the hip and the elbow, not the clock.
+- The work (about 250 ms) is done ahead in small steps while the player stands (`herReady`); other women work it out when they first sit down.
+- `lapHands` lays every finger down. `armsDown` leads the hands over the thighs.
+- Open: from behind she is about 7 mm narrower than the guide (max 18 at the seat edge, that is her own size), small folds beside the middle line at the seat, a small crease at the elbow from behind, a woman 10 % shorter sinks 7 mm at the front edge.
+
+## FUTURE PLAN (user, not to be built now)
+The woman is the MASTER CHARACTER: for this game and for other, new games. The human model is 100 % the important thing; this village game is the simple, basic one, and its dresses are not important. Do not test with or work on village dresses. If a clothed test is needed: a fitted outfit in the style of a shooter game (own design, no copy of a brand), only when the user says so.
+Later activities: walk, run, sprint, jump, dance, swim, underwater, fight, shoot and more.
+Every body change from now on must keep:
+- One standard humanoid skeleton that works with common animation libraries, with full finger bones.
+- Clean bending at the extremes: arms overhead, deep squat, high kick, full twist, fist and grip.
+- One clean master file, exportable as GLB or FBX, separate from game code, clothes and hair.
+- Good speed on a normal phone, with lighter versions for far away.
+### Check of the present state
+- Skeleton: 65 bones, Unreal style names, three bones per finger and thumb, one toe bone. CC0. No twist bones in forearm, upper arm, thigh. The bones in use do not match the resting body: shin 42.9 cm against 46.4, thigh 40.0 against 40.9. Must be made one before the export.
+- Clips in use: 8 (dance, idle, idle talk, jog, sit, sit talk, sprint, walk). The source pack has 43.
+- Bends (tested by turning the bones): twist good; arms overhead usable, notch on top of the shoulder; squat: hips flat, knees pointed; high kick: deep fold where buttock and thigh meet; fist closes, rough. Only the chair pose has correcting shapes.
+- Master file: MISSING. woman.glb is the untouched source body (7,376 points); her real shape is made by about 15 js files when the game loads. No exporter in the project.
+- Speed: body 29,246 points, 55,722 triangles, one far version (lod.js), nothing in between. Not measured on a phone.

@@ -42,12 +42,6 @@ function evenUp(av, k) {
   for (const [q, a, b] of ARMS) for (const s of ['l', 'r']) { at(av, B[a + s], H); at(av, B[b + s], K); DIR[q][s].copy(K).sub(H).normalize(); }
   for (const [q, a, b] of ARMS) { M.copy(DIR[q].r); M.x = -M.x; M.add(DIR[q].l).normalize(); for (const [s, sg] of [['l', 1], ['r', -1]]) { at(av, B[a + s], H); at(av, B[b + s], K); K.sub(H).normalize(); D.set(M.x * sg, M.y, M.z).lerp(DIR[q][s], 0.15).normalize(); turn(av, B[a + s], r2.identity().slerp(r1.setFromUnitVectors(K, D), k)); } }
 }
-// on a chair the soles lie level, not toes down
-const flatOf = (av) => { const sk = av.bodyMesh.skeleton, p = (n) => { const i = sk.bones.findIndex((b) => b.name === n); return new Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert()); }, a = p('foot_l'), b = p('ball_l'); return Math.atan2(b.y - a.y, b.z - a.z); };
-export function flatFeet(av, k = 1) {
-  const S = av.stance || (av.stance = { side: 1, keep: [] }); if (S.flat === undefined) S.flat = flatOf(av); av.group.updateWorldMatrix(true, false); av.body.updateMatrixWorld(true);
-  for (const s of ['l', 'r']) { const f = av.bones['foot_' + s], b = av.bones['ball_' + s]; if (!f || !b) continue; at(av, f, A); at(av, b, T); T.sub(A); if (T.z < 0.03) continue; S.keep.push([f, f.quaternion.clone(), null]); about(av, f, X, Math.max(-0.6, Math.min(0.6, Math.atan2(T.y, T.z) - S.flat)) * k); }
-}
 // walking hands: the fingers hang on from the forearm, the palms look at the body
 export function herWalkHands(av, k) {
   const go = k * Math.max(0, 1 - Math.max(0, av.speed - 1.9) / 0.9); if (go < 0.03) return; const B = av.bones; av.group.updateWorldMatrix(true, false); av.body.updateMatrixWorld(true);
@@ -73,9 +67,12 @@ export function lapHands(av, dt) {
       for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) { const y = map(c.x + i * C, c.z + j * C); if (y < 0 || Math.abs(y - top) > 0.06) continue; n++; sx += i; sz += j; sxx += i * i; szz += j * j; sxz += i * j; sy += y; sxy += i * y; szy += j * y; }
       let gx = 0, gz = 0; if (n > 60) { const a = sxx - sx * sx / n, b = szz - sz * sz / n, e = sxz - sx * sz / n, p = sxy - sx * sy / n, r = szy - sz * sy / n, d = a * b - e * e; gx = (p * b - r * e) / d / C; gz = (r * a - p * e) / d / C; }
       const lim = (g) => Math.max(-0.6, Math.min(0.6, g)), nn = [-lim(gx), 1, -lim(gz)], L = Math.hypot(...nn); nn.forEach((v, i) => { nn[i] = v / L; }); const dd = f.x * nn[0] + f.y * nn[1] + f.z * nn[2], ff = [f.x - nn[0] * dd, f.y - nn[1] * dd, f.z - nn[2] * dd], q0 = HS.turn(s, ff, nn.map((v) => -v));
-      HS.orient(s, q0); HS.set(s, 'flat', 0.6); B['hand_' + s].updateWorldMatrix(false, true); let up = -0.08, hit = 0; B['hand_' + s].traverse((b) => { if (!b.isBone) return; if (JOINT.test(b.name) || !b.children.some((o) => o.isBone)) { at(av, b, P); const y = map(P.x, P.z); if (y > 0.2) { hit = 1; up = Math.max(up, y + (/^hand/.test(b.name) ? 0.022 : /_01_/.test(b.name) ? 0.014 : 0.0095) - P.y); } } });
-      F[s] = { q: q0, up: hit ? Math.min(0.2, up) : 0 }; } }
+      HS.orient(s, q0); HS.set(s, 'flat', 0.6); B['hand_' + s].updateWorldMatrix(false, true); let up = -0.08, hit = 0; B['hand_' + s].traverse((b) => { if (!b.isBone) return; if (/^(hand|\w+_01)_/.test(b.name)) { at(av, b, P); const y = map(P.x, P.z); if (y > 0.2) { hit = 1; up = Math.max(up, y + (/^hand/.test(b.name) ? 0.022 : /_01_/.test(b.name) ? 0.014 : 0.0095) - P.y); } } });
+      F[s] = { q: q0, up: hit ? Math.min(0.2, up) : 0, bend: [] };
+      // every finger is laid down on what is under it, joint by joint
+      at(av, B['hand_' + s], P); P.y += F[s].up; av.group.localToWorld(P); av.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], P.clone(), (s === 'l' ? 1 : -1) * 0.2, -0.35, -1); HS.orient(s, q0); HS.set(s, 'flat', 0.6); B['hand_' + s].updateWorldMatrix(false, true);
+      for (const f of ['index', 'middle', 'ring', 'pinky', 'thumb']) for (let j = f === 'thumb' ? 2 : 1; j < 4; j++) { const b = B[f + '_0' + j + '_' + s]; if (!b) continue; const c = b.children.find((o) => o.isBone); if (!c) continue; for (let n = 0; n < 4; n++) { at(av, b, H); at(av, c, K); D.copy(K).sub(H); const L = D.length(), y = map(K.x, K.z); if (y < 0.2 || L < 0.004) break; const to = Math.asin(Math.max(-0.9, Math.min(0.9, (y + (f === 'thumb' ? 0.014 : [0, 0.0135, 0.012, 0.0115][j]) - H.y) / L))) - Math.asin(D.y / L); E.set(D.z, 0, -D.x).normalize(); turn(av, b, r2.setFromAxisAngle(E, -Math.max(-0.35, Math.min(0.35, to)))); } F[s].bend.push([b, b.quaternion.clone()]); } } }
   av.lapK = Math.min(1, (av.lapK || 0) + dt * 5); const k = av.lapK * av.lapK * (3 - 2 * av.lapK);
-  for (const [s, sg] of [['l', 1], ['r', -1]]) { const F = av.lapFit[s]; av.group.updateWorldMatrix(true, true); at(av, B['hand_' + s], A); A.y += F.up * k; av.group.localToWorld(A); av.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], A.clone(), sg * 0.55, -0.6, -0.6); HS.orient(s, F.q, k); HS.set(s, 'flat', 0.6 * k); }
+  for (const [s, sg] of [['l', 1], ['r', -1]]) { const F = av.lapFit[s]; av.group.updateWorldMatrix(true, true); at(av, B['hand_' + s], A); A.y += F.up * k; av.group.localToWorld(A); av.reach(B['upperarm_' + s], B['lowerarm_' + s], B['hand_' + s], A.clone(), sg * 0.2, -0.35, -1); HS.orient(s, F.q, k); HS.set(s, 'flat', 0.6 * k); for (const [b, q] of F.bend) b.quaternion.slerp(q, k); }
 }
 export function endStance(av) { const S = av.stance; if (!S) return; for (const [b, r, p] of S.keep) { b.quaternion.copy(r); if (p) b.position.copy(p); } S.keep.length = 0; }
