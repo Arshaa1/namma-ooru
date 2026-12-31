@@ -60,7 +60,7 @@ export const SCARVES = [
   { id: 's26', name: 'Golden beige scarf', fab: ['crinkle', '#cdae70'], front: 0.27, folds: 1.5 },
   { id: 's28', name: 'Yellow rose chiffon scarf', fab: ['melt'], front: 0.42, folds: 1.2, skew: 0.5 },
   { id: 's29', name: 'Mauve scarf', fab: ['plain', '#8d6c72'], front: 0.28, back: 0.5 },
-  { id: 's04', name: 'Navy leaf dupatta', fab: ['creeper'], front: 0.36, folds: 1.3 },
+  { id: 's04', name: 'Navy leaf dupatta', fab: ['creeper'], edge: 1, col: '#262b52', front: 0.36, folds: 1.3 },
   { id: 's16', name: 'Maroon cloud scarf', fab: ['cloud'], front: 0.34, folds: 1.5, fringe: '#7a3a40' },
   { id: 's19', name: 'Red bandhani shawl', fab: ['bandhej', '#a4243c'], front: 0.36, folds: 1.3 },
   { id: 's25', name: 'Olive green shawl', fab: ['crinkle', '#6d8f2e'], front: 0.36, folds: 1.5 },
@@ -192,14 +192,15 @@ class Relief {
   top(x, z) { return this.read(this.t, this.X, this.Z, x / this.D + 20, z / this.D + 20, -9); }
 }
 // a sheet of cloth from rows of points; it takes the movement of whatever lies nearest below it
-function follow(body, rel, P, headW) {
+function follow(body, rel, P, headW, seat) {   // seat: gives back the skin on a chair and how far the clothes below move there
+  const off = seat && new Float32Array(P.length);
   const n = P.length / 3, I = new Uint16Array(n * 4), W = new Float32Array(n * 4), S = rel.pts, bone = (s) => body.skeleton.bones.findIndex((b) => b.name === s), head = bone('Head'), acc = new Map(), o = { headW };
   const cells = new Map(), H = 0.05, key = (x, y, z) => Math.floor(x / H) * 73856093 ^ Math.floor(y / H) * 19349663 ^ Math.floor(z / H) * 83492791; for (let q = 0; q < S.length; q += 5) { const k = key(S[q], S[q + 1], S[q + 2]); let l = cells.get(k); if (!l) cells.set(k, l = []); l.push(q); }
   for (let v = 0; v < n; v++) { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2], hw = o.headW ? o.headW(v, x, y, z) : 0; acc.clear(); if (hw > 0) acc.set(head, hw);
     if (hw < 1) { let best = []; for (let R = 1; R < 4 && !best.length; R++) for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) for (let c = -R; c <= R; c++) { const l = cells.get(key(x + a * H, y + b * H, z + c * H)); if (l) for (const q of l) { const d = (S[q] - x) ** 2 + (S[q + 1] - y) ** 2 + (S[q + 2] - z) ** 2; if (best.length < 5) best.push([d, q]); else { let m = 0; for (let e = 1; e < 5; e++) if (best[e][0] > best[m][0]) m = e; if (d < best[m][0]) best[m] = [d, q]; } } }
-      let s = 0; for (const b of best) s += b[2] = 1 / (b[0] + 1e-4); for (const [, q, k] of best) { const g = S[q + 3].geometry, i = S[q + 4]; for (let c = 0; c < 4; c++) { const w = g.attributes.skinWeight.getComponent(i, c) * k / s * (1 - hw); if (w > 0) { const bi = g.attributes.skinIndex.getComponent(i, c); acc.set(bi, (acc.get(bi) || 0) + w); } } } if (!best.length) acc.set(bone('spine_03'), 1 - hw); }
+      let s = 0; for (const b of best) s += b[2] = 1 / (b[0] + 1e-4); for (const [, q, k] of best) { const ud = S[q + 3].userData, i = S[q + 4], A = S[q + 3].geometry.attributes, sk = seat && ud.sit ? ud.sit.skin : seat && ud.skins ? ud.skins[1] : [A.skinIndex, A.skinWeight]; if (seat && ud.sit) for (let c = 0; c < 3; c++) off[v * 3 + c] += (ud.sit.seat[0].array[i * 3 + c] - ud.sit.stand[0].array[i * 3 + c]) * k / s; for (let c = 0; c < 4; c++) { const w = sk[1].getComponent(i, c) * k / s * (1 - hw); if (w > 0) { const bi = sk[0].getComponent(i, c); acc.set(bi, (acc.get(bi) || 0) + w); } } } if (!best.length) acc.set(bone('spine_03'), 1 - hw); }
     const L = [...acc].sort((a, b) => b[1] - a[1]).slice(0, 4), t = L.reduce((a, b) => a + b[1], 0) || 1; L.forEach(([b, w], c) => { I[v * 4 + c] = b; W[v * 4 + c] = w / t; }); }
-  return [I, W];
+  return [I, W, off];
 }
 function drapeMesh(body, rel, nu, nv, P, uv, o = {}) {
   const idx = [], [I, W] = follow(body, rel, P, o.headW);
@@ -238,6 +239,40 @@ function overShoulder(body, rel, up, k) {
       row.push([x, y, z]); }
     if (prev) L += Math.hypot(row[15][0] - prev[0], row[15][1] - prev[1], row[15][2] - prev[2]); prev = row[15]; row.forEach((p, i) => { const q = j * (nu + 1) + i; P[q * 3] = p[0]; P[q * 3 + 1] = p[1]; P[q * 3 + 2] = p[2]; uv[q * 2] = i / nu; uv[q * 2 + 1] = L; }); }
   settle(rel, P, nu, nv, 2, 0.008); return { m: drapeMesh(body, rel, nu, nv, P, uv, { even: 2 }), L };
+}
+
+// open over both shoulders: round the back of the neck, one end down each side of the front
+function overBoth(body, rel, up, k) {
+  const nu = 26, nv = 120, S = nu + 1, P = new Array(S * (nv + 1) * 3), uv = new Array(S * (nv + 1) * 2); let L = 0, prev = null;
+  // way, inner edge x y, outer edge x y, side; from the hem of one end to the middle of the back
+  const T = [[0, 0.075, k.low, 0.19, k.low + 0.01, 1], [0.3, 0.07, 0.95, 0.18, 0.95, 1], [0.48, 0.07, 1.2, 0.175, 1.18, 1], [0.6, 0.066, 1.38, 0.172, 1.34, 1], [0.66, 0.062, 1.45, 0.172, 1.4, 1], [0.76, 0.055, 1.462, 0.17, 1.39, -1], [0.88, 0.032, 1.458, 0.11, 1.25, -1], [1, 0, 1.452, 0, 1.2, -1]];
+  for (let j = 0; j <= nv; j++) { const v = j / nv, sd = v < 0.5 ? 1 : -1, w = 1 - Math.abs(2 * v - 1); let i0 = 1; while (i0 < T.length - 1 && w > T[i0][0]) i0++; const a = T[i0 - 1], b = T[i0], t = (w - a[0]) / (b[0] - a[0]), e = [1, 2, 3, 4].map((c) => mix(a[c], b[c], t)), over = w > 0.66 && w < 0.76, front = w <= 0.66, row = [];
+    for (let i = 0; i <= nu; i++) { const u = i / nu, x = mix(e[0], e[2], u) * sd, h = mix(e[1], e[3], u); let y = h + up * sm(1.0, 1.3, h), z; const pl = (0.5 + 0.5 * Math.sin(u * TAU * 5 + 0.6 * Math.sin(v * 11))) * 0.011 + 0.003 * Math.sin(u * 8 + v * 9);
+      if (over) { const q = (w - 0.66) / 0.1, zf = (rel.front(x, 1.4 + up) ?? 0.04) + 0.014, zb = (rel.back(x, 1.41 + up) ?? -0.11) - 0.014; z = mix(zf, zb, q); const p = rel.top(x, z); y = Math.max(y, p === null ? 0 : Math.min(p, 1.53 + up) + 0.012 + pl * 0.8); } else { const f = front ? rel.front(x, y) : rel.back(x, y), s = front ? 1 : -1; z = (f === null ? s * 0.03 - 0.03 : f) + s * (0.011 + pl); }
+      row.push([x, y, z]); }
+    if (prev) L += Math.hypot(row[13][0] - prev[0], row[13][1] - prev[1], row[13][2] - prev[2]); prev = row[13]; row.forEach((p, i) => { const q = j * S + i; for (let c = 0; c < 3; c++) P[q * 3 + c] = p[c]; uv[q * 2] = sd > 0 ? i / nu : 1 - i / nu; uv[q * 2 + 1] = L; }); }
+  // the inner edge changes sides at the middle of the back only by sign of x, so the sheet stays whole
+  settle(rel, P, nu, nv, 4, 0.008); return { m: drapeMesh(body, rel, nu, nv, P, uv, { even: 2 }), nu, nv };
+}
+// a hanging cloth keeps to the shoulder when the arm moves, and on a chair it lies in the lap; the end behind her stops on the seat
+function shawlSeat(body, rel, m, nu, nv, back) {
+  const S = nu + 1, bn = body.skeleton.bones, g = m.geometry, A = g.attributes, P = A.position.array, n = A.position.count, pb = bn.findIndex((b) => /^pelvis/.test(b.name)), sp = bn.findIndex((b) => b.name === 'spine_03'), cl = { l: bn.findIndex((b) => /^clavicle_l/.test(b.name)), r: bn.findIndex((b) => /^clavicle_r/.test(b.name)) };
+  const calm = (I) => { for (let v = 0; v < n; v++) for (let c = 0; c < 4; c++) { const q = /^(upperarm|lowerarm|hand).*_(l|r)$/.exec(bn[I.getComponent(v, c)].name); if (q) I.setComponent(v, c, P[v * 3 + 1] > 1.36 && cl[q[2]] >= 0 ? cl[q[2]] : sp); } };
+  calm(A.skinIndex); const [i2, w2, off] = follow(body, rel, P, null, true); for (let r = 0; r < 3; r++) blur(i2, w2, nu, nv); const I2 = new THREE.BufferAttribute(i2, 4), W2 = new THREE.BufferAttribute(w2, 4); calm(I2);
+  if (back) for (let v = 0; v < n; v++) if (Math.floor(v / S) > nv * 0.55) for (let c = 0; c < 4; c++) if (/^(thigh|calf|foot)/.test(bn[I2.getComponent(v, c)].name)) I2.setComponent(v, c, pb);
+  m.userData.shawl = 1; m.userData.skins = [[A.skinIndex, A.skinWeight], [I2, W2]]; seatEnd(m, nu, back ? nv : 0, 0.55); const u = m.userData.sit, Q = u.seat[0].array;
+  if (!back) { u.skin = [I2, W2]; for (let c = 0; c < P.length; c++) Q[c] = P[c]; }
+  for (let r = 0; r < 3; r++) { const o = off.slice(); for (let j = 1; j < nv; j++) for (let i = 1; i < nu; i++) for (let c = 0; c < 3; c++) { const v = (j * S + i) * 3 + c; off[v] = (2 * o[v] + o[v - 3] + o[v + 3] + o[v - S * 3] + o[v + S * 3]) / 6; } }
+  for (let v = 0; v < n; v++) if (!back || Math.floor(v / S) < nv * 0.5) for (let c = 0; c < 3; c++) Q[v * 3 + c] += off[v * 3 + c];
+  const q = new THREE.BufferGeometry(); q.setAttribute('position', u.seat[0]); q.setIndex(g.index); q.computeVertexNormals(); u.seat[1] = q.attributes.normal; return m;
+}
+// the ways to wear a scarf. o.wear: hijab (also when nothing is set), shoulder, neck, both
+export const WEARS = [['hijab', 'Hijab'], ['shoulder', 'One shoulder'], ['both', 'Both shoulders'], ['neck', 'Round the neck']];
+export const wearOf = (o) => isScarf(o.head) ? (WEARS.some((w) => w[0] === o.wear) ? o.wear : 'hijab') : null;
+function shawlOn(body, rel, up, s, how) {
+  if (how === 'neck') return scarfOn(body, rel, up, { ...s, front: 0.21, side: 0.11, back: 0.13, folds: 1.5, skew: -0.3, point: 0, fringe: s.fringe || '#' + fabric(...s.fab).t.userData.avg.toString().replace('#', '') }, true);
+  const F = fabric(...s.fab), edge = s.edge && how === 'shoulder' ? piece('dup' + s.id, 512, 512, dupattaPaint(s)) : null, one = how === 'shoulder', r = one ? overShoulder(body, rel, up, { low: 0.46, low2: 0.5 }) : overBoth(body, rel, up, { low: 0.52 }); dye(r.m, { fab: edge ? { t: edge, w: 1, h: 0.62 } : { t: F.t, w: 0.7, h: F.h }, map: 2, sat: s.sat || 0.1, fold: 1, up });
+  return [shawlSeat(body, rel, r.m, one ? 30 : r.nu, one ? 84 : r.nv, one)];
 }
 
 // the pallu of a saree, one length of cloth: tucked in behind, round her right hip, up across the front, in narrow pleats over the left shoulder, then hanging down her back
@@ -413,7 +448,7 @@ function halter(kit, body, o, d, { mat, top, skirt, up, out, fall }) {
   return { layers: out, rel, long: false, bare: 1 };
 }
 function finish(body, o, d, out, rel) { return { layers: out, rel, long: d.cut !== 'kurti' && d.cut !== 'tee' }; }
-export function scarfFor(body, id, layers) { const s = byId.get(id), up = topology(body.geometry, body.skeleton.bones).dh; return scarfOn(body, new Relief(body, layers.filter((m) => m.geometry && m.geometry.index)), up, s); }
+export function scarfFor(body, id, layers, how) { const s = byId.get(id), up = topology(body.geometry, body.skeleton.bones).dh; const rel = new Relief(body, layers.filter((m) => m.geometry && m.geometry.index)); return how && how !== 'hijab' ? shawlOn(body, rel, up, s, how) : scarfOn(body, rel, up, s); }
 export const cowHat = (body, color) => westernHat(body, headOf(body), ride, lathe, color);
 export const crownOn = (body, color) => crown(body, headOf(body), ride, lathe, color);
 export const reliefOf = (body, layers) => new Relief(body, layers.filter((m) => m.geometry && m.geometry.index));

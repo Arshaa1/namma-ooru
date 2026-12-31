@@ -131,6 +131,7 @@ The user: "The 4 changes look great". Asked: softer neck hairline with wisps, fi
 - Wish: choose the dress, then the scarf, then how to wear it. Sarees keep the pallu.
 - Step 1: no dress of the collection brings a scarf or shawl. The shawls of c04, c16, c19, c25 are scarves s04, s16, s19, s25 (17 in all). The sun hat is by itself (`outfit.sunhat`, over hair or scarf); a saved game with s29 keeps the hat. Card pictures drawn new, 7 x 7 in img/dresses.webp. The gold chain is hidden under a hijab.
 - Step 2: `outfit.wear`: hijab, one shoulder, neck, both shoulders. The old parts are still in `buildCollection`: `overShoulder` (`d.dupatta`, with `dupattaPaint` edge for navy) and `scarfOn(..., true)` (`d.wrap`). The end must not go through skirt or seat when sitting.
+- Step 2 STATE: PAUSED by the user (body first). Built and working: `outfit.wear` (hijab, shoulder, both, neck), "Wear as" buttons, sun hat moved to the Head tab. Still to do: small holes on top of the shoulder (dress shows through), jagged edge of the shawl seen from the side, stiff corners of the neck scarf at the shoulders, shawl longer than the short c06 top. "Nothing" in the Head tab also takes off the hat.
 - Step 3: all dresses; hip bulge of abayas and gowns (use the `FALL` way of the sarees).
 - Going back to 306 after this is live: 306 does not know s04, s16, s19, s25 and stops on them; the version that goes back must first change these to 'none'.
 

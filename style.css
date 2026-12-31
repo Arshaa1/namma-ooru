@@ -454,3 +454,4 @@ body.photo #taskLine,body.looking #taskLine,body.chatting #taskLine,body.skyv #t
 #ctxMore button{pointer-events:auto;max-width:min(38vw,300px);min-height:42px;padding:4px 16px;font:inherit;font-weight:800;font-size:13.5px;line-height:1.15;border-radius:99px;border:2px solid #ffd54a;background:rgba(18,28,34,.8);color:#fff6d8;box-shadow:0 2px 8px rgba(0,0,0,.35)}#ctxMore button:active{background:#ffd54a;color:#4a3300}
 #ctx.hidden~#ctxMore{display:none}
 @media (max-width:640px) and (orientation:portrait){#ctxMore,body.two #ctxMore{right:var(--er);bottom:calc(var(--eb) + 278px)}#ctxMore button{max-width:70vw}}
+.wearas{flex:none;padding:8px 12px;border:2px solid #eadfca;border-radius:12px;background:#fffdf6;color:#3c3020;font:600 12.5px/1.2 inherit;font-family:inherit;white-space:nowrap}.wearas.on{border-color:#3f8f4f;background:#eaf5e4}
