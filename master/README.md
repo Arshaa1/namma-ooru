@@ -3,17 +3,19 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 
 | File | Triangles | Shapes |
 |---|---|---|
-| woman_master .glb .fbx | 84,780 | 35 |
-| woman_phone .glb .fbx | 27,178 | 35 |
-| woman_middle .glb | 11,657 | 33 (no blink) |
-| woman_far .glb | 2,958 | 14 |
+| woman_master .glb .fbx | 84,780 | 65 |
+| woman_phone .glb .fbx | 27,178 | 65 |
+| woman_middle .glb | 11,657 | 63 (no blink) |
+| woman_far .glb | 2,958 | 32 |
 | hair_bun .glb .fbx | 39,385 | - |
 | outfit_basic .glb .fbx (tank top, leggings) | 34,995 | as the body |
 | outfit_basic_phone / _middle .glb | 6,502 / 2,460 | as the body |
 
 - 73 bones: her 65, a twist bone in each upper arm, forearm and thigh, and `eye_l`, `eye_r` (Y looks left and right, X up and down; limits in `drivers.json`). One toe bone per foot.
-- Shapes: `size_slim`, `size_big` (both 0 = normal); `fix_hip_half`, `fix_hip_sit`, `fix_knee_half`, `fix_knee_sit`, `fix_elbow` (each `_l` `_r`, and `_slim` `_big` add-ons); `jaw_open`, `blink_l`, `blink_r`.
+- Shapes: `size_slim`, `size_big` (both 0 = normal); `fix_hip_bend40`, `fix_hip_bend80`, `fix_hip_bend120` (round hip bend, in every pose), `fix_seat` (the flat seat, see below), `fix_hip_side`, `fix_hip_back`, `fix_knee_half`, `fix_knee_sit`, `fix_knee_deep`, `fix_elbow` (each `_l` `_r`, and `_slim` `_big` add-ons); `jaw_open`, `blink_l`, `blink_r`.
 - `drivers.json`, the small file beside the GLB: which joint angle turns on which bending shape, and how the twist bones follow. No engine does this by itself: a small script must read it.
+- `fix_seat` is a switch of the game: set `seated` (see `switches` in `drivers.json`) to 1 only when she sits on something, else 0. With 0 the buttock stays round at every angle.
+- The hip shapes look at the direction of the leg: forward, sideways and back are measured apart (`angle`, `forward_axis`, `sideways_axis` in `drivers.json`).
 - Clips `Pose_Stand`, `Pose_HalfSit`, `Pose_Sit` (also `_slim`, `_big`) are the approved poses, GLB only.
 - Hair and clothes hang on the same bones. Clothes need the same shape strengths as the body.
 - The soles stand on 0, in the resting pose and in Pose_Stand. Pose_Sit is as approved (soles within 1 mm of 0).
@@ -21,6 +23,6 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 - `extras.covered_from` on the Body mesh (GLB): from this index on come the triangles that the basic outfit always covers. Do not draw them when she wears it (three.js: `geometry.setDrawRange(0, covered_from)`), then no skin can shine through.
 
 ## Known gaps
-Fine pores, light through the skin, the wet film and depth of the eyes and the strand shine of the hair were programs of the game, not pictures: every engine needs its own. Hair looks darker than in the game. No smile movement exists. Blink is on or off. Bending shapes are made for sitting; deep squat, high kick and raised arms have none of their own. The hip shapes look only at how far the leg is bent, not which way: a leg stretched far back or sideways would switch on the sitting shape too. Between the three sizes the body is a straight blend.
+Fine pores, light through the skin, the wet film and depth of the eyes and the strand shine of the hair were programs of the game, not pictures: every engine needs its own. Hair looks darker than in the game. No smile movement exists. Blink is on or off. Raised arms have no bending shape of their own. Hip shapes are made up to 120 degrees forward, 60 to the side, 30 to the back. Pose_HalfSit has the new round hip and no longer copies the game. Between the three sizes the body is a straight blend.
 
 Made by `tools/master/all.sh`. Never goes to `main` with a game release.

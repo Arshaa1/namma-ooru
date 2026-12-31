@@ -1,5 +1,24 @@
 {
- "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise.",
+ "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise.",
+ "switches": {
+  "seated": "0 = she touches no seat (stand, squat, kick, walk), 1 = she sits on something. The game sets it, no angle can know it. Go from 0 to 1 while she sits down."
+ },
+ "forward_axis": {
+  "bone": "pelvis",
+  "axis": [
+   -1.0,
+   0.0,
+   0.0
+  ]
+ },
+ "sideways_axis": {
+  "bone": "pelvis",
+  "axis": [
+   0.0,
+   0.241792,
+   0.970328
+  ]
+ },
  "correctives": [
   {
    "shape": "fix_knee_half_l",
@@ -30,12 +49,31 @@
     [
      77.0,
      1
+    ],
+    [
+     120.0,
+     0
     ]
    ]
   },
   {
-   "shape": "fix_hip_half_l",
+   "shape": "fix_knee_deep_l",
+   "bone": "calf_l",
+   "keys": [
+    [
+     77.0,
+     0
+    ],
+    [
+     120.0,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_bend40_l",
    "bone": "thigh_l",
+   "angle": "forward",
    "keys": [
     [
      7.4,
@@ -46,22 +84,88 @@
      1
     ],
     [
-     77.9,
+     77.8,
      0
     ]
    ]
   },
   {
-   "shape": "fix_hip_sit_l",
+   "shape": "fix_hip_bend80_l",
    "bone": "thigh_l",
+   "angle": "forward",
    "keys": [
     [
      38.9,
      0
     ],
     [
-     77.9,
+     77.8,
      1
+    ],
+    [
+     120.0,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_bend120_l",
+   "bone": "thigh_l",
+   "angle": "forward",
+   "keys": [
+    [
+     77.8,
+     0
+    ],
+    [
+     120.0,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_seat_l",
+   "bone": "thigh_l",
+   "angle": "forward",
+   "keys": [
+    [
+     38.9,
+     0
+    ],
+    [
+     77.8,
+     1
+    ]
+   ],
+   "switch": "seated"
+  },
+  {
+   "shape": "fix_hip_side_l",
+   "bone": "thigh_l",
+   "angle": "sideways",
+   "keys": [
+    [
+     3.7,
+     0
+    ],
+    [
+     60.0,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_back_l",
+   "bone": "thigh_l",
+   "angle": "forward",
+   "keys": [
+    [
+     -30.0,
+     1
+    ],
+    [
+     0,
+     0
     ]
    ]
   },
@@ -116,12 +220,31 @@
     [
      77.0,
      1
+    ],
+    [
+     120.0,
+     0
     ]
    ]
   },
   {
-   "shape": "fix_hip_half_r",
+   "shape": "fix_knee_deep_r",
+   "bone": "calf_r",
+   "keys": [
+    [
+     77.0,
+     0
+    ],
+    [
+     120.0,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_bend40_r",
    "bone": "thigh_r",
+   "angle": "forward",
    "keys": [
     [
      7.4,
@@ -132,22 +255,88 @@
      1
     ],
     [
-     77.9,
+     77.8,
      0
     ]
    ]
   },
   {
-   "shape": "fix_hip_sit_r",
+   "shape": "fix_hip_bend80_r",
    "bone": "thigh_r",
+   "angle": "forward",
    "keys": [
     [
      38.9,
      0
     ],
     [
-     77.9,
+     77.8,
      1
+    ],
+    [
+     120.0,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_bend120_r",
+   "bone": "thigh_r",
+   "angle": "forward",
+   "keys": [
+    [
+     77.8,
+     0
+    ],
+    [
+     120.0,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_seat_r",
+   "bone": "thigh_r",
+   "angle": "forward",
+   "keys": [
+    [
+     38.9,
+     0
+    ],
+    [
+     77.8,
+     1
+    ]
+   ],
+   "switch": "seated"
+  },
+  {
+   "shape": "fix_hip_side_r",
+   "bone": "thigh_r",
+   "angle": "sideways",
+   "keys": [
+    [
+     3.7,
+     0
+    ],
+    [
+     60.0,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_hip_back_r",
+   "bone": "thigh_r",
+   "angle": "forward",
+   "keys": [
+    [
+     -30.0,
+     1
+    ],
+    [
+     0,
+     0
     ]
    ]
   },

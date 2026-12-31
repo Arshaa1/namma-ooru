@@ -227,3 +227,9 @@ Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwat
 - FEET: the toes are 10 separate pieces, join them to the foot.
 - HANDS: full detail, grip of a gun and a ball; the fist faults above. Bending shapes for squat, high kick, raised arms.
 - Room, leave space: walk, run, sprint, jump, dance, swim, underwater, fight, shoot; stairs, chair, pool, target area.
+
+## HIPS: squat and high kick (master and test room), waits for the owner's OK
+- Cause: the sitting shape (made for the chair) was switched on by the hip angle alone, so the flat seat came in the squat and the kick too. Now split: `fix_hip_bend40/80/120` (by angle, `tools/master/hips.py`) and `fix_seat` (switch `seated`, only on a chair). New too: `fix_knee_deep`, `fix_hip_side`, `fix_hip_back`.
+- Checked: standing 0.0000 mm, sitting 0.003 mm at most in 3 sizes; no jump from one degree to the next (0-130 forward, 0-60 side, 30 back); the standing side in a kick moves 0.3 mm at most from 3 cm beside the middle on; no new holes in the leggings on master, phone, middle; Blender opens FBX and GLB.
+- Still not good: two small lumps on the lower edge in the squat seen from below (inner thigh; a smoothing there was tried and was worse); short crease at the front of the hip in the kick; faint bump at the knee in the kick; heavy inner thigh with the leg far to the side; buttock a little pressed in with the leg back.
+- NOT touched (later): shoulder in squat and arms up, fist, face, feet.

@@ -22,7 +22,7 @@ const cube = new THREE.Mesh(new THREE.BoxGeometry(.5, .46, .46), new THREE.MeshS
 const camera = new THREE.PerspectiveCamera(30, 1, .03, 60), ctl = new OrbitControls(camera, canvas); ctl.enableDamping = true; ctl.dampingFactor = .09; ctl.minDistance = .14; ctl.maxDistance = 8; ctl.maxPolarAngle = Math.PI * .56; ctl.zoomSpeed = 1.1;
 
 // ---------------------------------------------------------------- loading, with real progress
-const files = { woman: ['./master/woman_master.glb', 11.1e6], outfit: ['./master/outfit_basic.glb', 4.3e6], drivers: ['./master/drivers.json', 6e3] }, got = {}, whole = Object.values(files).reduce((a, f) => a + f[1], 0);
+const files = { woman: ['./master/woman_master.glb', 13.3e6], outfit: ['./master/outfit_basic.glb', 6.9e6], drivers: ['./master/drivers.json', 12e3] }, got = {}, whole = Object.values(files).reduce((a, f) => a + f[1], 0);
 const fetchAll = async (k) => { const r = await fetch(files[k][0]); if (!r.ok) throw new Error(files[k][0] + ' ' + r.status); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got[k] = (got[k] || 0) + value.length; const n = Object.values(got).reduce((a, b) => a + b, 0); $('#lp').value = Math.min(1, n / whole); $('#lt').textContent = `Loading the model, ${(n / 1e6).toFixed(1)} of ${(whole / 1e6).toFixed(0)} MB`; } return new Blob(parts).arrayBuffer(); };
 
 const fail = (e) => { console.error(e); $('#load').style.display = 'grid'; $('#lp').hidden = true; $('#lt').textContent = 'The model could not load: ' + (e.message || e) + '. Close the page and open it again.'; };
@@ -78,6 +78,8 @@ async function start() {
     kick: { name: 'High kick', make: (S) => { turn(S, 'pelvis', -13); turn(S, 'spine_01', -14); turn(S, 'spine_02', -12); turn(S, 'spine_03', -9); turn(S, 'neck_01', -2); turn(S, 'Head', 2);
       leg('r', V(-.04, -1, .02), V(0, -1, -.06), E(0, -14)); leg('l', V(.04, .34, 1), V(.02, .36, 1), E(-88));
       arm('l', V(.55, -.8, -.12), V(-.1, .5, .8), V(-.1, .7, .7), V(-1, 0, 0)); arm('r', V(-.6, -.75, -.1), V(.2, .55, .8), V(.1, .7, .7), V(1, 0, 0)); for (const s of SIDES) fist(s); ground(['r']); } },
+    side: { name: 'Leg to side', make: (S) => { turn(S, 'pelvis', 0, 0, 6); leg('r', V(-.1, -1, 0), V(-.1, -1, -.04), E(0, -10)); leg('l', V(1, -.62, .05), V(1, -.6, 0), E(0, 0, 50)); for (const s of SIDES) arm(s, fwd(s, 1, -.25, .1), fwd(s, 1, -.1, .2), fwd(s, 1, -.05, .1), V(0, -1, 0)); ground(['r']); } },
+    back: { name: 'Leg back', make: (S) => { turn(S, 'pelvis', 9); turn(S, 'spine_01', 9); turn(S, 'spine_02', 8); turn(S, 'spine_03', 6); turn(S, 'neck_01', 3); leg('r', V(-.03, -1, .02), V(0, -1, -.06), E(0, -10)); leg('l', V(.04, -1, -.4), V(.02, -1, -.5), E(28)); ground(['r']); } },
     twist: { name: 'Twist', make: (S) => { turn(S, 'pelvis', 0, 14); turn(S, 'spine_01', 0, 25); turn(S, 'spine_02', 0, 38); turn(S, 'spine_03', 0, 50); turn(S, 'neck_01', 0, 60); turn(S, 'Head', 0, 72); const y = E(0, 50), r = (v) => v.applyQuaternion(y);
       arm('l', r(V(1, .02, .1)), r(V(1, .04, .22)), r(V(1, 0, .15)), V(0, -1, 0)); arm('r', r(V(-1, .02, .1)), r(V(-1, .04, .22)), r(V(-1, 0, .15)), V(0, -1, 0)); for (const s of SIDES) { leg(s, fwd(s, .04, -1, .0), fwd(s, .02, -1, -.05), E(0, sg(s) * 6)); openHand(s); } ground(SIDES); } },
     open: { name: 'Open hand', hands: 1, make: show(openHand) }, fist: { name: 'Fist', hands: 1, make: show(fist) },
@@ -88,13 +90,16 @@ async function start() {
   // ---- which joint angle switches on which bending shape: straight out of drivers.json
   const CHILD = { thigh: 'calf', calf: 'foot', lowerarm: 'hand', upperarm: 'lowerarm' }, set = (n, v) => { for (const m of meshes) { const i = m.morphTargetDictionary?.[n]; if (i !== undefined) m.morphTargetInfluences[i] = v; } };
   const bend = (n) => { const c = rest[CHILD[n.slice(0, -2)] + n.slice(-2)].p; return THREE.MathUtils.radToDeg(c.clone().applyQuaternion(bone[n].quaternion).angleTo(c.clone().applyQuaternion(rest[n].q))); };
+  const AXIS = { forward: V(...drivers.forward_axis.axis), sideways: V(...drivers.sideways_axis.axis) };   // in the space of the pelvis, which the thighs hang on
+  const part = (n, way) => { const c = rest[CHILD[n.slice(0, -2)] + n.slice(-2)].p, a = c.clone().applyQuaternion(rest[n].q).normalize(), b = c.clone().applyQuaternion(bone[n].quaternion).normalize(), x = a.clone().cross(b), l = x.length(); return l < 1e-9 ? 0 : THREE.MathUtils.radToDeg(Math.atan2(l, a.dot(b))) * x.dot(AXIS[way]) / l * (way === 'sideways' ? sg(n.slice(-1)) : 1); };
+  const switches = { seated: 0 };   // only the game knows that she sits on something: 1 on the cube, else 0
   const along = (keys, x) => { if (x <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (x <= keys[i][0]) { const [a, u] = keys[i - 1], [b, v] = keys[i]; return u + (v - u) * (x - a) / (b - a); } return keys.at(-1)[1]; };
-  const shapes = () => { const slim = Math.max(0, -size), big = Math.max(0, size); set('size_slim', slim); set('size_big', big); for (const d of drivers.correctives) { const v = along(d.keys, bend(d.bone)); set(d.shape, v); set(d.shape + '_slim', v * slim); set(d.shape + '_big', v * big); } };
+  const shapes = () => { const slim = Math.max(0, -size), big = Math.max(0, size); set('size_slim', slim); set('size_big', big); for (const d of drivers.correctives) { const v = along(d.keys, d.angle ? part(d.bone, d.angle) : bend(d.bone)) * (d.switch ? switches[d.switch] : 1); set(d.shape, v); set(d.shape + '_slim', v * slim); set(d.shape + '_big', v * big); } };
 
   // ---- state
-  let pose = 'stand', from = null, to = solve('stand'), t = 1; const face = { shut: 0, open: 0, look: 0 }, was = { open: 0, look: 0 }; put(to); let blinkUntil = 0, blinkSeen = 1;
-  const go = (k) => { pose = k; from = read(); to = solve(k); t = 0; cube.visible = !!POSES[k].cube; if (POSES[k].hands) view('hands'); else if (handsView) view('front'); else if (VIEWS[pressed.view]) view(pressed.view); };
-  const resize = (v) => { size = Math.abs(v) < .06 ? 0 : v; to = solve(pose); from = null; t = 1; put(to); };
+  let pose = 'stand', from = null, to = solve('stand'), t = 1, sat = 0; const face = { shut: 0, open: 0, look: 0 }, was = { open: 0, look: 0 }; put(to); let blinkUntil = 0, blinkSeen = 1;
+  const go = (k) => { pose = k; sat = switches.seated; from = read(); to = solve(k); t = 0; cube.visible = !!POSES[k].cube; if (POSES[k].hands) view('hands'); else if (handsView) view('front'); else if (VIEWS[pressed.view]) view(pressed.view); };
+  const resize = (v) => { size = Math.abs(v) < .06 ? 0 : v; to = solve(pose); from = null; t = 1; put(to); switches.seated = POSES[pose].cube ? 1 : 0; };
 
   // ---- looks
   const clay = new THREE.MeshStandardMaterial({ color: '#a6a8ac', roughness: .7 }), clayCloth = new THREE.MeshStandardMaterial({ color: '#7f8289', roughness: .85, shadowSide: THREE.DoubleSide }), glass = new THREE.MeshStandardMaterial({ color: '#c4c8cf', transparent: true, opacity: .3, depthWrite: false, roughness: .8 });
@@ -139,7 +144,7 @@ async function start() {
   // ---- every picture
   const ease = (x) => x * x * (3 - 2 * x), P = V(), N2 = (n) => n.toLocaleString('en-US'); let last = performance.now(), n = 0, since = last;
   const step = (dt, now) => {
-    if (t < 1) { t = Math.min(1, t + dt / .45); const k = ease(t); for (const b in to) { bone[b].quaternion.slerpQuaternions(from[b].q, to[b].q, k); bone[b].position.lerpVectors(from[b].p, to[b].p, k); } }
+    if (t < 1) { t = Math.min(1, t + dt / .45); const k = ease(t); switches.seated = sat + ((POSES[pose].cube ? 1 : 0) - sat) * k; for (const b in to) { bone[b].quaternion.slerpQuaternions(from[b].q, to[b].q, k); bone[b].position.lerpVectors(from[b].p, to[b].p, k); } }
     for (const k of ['open', 'look']) was[k] += (face[k] - was[k]) * Math.min(1, dt * 14);
     const shut = face.shut || !blinkSeen || now < blinkUntil ? 1 : 0; blinkSeen = 1; for (const s of SIDES) { bone['eye_' + s].quaternion.copy(rest['eye_' + s].q).multiply(E(0, was.look * 26)); set('blink_' + s, shut); } set('jaw_open', was.open); shapes(); root.updateMatrixWorld(true);
     if (skel.visible) { const a = lines.geometry.attributes.position; pairs.forEach((b, i) => { b.parent.getWorldPosition(P); a.setXYZ(i * 2, P.x, P.y, P.z); b.getWorldPosition(P); a.setXYZ(i * 2 + 1, P.x, P.y, P.z); }); a.needsUpdate = true; dotted.forEach((b, i) => b.getWorldPosition(dots[i].position)); }
@@ -148,5 +153,5 @@ async function start() {
   const loop = (now) => { const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt, now); renderer.render(scene, camera); n++; if (now - since > 500) { $('#info').textContent = `${N2(triangles())} triangles, ${Math.round(n * 1000 / (now - since))} frames per second`; n = 0; since = now; } };
   addEventListener('resize', fit); tabs(0); for (const [g, k] of [['pose', 'stand'], ['look', 'real'], ['tone', '1'], ['eye', '0']]) mark(g, k); view('front'); camera.position.copy(fly.p1); ctl.target.copy(fly.c1); mark('view', 'front');
   renderer.compile(scene, camera); step(0, 0); renderer.render(scene, camera); $('#load').remove(); renderer.setAnimationLoop(loop);
-  window.room = { go, view, setLook, setTone, resize, face, step, renderer, scene, camera, ctl, bone, meshes, body, shapes, bend, POSES, fullBody, covered, set, tabs, FIST, THREE, drivers };
+  window.room = { go, view, setLook, setTone, resize, face, step, renderer, scene, camera, ctl, bone, meshes, body, shapes, bend, POSES, fullBody, covered, set, tabs, switches, part, FIST, THREE, drivers };
 }

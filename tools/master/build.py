@@ -143,10 +143,45 @@ up=1-sm(1.06,1.13,R0[:,1:2]);HIP=lambda s,g:[d*np.where(isarm,0,np.where(np.abs(
 KN=1-sm(.60,.72,R0[:,1:2])                                       # 1 round the knee and below, 0 on the upper thigh: that part of the sitting shape follows the knee, not the hip
 ELB=lambda g:[d*isarm/f2[g] for d in D['sit'+g]]
 PART=lambda s,k:lambda g:[d*k for d in HIP(s,g)]
-for nm,fn in(('fix_hip_half',PART('half',1-KN)),('fix_hip_sit',PART('sit',1-KN)),('fix_knee_half',PART('half',KN)),('fix_knee_sit',PART('sit',KN)),('fix_elbow',ELB)):
+for nm,fn in(('fix_knee_half',PART('half',KN)),('fix_knee_sit',PART('sit',KN)),('fix_elbow',ELB)):
     d={g:fn(g) for g in'013'}
     for s in'lr':
         for g,x in(('1',''),('0','_slim'),('3','_big')): add(f'{nm}_{s}{x}',*[(d[g][i]-(0 if g=='1' else d['1'][i]))*LR[s] for i in(0,1)])
+# the bend of the hip, for every pose: at the half and the whole angle of the chair and at 120 degrees. What the chair itself does to her is the rest
+# of the approved sitting: fix_seat, which only a game can switch on, because only the game knows that she sits on something.
+from hips import Hips
+def fwd(D_,ax=0):                                                # how far the left thigh is lifted forward (degrees), seen from the pelvis; ax=2: to the side
+    a,b=ID['thigh_l'],ID['calf_l'];M=np.linalg.inv(D_[ID['pelvis']][:3,:3])@D_[a][:3,:3];u=unit(N[b,:3,3]-N[a,:3,3]);v=M@u;c=np.cross(u,v);n_=np.linalg.norm(c);return float(np.degrees(np.arctan2(n_,u@v))*(-c[0] if ax==0 else c[2])/max(n_,1e-12))
+def fk(**rot):
+    D_=[np.eye(4) for _ in bones]
+    for i in sorted(range(nb2),key=lambda i:depth[i]):
+        p_=pid[i];M=D_[p_].copy() if p_>=0 else np.eye(4);a=rot.get(bones[i][0])
+        if a: R_=turn((1,0,0),np.radians(a)) if np.isscalar(a) else turn((0,0,1),np.radians(a[1]));c=N[i,:3,3];T_=np.eye(4);T_[:3,:3]=R_;T_[:3,3]=c-R_@c;M=M@T_
+        D_[i]=M
+    return np.array(D_)
+pid=[b[1] for b in bones];depth=[0]*nb2
+for i in range(nb2):
+    k=i
+    while pid[k]>=0:k=pid[k];depth[i]+=1
+DM={s:np.einsum('iab,ibc->iac',L[s],NI) for s in STATES};F0=max(fwd(DM['stand'+g]) for g in'013');F1,F2=[np.mean([fwd(DM[p_+g]) for g in'013']) for p_ in('half','sit')];HA=(F1,F2,120.);KA=120.;SA,BA=60.,30.;S0=max(abs(fwd(DM[s],2)) for s in STATES)
+b_=SEG['body'];bt=IX.reshape(-1,3);bt=bt[(bt<b_.stop).all(1)];HP=Hips(R0[b_],bt,N[ID['thigh_l'],:3,3],N[ID['calf_l'],:3,3],arm[b_]>.01);Pz={g:HP.down((R0+(P['stand'+g]-R0))[b_]) for g in'013'};NC={g:HP.normals(Pz[g]) for g in'013'};nz={g:NN['stand'+g][b_] for g in'013'}
+def back_rest(q,g,D_):                                           # points as they should lie -> what has to be added to the resting body, so that the bones bring it there
+    A_=blend(D_,J[b_],W[b_]);inv=np.linalg.inv(A_);p_=np.einsum('nab,nb->na',inv[:,:3,:3],q[HP.g]-A_[:,:3,3])-Pz[g][HP.g];u,_,v=np.linalg.svd(A_[:,:3,:3]);nt=HP.normals(q)[HP.g]+np.einsum('nab,nb->na',u@v,nz[g]-NC[g][HP.g]);n_=unit(np.einsum('nab,nb->na',inv[:,:3,:3],unit(nt)))-nz[g]
+    still=(np.abs(p_).max(1)<5e-6);p_[still]=0;n_[still]=0;o=(Z.copy(),Z.copy());o[0][b_]=p_;o[1][b_]=n_;return o
+wm=sm(-.02,.02,R0[:,0])[:,None];HB={};KD={};SD={};BD={}
+for g in'013':
+    for a in HA:
+        o1,o3=back_rest(HP.bend(Pz[g],a,0),g,fk(thigh_l=-a)),back_rest(HP.bend(Pz[g],0,a),g,fk(thigh_r=-a));o2=back_rest(HP.bend(Pz[g],a,a),g,fk(thigh_l=-a,thigh_r=-a));m_=[z-x-y for x,y,z in zip(o1,o3,o2)]   # what both together need more is shared out between the two
+        HB[a,g]={'l':[x+wm*m for x,m in zip(o1,m_)],'r':[y+(1-wm)*m for y,m in zip(o3,m_)]}
+    SD[g]={s:back_rest(HP.other(Pz[g],sd,'side',SA),g,fk(**{'thigh_'+s:(0,SA*sd)})) for s,sd in(('l',1),('r',-1))};BD[g]={s:back_rest(HP.other(Pz[g],sd,'back',BA),g,fk(**{'thigh_'+s:BA})) for s,sd in(('l',1),('r',-1))}
+    KD[g]={s:back_rest(HP.knee(Pz[g],KA,sd),g,fk(**{'calf_'+s:KA})) for s,sd in(('l',1),('r',-1))}
+def sized(nm,fn):
+    for s in'lr':
+        d={g:fn(s,g) for g in'013'}
+        for g,x in(('1',''),('0','_slim'),('3','_big')): add(f'{nm}_{s}{x}',*[d[g][i]-(0 if g=='1' else d['1'][i]) for i in(0,1)])
+for a,n_ in zip(HA,('40','80','120')): sized('fix_hip_bend'+n_,lambda s,g:HB[a,g][s])
+sized('fix_seat',lambda s,g:[a*LR[s]-b for a,b in zip(PART('sit',1-KN)(g),HB[F2,g][s])]);sized('fix_hip_side',lambda s,g:SD[g][s]);sized('fix_hip_back',lambda s,g:BD[g][s]);sized('fix_knee_deep',lambda s,g:KD[g][s])
+print('hip keys, degrees forward: %.1f %.1f %.1f %.0f'%(F0,*HA),'the seat takes away, worst mm %.1f'%(np.linalg.norm(SH['fix_seat_l'][0],axis=1).max()*1000))
 add('jaw_open',jaw);add('blink_l',blink[0]);add('blink_r',blink[1])
 la=PARTS['lash'];lr=la['p']['stand1'];ls=side(lr);hide=(cen[ls]-lr)*.5*(np.abs(la['uv'][:,1]-.575)>.12)[:,None];LSH={'blink_l':(hide*(ls==0)[:,None],np.zeros_like(hide)),'blink_r':(hide*(ls==1)[:,None],np.zeros_like(hide))}
 # ---- which joint turns on which shape
@@ -158,9 +193,10 @@ line=lambda deg:(np.radians(deg)-.15)/1.05;e0=max(ang['stand'+g]['lowerarm_'+s] 
 k0=max(ang['stand'+g]['calf_'+s] for g in'013' for s in'lr');k1,k2=[np.mean([ang[p+g]['calf_'+s] for g in'013' for s in'lr']) for p in('half','sit')]
 DR=[]
 for s in'lr':
-    DR+=[{'shape':f'fix_knee_half_{s}','bone':f'calf_{s}','keys':[[round(k0,1),0],[round(k1,1),1],[round(k2,1),0]]},{'shape':f'fix_knee_sit_{s}','bone':f'calf_{s}','keys':[[round(k1,1),0],[round(k2,1),1]]}]
-    DR+=[{'shape':f'fix_hip_half_{s}','bone':f'thigh_{s}','keys':[[round(h0,1),0],[round(h1,1),1],[round(h2,1),0]]},{'shape':f'fix_hip_sit_{s}','bone':f'thigh_{s}','keys':[[round(h1,1),0],[round(h2,1),1]]},{'shape':f'fix_elbow_{s}','bone':f'lowerarm_{s}','keys':[[round(e0,1),0],[round(e0+12,1),round(float(line(e0+12)),3)],[round(float(np.degrees(1.2)),1),1],[round(float(np.degrees(1.305)),1),1.1]]}]
-drivers={'about':'The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise.','correctives':DR,
+    DR+=[{'shape':f'fix_knee_half_{s}','bone':f'calf_{s}','keys':[[round(k0,1),0],[round(k1,1),1],[round(k2,1),0]]},{'shape':f'fix_knee_sit_{s}','bone':f'calf_{s}','keys':[[round(k1,1),0],[round(k2,1),1],[KA,0]]},{'shape':f'fix_knee_deep_{s}','bone':f'calf_{s}','keys':[[round(k2,1),0],[KA,1]]}]
+    HD=lambda n,k,**e:{'shape':f'fix_{n}_{s}','bone':f'thigh_{s}','angle':'forward','keys':[[round(float(x),1),y] for x,y in k],**e}
+    DR+=[HD('hip_bend40',[(F0,0),(F1,1),(F2,0)]),HD('hip_bend80',[(F1,0),(F2,1),(120,0)]),HD('hip_bend120',[(F2,0),(120,1)]),HD('seat',[(F1,0),(F2,1)],switch='seated'),{'shape':f'fix_hip_side_{s}','bone':f'thigh_{s}','angle':'sideways','keys':[[round(S0+.5,1),0],[SA,1]]},{'shape':f'fix_hip_back_{s}','bone':f'thigh_{s}','angle':'forward','keys':[[-BA,1],[0,0]]},{'shape':f'fix_elbow_{s}','bone':f'lowerarm_{s}','keys':[[round(e0,1),0],[round(e0+12,1),round(float(line(e0+12)),3)],[round(float(np.degrees(1.2)),1),1],[round(float(np.degrees(1.305)),1),1.1]]}]
+drivers={'about':'The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise.','switches':{'seated':'0 = she touches no seat (stand, squat, kick, walk), 1 = she sits on something. The game sets it, no angle can know it. Go from 0 to 1 while she sits down.'},'forward_axis':{'bone':'pelvis','axis':[round(float(v),6) for v in N[ID['pelvis'],:3,:3].T@np.array([-1.,0,0])]},'sideways_axis':{'bone':'pelvis','axis':[round(float(v),6) for v in N[ID['pelvis'],:3,:3].T@np.array([0,0,1.])]},'correctives':DR,
  'twist':[{'bone':f'{a}_twist_01_{s}','rule':r.replace('_s','_'+s)} for a,r in(('upperarm','turn about its own length by minus the twist of upperarm_s (so the shoulder does not wring)'),('lowerarm','turn about its own length by the full twist of hand_s (so the wrist does not wring)'),('thigh','turn about its own length by minus the twist of thigh_s')) for s in'lr'],'face':{'jaw_open':'0 shut, 1 open','blink_l':'0 open, 1 closed: switch it, do not stop half way','blink_r':'as blink_l'},'eyes':{'eye_l':'turn about Y: + looks to her left, - to her right, up to 30 degrees; about X: + down, - up, up to 20','eye_r':'the same turn as eye_l'},'size':{'size_slim':'1 = slimmest','size_big':'1 = biggest','both 0':'normal'}}
 json.dump(drivers,open(out+'/drivers.json','w'),indent=1)
 def strength(d,x):
@@ -171,11 +207,13 @@ for s in STATES:
     if size: w['size'+size]=1.0
     if not s.startswith('stand'):
         for x in'lr':
-            w[('fix_hip_sit_' if s.startswith('sit') else 'fix_hip_half_')+x]=w[('fix_knee_sit_' if s.startswith('sit') else 'fix_knee_half_')+x]=1.0;w['fix_elbow_'+x]=f2[g]
-            for n in('fix_hip_sit_','fix_hip_half_','fix_knee_sit_','fix_knee_half_','fix_elbow_'):
+            w[('fix_hip_bend80_' if s.startswith('sit') else 'fix_hip_bend40_')+x]=w['fix_seat_'+x]=w[('fix_knee_sit_' if s.startswith('sit') else 'fix_knee_half_')+x]=1.0;w['fix_seat_'+x]=float(s.startswith('sit'));w['fix_elbow_'+x]=f2[g]
+            for n in('fix_hip_bend40_','fix_hip_bend80_','fix_seat_','fix_knee_sit_','fix_knee_half_','fix_elbow_'):
                 if size: w[n+x+size]=w[n+x]
     WGT[s]=w
-    q=R0+sum(w[k]*SH[k][0] for k in order_sh if w[k]);e=apply(A[s],q)-np.concatenate([C(f'{s}.{k}.p',-1,3) for k in('body','ear','toe','nail')]+[apply(A[s],q)[SEG['lid'].start:]]);dv={d['shape']:strength(d,ang[s][d['bone']]) for d in DR};print(s,'worst distance to the game, mm %.4f'%(np.linalg.norm(e,axis=1).max()*1000),' by the drivers:',{k:round(v,2) for k,v in dv.items() if k.endswith('_l')})
+    q=R0+sum(w[k]*SH[k][0] for k in order_sh if w[k]);e=apply(A[s],q)-np.concatenate([C(f'{s}.{k}.p',-1,3) for k in('body','ear','toe','nail')]+[apply(A[s],q)[SEG['lid'].start:]]);dv={d['shape']:strength(d,fwd(DM[s],2 if d['angle']=='sideways' else 0) if 'angle' in d else ang[s][d['bone']])*(s.startswith('sit') if 'switch' in d else 1) for d in DR};print(s,'worst distance to the game, mm %.4f'%(np.linalg.norm(e,axis=1).max()*1000),' by the drivers:',{k:round(v,2) for k,v in dv.items() if k.endswith('_l')})
+    if s.startswith('half'):
+        for k in('body','ear','toe','nail'): e_=e[SEG[k]];(C(f'{s}.{k}.p',-1,3)+e_).astype('f8').tofile(f'{out}/target/{s}.{k}.p.raw')
 seam=0
 from scipy.spatial import cKDTree
 b=SEG['body'];bo=B['old'];pr=cKDTree(bo).query_pairs(1e-7,output_type='ndarray');print('seams: points that lie on each other stay together, worst mm %.5f'%(max(np.abs(P[s][pr[:,0]]-P[s][pr[:,1]]).max() for s in STATES)*1000))
