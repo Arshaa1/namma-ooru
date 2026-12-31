@@ -62,9 +62,9 @@ def bump(Q,c,rad,h,d):                                           # a soft hill, 
     e=((Q-c)/rad);return h*np.exp(-.5*(e**2).sum(1))[:,None]*np.array(d)
 def ankle(Q):
     x,y,z=Q.T;Q=Q.copy();inn,out_=x<.0965,x>=.0965;a=np.zeros_like(Q)
-    a+=bump(Q,[.062,.078,-.064],np.array([.03,.0125,.0115]),.0042,[-1,0,0])*(1-sm(.085,.100,x))[:,None]      # inner ankle bone, higher and further forward
-    a+=bump(Q,[.134,.068,-.077],np.array([.03,.0135,.0105]),.0046,[1,0,0])*sm(.092,.108,x)[:,None]            # outer one, lower and further back
-    for g,cx in((1,.076),(-1,.120)):a+=bump(Q,[cx,.083,-.0985],np.array([.012,.022,.0085]),.0030,[g,0,.25])   # the hollows beside the Achilles tendon
+    a+=bump(Q,[.062,.078,-.064],np.array([.03,.0105,.0092]),.0052,[-1,0,0])*(1-sm(.085,.100,x))[:,None]      # inner ankle bone, higher and further forward
+    a+=bump(Q,[.134,.068,-.077],np.array([.03,.0110,.0086]),.0056,[1,0,0])*sm(.092,.108,x)[:,None]            # outer one, lower and further back
+    for g,cx in((1,.0775),(-1,.1190)):a+=bump(Q,[cx,.081,-.0985],np.array([.0105,.021,.0085]),.0040,[g,0,.3])   # the hollows beside the Achilles tendon
     return Q+a*(1-sm(.100,.112,y))[:,None]
 def led(Q,ref):                                                  # softly over into her own leg
     if 'mine' not in ref:ref['mine']=soft(Leg(R0,T0,np.arange(.094,.31,.004)))

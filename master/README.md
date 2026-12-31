@@ -3,13 +3,13 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 
 | File | Triangles | Shapes |
 |---|---|---|
-| woman_master .glb .fbx | 124,680 | 139 (hands 46) |
-| woman_phone .glb .fbx | 29,635 | 139 (hands 46) |
-| woman_middle .glb | 11,655 | 137 (no blink) |
-| woman_far .glb | 3,056 | 60 |
+| woman_master .glb .fbx | 134,448 | 151 (hands 70) |
+| woman_phone .glb .fbx | 29,676 | 151 (hands 70) |
+| woman_middle .glb | 11,445 | 149 (no blink) |
+| woman_far .glb | 3,051 | 60 |
 | hair_bun .glb .fbx | 39,385 | - |
-| outfit_basic .glb .fbx (tank top, leggings) | 36,179 | as the body |
-| outfit_basic_phone / _middle .glb | 7,190 / 2,886 | as the body |
+| outfit_basic .glb .fbx (tank top, leggings) | 36,865 | as the body |
+| outfit_basic_phone / _middle .glb | 8,096 / 3,163 | as the body |
 
 - 73 bones: her 65, a twist bone in each upper arm, forearm and thigh, and `eye_l`, `eye_r` (Y looks left and right, X up and down; limits in `drivers.json`). One toe bone per foot.
 - Shapes: `size_slim`, `size_big` (both 0 = normal); `fix_hip_bend40`, `fix_hip_bend80`, `fix_hip_bend120` (round hip bend, in every pose), `fix_seat` (the flat seat, see below), `fix_hip_side`, `fix_hip_back`, `fix_knee_half`, `fix_knee_sit`, `fix_knee_deep`, `fix_elbow` (each `_l` `_r`, and `_slim` `_big` add-ons); `jaw_open`, `blink_l`, `blink_r`.
@@ -19,6 +19,10 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 - Hand round: the hands are a mesh of their own, `Hands` (both hands, own pictures `hands_*`), joined to the arm at the wrist point for point. Give `Body` and `Hands` the same shape strengths. Shapes: `fix_<finger>_01/02/03_l/_r`, `fix_wrist_up`, `fix_wrist_down`.
 - `hand_poses` in `drivers.json`: relaxed, open, fist, point, thumbs_up, pistol, ball, phone, for each finger bone its turn against the bone above it; `objects` says where the thing lies against `hand_r` (mirror for the left). The angle `wrist` is explained in `wrist_axes`. On the way to a fist the thumb must lift and come last (see `blend` in `test-room/room.js`), or it cuts through the index finger.
 - The hand shape is made from "Human Base Meshes" by Blender Studio (`GEO-body_female_realistic`, Dan Ulrich), licence CC0. Fitted to her size, joints, skin and arm.
+- Feet: one piece with the leg, toes joined, made from the same CC0 "Human Base Meshes". Length 26.0 cm. Soles exactly on 0.
+- Foot shapes (each `_l` `_r`): `fix_foot_down`, `fix_foot_up`, `fix_foot_in`, `fix_foot_out`, `fix_toe_up`. Drivers of the types `foot` and `foot_side` in `drivers.json`, axes in `foot_axes` (foot_side: + = sole turned out, - = sole turned in; the first 2 degrees do nothing).
+- `ball_l/r` (the one toe bone) now sits at (.1045, .0165, .0590), its end at (.1010, .0065, .1330). In the Half and Sit movements the foot bones also have positions, not only turns: use them, or the soles float 5-6 mm.
+- The leggings end level at 9.8 cm with a hem that goes in to the skin.
 - The tank top has a hem that goes in to the skin, so nobody can look in under its edge.
 - Some shapes depend on more than one joint angle: `also` in `drivers.json` is a list of further conditions with the same fields; all strengths are multiplied. A script that does not know `also` shows wrong bends.
 - `drivers.json`, the small file beside the GLB: which joint angle turns on which bending shape, and how the twist bones follow. No engine does this by itself: a small script must read it.

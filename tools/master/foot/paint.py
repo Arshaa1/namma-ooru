@@ -44,12 +44,17 @@ for i,(s0,dp) in enumerate(((.0850,.00016),(.0905,.00012))):crease(ln+wob*1.2-s0
 for i,s0 in enumerate((-.045,-.022,-.004,.013,.028)):crease(z+wb2*2.2+.25*(x-.095)*(-1)**i-s0,.00040,.00009,sole*blob([.095+.012*(-1)**i,.004,s0],[.017,.03,.02]))
 crease(x-.092+wb2*2+.12*(z-.0),.0005,.00007,sole*blob([.092,.004,.005],[.02,.03,.030]))
 back=sm(.35,.75,-N[...,2])
+# the tendons on the top of the foot: soft ridges from the front of the ankle to the toes, only in the relief
+ridge=np.zeros((HH,WW));topw=sm(.25,.65,N[...,1])*(1-nail)
+for ex,ez,hh in((.0815,.078,.00055),(.1040,.086,.00050),(.1175,.078,.00050),(.1300,.067,.00042),(.1405,.056,.00030)):
+    a_=np.array([.0965+.18*(ex-.1),-.028]);b_=np.array([ex,ez]);q=P[...,[0,2]];t_=np.clip((q-a_)@(b_-a_)/((b_-a_)@(b_-a_)),0,1);e=np.linalg.norm(q-a_-t_[...,None]*(b_-a_),axis=-1);ridge+=hh*np.exp(-.5*(e/(.0021+.0008*t_))**2)*sm(.08,.40,t_)*(1-sm(.75,1.,t_))
+ridge=ndimage.gaussian_filter(ridge*topw,2)
 for s0,dp,cx,w_,b_ in((.0470,.00006,.1005,.0075,.05),(.0535,.00010,.0970,.0100,-.04),(.0610,.00008,.0995,.0085,.07)):crease(y+wob*1.3+b_*(x-.0985)-9*(x-.0985)**2-s0,.00050,dp,back*blob([cx,s0,-.112],[w_,.03,.02]))
 for tx,tz,hw in((.079,.104,.010),(.1035,.1135,.0055),(.1185,.1035,.0052),(.1315,.0935,.0050)):
     for q,dp in((-.0016,.00009),(.0002,.00012),(.0019,.00008)):crease(z+wob*.45-(tz+q),.00030,dp,sm(.35,.7,N[...,1])*np.exp(-.5*((x-tx)/hw)**4))
 line+=noise(1.6,.0000035)*(1-nail)*(1-sm(.09,.106,y));line=ndimage.gaussian_filter(line*(1-nail),.7);c*=(1+np.clip(line/.00016,-1,0)*.075)[...,None]
 c=c*(1-nail[...,None])+(NAIL*(1+.045*moon[...,None]*np.array([.2,1,1.2])))*nail[...,None];k=sm(.092,.108,y)[...,None];c=c*(1-k)+(SKIN*(1+noise(1.5,.004))[...,None])*k
-du=np.maximum(np.linalg.norm(np.gradient(P,axis=1),axis=-1),4e-5);dv=np.maximum(np.linalg.norm(np.gradient(P,axis=0),axis=-1),4e-5);ins=ndimage.minimum_filter(on,5);rel[...,0]-=np.clip(np.gradient(line,axis=1)/du,-.5,.5)*ins;rel[...,1]+=np.clip(np.gradient(line,axis=0)/dv,-.5,.5)*ins;rel=unit(rel)
+du=np.maximum(np.linalg.norm(np.gradient(P,axis=1),axis=-1),4e-5);dv=np.maximum(np.linalg.norm(np.gradient(P,axis=0),axis=-1),4e-5);ins=ndimage.minimum_filter(on,5);line=line+ridge;rel[...,0]-=np.clip(np.gradient(line,axis=1)/du,-.5,.5)*ins;rel[...,1]+=np.clip(np.gradient(line,axis=0)/dv,-.5,.5)*ins;rel=unit(rel)
 rough=.62+.05*pink-.32*nail
 grow=ndimage.distance_transform_edt(~on)<14;sp=lambda a:a[far[0],far[1]]
 def put(f,a,s=1):

@@ -368,7 +368,7 @@ Test both in Lite first.
 - 31 earlier poses: 0.0000 mm changed. Lite 4.01 MB (4.00), 68,045 triangles (same). Full on top 4.64 MB (same).
 - FOR LATER (from the owner's list, not to be done before the owner asks): palm 3.5 mm off the rifle front (before 2.4), launcher front handle is good now (.2); butt and pad touch only a part of the shoulder; biggest body: cheek 4 mm off the rifle, launcher 1.3 mm in the left hand; left wrist of the two-hand pistol 36 and of the rifle 33 degrees; cheek on the rifle moves between .5 mm off and .6 in while she breathes; left-handed holding not tested; speed not measured on a real phone.
 
-## MESH CHECK (measured only, the master was not changed). WAITING FOR THE OWNER'S DECISION. Do not start anything else.
+## MESH CHECK (measured only, the master was not changed). The owner chose: FEET first.
 - Scripts: `tools/master/mesh/` (notes of the way; they expect the CC0 file "human-base-meshes-bundle-v1.4.1" and their own work folder).
 - New in the test room: Body > Show > Wireframe. Always dressed (there is no skin under the clothes in these files). Blue = skin, brown = clothes. Works in Lite and Full.
 - Built: triangles only, but most pairs come back as quads (body 89 %, hands 97 %). Points with not 4 rows: whole of her 12 %, CC0 4.5 %. The source body still had closed rings at the joints (knee 2, ankle 2, neck 3); our steps that added points broke them (now 0 at neck, elbow, wrist, knee, ankle; CC0 5, 6, 2, 5, 7).
@@ -377,3 +377,13 @@ Test both in Lite first.
 - Test for the cause: CC0 rows laid on HER surface in memory (99 % of the points within .1 mm), same weights, same poses, bones only. Folds over 45 degrees in cm, her mesh / clean rows: knee squat 115 / 129, knee sitting 45 / 44, elbow kick pose 64 / 62, shoulder standing 39 / 37, groin and thigh sitting 125 / 132, squat 74 / 122. So WEIGHTS are the cause there. Ankle kick 25 / 5, twist 31 / 6, but squat 29 / 36: mostly mesh. Groin standing 34 / 6, buttocks standing 34 / 19: creases of the mesh, under the clothes. All numbers count hidden skin too. The clean rows with the old fix shapes: knee squat 19 -> 62: fix shapes would have to be made again.
 - Neck and face of the CC0 fit were not good enough to judge by folds.
 - Recommended: improve only some areas, no rebuild. Order: 1 feet (toes and ankle), 2 eyelids and mouth, 3 wrist and lower forearm. Hands, shoulders, hips, buttocks: keep. Knees and elbows: weights and fix shapes, not mesh.
+
+## FEET AND ANKLES (done, online in the test room). WAITING FOR THE OWNER'S OK. Do not start anything else.
+- Backup of the state before: branch `backup-before-feet`.
+- Made by `tools/master/feet.py` and `tools/master/foot/` (called in `all.sh`): the old feet and 10 loose toes cut off, one CC0 foot per side (9,310 triangles) sewn to the leg, 10 new fix shapes, own skin picture field.
+- Length 27.7 -> 26.0 cm (owner's choice; ANSUR II for her height 26.0, normal 25.1-26.9). Width 9.5 (9.6), ball girth 23.2 (23.7 +- 1.0), heel 6.15 (6.9: narrow).
+- Locked parts: 33,804 kept points 0.0000 mm at rest (place, light, weights, old shapes). 35 poses x 3 sizes against the version before: body above 17 cm .015 mm at most (rounding), joints .01. Leg between 12.5 and 17 cm moves softly only while the foot bends: at most 6.1 mm (pointed), 4.7 (squat).
+- Soles: 0 mm in every standing pose and in squat, sit, half; Leg back .06 mm under the floor. Leg back and Punch floated before (standing foot 9 mm, back foot 19 mm): now the heel comes up a little and the toes stand on the floor, the body stays.
+- Folds over 45 degrees more than at rest at ankle, seam, under the toes: 0 cm in stand, tiptoe, pointed, up, in, out; push-off 2.2 cm, 49 degrees at the ankle. No open edges in all 5 files.
+- Lite 4.01 -> 4.13 MB, 68,045 -> 69,913 triangles. Full on top 4.64 MB (same), 85,237 -> 95,785 triangles. Master 124,680 -> 134,448 triangles, 65,604 -> 70,848 points, 73 bones (same), 10 more shapes, GLB 25.9 -> 27.0 MB, FBX 24.1 -> 25.4 MB.
+- Not perfect: ankle bones, Achilles tendon and tendons on the top softer than in the guide; heel narrow; crease on the top of the toe joint in tiptoe; toe tips a little up, nails of the small toes faint; 15 cm of small folds between the toes at rest; the hem tilts with the foot in tiptoe and pointed; far model 2 edges with more than 2 faces; triangles of the lower legs in the phone file were chosen anew (shape the same). Fold numbers of the feet in squat, sit and kick were NOT measured. NOT measured: a real phone.
