@@ -321,3 +321,7 @@ Test both in Lite first.
 - How far it is on: fist 1, pointing 1, pan .65, bag .65, knife .36, cup .26; relaxed, open, thumbs up, pistol, glass, phone, ball, box, spoon, food 0.00.
 - Forearm: the last 8 cm have more points (+432 points, +772 triangles in the master, nothing taken away), the outline has no corner any more.
 - Inside of the wrist: the line and the small specks came from a rough spot in `fix_wrist_up`; the shape is smooth now (hands.py), gone in all poses.
+- Finished and put into the test room (artifact updated). WAITING FOR THE OWNER'S OK. Do not start Part 2 before it.
+- Numbers: Lite first opening 3.65 MB, 68,045 triangles (before 2.58 MB, 30,762). Full on top 4.64 MB, 128,095 triangles (before 5.97 MB, 127,323). Master 65,604 points, 124,680 triangles, 73 bones (before 65,172 / 123,908 / 73): only added, in the last 8 cm of the forearm. GLB 24.1 MB, FBX 22.6 MB.
+- Checks: join at the wrist 0.000 mm Full, 0.013 mm Lite; skin outside the last 10 cm of the forearm 0 mm changed in 22 poses, clothes 0; objects at most 0.82 mm inside the skin; bag 86 mm from the leg, 28 mm at the nearest while it moves. `test-room/data/hands.bin` removed (full hands are inside lite.bin).
+- Still not perfect: small waves (under 2 mm) on the thumb side of fist and pointing; small bump above the wrist when it is bent fully down (68 degrees); hollow in the middle of the fist seen from the thumb side; she looks ahead, not at the phone; some fingertips up to .7 mm away from the thing.

@@ -1,5 +1,5 @@
 # python pack_room.py <work folder>/out <test-room folder> : the files the test room loads, from the same source as the master files (needs lod.json with "lite").
-# lite.bin = the whole light model. hands.bin, face.bin, feet.bin, rest.bin = full detail in four parts; together they are the full model. hair.bin = the hair.
+# lite.bin = the whole light model. face.bin, feet.bin, rest.bin = full detail in three parts (the full hands are inside lite.bin); together they are the full model. hair.bin = the hair.
 # Every number is a whole number in fine steps (places 0.005 mm), written as differences, byte by byte, then gzip. Shapes hold only the points they move.
 import sys,json,struct,gzip,io,os,hashlib,subprocess,tempfile,numpy as np
 from PIL import Image

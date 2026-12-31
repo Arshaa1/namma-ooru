@@ -3,7 +3,7 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 
 | File | Triangles | Shapes |
 |---|---|---|
-| woman_master .glb .fbx | 123,908 | 139 (hands 46) |
+| woman_master .glb .fbx | 124,680 | 139 (hands 46) |
 | woman_phone .glb .fbx | 29,635 | 139 (hands 46) |
 | woman_middle .glb | 11,655 | 137 (no blink) |
 | woman_far .glb | 3,056 | 60 |

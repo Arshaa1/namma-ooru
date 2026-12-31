@@ -20,8 +20,8 @@ export default {
  },
  "rest": {
   "file": "./data/rest.bin",
-  "bytes": 3118183,
-  "hash": "a64d169224e4314e01a0cc4c09cfcac547ec73029bfa03101d01c704192faef4",
+  "bytes": 3118263,
+  "hash": "bab456af2ecf29e58534d5d79d9d10d019ae5ff901ebcaf420abf8e35657dde8",
   "triangles": 44455
  },
  "hair": {
