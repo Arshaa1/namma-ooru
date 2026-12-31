@@ -340,3 +340,10 @@ Test both in Lite first.
 - Fist from the thumb side: close the shallow dent, add the fine skin folds of the guide.
 - Half closed: small step in the outline at 40-50 % closed, where the thumb comes out.
 - Phone: too much eye white when she looks down.
+
+## Village game: releases 307 and 308 (one-time permission; the game is PAUSED again)
+- Backup of 306: branch `backup-306` (18919ff). To go back: put its files on `main` with a HIGHER number (`?v=309` or more), so phones load them. 306 has a bug: the game does not start while a crop grows and it does not rain (fixed in 307, `thirsty`).
+- 307 (b0ff5b2): one village day = `DAY_MINUTES = 20` in `js/clock.js`; test mode = `TEST_MODE = true` in `js/testmode.js` (10,000,000 coins shown; the real coins in the save stay untouched; set `false` to turn it off).
+- 308 (9a38aa9): the new woman in the game. Source: this branch, model of commit 7983856 (hands Part 1). `js/hernew.js` hangs her on the game's bones; `models/characters/her.bin` (1.6 MB, 30,785 triangles) is made by `python tools/master/room/pack_game.py <file> <work folder>`: body and face of Lite, hands of `woman_phone.glb`. Master files unchanged.
+- There is no skin under the tank top and the leggings. A dress that fails: tank top and leggings. Model not loaded: the old woman with her dress. Villagers and the man are as before; the far copy is still cut from the old body.
+- The old body is kept, not drawn, because the dresses are cut from it. Dresses were NOT refitted.
