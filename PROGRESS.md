@@ -98,7 +98,7 @@ Asked: "check out classic model fit with this face". Compared in the same four d
 - Checked: body below 1.47 m same fingerprint (221125ea3a89a3), 0 open edges, girls and men same pixels, closed eyes, open mouth, 8 faces, 12 hairstyles, hijab seen, game starts in demo without errors.
 - Still different: neck 3-4 mm narrower on each side in front view (body is locked), lobe of the ear a little pointed, skin more tan than the picture, hair at nape and temples stiffer. Hijab: small gap beside the jaw. Not checked yet: face sliders at their ends, far-away version, eating and drinking, phone speed, dresses.
 
-## Four refinements of the face asked by the user (31 Dec 2026), WAITING FOR OK
+## Four refinements of the face asked by the user (31 Dec 2026), approved
 The user said about the step before: "The overall face shape and alignment match well". Picture: `tools/face/blender/classic_vs_reference.png`.
 - Ears: real 3D ears (js/herear.js, ear_g.bin, 2521 points each), on every face, slider end, skin colour and with the mouth open. One pair takes about 4 ms on the test computer and is kept.
 - Hair and bun: every strand begins in the colour of the skin, finer and more curved hairs at the edge, no shine on the roots; the bun is a round twisted ring, dark in the middle.
@@ -106,6 +106,16 @@ The user said about the step before: "The overall face shape and alignment match
 - Nose and skin: round ball at the tip; skin of grown women less orange (blue x 1.16 in setSkin, face and body the same).
 - Checked: body below 1.47 m same fingerprint (221125ea3a89a3), 0 open edges, men same pixels, girls same (a few pixels of hair differ by 1-2 of 255), closed eyes, open mouth, 8 faces, slider ends, 12 hairstyles, hijab seen, game starts in demo without errors.
 - Still different from the picture: no loose fine hairs in the neck, lashes simpler, nostrils nearer together. The side parting of one plait is a zigzag line. Not checked yet: far-away version in the game, eating and drinking, phone speed, dresses.
+
+## Final polish of the face (31 Dec 2026), WAITING FOR OK
+The user: "The 4 changes look great". Asked: softer neck hairline with wisps, finer strands in the bun, warmer iris with light and a softer lid. Picture: `tools/face/blender/classic_vs_reference.png`.
+- Neck: `js/hernape.js`, a see-through layer of single hairs on the triangles of her own neck (drawn once, follows every turn of the head). Not under open hair or a scarf.
+- Bun: many fine locks, 120 thin strands laid over it, dark hole in the middle (`ring` in js/herhair.js).
+- Eyes: golden brown iris lit from above, larger soft light, whites a little cooler (js/living.js, grown only); lid 0.7 mm lower; fold and dark corner softer in the picture; lashes drawn on a strip (`lashCards` in js/face.js) in place of the thick black line.
+- Far-away copy: the thinner hair of the step before let the head come through; closed in js/lod.js, the bun is a ball there.
+- Checked: body fingerprint 221125ea3a89a3, 0 open edges, girls and men same pixels, 8 faces, slider ends, 12 hairstyles, closed eyes, open mouth, skin colours, head turned and bent, far copy from four sides, game starts in demo without errors.
+- To watch at the speed test: one woman close up has 106,000 triangles in 15 pieces (86,000 in 12 before the ears, the bun and the lashes); far away 2,500 as before.
+- Still different from the picture: fewer loose hairs standing off the head and bun, wisps in the neck a little straighter.
 
 ## Body sizes of the woman look too alike (measured 30 Dec 2026), to do after the face
 - From Very slim to Very heavy: waist 23.0 → 31.8 cm wide but only 18.1 → 20.0 cm deep, hips 39.9 → 44.1 cm wide. Version 305: waist 23.3 → 31.4, hips 35.9 → 42.1. Weak before, and at the hips a little weaker on the new body. Wanted: slim clearly slimmer, heavy with belly, arms, thighs and face. The locked Normal size stays.

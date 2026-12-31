@@ -16,7 +16,7 @@ function clipped(f, x, y, z, dy) {
 export function farPerson(av) {
   const body = av.bodyMesh, cut = body.material.userData.cut ? body.material.userData.cut.value : { x: 0, y: 0 }, cell = new Map(), pos = [], col = [], si = [], sw = [], cnt = [], own = [], tris = [], seen = new Set();
   const key = (x, y, z) => { const s = y > 1.5 ? 0.036 : 0.05; return Math.round(x / s) + '|' + (y > 1.5 ? 'h' : '') + Math.round(y / s) + '|' + Math.round(z / s); };
-  const list = [...av.layers.map((m, i) => ({ m, p: 10 + i })), ...av.hairMeshes.map((m) => ({ m, p: 5 })), ...av.hairFx.map((m) => m.userData.far || m).filter((m) => !m.material.transparent).map((m) => ({ m, p: 4 })), { m: body, p: 0 }].sort((a, b) => b.p - a.p);
+  const list = [...av.layers.map((m, i) => ({ m, p: 10 + i })), ...av.hairMeshes.map((m) => ({ m: m.userData.far || m, p: 5 })), ...av.hairFx.map((m) => m.userData.far || m).filter((m) => !m.material.transparent).map((m) => ({ m, p: 4 })), { m: body, p: 0 }].sort((a, b) => b.p - a.p);
   const c1 = new THREE.Color(), c2 = new THREE.Color(), c3 = new THREE.Color();
   for (const { m, p } of list) {
     if (!m.isSkinnedMesh || m.userData.small) continue;
@@ -29,6 +29,7 @@ export function farPerson(av) {
       if (f ? clipped(f, x, y, z, dy) : p === 0 ? (y > cut.x && y < cut.y && Math.abs(x) < 0.26) : hair && y > brim) return id[i] = -1;
       const q = key(x, y, z); let o = cell.get(q);
       if (o === undefined && p < 10) { const u = cell.get(key(x + N.getX(i) * 0.032, y + N.getY(i) * 0.032, z + N.getZ(i) * 0.032)); if (u !== undefined && own[u] >= 10) o = u; }
+      if (o === undefined && p === 0 && av.grown && y > 1.52) for (const d of [0.007, 0.015, 0.024]) { const u = cell.get(key(x + N.getX(i) * d, y + N.getY(i) * d, z + N.getZ(i) * d)); if (u !== undefined && own[u] === 5) { o = u; break; } }   // a grown woman's hair lies close: the head below it must not come through
       if (o === undefined) { o = cnt.length; cell.set(q, o); own.push(p); cnt.push(0); pos.push(0, 0, 0); const c = f && y < f.hemY ? c3 : c1; col.push(c.r, c.g, c.b); for (let j = 0; j < 4; j++) { si.push(I.getComponent(i, j)); sw.push(W.getComponent(i, j)); } }
       if (own[o] === p) { cnt[o]++; pos[o * 3] += x; pos[o * 3 + 1] += y; pos[o * 3 + 2] += z; }
       return id[i] = o; };
