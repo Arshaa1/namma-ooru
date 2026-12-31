@@ -2,7 +2,6 @@
 // fuller at the top of the thigh and thinner towards the knee, arms that taper, a firm shoulder, wrists and ankles that carry, waist into hip and seat into thigh in one curve.
 // Both sides go by the same rule (distance from the middle), so left and right stay alike. Checked with tools/body.
 const G = (v, m, s) => Math.exp(-(((v - m) / s) ** 2)), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const mix = (a, b, t) => a + (b - a) * t;
 const table = (T) => (x) => { if (x <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (x <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * sm(T[i - 1][0], T[i][0], x); return T[T.length - 1][1]; };
 // how much thicker (+) or thinner (-): the leg by height, the arm by distance from the middle, the trunk by height (to the side)
 const LEG = table([[0.075, 0], [0.106, 0.045], [0.2, 0.03], [0.3, 0.06], [0.37, 0.095], [0.46, 0.035], [0.535, 0.055], [0.625, 0.035], [0.74, 0.025], [0.86, 0.075], [0.9, 0.05], [0.95, 0]]);
@@ -80,19 +79,6 @@ export function herBend(T, q, o) { const SI = o.attributes.skinIndex, SW = o.att
   for (let i = 0; i < T.n; i++) { const v = T.id[i]; if (!W.has(v) || W.get(v)) continue; const w = new Map(); for (let c = 0; c < 4; c++) { const a = SW.getComponent(i, c); if (a > 0) w.set(SI.getComponent(i, c), (w.get(SI.getComponent(i, c)) || 0) + a); } W.set(v, w); }
   for (let r = 0; r < 7; r++) { const N = new Map(); for (const v of on) { const y = q[v * 3 + 1], f = 0.6 * sm(0.83, 0.88, y) * (1 - sm(1.04, 1.09, y)) * sm(-0.03, 0.01, q[v * 3 + 2]); if (f <= 0) continue; const s = new Map(); let c = 0; for (let j = T.start[v]; j < T.start[v + 1]; j++) { const u = at(T.list[j]); if (!u || q[T.list[j] * 3] * q[v * 3] < -1e-6) continue; c++; for (const [b, a] of u) s.set(b, (s.get(b) || 0) + a); } if (c < 3) continue; const w = new Map(); for (const [b, a] of at(v)) w.set(b, a * (1 - f)); for (const [b, a] of s) w.set(b, (w.get(b) || 0) + a / c * f); N.set(v, w); } for (const [v, w] of N) W.set(v, w); }
   for (let i = 0; i < T.n; i++) { const w = W.get(T.id[i]); if (!w) continue; const L = [...w].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = L.reduce((a, e) => a + e[1], 0) || 1; for (let c = 0; c < 4; c++) { SI.setComponent(i, c, L[c] ? L[c][0] : 0); SW.setComponent(i, c, L[c] ? L[c][1] / sum : 0); } } }
-// her chest: a wall that slopes back to the throat (`line`: the middle of it, height in m and depth in mm) with a round form on each side: soft slope above, full below, a fold under it. The size stays as before.
-const LOW = table([[0, 0], [0.03, 0], [0.06, 0.004], [0.09, 0.012], [0.12, 0.034], [0.15, 0.075]]), HIGH = table([[0, 0], [0.03, 0.001], [0.06, 0.001], [0.09, 0.005], [0.12, 0.016], [0.15, 0.033]]);
-const BUST = { x: 0.089, y: 1.275, z: 0.055, side: 0.061, in: 0.064, deep: 0.066, up: 0.082, down: 0.058, lean: 0.26 };
-export function herChest(t, q, k, smooth) { const R = t.reg, M = new Float32Array(t.m), B = BUST, line = (y) => { const T = [[1.14, 96], [1.18, 93], [1.22, 85], [1.26, 76], [1.3, 66], [1.34, 55], [1.38, 40], [1.42, 20], [1.46, 1]], f = Math.min(7.999, Math.max(0, (y - 1.14) / 0.04)), b = Math.floor(f), u = f - b, g = (i) => T[Math.max(0, Math.min(8, i))][1]; return 0.001 * (g(b) + 0.5 * u * (g(b + 1) - g(b - 1) + u * (2 * g(b - 1) - 5 * g(b) + 4 * g(b + 1) - g(b + 2) + u * (3 * (g(b) - g(b + 1)) + g(b + 2) - g(b - 1))))); };
-  const wall = (ax, y) => { const h = sm(1.24, 1.4, y); return line(y) - LOW(ax) * (1 - h) - HIGH(ax) * h; };
-  for (let v = 0; v < t.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2], arm = R.uarm[v] + R.larm[v] + R.hand[v]; if (y > 1.44 || y < 1.14 || z < 0 || ax > 0.19 || arm > 0.6) continue;
-    const on = k * sm(0, 0.035, z) * (1 - sm(0.1, 0.6, arm)) * (1 - sm(1.405, 1.44, y)) * sm(1.14, 1.2, y), dx = ax - B.x, dy = y - B.y, dz = z + B.lean * Math.max(0, dy) - B.z, rx = dx > 0 ? B.side : B.in, ry = dy > 0 ? B.up : B.down, p = dy > 0 ? 1.6 : 2.1;
-    let nx = ax, ny = y, nz = mix(wall(ax, y), z, sm(0.115, 0.15, ax)), w = 0;
-    if (dz > -0.02) { let a = 0, b = 60; for (let r = 0; r < 26; r++) { const c = (a + b) / 2; if ((c * dx / rx) ** 2 + (c * Math.max(0, dz) / B.deep) ** 2 + Math.pow(c * Math.abs(dy) / ry, p) > 1) b = c; else a = c; } const sx = B.x + dx * a, sy = B.y + dy * a, sz = B.z + Math.max(0, dz) * a - B.lean * Math.max(0, dy * a), over = sz - wall(sx, sy); w = sm(-0.004, 0.009, over) * sm(-0.02, 0.0, dz); nx = mix(nx, sx, w); ny = mix(ny, sy, w); nz = mix(nz, sz, w); }
-    q[i] = Math.sign(q[i]) * mix(ax, nx, on); q[i + 1] = mix(y, ny, on); q[i + 2] = mix(z, nz, on); M[v] = on * (0.12 + 0.2 * sm(0.03, 0.06, ax)); }
-  smooth(t, q, M, 3);
-  // the collarbones: one long soft line from the throat to the shoulder, a little higher outside, with a shallow hollow above and no dent below
-  for (let v = 0; v < t.m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1], z = q[i + 2]; if (y < 1.38 || y > 1.5 || ax > 0.17 || R.head[v] > 0.3) continue; const l = 1.434 + 0.11 * ax, e = k * sm(-0.03, -0.01, z) * sm(0.01, 0.025, ax) * (1 - sm(0.125, 0.16, ax)); q[i + 2] += e * (0.0028 * G(y, l, 0.0085) - 0.002 * G(y, l + 0.022, 0.011) + 0.0065 * G(y, 1.417, 0.013) * (1 - sm(0.08, 0.12, ax))); } }
 export function herFit(t, q, build, smooth, geo, bones) {
   const R = t.reg, m = t.m, k0 = 1 - 0.5 * Math.min(1, Math.max(0, build - 1)), M = new Float32Array(m), armOf = (v) => Math.min(1, R.uarm[v] + R.larm[v] + R.hand[v]);
   // the middle of a leg at each height
@@ -119,7 +105,6 @@ export function herFit(t, q, build, smooth, geo, bones) {
   // the inner line of the legs, cut from the mesh at each centimetre: at the top the thighs come close to each other
   const H = 0.01, E = new Float32Array(20).fill(9); for (let v = 0; v < m; v++) { const y = q[v * 3 + 1]; if (y < 0.64 || y > 0.9 || armOf(v) > 0.1) continue; for (let j = t.start[v]; j < t.start[v + 1]; j++) { const u = t.list[j], w = q[u * 3 + 1]; if (w <= y || q[u * 3] * q[v * 3] < 0) continue; for (let b = Math.max(0, Math.ceil((y - 0.69) / H)); b < 20 && 0.69 + b * H <= w; b++) { const k = (0.69 + b * H - y) / (w - y); E[b] = Math.min(E[b], Math.abs(q[v * 3] + (q[u * 3] - q[v * 3]) * k)); } } }
   for (let v = 0; v < m; v++) { const i = v * 3, ax = Math.abs(q[i]), y = q[i + 1]; if (y < 0.7 || y > 0.882 || armOf(v) > 0.1 || ax < 0.004) continue; const f = Math.min(18.99, (y - 0.69) / H), b = Math.floor(f), e = E[b] * (1 - f + b) + E[b + 1] * (f - b); if (e > 1) continue; q[i] -= Math.sign(q[i]) * Math.max(0, e - 0.0235) * sm(0.7, 0.75, y) * (1 - sm(e + 0.015, e + 0.1, ax)); }
-  herChest(t, q, 1, smooth);
   thumbs(t, q, geo, bones);
 }
 // the thumb is as thick as a thumb: wider round its own line

@@ -154,3 +154,12 @@ The user: "The 4 changes look great". Asked: softer neck hairline with wisps, fi
 ## Reports from the user, for later (30 Dec 2026, seen in version 305). NOT now: first the body and the face, 100%
 - [ ] Scooter: the hands do not hold the handlebar, there is a gap (both hands float above and beside the grips). Seen near Green Leaf Plants (216.6, 146.4), the rider in the green dress.
 - [ ] Sleeping: the eyes stay open, they have to be closed. A comfortable sleeping position instead of lying stiff on the back like a dead body; also the head lies in the gap between the two pillows, it belongs on a pillow. Seen in the home, on the bed.
+
+## Chest, back and sizes, second version (not released, live is 306, waiting for OK)
+- `js/herchest.js` (new, add to modulepreload in index.html at release): `herSize` (arms, ribs, back by size), `herFrameSoft`, `herBack`, `herChest` (exact height curves), `herBones` (collarbones). Replaces the old `herChest` in herfit.js.
+- herfine.js adds chest points in rounds 2 and 3. They are ALWAYS appended last: face_g.bin / ear_g.bin depend on the numbering, `core` is the count they are checked against. Body points 20830 -> 29246, speed on the phone not measured.
+- `FRAME` in herform.js = finer shoulders, neck, arms. OFF until the user says yes. Before release replace the `globalThis.__frame` test hook with a fixed 0 or 1.
+- Necklace and sling strap are laid on the cloth (`frontAt`, `lay`, `strapWay` in collection.js). Halter cut follows the body width (`wideBy`).
+- The thin neck line was drawn by the grey test page, not by the body. Fixed in tools/body/grey.html and shape.html.
+- Not fixed: sling strap c21 small gap at the upper chest from the side; n02 bows and strings float; capes n06-n08 on the seat; c06 leggings when sitting; c09 stiff front corner running; c26 print stretched on the shoulder; c18 grey patches in the cloth; hip bulge on gowns; biggest size less evenly mirrored than normal. n28-n35 not checked with this body.
+- Before 307: redraw img/dresses.webp with the new body.

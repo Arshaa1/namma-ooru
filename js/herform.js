@@ -6,6 +6,9 @@ const G = (v, m, s) => Math.exp(-(((v - m) / s) ** 2)), sm = (a, b, x) => { cons
 const table = (T) => (x) => { if (x <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (x <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * sm(T[i - 1][0], T[i][0], x); return T[T.length - 1][1]; };
 // rest pose of the skeleton: heights of hip, knee and ankle, how far the knee goes back; how far shoulder, elbow and wrist go out
 const HIP = 0.944, KNEE = 0.535, ANKLE = 0.071, BACK = 0.027, OUT = [0.016, 0.027, 0.034], ARM = [0.152, 0.392, 0.641];
+// a finer frame: narrower shoulders, slimmer neck and upper arms. WAITS for the user's yes: 0 is off, 1 is on (js/herchest.js herFrameSoft does the skin)
+export const FRAME = { on: globalThis.__frame || 0, in: 0.0095 };
+if (FRAME.on) for (let i = 0; i < 3; i++) OUT[i] -= FRAME.in * FRAME.on;
 const legBack = (y) => y >= HIP || y <= ANKLE ? 0 : -BACK * (y > KNEE ? (HIP - y) / (HIP - KNEE) : (y - ANKLE) / (KNEE - ANKLE));
 const armOut = (ax) => ax >= ARM[2] ? OUT[2] : ax >= ARM[1] ? OUT[1] + (OUT[2] - OUT[1]) * (ax - ARM[1]) / (ARM[2] - ARM[1]) : ax >= ARM[0] ? OUT[0] + (OUT[1] - OUT[0]) * (ax - ARM[0]) / (ARM[1] - ARM[0]) : OUT[0] * sm(0.045, 0.15, ax);
 

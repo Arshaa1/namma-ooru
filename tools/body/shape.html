@@ -10,7 +10,7 @@ for(const b of K.bones){b.parent.updateWorldMatrix(true,false);const p=at(b.pare
 const B=a.bodyMesh,P=B.geometry.attributes.position;if(Q.get('noarm')){const g=B.geometry,I=g.attributes.skinIndex,W2=g.attributes.skinWeight,nm=B.skeleton.bones.map(b=>/upperarm|lowerarm|hand|index|middle|ring|pinky|thumb/.test(b.name)),w=i=>{let q=0;for(let k=0;k<4;k++)if(nm[I.getComponent(i,k)])q+=W2.getComponent(i,k);return q},x=g.index.array,o2=[];for(let t=0;t<x.length;t+=3)if(w(x[t])+w(x[t+1])+w(x[t+2])<1.2)o2.push(x[t],x[t+1],x[t+2]);B.geometry=g.clone();B.geometry.setIndex(o2)}
 const TP={value:0};const m=new THREE.MeshStandardMaterial({color:'#b9bcc0',roughness:.62});const INNER=`float inner(vec3 p){float ax=abs(p.x),f=smoothstep(-.03,.03,p.z),y=p.y;
  float dn=mix(.13,.165,f),k=(1.515-y)/dn,L=length(vec2(ax/.083,k)),nk=k<0.?ax-.083:(L-1.)*L/max(.001,length(vec2(ax/.006889,k/dn))),j=clamp((1.5-y)/.19,0.,1.2),xo=.12+.075*j*j;
- float top=min(min(y-1.185,xo-ax),min(.19-ax,nk));if(y>1.56)top=-1.;
+ float top=min(min(y-1.185,xo-ax),min(.19-ax,nk));top=min(top,1.56-y);
  float sh=min(min(1.035-y,y-(.768+.006*smoothstep(.06,.19,ax))),.3-ax);return max(top,sh);}
 `;
 m.onBeforeCompile=h=>{h.vertexShader='varying vec3 vB;\n'+INNER+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;transformed+=normal*.0025*smoothstep(-.002,.006,inner(position));');
