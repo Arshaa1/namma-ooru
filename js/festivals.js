@@ -1,5 +1,5 @@
 // Islamic festivals, from the real Hijri calendar: Jumu'ah, Ramadan, Eid al-Fitr, Eid al-Adha and Milad un-Nabi.
-import { hourNow, dateKey, weekday } from './clock.js?v=307';
+import { hourNow, dateKey, weekday } from './clock.js?v=308';
 import * as THREE from 'three';
 
 export function hijri(d = new Date()) {

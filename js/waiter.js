@@ -1,7 +1,7 @@
 // The waiter of an eating place: takes the plate from the counter, walks round the tables to our seat, puts it down,
 // and clears the table when we have eaten. The food on the table gets less while we eat.
-import { setCarry } from './carry.js?v=307';
-import { foodMesh } from './roomextras.js?v=307';
+import { setCarry } from './carry.js?v=308';
+import { foodMesh } from './roomextras.js?v=308';
 export function createWaiter({ g, av, walls, X, D, Z, home }) { const S = 0.2, NX = Math.floor(X * 2 / S), NZ = Math.floor(D * 2 / S), at = (i) => [-X + (i % NX + 0.5) * S, Z - D + (Math.floor(i / NX) + 0.5) * S], cell = (x, z) => Math.max(0, Math.min(NZ - 1, Math.floor((z - Z + D) / S))) * NX + Math.max(0, Math.min(NX - 1, Math.floor((x + X) / S)));
   let ok = null; const grid = () => { ok = new Uint8Array(NX * NZ); for (let i = 0; i < ok.length; i++) { const [x, z] = at(i); ok[i] = walls.some((w) => x > w.x0 - 0.24 && x < w.x1 + 0.24 && z > w.z0 - 0.24 && z < w.z1 + 0.24) || Math.abs(x) > X - 0.3 || Math.abs(z - Z) > D - 0.3 ? 0 : 1; } };
   const near = (x, z) => { let b = -1, bd = 9; for (let i = 0; i < ok.length; i++) if (ok[i]) { const [a, c] = at(i), d = Math.hypot(a - x, c - z); if (d < bd) { bd = d; b = i; } } return b; };

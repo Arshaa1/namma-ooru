@@ -1,5 +1,5 @@
 // Life events: one or two a week, happy, sad, challenge or adventure. No punishment: every choice is kind of fine. Each one goes into the shared diary.
-import { DAY_MS } from './clock.js?v=307';
+import { DAY_MS } from './clock.js?v=308';
 const E = [
   // happy
   { id: 'rainbow', kind: 'happy', title: 'A rainbow over the backwater', text: 'After a light shower a bright rainbow stretches over the backwater. What do you do?', ch: [

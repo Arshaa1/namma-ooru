@@ -1,6 +1,6 @@
 // What we carry and where it goes. Left: our hands, the carry bag and the backpack. Right: the fridge, shelf and store room when we are at home, and always the ground beside us.
 // Tap a thing for its buttons, or swipe it sideways: it goes to the other side. Swiping the name of a folder moves the whole folder.
-import { COLD } from './fridge.js?v=307';
+import { COLD } from './fridge.js?v=308';
 const PLACE = { banana: 'shelf', guava: 'shelf', corn: 'shelf', marigold: 'shelf' }; for (const k of COLD.flat()) PLACE[k] = 'fridge';
 export const EAT = { meals: 'Eat', snacks: 'Eat', milk: 'Drink', carrot: 'Eat', tomato: 'Eat', berries: 'Eat', banana: 'Eat', guava: 'Eat', malli: 'Wear or give', jasmineb: 'Tie a string', marigold: 'Wear or give', hibiscus: 'Wear or give', bougain: 'Wear or give', rose: 'Wear or give' };
 // a sideways swipe: the thing follows the finger; far enough and it is moved. Up and down still scrolls

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 
 const farMat = new THREE.MeshLambertMaterial({ vertexColors: true }), ghostMat = new THREE.MeshLambertMaterial({ colorWrite: false, depthWrite: false });
 const PM = [0, 0.26, 0.34, 0.2, 0.08, 0.07, 0.3, 0.07, 0.08];   // how much of the second colour each printed pattern shows
+const TOP = new THREE.Color(0.32, 0.36, 0.42), LOW = new THREE.Color(0.045, 0.05, 0.062);   // where no dress covers a grown woman she wears a tank top and leggings, also far away
 // the same cut-outs the cloth shader makes
 function clipped(f, x, y, z, dy) {
   if (y < f.lo || y > f.hi) return true; const u = Math.abs(x);
@@ -30,7 +31,7 @@ export function farPerson(av) {
       const q = key(x, y, z); let o = cell.get(q);
       if (o === undefined && p < 10) { const u = cell.get(key(x + N.getX(i) * 0.032, y + N.getY(i) * 0.032, z + N.getZ(i) * 0.032)); if (u !== undefined && own[u] >= 10) o = u; }
       if (o === undefined && p === 0 && av.grown && y > 1.52) for (const d of [0.007, 0.015, 0.024]) { const u = cell.get(key(x + N.getX(i) * d, y + N.getY(i) * d, z + N.getZ(i) * d)); if (u !== undefined && own[u] === 5) { o = u; break; } }   // a grown woman's hair lies close: the head below it must not come through
-      if (o === undefined) { o = cnt.length; cell.set(q, o); own.push(p); cnt.push(0); pos.push(0, 0, 0); const c = f && y < f.hemY ? c3 : c1; col.push(c.r, c.g, c.b); for (let j = 0; j < 4; j++) { si.push(I.getComponent(i, j)); sw.push(W.getComponent(i, j)); } }
+      if (o === undefined) { o = cnt.length; cell.set(q, o); own.push(p); cnt.push(0); pos.push(0, 0, 0); const c = f && y < f.hemY ? c3 : p === 0 && av.grown && Math.abs(x) < 0.2 && y > 0.1 && y < 1.4 ? (y > 0.98 ? TOP : LOW) : c1; col.push(c.r, c.g, c.b); for (let j = 0; j < 4; j++) { si.push(I.getComponent(i, j)); sw.push(W.getComponent(i, j)); } }
       if (own[o] === p) { cnt[o]++; pos[o * 3] += x; pos[o * 3 + 1] += y; pos[o * 3 + 2] += z; }
       return id[i] = o; };
     const nt = ix ? ix.count : n; for (let i = 0; i < nt; i += 3) { const a = at(ix ? ix.getX(i) : i), b = at(ix ? ix.getX(i + 1) : i + 1), c = at(ix ? ix.getX(i + 2) : i + 2); if (a < 0 || b < 0 || c < 0 || a === b || b === c || a === c) continue;

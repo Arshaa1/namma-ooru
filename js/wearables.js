@@ -1,10 +1,10 @@
 // Things we wear that are not cloth: hair made to fit the head, glasses, ghutra, footwear and the bag on the back.
 // Everything is measured on the body itself, so it fits a man, a woman and a child.
 import * as THREE from 'three';
-import { bloomGeo } from './blooms.js?v=307';
-import { topology, weldPoints } from './bodyfit.js?v=307';
-import { hairCards, hairNape, herHair } from './herhair.js?v=307';
-import { toeForm } from './herlimbs.js?v=307';
+import { bloomGeo } from './blooms.js?v=308';
+import { topology, weldPoints } from './bodyfit.js?v=308';
+import { hairCards, hairNape, herHair } from './herhair.js?v=308';
+import { toeForm } from './herlimbs.js?v=308';
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const bix = (sk, n) => sk.bones.findIndex((b) => b.name === n);
