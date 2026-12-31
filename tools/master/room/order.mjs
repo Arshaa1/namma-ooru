@@ -1,0 +1,3 @@
+// node order.mjs <file of u32> : puts triangles in an order that is quick to draw. Needs: npm i meshoptimizer
+import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';const {MeshoptEncoder:M}=await import(pathToFileURL(path.resolve('node_modules/meshoptimizer/index.js')));await M.ready;
+const b=fs.readFileSync(process.argv[2]),ix=new Uint32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),ids=[...new Set(ix)],m=new Map(ids.map((v,i)=>[v,i])),t=Uint32Array.from(ix,v=>m.get(v)),[remap]=M.reorderMesh(t,true,false),back=[];remap.forEach((n,o)=>{if(n!==0xffffffff)back[n]=ids[o]});fs.writeFileSync(process.argv[2],Buffer.from(Uint32Array.from(t,v=>back[v]).buffer));

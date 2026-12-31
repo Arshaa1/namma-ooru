@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Model test room</title>
+<meta name="claude:search" content="A 3D test room for one character model of a woman. Turn the camera, zoom in, change her body size and skin tone, switch between real skin, grey clay and skeleton, try poses and face movements, play all poses, and take a picture. A cinematic mode adds four places, film light, camera moves and hair. Opens with a light model; full detail, single parts, hair and film scenes load on tap. Plain light grey room with a one metre floor grid, made for a phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light;--ink:#1c1d1f;--soft:#5b5f66;--card:#ffffffee;--line:#d3d5d9;--on:#1c1d1f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}body{margin:0;overflow:hidden;background:#d9dadc;color:var(--ink);font:16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#info{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));padding:6px 10px;border-radius:10px;background:var(--card);font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none;max-width:calc(100% - 150px)}
+.bare #info,.bare #shot,.bare #panel{display:none}#hint{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#1c1d1fcc;color:#fff;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}#hint.open{opacity:1}
+#shot{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));background:var(--on);color:#fff;border-color:var(--on)}
+#panel{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:640px;background:var(--card);border-radius:16px 16px 0 0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 18px #0002}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--on);border-color:var(--on);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #2f74d0;outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 40px;gap:5px}#tabs button{padding:0;border-color:transparent;background:#eceded}#tabs button[aria-selected=true]{background:var(--on)}
+.page{padding-top:10px;display:none}.page.open{display:block}.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.row button{padding:0 4px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.one{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.gap{height:6px}.page .row button{font-size:14px;line-height:1.1}
+label,.name{display:block;font-size:14px;color:var(--soft);margin:2px 0 4px}.row+.name{margin-top:10px}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--on)}.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin:-6px 0 8px}
+#tones{display:flex;gap:10px}#tones button{flex:1;max-width:64px;min-height:44px;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}#tones button[aria-pressed=true]{box-shadow:0 0 0 3px var(--on)}
+#note{font-size:14px;color:var(--soft);margin:8px 2px 0}#note:empty{display:none}#net{font-size:13px;color:var(--soft);margin:8px 2px 0}[hidden]{display:none!important}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#d9dadc;font-size:17px}#load progress{width:min(70vw,280px);accent-color:var(--on)}
+#pic{position:fixed;inset:0;background:#1c1d1ff2;display:none;grid-template-rows:minmax(0,1fr) auto auto;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));color:#fff;text-align:center}#pic.open{display:grid}#pic img{width:100%;height:100%;object-fit:contain;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}#pic div{display:flex;gap:8px;justify-content:center}#pic p{margin:0;font-size:15px}
+@media(min-width:900px){#panel{left:auto;right:14px;bottom:14px;margin:0;width:380px;border-radius:16px}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.min.js"}}</script></head><body>
+<canvas id="c" aria-label="The model in the test room"></canvas>
+<div id="info">Loading</div><button id="shot">Take picture</button>
+<div id="panel"><div id="tabs" role="tablist"></div><div id="pages"></div><p id="note" role="status"></p></div>
+<div id="hint">Tap the picture to bring the buttons back</div>
+<div id="load"><span id="lt">Loading the model</span><progress id="lp" max="1" value="0"></progress></div>
+<div id="pic"><img alt="Picture of the model"><p>Press and hold the picture to save it.</p><div><button id="save" hidden>Save</button><button id="close">Close</button></div></div>
+<script type="module" src="./room.js"></script></body></html>

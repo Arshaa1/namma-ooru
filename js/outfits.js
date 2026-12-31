@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { topology, weldPoints, smooth, weldNormals } from './bodyfit.js?v=306';
 import { glasses, ghutra, cap, footwear, bagOn } from './wearables.js?v=306';
 export { hairExtra, flowerHair } from './wearables.js?v=306';
-import { PULL, softFolds, waist, meet, sew, plainPallu, scarfFor, reliefOf, jewels, cowHat, crownOn, FASHION, isShopwear, isDress, isScarf, dressOf } from './collection.js?v=306';
-export { FASHION, isShopwear, DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, dressPic, dressColor } from './collection.js?v=306';
+import { PULL, softFolds, waist, meet, sew, plainPallu, scarfFor, reliefOf, jewels, cowHat, crownOn, FASHION, isShopwear, isDress, isScarf, dressOf, sunHat, wearOf, strapWay } from './collection.js?v=306';
+export { FASHION, isShopwear, DRESSES, SCARVES, isDress, isScarf, dressOf, wearDress, SUNHAT, WEARS, wearOf, dressPic, dressColor } from './collection.js?v=306';
 
 export const COLORS = ['#3b7dd8', '#e56b9a', '#2f9e6b', '#e9a23b', '#8a5ad6', '#d94f4f', '#f5f0e6', '#1c1c1f', '#7a5a3a', '#1f3b6b', '#c9a227', '#6b1f2a', '#8a9aa8', '#f08a4b', '#2e3b54', '#1f7a7a', '#d8c9a0', '#3f3a58', '#8e2f5c', '#7c8f3c', '#c4705a', '#a7c4b5', '#f2c4c9', '#b7a6cf', '#5e1f3f', '#0f4c4a', '#e2b04a', '#94624a'];
 export const ITEMS = {
@@ -152,7 +152,7 @@ const gaussA = (a) => Math.exp(-Math.pow((a - Math.PI / 2) / 0.35, 2));   // the
 export { patPic, seenOn } from './patpic.js?v=306';
 export const PATS = ['Plain', 'Stripes', 'Bands', 'Checks', 'Dots', 'Pinstripe', 'Lungi checks', 'Flowers', 'Leaf print', 'Woven mangoes', 'Madras checks', 'Ikat', 'Block print', 'Roses', 'Tie and dye'];
 function decorate(m, pat, c2, det) {
-  const F = m.userData.fab = Object.assign({ lo: -9, hi: 9, clip: 0, hemY: -9, hemC: '#000', fold: 1 }, m.userData.fab); m.userData.look = { pat, c2 };
+  const F = m.userData.fab = Object.assign({ lo: -9, hi: 9, clip: 0, hemY: -9, hemC: '#000', fold: 1 }, m.userData.fab); m.userData.look = { pat, c2 }; m.userData.cut = F.crew ? { top: 1 } : null;
   m.material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uC2: { value: new THREE.Color(c2 || '#fff') }, uPat: { value: pat || 0 }, uDet: { value: det || 0 }, uSilk: { value: F.silk || 0 }, uCutY: { value: new THREE.Vector2(F.lo, F.hi) }, uClip: { value: F.clip }, uCutX: { value: F.cutX || 9 }, uHem: { value: new THREE.Vector4(...new THREE.Color(F.hemC).toArray(), F.hemY) }, uFold: { value: F.fold }, vLift: { value: m.userData.long ? 0 : 0.014 }, uLap: m.userData.lap = m.userData.lap || { value: new THREE.Vector4(0, 1, 0, 0) }, uPool: m.userData.pool = m.userData.pool || { value: new THREE.Vector4() }, uDy: m.userData.shift = { value: m.userData.shift ? m.userData.shift.value : 0 } });
     sh.vertexShader = 'varying vec3 vB; uniform vec4 uPool, uLap; uniform float vLift;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = position;').replace('#include <project_vertex>', `vec4 wq = modelMatrix * vec4(transformed, 1.0);
@@ -341,7 +341,7 @@ export function buildOutfit(body, o) {
     out.push(decorate(cloth(body, [[G.torso, 0.034], [G.arm, 0.028], [G.pelvis, 0.04]], col(o.shawlC), (x, y) => y > 0.75 && Math.abs(x) < 0.26, null, { clip: 2, soft: 10, drape: 1 }), o.shawlP || 0, col(o.shawl2 ?? 6), 0));
   }
   if (o.full === 'poosari') out.push(...poosariMarks(body));
-  const worn = out.slice(); if (o.jewel === 'heart') out.push(...jewels(body, her ? her.rel : reliefOf(body, worn), dressOf(o.full) && dressOf(o.full).jewel === 2, her && dressOf(o.full).wrap));
+  const worn = out.slice(); if (o.jewel === 'heart') out.push(...jewels(body, her ? her.rel : reliefOf(body, worn), dressOf(o.full) && dressOf(o.full).jewel === 2, /hijab|neck/.test(wearOf(o)) || o.head === 'hijab' || o.head === 'khimar'));   // the chain lies hidden under a hijab
   // footwear
   const nf = out.length; if (o.shoes === 'slippers') out.push(...footwear(body, 'slippers', col(o.shoeC), col(o.shoeC + 3))); else if (o.shoes === 'shoes') out.push(...footwear(body, 'shoes', col(o.shoeC), '#ece8de')); else if (o.shoes && o.shoes !== 'none') out.push(...footwear(body, o.shoes, col(o.shoeC), col(o.shoeC + 3))); for (const m of out.slice(nf)) m.userData.shoe = 1;
   // head: hats, scarves and glasses follow the height of the head
@@ -365,13 +365,14 @@ export function buildOutfit(body, o) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); hideHair = veil ? 'veil' : true;
     const m = rigid(body, g, 'Head', veil && o.full ? col(o.fullC) : hc, { rough: 0.92 }); m.userData.fab = { clip: veil ? 4 : 3, fold: 0.8, near: 1 }; out.push(decorate(m, veil && o.full ? o.fullP : 0, col(o.full2 ?? 6), 0));
   }
-  if (isScarf(o.head)) { hideHair = true; fitted.push(...scarfFor(body, o.head, worn)); }
+  if (isScarf(o.head)) { const how = wearOf(o); hideHair = how === 'hijab'; fitted.push(...scarfFor(body, o.head, worn, how)); }
+  if (o.sunhat && (!o.head || o.head === 'none' || isScarf(o.head))) { hideHair = hideHair || 'short'; fitted.push(...sunHat(body)); }
   // glasses
   if (o.glasses && o.glasses !== 'none') fitted.push(...glasses(body, o.glasses));
   if (Math.abs(dh) > 0.002) for (let i = headFrom; i < out.length; i++) { out[i].geometry.translate(0, dh, 0); if (out[i].userData.shift) out[i].userData.shift.value = dh; }
   out.push(...fitted);
   // the bag is taken off at home, so it is a part of its own that can be hidden
-  let bag = []; if (o.bag && o.bag !== 'none') { bag = bagOn(body, o.bag, col(o.bagC ?? 3), col((o.bagC ?? 3) + 9), o.bagL || 0, /^(abaya|abayae|kandura|suit|[cn]\d\d)$/.test(o.full) || o.top === 'blazer' ? 0.014 : o.head === 'khimar' || (o.shawl && o.shawl !== 'none') ? 0.03 : 0); }
+  let bag = []; if (o.bag && o.bag !== 'none') { bag = bagOn(body, o.bag, col(o.bagC ?? 3), col((o.bagC ?? 3) + 9), o.bagL || 0, /^(abaya|abayae|kandura|suit|[cn]\d\d)$/.test(o.full) || o.top === 'blazer' ? 0.014 : o.head === 'khimar' || (o.shawl && o.shawl !== 'none') ? 0.03 : 0, body.geometry.userData.grown && ((way, off) => strapWay(body, worn, way, off))); }
   if (legCut[0] === 0.1 && out.some((m) => m.userData.robe && m.userData.long)) legCut = [0.18, legCut[1]];   // under a long skirt the ankle shows when the heel comes up
   return { layers: out, bag, hideHair, legCut, bare: her && her.bare, brim: 1.712 + dh, footCut: /^(shoes|runner|canvas|loafer|formal|boot)$/.test(o.shoes) ? 0.082 : /^(jutti|flat)$/.test(o.shoes) ? 0.014 : -9 };
 }
