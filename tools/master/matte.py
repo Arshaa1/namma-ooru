@@ -22,7 +22,7 @@ SKIN=np.array([225.,174.,139.]);FLAT=np.array([128,128,255.])   # a colour that 
 def paint(f,*q):                                                 # the forearm (the picture of the body)
     f=os.path.realpath(f);a,g=field(f,*q);c=a.astype('f8');on=g>0;c+=(on*sm(.44,.55,g))[...,None]*((FLAT if 'normal' in f else SKIN)-c);save(f,a,c)
 def save(f,a,c):b=np.clip(c+.5,0,255).astype('u1');Image.fromarray(b).save(f,compress_level=9);print(os.path.basename(f),'points changed %.1f %%'%((a!=b).any(-1).mean()*100))
-TENDON,KNUCKLE=.00055,.0006                                      # metres
+TENDON,KNUCKLE=.00047,.0006                                      # metres
 SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),'hand/pictures/')
 def hands(P,N,UV,T):                                             # the hand, always painted anew from hand/pictures (the first pictures, with the pink of the palm and the lines at the wrist)
     all_=lambda c:np.abs(c[:,0])<9;half=len(P)//2;t=T[(T<half).all(1)]
@@ -30,7 +30,7 @@ def hands(P,N,UV,T):                                             # the hand, alw
     s_=30*a.shape[0]/2048;k=np.maximum(ndimage.gaussian_filter(on.astype('f8'),s_),1e-3);low=np.stack([ndimage.gaussian_filter(np.where(on,c[...,i],0),s_)/k for i in range(3)],-1)
     # one skin with the forearm: the back of the hand up to the knuckles; on the palm only the last 3 cm, there the pink comes in softly
     w_=back*(1-sm(.735,.86,g))+(1-back)*(1-sm(.704,.742,g));c+=(on*w_)[...,None]*(SKIN-low)
-    pink=on*(1-back)*sm(.712,.765,g);tips=on*sm(.835,.875,g)*(1-back*.7);c*=1+(pink[...,None]*np.array([.012,-.026,-.018])+tips[...,None]*np.array([.0,-.03,-.022]))
+    pink=on*(1-back)*sm(.712,.765,g);tips=on*sm(.835,.875,g)*(1-back*.7);c*=1+(pink[...,None]*np.array([.008,-.013,-.009])+tips[...,None]*np.array([.004,-.024,-.018]))
     near=on*(1-sm(.7005,.708,g));c+=near[...,None]*(SKIN-c);c+=(on*sm(.700,.704,g)*(1-sm(.80,.86,g)))[...,None]*(np.random.default_rng(1).random(g.shape)[...,None]-.5)   # the change is slow: whole steps of colour would show, mix them
     save(o+'/hands_skin.png',a,c)
     b=np.array(Image.open(SRC+'hands_normal.png').convert('RGB'));c=b.astype('f8');c+=(on*(1-sm(.7005,.708,g)))[...,None]*(FLAT-c)

@@ -54,7 +54,9 @@ def run(name):
                 P_,n_=state(x_);b=x_[:16].reshape(4,4)[:,:3];g_=[np.sort(sd(P_[SEG[a,1]],P_[SEG[c_,1]],n_[SEG[c_,1]]))[:5].mean()*1000 for a,c_ in zip(FN[:-1],FN[1:])];return np.r_[((b-b.mean(0))*.08).ravel(),(np.array(g_)-.7)*2.5,x_[[3,7,11,15]]*.1-np.array([11,6,0,-11])*.1]
             keep=lambda x_,o_,p_:(x_[[3,7,11,15]]-np.array([1,0,-1,-1]))*1.
             def free_(x_,o_,p_,M=M,c=c):                         # the phone: the ball of the thumb 9 mm over the middle of the screen, ready to touch
-                m=moved(M,o_,c);q=(p_[SEG[('thumb',2)]]-m[:3,3])@m[:3,:3]*1000;return np.r_[(q[:,2].min()-13)*2,(q[:,0].mean()-10)*.3,(q[:,1].mean()-22)*.15]
+                m=moved(M,o_,c);q=(p_[SEG[('thumb',2)]]-m[:3,3])@m[:3,:3]*1000;r=np.r_[(q[:,2].min()-13)*2,(q[:,0].mean()-10)*.3,(q[:,1].mean()-22)*.15]
+                P_,n_=state(x_)                                  # the four fingers lie side by side: the same small gap (1.5 mm) between each two, at the middle and at the end joint
+                return np.r_[r,[(np.sort(sd(P_[SEG[a,i]],P_[SEG[c_,j]],n_[SEG[c_,j]]))[:5].mean()*1000-1.5)*1.2 for a,c_ in zip(FN[:-1],FN[1:]) for i,j in((1,1),(2,2))]]
             x,o,cost=solve(fun={'spoon':thin_,'box':lid,'bag':even,'phone':free_,'glass':keep}.get(name),x0=x,obj=obj,mob=c,grip=g['grip'],n=n,prior=pr,strong=g['strong'] if 'strong' in g else (('palm',('index',2),('middle',2)) if name=='glass' else ('palm',('index',0)))+((('pinky',1),('pinky',2),('pinky',0)) if g.get('little') else ()),stiff=st,free_mob=fr,clear=.0002,hard=2.5);M=moved(M,o,c)
         ins,gap,_=check(name,x,M);bad=cost+20*max(0,ins-1)**2+2*sum(max(0,v-.3)**2 for v in gap.values())
         if best is None or bad<best[0]:best=(bad,x,M,ins,gap)
