@@ -133,6 +133,7 @@ The user: "The 4 changes look great". Asked: softer neck hairline with wisps, fi
 - Fixed: c08 inner dress came through the jacket at the waist. Hair strips and lashes (`userData.fine`) are hidden beyond about 10 m and throw no shadow.
 - Faults that 305 has too, for the dress step: c25 and c04 shawl goes through the skirt or seat when sitting; c06 bit of leggings at the seat; c09 stiff front corner when running; n01 and n17 a small patch of skin when running; capes of n06, n07, n08 fold badly on a seat; n02 bows stand above the shoulders.
 - The live branch `main` holds the game only: PROGRESS.md, tools/body and tools/face/blender stay on this branch (pictures and notes do not belong on the open web site).
+- The GitHub project is public. The reference photo and the comparison pictures named in older notes (`face_ref.png`, `face_preview.png`, `classic_vs_reference.png`) were deleted from the files on 31 Dec 2026 at the wish of the user; old commits still hold them. Never commit photos or picture sheets again.
 - One step back: on `main`, `git revert -m 1 <the merge commit of release 306>`, then set every `?v=306` to `?v=307`, so that phones load it. Version 305 is commit fccff65.
 
 ## Body sizes of the woman look too alike (measured 30 Dec 2026), to do after the face
