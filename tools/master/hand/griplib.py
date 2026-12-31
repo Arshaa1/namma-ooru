@@ -117,7 +117,7 @@ def solve(x0,touch=(),obj=None,prior=.12,stiff=None,n=40,lock=(),mob=None,near=(
         if obj is not None:
             d=obj(back(p,o*fm,mob) if mob is not None else p);r.append(pen(np.sort(d)[:60]-clear)*3)
             for g in grip:r.append([np.sort(d[SEG[g]])[:5].mean()*(2500 if g in strong else 1000)])
-        if fun:r.append(fun(x,o*fm,p))
+        if fun:r.append(fun(x,o*fm if len(o) else o,p))
         return np.concatenate([np.ravel(q) for q in r])
     lo,hi=LO[fr],HI[fr];z=np.clip(x0[fr],lo+.1,hi-.1)
     if mob is not None:z=np.r_[z,np.full(6,.3)];lo=np.r_[lo,np.full(6,-60.)];hi=np.r_[hi,np.full(6,60.)]
