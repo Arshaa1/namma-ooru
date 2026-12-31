@@ -356,3 +356,14 @@ Test both in Lite first.
 - 31 earlier poses: 0.0000 mm changed. Master GLB: points, triangles, bones, shapes, pictures the same, only the text part grew by 16 KB; FBX and woman_far untouched. A full `hands.py` run gives the same drivers.json.
 - Lite first opening 4.00 MB (3.99), 68,045 triangles (same). Full on top 4.64 MB (same). Work per picture besides drawing .2 -> .45 ms (rifle), .96 ms (two-hand pistol). NOT measured on a real phone.
 - Still not perfect: right wrist bent much, launcher 60 and rifle 53 degrees; left thumb of the two-hand pistol 1 mm off the pistol and hooked; between left hand and right hand small gaps up to 4 mm at the middle joints; palm 2 mm from the round handles (rifle front, launcher front handle); butt and pad follow the shoulder only over about 45 x 18 mm within 3 mm; on the biggest body the cheek is 4 mm off the rifle; aiming down 18 degrees she bends the whole upper body; rifle sight sits high because her neck is long; only the right-handed poses are shown (left points are in the file, not tested).
+
+## Hands Part 2, second round: the owner's 6 points (done, online in the test room). WAITING FOR THE OWNER'S OK. Do not start anything else.
+1. Right wrist: rifle 52 -> 28, launcher 62 -> 28 degrees, at most 28.3 in all aims. Handle 10 and 13 cm further forward and leaned; elbow further out and higher. Shoulder .4-.5 mm in, cheek .2-.6 mm in.
+2. Fingers closed (`SIDE` in guns_solve.py). Mean gap middle-ring and ring-little: trigger 5-9 -> 1-2 mm, rifle front 6-11 -> 2-3.5, launcher front handle 1.4-5 -> 1.2-2.4.
+3. Two-hand pistol: both thumbs forward (`trigger_two`, `support`). Gaps between left and right fingers 4 -> 1.6 mm at most.
+4. Elbows: one hand 25 -> 16; two hands right 31 -> 18, left 47 -> 12 degrees.
+5. Aim down 18 degrees: hips 0, lower back .7 (before 8.6), upper back 12.6 (pistols 2.7). The same rule for aim up. Two-hand pistol to the side: now the whole back turns, straight arms cannot do it.
+6. Rifle sight 31 mm lower over the barrel; head 6 degrees more to the side, 8 more forward.
+- Also: the left forearm of the rifle was pinched (turned 150-170 degrees), now it keeps its thickness. Straight trigger finger touches the frame (1.1 -> 0 mm). Breathing is half as strong while a long weapon is aimed.
+- 31 earlier poses: 0.0000 mm changed. Lite 4.01 MB (4.00), 68,045 triangles (same). Full on top 4.64 MB (same).
+- FOR LATER (from the owner's list, not to be done before the owner asks): palm 3.5 mm off the rifle front (before 2.4), launcher front handle is good now (.2); butt and pad touch only a part of the shoulder; biggest body: cheek 4 mm off the rifle, launcher 1.3 mm in the left hand; left wrist of the two-hand pistol 36 and of the rifle 33 degrees; cheek on the rifle moves between .5 mm off and .6 in while she breathes; left-handed holding not tested; speed not measured on a real phone.

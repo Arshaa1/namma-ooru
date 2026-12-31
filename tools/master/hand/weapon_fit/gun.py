@@ -2,7 +2,7 @@
 import sys,json,urllib.request,base64,io,numpy as np
 from PIL import Image
 def ev(js,u='eval'):
-    r=urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8501/'+u,data=js.encode()),timeout=110).read().decode()
+    r=urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:'+__import__('os').environ.get('P','8501')+'/'+u,data=js.encode()),timeout=110).read().decode()
     if r.startswith('ERR'):raise SystemExit(r)
     return json.loads(r) if u=='eval' else r
 def go(p,look='real'):

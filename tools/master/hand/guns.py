@@ -20,7 +20,7 @@ def leaned(parts,deg,low):                                             # weapons
         else:q['turn']=[round(q.get('turn',[0,0,0])[0]-deg,3),0,0]
         o.append(q)
     return o
-SHORT=[{'box':[11,8.5,36],'round':3,'at':[0,60,64],'look':'gun'}]         # on the long weapons only the front half of the frame, the rest is their own body
+SHORT=[{'box':[11,8.5,50],'round':3,'at':[0,60,50],'look':'gun'},{'box':[9,11,24],'round':3,'at':[0,72,24],'look':'gun'}]   # on the long weapons a shorter frame and a neck up to their own body
 LEAN={'rifle':(19,10.5),'launcher':(22,7.5)}                           # degrees, and how far the block sits lower (mm)
 BUTT=[0,-38,-396];COMB=86.67;SIGHT=153                                         # middle of the butt plate (its back face), top of the cheek rest
 RIFLE=leaned(HANDLE+SHORT,*LEAN['rifle'])+[{'box':[13,18,104],'round':5,'at':[0,80,18],'look':'body'},{'box':[9.5,38,14],'round':4,'at':[0,28,101],'turn':[-10,0,0],'look':'gun'},rod(19.5,120,280,80,'grip',e=3),rod(7,278,372,80,'gun'),rod(10,370,388,80,'accent'),
