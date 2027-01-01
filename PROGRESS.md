@@ -509,3 +509,7 @@ Test both in Lite first.
 - Launcher and two-hand pistol looked at: not the same mistake (launcher hand round an upright handle, elbow bent 57, wrist 23; pistol hand lies over the right hand), NOT changed.
 - Lite 4.40 MB, 85,154 triangles; Full on top 2.89 MB, 82,990. Master 70,865 points, 134,424 triangles, 73 bones.
 - Left: the rifle stock is thin, so the cheek rests only on the small pad; on the biggest body the left elbow is less bent (48).
+- OWNER: JOB A APPROVED, LOCKED (buttock size, all hip poses). JOB B: arm, elbow, wrist, stock, head, right hand APPROVED, LOCKED (only tiny moves needed for the left hand).
+
+## LEFT HAND ON THE RIFLE (started; backup branch `backup-before-left-hand`, guide 23)
+- It looked like a claw. Wanted: round front part 20-30 % thicker (nothing else on the rifle); gun on the palm and the base of the fingers, no empty space; four fingers together, about the same bend, up her right side, stop on the SIDE near the upper edge, not over the top; thumb relaxed along her left side, forward, touching; nothing in the gun, nothing floating, no sharp bends; wrist nearly straight. Pose only for the rifle. Preview side/above/below first. 3 sizes, aim up and down. Lite under 4.7 MB, Full not bigger. Show right, left, above, below, upper body. Then STOP.
