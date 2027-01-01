@@ -1,7 +1,7 @@
 // Animated animals and cars from the CC0 model packs (Quaternius animals, Kenney Car Kit).
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
-import { softenModel, sculptSheep, sculptBoar } from './beasts.js?v=308';
+import { softenModel, sculptSheep, sculptBoar } from './beasts.js?v=309';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
 
 // kind -> model file, body length in metres, clip names (missing clips fall back to a gentle bob)

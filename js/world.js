@@ -1,8 +1,8 @@
-import { makeSoil } from './garden.js?v=308';
-import { buildOurHome } from './ourhome.js?v=308';
-import { LANDMARKS, FAC, coastZ, oldPoint } from './mapdata.js?v=308';
+import { makeSoil } from './garden.js?v=309';
+import { buildOurHome } from './ourhome.js?v=309';
+import { LANDMARKS, FAC, coastZ, oldPoint } from './mapdata.js?v=309';
 import * as THREE from 'three';
-import { NEWHOME } from './newhome.js?v=308';
+import { NEWHOME } from './newhome.js?v=309';
 
 // Zones of the world (x,z centers, radius). Used by the map and fast travel.
 export const ZONES = [

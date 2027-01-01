@@ -1,16 +1,16 @@
 // Our new home on the plot across the road from Masjid Rahman: white walls with mustard lines, a carved wooden door, stairs up
 // the yellow side wall to a terrace with a pergola, a sloping sheet roof on wooden posts, a small garden, and a big cage of love birds under the stairs.
 // Local directions: +z is the front (it looks east, to the road), +x is on the right when you look at the front from outside.
-import { DAY_MS } from './clock.js?v=308';
+import { DAY_MS } from './clock.js?v=309';
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
-import { HouseKit } from './houses.js?v=308';
-import { plantKind } from './plants.js?v=308';
-import { createGreens } from './greens.js?v=308';
-import { boardMesh } from './boards.js?v=308';
-import { makeSmallBird } from './creatures.js?v=308';
-import { hungCloth, ripple } from './rooftop.js?v=308'; import { PIECES } from './laundry.js?v=308';
-import { grit } from './surface.js?v=308';
+import { HouseKit } from './houses.js?v=309';
+import { plantKind } from './plants.js?v=309';
+import { createGreens } from './greens.js?v=309';
+import { boardMesh } from './boards.js?v=309';
+import { makeSmallBird } from './creatures.js?v=309';
+import { hungCloth, ripple } from './rooftop.js?v=309'; import { PIECES } from './laundry.js?v=309';
+import { grit } from './surface.js?v=309';
 
 export const NEWHOME = { x: 230.3, z: 173.8, ry: Math.PI / 2 };
 const F1 = 3.3, Zf = 4.2, Zb = -4.8, ZB = -0.9, ST = { x0: 6.2, x1: 7.35, z0: 0.7, z1: -3.75, n: 18 }, SG = 2.0;   // ST: the stairs, SG: where the small side gate stands

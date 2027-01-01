@@ -1,8 +1,8 @@
 // The hair of women and girls. One smooth cap that ends exactly at the hairline in single strands, a real parting with the hair combed out from it,
 // buns, plaits and open hair with the soft shine that runs across the strands. Men's hair is made in wearables.js as before.
 import * as THREE from 'three';
-import { napeHair } from './hernape.js?v=308';
-import { coil, combed as overHair, groomMat, roundHead } from './hergroom.js?v=308';
+import { napeHair } from './hernape.js?v=309';
+import { coil, combed as overHair, groomMat, roundHead } from './hergroom.js?v=309';
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, TAU = 6.28319, mix = (a, b, t) => a + (b - a) * t;
 const turn = (a) => Math.abs(((a + Math.PI) % TAU + TAU) % TAU - Math.PI);   // angle from the front, 0 to pi

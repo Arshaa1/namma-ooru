@@ -1,5 +1,5 @@
 // Flowers for the hair, and fruit from our own garden. Any flower in the village can be picked; it is worn in the hair for two days, or given.
-import { DAY_MS, HOUR_MS } from './clock.js?v=308';
+import { DAY_MS, HOUR_MS } from './clock.js?v=309';
 export const FLO = { 1: ['malli', 'a string of jasmine', '🤍 A string of fresh jasmine'], 2: ['marigold', 'a marigold', '🌼 A marigold'], 3: ['hibiscus', 'a red hibiscus', '🌺 A red hibiscus'], 4: ['bougain', 'pink bougainvillea', '🌸 A sprig of bougainvillea'], 5: ['rose', 'a rose', '🌹 A rose'] };
 export function createFlowers(c) { const L = c.life, D = 2 * DAY_MS, P = () => c.profile.outfit, she = () => !!c.profile.build;
   const NEED = 3, NAME = Object.fromEntries(Object.entries(FLO).map(([n, q]) => [n, q[1]])), OF = Object.fromEntries(Object.entries(FLO).map(([n, q]) => [q[0], +n]));

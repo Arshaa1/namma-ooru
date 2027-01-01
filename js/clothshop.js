@@ -1,7 +1,7 @@
 // The clothes shops as a picture list. Every photo is taken of our own figure wearing that very piece, so what we see is what we get.
 import * as THREE from 'three';
-import * as W from './outfits.js?v=308';
-import { HANDBAG } from './wearables.js?v=308';
+import * as W from './outfits.js?v=309';
+import { HANDBAG } from './wearables.js?v=309';
 const HERS = new Set('full:saree full:silk full:abaya full:abayae full:salwar full:patiala full:anarkali full:n01 full:n02 full:n03 full:n04 full:n05 bottom:longskirt bottom:palazzo top:sleeveless head:veil head:hijab head:khimar shoes:flat shoes:jutti bag:bucket bag:tote bag:round bag:satchel shawl:shawl'.split(' '));
 const HIS = new Set('full:kandura full:suit full:vetti full:sherwani bottom:dhoti bottom:lungi head:topi head:turban head:ghutra full:n06 full:n07 full:n08 full:n09'.split(' '));
 for (const d of W.FASHION) (d.him ? HIS : HERS).add('full:' + d.id);
@@ -30,12 +30,12 @@ export function createClothShop(c) {
     const D = h * k / 2 / Math.tan(Math.PI / 20); R.setPixelRatio(1); R.setSize(big ? 720 : 360, big ? 540 : 270, false); C.position.set(0, y * k + (slot === 'shoes' ? D * 0.38 : slot === 'full' ? 0.05 : D * 0.04), D); C.lookAt(0, y * k, 0); R.autoClear = true; if (slot === 'full') { const g = av.group; g.position.x = -0.42 * k; g.rotation.y = 0.3; R.render(S, C); R.autoClear = false; g.position.x = 0.44 * k; g.rotation.y = Math.PI + 0.35; av.update(0.05, 0); R.render(S, C); g.position.x = 0; } else R.render(S, C); return R.domElement.toDataURL('image/webp', 0.9);
   }
   function item(slot, [id, name, price]) {
-    const key = slot + ':' + id, own = c.owns(slot, id), ck = c.colKey[slot], base = color(slot, id), all = W.COLORS.map((q, i) => i), near = [base, ...all.filter((i) => i !== base)].slice(0, 14).sort((a, b) => a - b);
-    return { key, n: name, cost: own ? 'Yours' : '₹' + price, tag: own ? 'In your wardrobe' : '', about: (SAY[key] || '') + (ck ? ' You can change the colour at home at any time.' : ''), pic: (big) => photo(slot, id, color(slot, id), !!big), cols: ck && near.map((i) => ({ c: W.COLORS[i], on: i === base, fn: () => { pick[key] = i; } })),
-      buttons: [...(own ? [] : [{ label: 'Buy it · ₹' + price, cls: 'primary', off: c.coins() < price, fn: () => { if (!c.pay(price)) return; c.bought(slot, id); if (ck) c.keepColor(ck, slot, id, color(slot, id)); c.say(name + ' is yours. It hangs in your wardrobe at home.', 3500); } }]), { label: 'Try it on', leave: 1, fn: () => c.fit(slot, id, ck ? [ck, color(slot, id)] : null) }] }; }
+    const key = slot + ':' + id, own = c.owns(slot, id), soon = c.soon(), ck = c.colKey[slot], base = color(slot, id), all = W.COLORS.map((q, i) => i), near = [base, ...all.filter((i) => i !== base)].slice(0, 14).sort((a, b) => a - b);
+    return { key, n: name, cost: soon ? '🔒 Coming soon' : own ? 'Yours' : '₹' + price, tag: own ? 'In your wardrobe' : '', about: (SAY[key] || '') + (ck ? ' You can change the colour at home at any time.' : ''), pic: (big) => photo(slot, id, color(slot, id), !!big), cols: ck && near.map((i) => ({ c: W.COLORS[i], on: i === base, fn: () => { pick[key] = i; } })),
+      buttons: soon ? [{ label: '🔒 Coming soon', off: true, fn: () => {} }] : [...(own ? [] : [{ label: 'Buy it · ₹' + price, cls: 'primary', off: c.coins() < price, fn: () => { if (!c.pay(price)) return; c.bought(slot, id); if (ck) c.keepColor(ck, slot, id, color(slot, id)); c.say(name + ' is yours. It hangs in your wardrobe at home.', 3500); } }]), { label: 'Try it on', leave: 1, fn: () => c.fit(slot, id, ck ? [ck, color(slot, id)] : null) }] }; }
   // which: only these pieces (a smaller shop); otherwise everything that suits us
   return { photo, again() { this.open(this.last); }, open(L = {}) { this.last = L;
     pics.clear(); if (av) { S.remove(av.group); av = null; } const her = !!c.look().build, not = her ? HIS : HERS, only = L.only && new Set(L.only);
-    c.card.list(() => ({ t: L.t || 'Clothes shop', say: L.say || 'See it on yourself before you buy.', look: L.look || ['#8a2f55', '#ffd3e2', '#fff6f8'], extra: [{ label: 'Fitting room', fn: () => c.fit() }, ...(L.extra || [])],
+    c.card.list(() => ({ t: L.t || 'Clothes shop', say: L.say || 'See it on yourself before you buy.', look: L.look || ['#8a2f55', '#ffd3e2', '#fff6f8'], extra: [...(c.soon() ? [] : [{ label: 'Fitting room', fn: () => c.fit() }]), ...(L.extra || [])],
       parts: PARTS.map(([s, h]) => ({ k: s, h, items: W.ITEMS[s].filter(([id, , p]) => p > 0 && !not.has(s + ':' + id) && (!only || only.has(s + ':' + id))).map((q) => item(s, q)) })).filter((q) => q.items.length) })); } };
 }

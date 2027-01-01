@@ -1,5 +1,5 @@
 // Real-shaped fish and small birds, and the things they live in at home: a fish tank, a love bird cage and a parrot stand.
-import { DAY_MS } from './clock.js?v=308';
+import { DAY_MS } from './clock.js?v=309';
 import * as THREE from 'three';
 const C = new THREE.Color(), rnd = (s) => { let a = s; return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; };
 const paintMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.12, side: THREE.DoubleSide }), featherMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });

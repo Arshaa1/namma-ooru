@@ -1,7 +1,7 @@
 // The collarbones of the grown woman need more points than the body has there (one in two centimetres). Only that part of the skin is made finer:
 // new points are added at the end of the lists, so every old point keeps its number and the clothes, the face and the skin work as before.
 import { BufferAttribute } from 'three';
-import { herSeat, herForms, herLine, herBend } from './herfit.js?v=308';
+import { herSeat, herForms, herLine, herBend } from './herfit.js?v=309';
 const G = (v, m, s) => Math.exp(-(((v - m) / s) ** 2)), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const plans = new WeakMap();
 const SOFT = [[0.033, 1.566, 1.604, 0.0715], [0.023, 1.602, 1.632, 0.07]];   // lips and the end of the nose: half width, from, to, in front of

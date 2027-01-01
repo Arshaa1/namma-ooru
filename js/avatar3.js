@@ -3,19 +3,19 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/jsm/utils/SkeletonUtils.js';
-import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=308';
-import { herBones, toesOn, sinkOf, herSteps } from './herlimbs.js?v=308';
-import { herFrame } from './herform.js?v=308';
-import { flatFeet, herWalkHands, lapHands, herStance, endStance } from './herstance.js?v=308';
-import { HairSwing } from './hairswing.js?v=308';
-import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=308';
+import { Hands, HOLDS, blend, nails, softWrist } from './hands.js?v=309';
+import { herBones, toesOn, sinkOf, herSteps } from './herlimbs.js?v=309';
+import { herFrame } from './herform.js?v=309';
+import { flatFeet, herWalkHands, lapHands, herStance, endStance } from './herstance.js?v=309';
+import { HairSwing } from './hairswing.js?v=309';
+import { buildOutfit, defaultOutfit, rigid, hairExtra, flowerHair, HAIRCOLS } from './outfits.js?v=309';
 
-import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=308';
-import { deepEyes } from './living.js?v=308';
-import { wetEyes, wetMat, cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics, loadFace, lashesOn, herEyes, herSkin, herPics, earsOf, earsJaw, lashCards, lashMat } from './face.js?v=308';
-import { HerNew, loadHerNew, herNewReady, waitForNew, forgetNew, newLengths } from './hernew.js?v=308';
-import { farPerson } from './lod.js?v=308';
-import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=308';
+import { villagerBody, readBodies, softBrows, relaxClips } from './bodyfit.js?v=309';
+import { deepEyes } from './living.js?v=309';
+import { wetEyes, wetMat, cleanFace, faceBody, faceKey, warpGeo, warpLashes, browsOn, beardOn, hairlineOn, smileOn, loadHairPics, loadFace, lashesOn, herEyes, herSkin, herPics, earsOf, earsJaw, lashCards, lashMat } from './face.js?v=309';
+import { HerNew, loadHerNew, herNewReady, waitForNew, forgetNew, newLengths } from './hernew.js?v=309';
+import { farPerson } from './lod.js?v=309';
+import { MOVES, move, rest, trunk, onSwing } from './moves.js?v=309';
 
 const DIR = './models/characters/';
 let assets = null, loading = null;
@@ -63,11 +63,11 @@ const UPRIGHT = /^(clap|cheer|jump|hop|laugh|guard|jab|cross|upper|slap|slapped|
 const SEATED = new Set(['sit', 'type', 'eat', 'read', 'sew', 'talk2', 'sitpray']);
 const STEP = { Walk_Loop: 0, Jog_Fwd_Loop: 0.95, Sprint_Loop: 0.85 };   // where the left foot is furthest in front, so the clips mix in step
 export class Avatar3 {
-  constructor({ skin = '#e0ac82', hair = '#3b2a20', outfit = null, longHair = false, build = 0, name = '', scale = 1, kid = false, girth = 1, strong = false, face = null, ready = false, fit = false, lazy = false } = {}) {
+  constructor({ skin = '#e0ac82', hair = '#3b2a20', outfit = null, longHair = false, build = 0, name = '', scale = 1, kid = false, girth = 1, strong = false, face = null, ready = false, fit = false, lazy = false, old = false } = {}) {
     this.group = new THREE.Group(); this.group.userData.av = this;
     this.step = Math.random(); this.style = { swing: (Math.random() - 0.35) * 0.09, sway: Math.random() * 0.035, lean: (Math.random() - 0.3) * 0.05, r: 0.35 + Math.random() * 0.4, t: Math.random() * 20 }; this.walk = 0; this.speed = 0; this.waveT = 0; this.pose = null; this.poseT = 0; this.kissSide = 1;
     this.body = new THREE.Group(); this.group.add(this.body);
-    this.arm = 0; this.head = 0; this.woman = build === 1; this.skin = skin; this.lazy = lazy; this.opts = { skin, hair, outfit, longHair, build, scale, kid, girth, strong, face: cleanFace(face), ready }; this.fit = fit && scale !== 1;
+    this.arm = 0; this.head = 0; this.woman = build === 1; this.skin = skin; this.lazy = lazy; this.opts = { skin, hair, outfit, longHair, build, scale, kid, girth, strong, face: cleanFace(face), ready, old }; this.fit = fit && scale !== 1;
     this.layers = []; this.hairMeshes = []; this.hairFx = []; this.far = null; this.isFar = false; this.acc = 0;
     if (scale !== 1 || kid) this.group.scale.setScalar(scale);
     this.setName(name, kid ? scale : 1);
@@ -84,7 +84,7 @@ export class Avatar3 {
       if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) o.material = o.material.clone(); if (o.isSkinnedMesh && /superhero/i.test(o.name)) bodyMesh = o; if (/eyebrow/i.test(o.name)) { o.material.color.set(hair); if (woman && herPics.face_w) o.material.map = o.material.normalMap = null, o.material.color.multiplyScalar(0.4); } else if (/eye/i.test(o.name)) { o.material.roughness = 0.14; o.material.metalness = 0; o.material.roughnessMap = o.material.metalnessMap = null; if (woman && herPics.eye_w) { o.material.map = herPics.eye_w; o.material.normalMap = null; o.material.roughness = 0.24; if (!this.opts.kid && herPics.iris_w) deepEyes(o.material, herPics.iris_w, !kid); } } }
     });
     // a hand is about a tenth of the height, the middle finger a little shorter than the palm
-    this.bones = bones; this.grown = woman && !kid; if (this.grown) { herBones(bones, bodyMesh.skeleton); herFrame(bones, bodyMesh.skeleton); } const neu = this.grown && !this.opts.ready && herNewReady(); this.neu = neu; if (neu) newLengths(bones); else if (this.grown && !this.opts.ready) waitForNew(this); this.restF = rest(bones); this.hands = new Hands(this); if (!kid) for (const s of ['l', 'r']) if (bones['hand_' + s]) { bones['hand_' + s].scale.setScalar(neu ? 1 : woman ? 0.99 : 0.95); for (const f of ['index', 'middle', 'ring', 'pinky', 'thumb']) if (bones[f + '_01_' + s]) bones[f + '_01_' + s].scale.setScalar(woman ? 1 : f === 'thumb' ? 0.92 : 0.88); } this.bodyMesh = bodyMesh; softWrist(bodyMesh.geometry, bodyMesh.skeleton.bones); this.plain = villagerBody(bodyMesh.geometry, bodyMesh.skeleton.bones, woman, girth, kid, strong); src.traverse((o) => { if (o.isMesh && /^eyes/i.test(o.name)) this.eyeM = o; else if (o.isMesh && /eyebrow/i.test(o.name)) this.browM = o; }); this.eyeG = this.eyeM && this.eyeM.geometry; this.browG = this.browM && this.browM.geometry; this.shapeFace();
+    this.bones = bones; this.grown = woman && !kid; if (this.grown) { herBones(bones, bodyMesh.skeleton); herFrame(bones, bodyMesh.skeleton); } const neu = this.grown && !this.opts.ready && !this.opts.old && herNewReady(); this.neu = neu; if (neu) newLengths(bones); else if (this.grown && !this.opts.ready && !this.opts.old) waitForNew(this); this.restF = rest(bones); this.hands = new Hands(this); if (!kid) for (const s of ['l', 'r']) if (bones['hand_' + s]) { bones['hand_' + s].scale.setScalar(neu ? 1 : woman ? 0.99 : 0.95); for (const f of ['index', 'middle', 'ring', 'pinky', 'thumb']) if (bones[f + '_01_' + s]) bones[f + '_01_' + s].scale.setScalar(woman ? 1 : f === 'thumb' ? 0.92 : 0.88); } this.bodyMesh = bodyMesh; softWrist(bodyMesh.geometry, bodyMesh.skeleton.bones); this.plain = villagerBody(bodyMesh.geometry, bodyMesh.skeleton.bones, woman, girth, kid, strong); src.traverse((o) => { if (o.isMesh && /^eyes/i.test(o.name)) this.eyeM = o; else if (o.isMesh && /eyebrow/i.test(o.name)) this.browM = o; }); this.eyeG = this.eyeM && this.eyeM.geometry; this.browG = this.browM && this.browM.geometry; this.shapeFace();
     this.setSkin(skin);
     const host = bodyMesh.parent;
     this.host = host; this.hairMeshes = []; this.layers = [];
@@ -117,7 +117,7 @@ export class Avatar3 {
   dropFar() { if (this.far) { this.host.remove(this.far); this.far.geometry.dispose(); this.far = null; } }
   // detailed up close, one light mesh further off; d = distance from the camera
   lod(d) {
-    if (!this.mixer || this.half) return; if (!this.far) { if (!mayBuild(24)) return; this.far = farPerson(this); this.host.add(this.far); this.isFar = null; built(); }
+    if (!this.mixer || this.half || this.neu) return; if (!this.far) { if (!mayBuild(24)) return; this.far = farPerson(this); this.host.add(this.far); this.isFar = null; built(); }
     const own = this.outfit && /^[cn]\d\d$/.test(this.outfit.full || '') ? 3.4 : 1, want = this.isFar ? d > 16 * own : d > 18.5 * own;   // the dress collection keeps its pallu and borders much further
     const slim = !!this.grown && d > (this.slim ? 9 : 10.5), trim = () => { if (slim === this.slim) return; this.slim = slim; if (!want) this.model.traverse((o) => { if (o.userData.fine) o.visible = !slim; }); };   // hair strips and lashes only where they can be seen
     if (want === this.isFar) return trim(); this.slim = null; this.isFar = want; this.far.material = want ? this.far.userData.farMat : this.far.userData.ghost;
@@ -136,7 +136,7 @@ export class Avatar3 {
   setOutfit(o) {
     this.opts.outfit = o; if (!this.mixer || this.half === 1) return; if (this.far) { this.dropFar(); this.isFar = false; this.model.traverse((m) => { if (m.isMesh) m.visible = true; }); }
     this.layers.forEach((m) => { this.host.remove(m); m.geometry.dispose(); }); this.layers = [];
-    let r; try { r = this.neu && o.full === 'bodyview' ? { layers: [], bag: [], legCut: 0, footCut: -9 } : buildOutfit(this.bodyMesh, o); } catch (e) { if (!this.grown) throw e; console.warn('this dress could not be made', e); r = this.neu ? { layers: [], bag: [], legCut: 0, footCut: -9 } : buildOutfit(this.bodyMesh, defaultOutfit(0)); }   // then the new woman wears her tank top and leggings; the old one a top and trousers
+    let r; try { r = this.neu ? { layers: [], bag: [], legCut: 0, footCut: -9 } : buildOutfit(this.bodyMesh, o); } catch (e) { if (!this.grown) throw e; console.warn('this dress could not be made', e); r = this.neu ? { layers: [], bag: [], legCut: 0, footCut: -9 } : buildOutfit(this.bodyMesh, defaultOutfit(0)); }   // then the new woman wears her tank top and leggings; the old one a top and trousers
     const robe = r.layers.find((m) => m.userData.long); this.longDress = !!robe; this.narrow = !!this.grown && r.layers.some((m) => m.userData.short); this.lapFit = null; this.wrapped = r.layers.some((m) => m.userData.wrapped); const cut = r.legCut && robe && r.legCut[0] < 0.4 ? [0.9, r.legCut[1]] : r.legCut || 0; this.setLegCut(cut);
     // under a long dress there are leggings of the same colour: a leg that swings out is whole, and nothing bare shows through the cloth
     { const L = this.bodyMesh.material.userData.leg.value; if (cut && cut !== r.legCut) { const c = robe.material.color; L.set(c.r * 0.8, c.g * 0.8, c.b * 0.8, robe.userData.hem > 0.14 ? robe.userData.hem + 0.02 : 0.1); } else L.set(0, 0, 0, 9); }

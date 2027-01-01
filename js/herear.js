@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 
 let EAR = null;
-export const loadEars = () => fetch('models/characters/ear_g.bin?v=308').then((r) => { if (!r.ok) throw new Error('ear_g ' + r.status); return r.arrayBuffer(); }).then(readEars).catch(() => {});
+export const loadEars = () => fetch('models/characters/ear_g.bin?v=309').then((r) => { if (!r.ok) throw new Error('ear_g ' + r.status); return r.arrayBuffer(); }).then(readEars).catch(() => {});
 export function readEars(buf) { const [m, nu, nr, ni] = new Uint16Array(buf, 0, 4), n = nu * nr + 1, S = []; let o = 8;
   const take = (T, k) => { const a = new T(buf.slice(o, o + k * T.BYTES_PER_ELEMENT)); o += k * T.BYTES_PER_ELEMENT; return a; };
   for (let s = 0; s < 2; s++) S.push({ gone: take(Uint16Array, ni), id: take(Uint16Array, n * 4), off: take(Int16Array, n * 3), uv: take(Uint16Array, n * 2), w: take(Uint8Array, n * 4) }); EAR = { m, nu, nr, n, S }; }

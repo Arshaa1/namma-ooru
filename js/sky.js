@@ -1,7 +1,7 @@
 // Sky dome, sun and moon, stars, clouds, and weather (clear / cloudy / rain / fog).
 // Weather is a pure function of the clock, so both phones always see the same sky and crops grow identically.
 import * as THREE from 'three';
-import { DAY_MINUTES } from './clock.js?v=308';
+import { DAY_MINUTES } from './clock.js?v=309';
 
 const SLOT = (DAY_MINUTES ? 6 : 3) * 3600e3;   // the weather stays the same this long, in village time
 function hash(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
