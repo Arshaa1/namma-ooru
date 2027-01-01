@@ -1,5 +1,5 @@
 # python arm/even.py <work folder> : after hip/seat.py. The left forearm turned far about its length (rifle: 110 degrees, palm up under the front part).
-# The two bones of the forearm share that turn so that half of it happens within a few centimetres: one sees a step. fix_forearm_even_l spreads the turn evenly from below the elbow to above the wrist and takes the small dents out. It is on only when the forearm is turned over 95 degrees AND the elbow is half bent: of all poses only the rifle. Body and hand get it together, so the join stays closed.
+# The two bones of the forearm share that turn so that half of it happens within a few centimetres: one sees a step. fix_forearm_even_l spreads the turn evenly from below the elbow to above the wrist and takes the small dents out. It is on only when the forearm is turned over 94 degrees AND the elbow is half bent: of all poses only the rifle. Body and hand get it together, so the join stays closed.
 import sys,os,json,shutil,numpy as np
 from scipy.spatial.transform import Rotation as Ro
 import scipy.sparse as sp
@@ -44,5 +44,5 @@ print('turn along the forearm, before',rate(Q).round().tolist(),'\n             
 sp_,sn_=np.zeros((1,nB,3),'f4'),np.zeros((1,nB,3),'f4');sp_[0,bm],sn_[0,bm]=D[:len(bm)],DN[:len(bm)];hp,hn=np.zeros((1,nH,3),'f4'),np.zeros((1,nH,3),'f4');hp[0,hm],hn[0,hm]=D[len(bm):],DN[len(bm):]
 w['SP'],w['SN'],w['sh']=np.concatenate([w['SP'],sp_]),np.concatenate([w['SN'],sn_]),np.array(sh+[NAME]);h['SP'],h['SN'],h['sh']=np.concatenate([h['SP'],hp]),np.concatenate([h['SN'],hn]),np.array(hs+[NAME])
 for t in wj['weights'].values():t[NAME]=0.
-at=next(i for i,d in enumerate(drv['correctives']) if d['shape']=='fix_forearm_twist_l');drv['correctives'].insert(at+1,{'shape':NAME,'bone':'lowerarm_twist_01_l','angle':'forearm','keys':[[95,0],[107,1],[120,1]],'also':[{'bone':'lowerarm_l','keys':[[22,0],[42,1],[95,1],[120,0]]}]})
+at=next(i for i,d in enumerate(drv['correctives']) if d['shape']=='fix_forearm_twist_l');drv['correctives'].insert(at+1,{'shape':NAME,'bone':'lowerarm_twist_01_l','angle':'forearm','keys':[[94,0],[99,1],[120,1]],'also':[{'bone':'lowerarm_l','keys':[[22,0],[42,1],[95,1],[120,0]]}]})
 np.savez(out+'/work.npz',**w);np.savez(out+'/hands.npz',**h);json.dump(wj,open(out+'/work.json','w'));json.dump(drv,open(out+'/drivers.json','w'),indent=1)

@@ -513,3 +513,9 @@ Test both in Lite first.
 
 ## LEFT HAND ON THE RIFLE (started; backup branch `backup-before-left-hand`, guide 23)
 - It looked like a claw. Wanted: round front part 20-30 % thicker (nothing else on the rifle); gun on the palm and the base of the fingers, no empty space; four fingers together, about the same bend, up her right side, stop on the SIDE near the upper edge, not over the top; thumb relaxed along her left side, forward, touching; nothing in the gun, nothing floating, no sharp bends; wrist nearly straight. Pose only for the rifle. Preview side/above/below first. 3 sizes, aim up and down. Lite under 4.7 MB, Full not bigger. Show right, left, above, below, upper body. Then STOP.
+- DONE, waiting for the owner's OK (test room, Lite first):
+  - Rifle front part radius 19.5 -> 25.3 mm (+30 %), nothing else on the rifle. `guns.py`: RIFLE, FORE, `left` z 196, `roll` 49.
+  - New left hand, only the pose `fore`: `guns_solve.py fore` (start `make/grip_fore_start.json`). Fingertips 1.8-13.6 mm UNDER the top edge (before: over the top), side by side, thumb forward on her left side, 0.2 mm in the gun at most (slim 0.0, big 0.8). Palm touches at its front half; towards the heel it goes away from the gun by up to about 6 mm.
+  - Left wrist 15 (was 11), aiming up 16, down 13; slim 14-18, big 11-12. Elbow 63 (was 59). Eye, cheek, stock, right hand as before.
+  - `arm/even.py`: the forearm shape is now on from 94 to 99 degrees (was 95-107), because the forearm turns 100 degrees now (was 110). "Turn palm" is at 93, so it stays off there.
+  - All 58 other poses x 3 sizes: 0.00 mm. Lite 4.40 MB, 85,154 triangles. Full 2.89 MB on top, 82,990. Master: points, triangles, bones, shapes, pictures the same.

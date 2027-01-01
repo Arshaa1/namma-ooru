@@ -64,11 +64,28 @@ def tighten(name,typ,parts,grip,strong,free=(1,)*6,ob=None,more=None,x=None,M=No
         c=M[:3,3].copy();M_=M;fun=lambda x_,o_,p_:np.r_[(x_[[3,7,11,15]]-np.array(spread))*.2,np.diff(x_[[1,5,9,13]])*.05,np.diff(x_[[2,6,10,14]])*.08,more(M_,c,x_,o_,p_) if more else []]
         x,o,cost=solve(x0=x,obj=ob(M),mob=c,grip=grip,touch=touch,n=n,prior=pr,strong=strong,free_mob=free,clear=.0004,hard=2.5,fun=fun,same=.02);M=moved(M,o,c)
     P=pose(x);d=ob(M)(P)*1000;gap={(q if isinstance(q,str) else q[0]+str(q[1]+1)):round(float(d[first[SUB_ALL[q]]].min()),2) for q in grip};print(name,'cost %.1f inside %.2f'%(cost,-d.min()),'gaps',gap,{k:round(float(v),1) for k,v in through(P).items() if v<-.3},'\n ',x.round(0).tolist(),flush=True);save(name+tag,typ,x,M,round(float(-d.min()),2),gap,parts);return x,M,cost
-def fore(phi=40.,roll=-44.):                                       # the left hand lies diagonal under the front part, palm up: phi = how far the barrel is turned in the palm from straight across (30: start from grip_fore_start, then from each result to the next 8 degrees). roll: how far the hand is turned round the barrel (guns.py). The magazine is in the way, so it is part of the search
-    zl=GU.WEAPONS['rifle']['left'][2];mag=dict(next(p for p in GU.RIFLE if p.get('at')==[0,28,101]));mag['at']=(Ro.from_euler('z',-roll,degrees=True).apply([0,-52,101-zl+225.])+[0,80,0]).tolist();mag['turn']=[-10,0,-roll];q=json.load(open(MK%'fore'));x,M=np.array(q['x']),np.array(q['m'])
-    for p_ in(30.,38.,phi):
-        c=(M@np.r_[0,.0605,.225,1])[:3];M=moved(M,np.r_[0,0,0,0,-(p_-np.degrees(np.arctan2(-M[0,2],M[2,2]))),0],c)
-        x,M,_=tighten('fore','two-hand',GU.FORE+[mag],FA+['palm',('thumb',2),('index',0),('middle',0),('ring',0)],('palm',('index',0),('index',1),('middle',1),('ring',1),('pinky',1)),(1,1,.05,.3,.08,.4),spread=(6,2,-3,-13),steps=((12,.03),(12,.02)),x=x,M=M)
+def fore(phi=43.,tip=112.):                                       # the left hand under the front part of the rifle: the gun lies on the palm and the base of the fingers, the four fingers go up her right side, close together and with about the same bend, and stop there under the upper edge, the thumb lies along her left side and points forward. phi = how far the barrel is turned in the palm from straight across; tip = how far round the barrel the fingertips come (0 under it, 90 her right side, 180 top). The turn of the hand round the barrel comes from guns.py. The magazine is in the way, so it is part of the search
+    rho=float(GU.WEAPONS['rifle']['roll'][1]);zl=GU.WEAPONS['rifle']['left'][2];RR=max(r for r,_ in GU.FORE[0]['lathe']);mag=dict(next(p for p in GU.RIFLE if p.get('at')==[0,28,101]));mag['at']=(Ro.from_euler('z',rho,degrees=True).apply([0,-52,101-zl+225.])+[0,80,0]).tolist();mag['turn']=[-10,0,rho];parts=GU.FORE+[mag]
+    q=json.load(open(MK%'fore_start'));x=np.array(q['x']);M=np.array(q['m']);c=(M@np.r_[0,.08-RR/1000,.225,1])[:3];M=moved(M,np.r_[0,0,0,0,-(phi-np.degrees(np.arctan2(-M[0,2],M[2,2]))),0],c);keep=LO.copy(),HI.copy()
+    LO[16:19]=(-25,-35,-40);HI[19:]=(30,32);LO[19:]=(2,2);LO[[3,7,11,15]]=(-4,-5,-12,-21);HI[[3,7,11,15]]=(14,9,4,1);goal=np.array([tip,tip+4,tip,tip-10]);up=Ro.from_euler('z',rho,degrees=True).as_matrix().T;ax=np.array([0,.08,0])
+    loc=lambda p,M:(p-M[:3,3])@M[:3,:3];ang=lambda g:np.degrees(np.arctan2(g[:,0],-(g[:,1]-.08)))+rho;low=lambda v,n:np.sort(v)[:n].mean()
+    def want(M0,c):
+        def f(x_,o_,p_):
+            g=loc(back(p_,o_,c),M0);d=dist(parts,g)*1000;r=[];t=np.array([ang(g[SEG[(n,2)]]).mean() for n in FN]);r+=[np.maximum(t-goal,0)*.9+np.minimum(t-goal+[14,12,12,22],0)*.2]
+            Y=(g-ax)@up;r+=[[max(float(np.sort(Y[SS[n]][:,1])[-3:].mean())*1000-RR+3,0)*4 for n in FN]]                                   # 3 mm under the upper edge
+            r+=[np.diff(x_[[0,4,8,12]])*.16,np.diff(x_[[1,5,9,13]])*.25,np.diff(x_[[2,6,10,14]])*.25,(x_[[2,6,10,14]]-.7*x_[[1,5,9,13]])*.2,(x_[[3,7,11,15]]-[3,0,-3,-8])*.04]   # the same bend
+            r+=[[low(cKDTree(p_[SS[b]]).query(p_[SEG[(a,j)]])[0],12)*1600 for a,b in zip(FN,FN[1:]) for j in(0,1,2)]]                         # side by side
+            r+=[[abs(np.sort(d[PALM])[40])*.5],[low(d[SEG[(n,0)]],5)*w*3 for n,w in(('middle',.5),('ring',.45),('pinky',.3))],[low(d[PALM],30)*1.6,low(d[PALM],8)*2]]
+            k=np.abs(Y[:,0])<.008;r+=[[max(min((-Y[:,1][k&(np.abs(g[:,2]*1000-z)<7)&(Y[:,1]<0)]*1000).min(initial=60)-RR,25),0)*.8 for z in(185,200,215,230)]]                # no empty space under the gun
+            t=g[SEG[('thumb',2)]];u=line(M0,back(p_,o_,c));r+=[[(1-u[2])*26,(u[1]-.12)*8,(ang(t).mean()+72)*.1,low(d[SEG[('thumb',2)]],6)*2.5,low(d[SEG[('thumb',1)]],5)*.8],(x_[19:]-12)*.12]
+            r+=[[low(d[SEG[(n,a)]],5)*w for n in FN for a,w in((1,1.2),(2,2.2))]];return np.concatenate([np.ravel(v) for v in r])
+        return f
+    def co(p,nn):g=loc(p,M);d=dist(parts,g[SS['thumb']]);t=g[SEG[('thumb',2)]];return (np.minimum(np.sort(d)[:20]-.0004,0)**2).sum()*4e6+(1-line(M,p)[2])*90+low(dist(parts,t),5)*1500+abs(ang(t).mean()+72)*.05
+    for i,(n,pr) in enumerate(((10,.03),(12,.015),(14,.01))):
+        if i==1:x=thumb(x,co,n=220,keep=3,center=[10,5,5,12,12])[0]
+        c=(M@np.r_[0,.08,.225,1])[:3];x,o,_=solve(x,obj=lambda p,M=M:dist(parts,loc(p,M)),mob=c,grip=['palm',('index',0),('middle',0)],touch=[((a,j),(b,j)) for a,b in zip(FN,FN[1:]) for j in(1,2)],n=n,prior=pr,strong=('palm',),free_mob=(1,1,.02,.2,.06,.05),clear=.0007,hard=2.5,fun=want(M,c),same=0.);M=moved(M,o,c)
+    LO[:],HI[:]=keep;P=pose(x);g=loc(P,M);d=dist(parts,g)*1000;print('fore %.2f mm in'%-d.min(),'fingertips under the upper edge',[round(RR-float(((g-ax)@up)[np.nonzero(free[n])[0],1].max())*1000,1) for n in FN],x.round().astype(int).tolist())
+    gap={(k if isinstance(k,str) else k[0]+str(k[1]+1)):round(float(d[first[SUB_ALL[k]]].min()),2) for k in FA+['palm',('thumb',2),('index',0),('middle',0),('ring',0)]};save('fore','two-hand',x,M,round(float(-d.min()),2),gap,parts)
 def post():tighten('post','two-hand',GU.POST,FA+['palm',('thumb',2)],('palm',('middle',1),('ring',1)),(1,.1,1,.3,.05,.3),spread=(5,2,-3,-19))
 def sdd(p,q,n):                                                  # as sd, but sees also points that lie deep (2 cm) in the other hand
     d,i=cKDTree(q).query(p);s=((p-q[i])*n[i]).sum(1);return np.where((d<.02)&(s<0),-np.minimum(-s,d),d)
