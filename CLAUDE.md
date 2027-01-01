@@ -2,10 +2,10 @@
 
 - The human model is the main project. The village game (namma-ooru) and its dresses are PAUSED. Do not change, test or publish them.
 - Test only in the MODEL TEST ROOM (`test-room`) with the master file (`master`).
-- Always show her dressed in the tank top and leggings, also in grey clay. Normal full-body camera views only. No undressed renders, no close-ups between the legs.
+- Always show her dressed in the tank top and leggings, also in grey clay. The sports swimsuit (sports top and high-waist sports shorts) is allowed in pictures too (owner, after the knees). No close-ups of chest or hips. Normal full-body camera views only. No undressed renders, no close-ups between the legs.
 - Check corners and sharp folds by numbers (angles between surfaces), not by close-up pictures.
 - Fix one part at a time, then STOP and wait for the owner's OK.
-- Approved and LOCKED: standing body (0 mm change), sitting, squat side and back outline, all hip poses (squat, high kick, leg to side, leg back), shoulders, hand shape.
+- Approved and LOCKED: standing body (0 mm change), sitting, squat side and back outline, all hip poses (squat, high kick, leg to side, leg back), shoulders, hand shape, knees, hands on the thighs in Sit, kneel, heel to back.
 - Keep the full thickness of the thighs in every pose: remove only the sharp folds, never thin the leg. Measure the girth before and after.
 - After every change, test in Lite first (the test room opens with it) and tell the owner the download size and the triangles.
 - Lite must never be more than 5 MB. Full must not grow without asking the owner. Check both with `node tools/master/room/check_size.js`.

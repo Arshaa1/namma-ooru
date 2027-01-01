@@ -16,7 +16,10 @@ rm -f "$2"/out/rel_*; "$3" "$T/hand/relaxed.py" "$2/out"
 rm -f "$2"/out/kne_*; "$3" "$T/knee/knee.py" "$2/out"; "$3" "$T/hand/half.py" "$2/out"
 # hand shapes (only when they must be made anew, before hands.py): OUT="$2/out" python hand/fist.py; hand/web.py; hand/full.py; hand/thumb_over.py (the closed fist; cushion.py is the older one)
 "$3" "$T/matte.py" "$2/out"; "$3" "$T/foot/paint.py" "$2/out"; "$3" "$T/arm/paint.py" "$2/out"
+# the sports swimsuit, cut from her skin; then the skin it shows (belly, navel, back, legs). paint.py only once, on the fresh pictures
+"$3" "$T/swim/sew.py" "$2/out"; "$3" "$T/swim/paint.py" "$2/out" "$2/cap"
+"$3" "$T/pack.py" "$2/cap" "$2/out" swim
 "$3" "$T/pack.py" "$2/cap" "$2/out" glb & "$3" "$T/pack.py" "$2/cap" "$2/out" extras; wait
-for f in woman_master woman_phone hair_bun outfit_basic; do "$3" "$T/fbx.py" "$2/out/$f.glb" "$2/out/$f.fbx" > "$2/out/$f.log" 2>&1 & done; wait; grep -h ^bones "$2"/out/*.log
+for f in woman_master woman_phone hair_bun outfit_basic outfit_swim; do "$3" "$T/fbx.py" "$2/out/$f.glb" "$2/out/$f.fbx" > "$2/out/$f.log" 2>&1 & done; wait; grep -h ^bones "$2"/out/*.log
 # the files of the test room, from the same source, then the size check
 "$3" "$T/room/pack_room.py" "$2/out" "$T/../../test-room" "$2/cap"; "$3" "$T/room/squeeze.py" "$T/../../test-room"; node "$T/room/check_size.js"

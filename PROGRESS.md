@@ -548,7 +548,7 @@ Owner: rifle left hand, two-hand and one-hand pistol APPROVED and locked (hands,
 - Player: 3 s each (1.2 s move). Next, Back in the middle of a move start from where she is. The old slider (time line) and slow motion are gone: Pause, Back, Next, Speed do it.
 - Camera: a button of the row frames all poses that are played, so it never has to move; turned by hand it stays; "Close to hands" goes along with the hand. She ends above the panel, measured with the real skin.
 - Poses are worked out ahead, one at a time while she stands still (`warm`), and without the breath (before, the breath of that moment was in it: up to 4.5 mm at the pistol hands).
-- Tests (`tools/master/room/`, no port needed): `lists.js <part> <of> [width height]`, `play.js all|slow|fast|taps`, `buttons.js a|b|c`, `live.js` (2 minutes), `check_size.js`.
+- Tests (`tools/master/room/`, no port needed): `lists.js <part> <of> [width height]`, `play.js all|slow|fast|taps`, `buttons.js a|b|c|d`, `live.js` (2 minutes), `check_size.js`.
 - Checks: 59 poses x 3 sizes the same numbers as before (difference 0). Every activity opens, all of her in the free part in 5 cameras at 393x760 and 360x640 (least 6 pixels). All speeds from start to end in order, no errors. Greatest step between two pictures 98 mm (toes, high kick left to right; the change of the standing leg there is as it always was). Sums for one picture 0.3 ms in the middle, 13 at most. Lite 4.41 MB (was 4.40), 85,154 triangles; Full 2.89 MB on top.
 - 60 pictures per second cannot be seen on this computer (no graphics chip): the owner looks at it on the phone.
 
@@ -563,7 +563,7 @@ Owner: rifle left hand, two-hand and one-hand pistol APPROVED and locked (hands,
 - Traps: the numbers of a test are wrong when the computer is overloaded (slow play: run again alone). Screenshots of the probe are at most 1000 high.
 - OWNER: relaxed hand and loose fist APPROVED and LOCKED. Unlocked only for the next job: the three old mistakes above.
 
-## KNEES, AND THREE HAND FIXES (in the test room, WAITS FOR THE OWNER'S OK; backup branch `backup-before-knees`; guides 27 = now over guide, 17 = six poses)
+## KNEES, AND THREE HAND FIXES (APPROVED AND LOCKED; backup branch `backup-before-knees`; guides 27 = now over guide, 17 = six poses)
 - First: A "Half closed" no "O", thumb not in the index tip. B one-hand pistol: free left hand not in the thigh. C food/spoon -> fist and half -> fist: thumb not through the index tip.
 - KNEES, both legs, 0-140 degrees, ONE general solution: front round and firm, soft kneecap, no point/ridge/broken edge/flat side; side smooth, no dent; back one or two soft folds, calf and thigh press softly, not into each other; not thinner at any angle; standing leg the same; even triangles at the knee on body and leggings (as at the hips); leggings follow, no skin; light directions checked.
 - New poses for the lists: "Kneel on one knee" (knee ON the floor), "Heel to back" (guide 17).
@@ -579,3 +579,18 @@ Owner: rifle left hand, two-hand and one-hand pistol APPROVED and locked (hands,
 - Sizes: Lite 4.50 MB, 85,154 triangles; Full 2.89 MB on top, 82,990. Master 70,865 points, 134,424 triangles, 73 bones, same pictures; body shapes 237 -> 261.
 - SEEN, OLD, NOT CHANGED: in "Lean forward" a few pixels of skin show at the ankle (big size most; the same before this job).
 - Traps: data and `hands.js` / `room.js` belong together (old data + new js hangs). `lists.js` wants `1 9 360 640`, not `1/9`. After a change of the kneecap measure `KNEE.low` in room.js again (`low`: knee on the floor).
+- OWNER: knees, three hand fixes, two new poses, forearm lift in Sit APPROVED and LOCKED.
+
+## SPORTS SWIMSUIT AND THE SKIN IT SHOWS (in the test room, WAITS FOR THE OWNER'S OK; backup branch `backup-before-swimsuit`)
+- First: "Lean forward": skin dot at the ankle, fix in the leggings only.
+- Rule: the sports swimsuit is allowed in pictures like tank top and leggings. Never undressed, no close-ups of chest or hips.
+- Sporty two-piece (beach volleyball): sports top with wide straps, short high-waist shorts, plain dark blue, thick, solid, close, clean soft edge, no gaps. Belly/waist natural and fit (soft middle line, light side muscle, natural navel), back soft spine line, light shoulder blades. Skin same colour and detail as the arms, no lines, blur or dark spots: belly, back, upper legs, knees.
+- Every pose, 3 sizes. In the clothes choice next to the fitness dress; fitness dress stays the default. Body size and locked shapes stay. A shape change on belly or back: PREVIEW first and wait. Lite under 4.8 MB; more is loaded only when chosen.
+- Show: front, side, back, twist, sit, kneel, running step in skin colours, 3 sizes from the front. Test room, STOP.
+- DONE, ankle dot: leggings only, up to 1.3 mm more room at the back of the ankle (`pack.py`, `up`). Body, hands, top, leggings above the ankle 0.00 mm in 64 poses, Normal and Big. Dot gone in all 3 sizes.
+- DONE, swimsuit: `swim/sew.py` cuts both pieces from her skin (39,035 triangles, no open places; edges made even in every size and bend). `swim/paint.py` makes the skin by pictures only, NO shape change: soft belly line, side muscle, navel, spine line, shoulder blades, shine. Start it only from fresh pictures (all.sh does). The old painted dark base layer stays under the swimsuit.
+- Files: `master/outfit_swim.glb/.fbx`; `test-room/data/swim.bin` (pieces and the skin the fitness dress covers), loaded only when chosen. Button "Clothes" and More > Clothes; `room.dress('swim'|'fitness')`.
+- Numbers: Lite 4.47 MB (4.50), 85,154 triangles. Full on top 2.89 MB, 82,990 (5 kB more, from the new skin pictures). Swimsuit 2.77 MB; about 119,300 triangles on the screen with it. Master: points, triangles, bones, shapes as before; skin pictures new only where the clothes covered her and a faint colour step at the back of the neck.
+- Skin colour of belly, back, thighs, knees within 2 of 255 of the arms. 13 poses x 3 sizes: nothing comes through the swimsuit except single pixels (1 to 3 in a pose, all views together).
+- Known: single dark pixels along the arm seam in some views, also in the fitness dress. The mesh is closed there (0 apart, all pairs), so it is the drawing on this computer. An inner side for the skin made it worse (471 instead of 277), not used.
+- Traps: `np.load` inside a loop over shapes eats the memory: `dict(np.load())`. Page numbers in `buttons.js` move when a More page is added. A wrong pose name breaks the probe page: reload.

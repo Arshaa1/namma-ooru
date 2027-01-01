@@ -9,6 +9,7 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 | woman_far .glb | 3,075 | 60 |
 | hair_bun .glb .fbx | 39,385 | - |
 | outfit_basic .glb .fbx (tank top, leggings) | 36,865 | as the body |
+| outfit_swim .glb .fbx (sports swimsuit: SwimTop, SwimShorts) | 39,035 | as the body; draw the whole body skin with it |
 | outfit_basic_phone / _middle .glb | 8,096 / 3,163 | as the body |
 
 - 73 bones: her 65, a twist bone in each upper arm, forearm and thigh, and `eye_l`, `eye_r` (Y looks left and right, X up and down; limits in `drivers.json`). One toe bone per foot.

@@ -43,14 +43,17 @@ def mesh(K,name,slot,mat,p,n,uv,j,w,groups,shapes=(),fine=1.,col=None,extra=None
     for s,a,b in shapes:                                           # only the points that move
         a,b=a[u],b[u];new=s.startswith(('fix_chest','fix_forearm_turn','fix_elbow_4','fix_elbow_7','fix_elbow_1','fix_hip_one','fix_hip_side','fix_hip_back','fix_hip_fold')) or slot=='legs';ex=(fineP&(not new))|('rest' in s and slot!='legs');k=np.nonzero((np.abs(a).max(1)>np.where(ex,4e-6*fine,(1e-4 if new else 2e-5)*max(1,fine/3)))|(np.abs(b).max(1)>np.where(ex,1.5e-3*fine,2e-2 if new else 6e-3)))[0]
         if slot=='legs' and s.endswith(('_slim','_big')):k=np.nonzero((np.abs(a).max(1)>3e-4)|(np.abs(b).max(1)>4e-2))[0]   # the leggings: what slim and big add, in steps of .08 mm
+        if 'Swim' in name:                                          # the swimsuit file: exact only where its skin meets the light head, hands and feet; else steps of .05 mm
+            x_,y_=np.abs(p[u][:,0]),p[u][:,1];ex=(name=='BodySwim')&((y_>1.435)&(x_<.14)|(y_<.17)|(x_>.68));k=np.nonzero((np.abs(a).max(1)>np.where(ex,4e-6,1.5e-4))|(np.abs(b).max(1)>np.where(ex,1.5e-3,3e-2)))[0]
         turn=s.startswith('fix_forearm_turn');more=turn and s.endswith(('_slim','_big'))
         if more:k=np.nonzero((np.abs(a).max(1)>4e-4)|(np.abs(b).max(1)>6e-2))[0]
         if len(k)==0 or np.abs(a[k]).max()<2e-5:continue
-        qa=np.where(ex[k],1,8)[:,None];qb=np.maximum(qa,5) if name.startswith(('Leggings','TankTop')) else qa   # cloth: the light direction to 0.1 degree is enough
+        qa=np.where(ex[k],1,8)[:,None];qb=np.maximum(qa,5) if name.startswith(('Leggings','TankTop','Swim')) else qa   # cloth: the light direction to 0.1 degree is enough
         if slot=='legs':qa=qa*(2 if s.endswith(('_slim','_big')) else 1);qb=qa
+        if 'Swim' in name:qa=np.where(ex[k],1,12)[:,None]*(1 if name=='BodySwim' else 2);qb=np.where(ex[k],1,20 if name=='BodySwim' else 28)[:,None]
         if turn:qa=np.full_like(qa,80 if more else 36);qb=np.full_like(qb,72 if more else 44)   # the turned forearm: .08 mm, light direction to .5 degree (Full may not grow)
-        if slot!='hands':nk=((p[u][k][:,1]>1.36)&(p[u][k][:,1]<1.49)&(np.abs(p[u][k][:,0])<.13))[:,None];qa=np.where(nk,3,qa);qb=np.where(nk,np.maximum(qb,16),qb)   # neck: 0.015 mm, and the light direction to 0.5 degree
-        if name.startswith('TankTop') and s.startswith('fix_'):qa=np.maximum(qa,5);qb=np.maximum(qb,12)   # the top in a bending shape: .025 mm, light direction to .3 degree
+        if slot!='hands' and 'Swim' not in name:nk=((p[u][k][:,1]>1.36)&(p[u][k][:,1]<1.49)&(np.abs(p[u][k][:,0])<.13))[:,None];qa=np.where(nk,3,qa);qb=np.where(nk,np.maximum(qb,16),qb)   # neck: 0.015 mm, and the light direction to 0.5 degree
+        if name.startswith(('TankTop','Swim')) and s.startswith('fix_'):qa=np.maximum(qa,5);qb=np.maximum(qb,12)   # the top in a bending shape: .025 mm, light direction to .3 degree
         o['shapes'].append([s,K.ints(k),K.near(np.round(a[k]/PS/qa)*qa,tp,k),K.near(np.round(b[k]/NS/qb)*qb,tp,k),round(float(np.linalg.norm(a[k],axis=1).max()),6)])
     o.update(extra or {});K.h['meshes'].append(o);return len(ix)//3
 def glb(f):
@@ -143,6 +146,35 @@ def rest():
     for n,col in(('skin',(223,172,139)),('orm',(255,155,0)),('normal',(128,128,255))):
         i=img(n).convert('RGB');pic[n]=Image.composite(i,Image.new('RGB',i.size,col),Image.fromarray((keep*255).astype('u1')).resize(i.size,Image.NEAREST))
     skin(K,'',pic);done('rest',K,t)
+def swim():                                                        # the sports swimsuit: the two pieces, and the skin that the basic outfit covers. Loaded only when it is chosen
+    Z=dict(np.load(out+'/swim.npz'));K=Pack();c=Z['cv'];T=W['IX'].reshape(-1,3).astype(int);key=lambda a:{tuple(x) for x in np.asarray(a).reshape(-1,3).tolist()};used=key(F[0])|key(F[2]);hid=(c[T]>.007).all(1);rest_=np.array([tuple(t) not in used for t in T.tolist()])&~hid;r=reg[T].min(1)
+    low=T[np.array([tuple(t) in key_f for t in T.tolist()])] if (key_f:=key(F[0])) else T[:0];low=low[reg[low].min(1)!=8];L=np.array(lod['body']).reshape(-1,3).astype(int);foot=np.vstack([low,L[reg[L].min(1)==8]]);body=T[rest_];
+    # where the light head skips a point of the neck line a tiny hole would stay: the few dots of skin are filled in
+    g_=np.unique((R0/2e-6).round().astype('i8'),axis=0,return_inverse=True)[1].ravel();at={};[at.setdefault(int(k_),i) for i,k_ in enumerate(g_)]
+    def rim(t):q=g_[t];e=np.sort(np.vstack([q[:,[0,1]],q[:,[1,2]],q[:,[2,0]]]),1);u,c_=np.unique(e,axis=0,return_counts=True);return {tuple(x) for x in u[c_==1].tolist()}
+    fc=lambda t:np.isin(reg[t].min(1),(0,3,6,7));D_=[e for e in rim(L[fc(L)])^rim(T[~fc(T)]) if R0[at[e[0]],1]>1.44 and abs(R0[at[e[0]],0])<.12 and R0[at[e[0]],1]<1.5];nx={}
+    for x,y in D_:nx.setdefault(x,[]).append(y);nx.setdefault(y,[]).append(x)
+    fill=[]
+    while nx:
+        k_=next(iter(nx));loop=[k_]
+        while True:
+            z=[q for q in nx[loop[-1]] if q not in loop]
+            if not z:break
+            loop.append(z[0])
+        for q in loop:nx.pop(q)
+        for i in range(1,len(loop)-1):
+            t_=[at[loop[0]],at[loop[i]],at[loop[i+1]]];n_=np.cross(R0[t_[1]]-R0[t_[0]],R0[t_[2]]-R0[t_[0]]);fill.append(t_ if n_@W['n0'][t_[0]]>0 else t_[::-1])
+    print('neck line filled',len(fill),'from',len(D_),'edges');body=np.vstack([body,np.array(fill,int).reshape(-1,3)]);print('skin above the neck line that the outfit covered',int((np.isin(reg[body].min(1),(0,3,6,7))).sum()))
+    t=mesh(K,'BodySwim','body','Skin',R0,W['n0'],W['UV'],W['J'],W['W'],[foot.ravel(),body.ravel(),np.zeros(0,'u4')],BS,1)
+    for n in Z['names']:n=str(n);t+=mesh(K,n,'swim',n,*[Z[n+'_'+k].astype('f8') for k in('P','N','UV')],Z[n+'_J'].astype(int),Z[n+'_W'].astype('f8'),[Z[n+'_IX'].astype(int)],[(str(k),Z[n+'_SP'][i].astype('f8'),Z[n+'_SN'][i].astype('f8')) for i,k in enumerate(Z['ks'])],3)
+    # the picture outside her pieces is filled with the nearest skin: the old dark gaps between the pieces made tiny dark dots along their edges
+    from scipy import ndimage;from PIL import ImageDraw
+    pic={};tu=W['UV'][np.vstack([foot,body])]
+    for n in('skin','orm','normal'):
+        i=img(n).convert('RGB');w_,h_=i.size;k_=Image.new('1',(w_,h_));d_=ImageDraw.Draw(k_)
+        for q in (tu*(w_,h_)-.5).tolist():d_.polygon([tuple(x) for x in q],fill=1,outline=1)
+        m_=ndimage.binary_erosion(np.asarray(k_),np.ones((3,3)),iterations=2 if w_>3000 else 1);ix=ndimage.distance_transform_edt(~m_,return_distances=False,return_indices=True);pic[n]=Image.fromarray(np.asarray(i)[ix[0],ix[1]]);del ix
+    skin(K,'',pic);done('swim',K,t)
 def hair():
     K=Pack();g,acc,pic=glb(MASTER+'hair_bun.glb');t=0
     for m in g['meshes']:
@@ -152,7 +184,7 @@ def hair():
     done('hair',K,t)
 def picture_a(s,name,im):f=io.BytesIO();im.save(f,'WEBP',quality=88,alpha_quality=100,exact=True,method=6);b=f.getvalue();s.h['pictures'][name]=[s.put(b),len(b),'image/webp']
 Pack.picture_a=picture_a
-ALLF={'lite':lite,'face':lambda:part('face',2),'feet':lambda:part('feet',0),'rest':rest,'hair':hair};only=sys.argv[4:]   # names after the third argument: only these are made again
+ALLF={'lite':lite,'face':lambda:part('face',2),'feet':lambda:part('feet',0),'rest':rest,'hair':hair,'swim':swim};only=sys.argv[4:]   # names after the third argument: only these are made again
 if only:rep.update({k:v for k,v in json.loads(open(room+'/files.js').read().split('export default ')[1].rstrip().rstrip(';')).items() if k in ALLF})
 for k,f in ALLF.items():
     if not only or k in only:f()
