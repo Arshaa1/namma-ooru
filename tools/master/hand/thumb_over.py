@@ -40,7 +40,12 @@ def thumb_on(Q,web=.018):                                        # the thumb lie
             I=first[A_[first]&(m[first]>.05)];F_=first[B_[first]];d,i=cKDTree(Q[F_]).query(Q[I]);i=F_[i];h=((Q[I]-Q[i])*n[i]).sum(1);near=(h>.0002)&(d<.003)&((n[I]*n[i]).sum(1)<-.3);z[I]=np.where((d<.006)&(h<.0001),np.maximum(h-.0002,-d-.0002),np.where(near&(k<16),(d+.0002)*.5*(1-sm(.002,.003,d)),0))
         z=so(z[first][wk],14 if k<16 else 2);Q=Q+unit(smooth(n,None,4))*(z*(.9 if k<16 else .55)*m)[:,None]
     return Q
-def skin(x):return thumb_on(fingers(x))
+def round_tip(Q,R=.012,it=70):                                   # the visible end of the index finger is round, not a sharp point: the fold between its first bone and the palm opens softly round it, the tip gives way
+    c=Q[np.argmin(np.linalg.norm(P0-[-.8736,1.3682,-.0781],axis=1))];m=so((1-sm(R*.5,R,np.linalg.norm(Q-c,axis=1)))*((W[:,1]>.3)|(W[:,0]>.5))*(1-sm(.1,.4,W[:,2]+W[:,3]))*(1-nail),2);Q=smooth(Q,m,it,.6)
+    for k in range(30):
+        n=normals(Q);I=first[W[first,3]>.3];F_=first[(W[first,2]+W[first,3])<.1];d,i=cKDTree(Q[F_]).query(Q[I]);i=F_[i];h=((Q[I]-Q[i])*n[i]).sum(1);z=np.zeros(nh);z[I]=np.where((h<.0003)&(d<.007),h-.0003,0);z=so(z[first][wk],3);Q=Q+unit(smooth(n,None,4))*(z*.7)[:,None]
+    return Q
+def skin(x):return round_tip(thumb_on(fingers(x)))
 if __name__=='__main__':
     F=dict(np.load(HERE+'/fist.npz'));
     if 'fill_65' in F:                                           # its last trace in the pose half (strength .0038 beside .9959) goes into fill_50, so half stays exactly as it was
@@ -55,5 +60,5 @@ if __name__=='__main__':
         d/=v;d[np.abs(d).max(1)<3e-5]=0;nn=unit(np.einsum('nij,nj->ni',iA,normals(Q)));z=so((np.abs(d).max(1)>0).astype(float),2);F[name]=d.astype('f4');F['n_'+name]=((nn-n)/v*f*np.clip(z*2,0,1)[:,None]).astype('f4')
         print(name,'strength',round(v,3),'most mm %.1f'%(np.linalg.norm(d,axis=1).max()*1000),'points',(np.abs(d).max(1)>0).sum(),'others on',{k:round(q,3) for k,q in on.items() if q>0},'skin in skin, mm',{a:round(float(b),1) for a,b in through(Q).items() if b<-.3})
     for k in('index_roll','fill_fist'):F.pop(k,None);F.pop('n_'+k,None)
-    Q=fingers(x);own=np.einsum('nij,nj->ni',np.linalg.inv(pose(x,mats=True)[1][:,:3,:3]),Q-pose(x))*(1-so(Wd['thumb'],4))[:,None];P,A=pose(away,mats=True);put('index_roll',away,P+np.einsum('nij,nj->ni',A[:,:3,:3],own));put('fill_fist',r,thumb_on(Q))
+    Q=fingers(x);own=np.einsum('nij,nj->ni',np.linalg.inv(pose(x,mats=True)[1][:,:3,:3]),Q-pose(x))*(1-so(Wd['thumb'],4))[:,None];P,A=pose(away,mats=True);put('index_roll',away,P+np.einsum('nij,nj->ni',A[:,:3,:3],own));put('fill_fist',r,round_tip(thumb_on(Q)))
     o=np.array(json.load(open(HERE+'/fist.json'))['fist']);o[:3]=FU.FIST;J['half']={'turn':mats(FU.mix(FU.REST_,rots(o),.5))};J['fist']={'turn':mats(x)};json.dump(J,open(HERE+'/poses.json','w'));np.savez_compressed(HERE+'/fist.npz',**F)

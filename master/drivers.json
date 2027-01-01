@@ -2030,87 +2030,6 @@
    ]
   },
   {
-   "shape": "fix_wrist_up_l",
-   "bone": "hand_l",
-   "angle": "wrist",
-   "keys": [
-    [
-     0,
-     0
-    ],
-    [
-     16.2,
-     0.07
-    ],
-    [
-     32.5,
-     0.26
-    ],
-    [
-     48.8,
-     0.57
-    ],
-    [
-     65,
-     1
-    ]
-   ]
-  },
-  {
-   "shape": "fix_wrist_down_l",
-   "bone": "hand_l",
-   "angle": "wrist",
-   "keys": [
-    [
-     -75,
-     1.0
-    ],
-    [
-     -60,
-     0.728
-    ],
-    [
-     -45,
-     0.512
-    ],
-    [
-     -30,
-     0.335
-    ],
-    [
-     -15,
-     0.186
-    ],
-    [
-     -5,
-     0
-    ],
-    [
-     0,
-     0
-    ]
-   ]
-  },
-  {
-   "shape": "fix_wrist_rest_l",
-   "bone": "hand_l",
-   "angle": "wrist",
-   "keys": [
-    [
-     -15,
-     0
-    ],
-    [
-     -5,
-     1.25
-    ],
-    [
-     0,
-     0
-    ]
-   ]
-  },
-  {
    "shape": "fix_index_01_r",
    "bone": "index_01_r",
    "keys": [
@@ -2695,87 +2614,6 @@
     [
      75,
      1
-    ]
-   ]
-  },
-  {
-   "shape": "fix_wrist_up_r",
-   "bone": "hand_r",
-   "angle": "wrist",
-   "keys": [
-    [
-     0,
-     0
-    ],
-    [
-     16.2,
-     0.07
-    ],
-    [
-     32.5,
-     0.26
-    ],
-    [
-     48.8,
-     0.57
-    ],
-    [
-     65,
-     1
-    ]
-   ]
-  },
-  {
-   "shape": "fix_wrist_down_r",
-   "bone": "hand_r",
-   "angle": "wrist",
-   "keys": [
-    [
-     -75,
-     1.0
-    ],
-    [
-     -60,
-     0.728
-    ],
-    [
-     -45,
-     0.512
-    ],
-    [
-     -30,
-     0.335
-    ],
-    [
-     -15,
-     0.186
-    ],
-    [
-     -5,
-     0
-    ],
-    [
-     0,
-     0
-    ]
-   ]
-  },
-  {
-   "shape": "fix_wrist_rest_r",
-   "bone": "hand_r",
-   "angle": "wrist",
-   "keys": [
-    [
-     -15,
-     0
-    ],
-    [
-     -5,
-     1.25
-    ],
-    [
-     0,
-     0
     ]
    ]
   },
@@ -3932,6 +3770,480 @@
    "switch": "chest"
   },
   {
+   "shape": "fix_wrist_down_40_l",
+   "bone": "hand_l",
+   "angle": "wrist",
+   "keys": [
+    [
+     -75,
+     0
+    ],
+    [
+     -40,
+     1
+    ],
+    [
+     -30.0,
+     0.741
+    ],
+    [
+     -20.0,
+     0.514
+    ],
+    [
+     -10,
+     0.312
+    ],
+    [
+     -5,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_down_l",
+   "bone": "hand_l",
+   "angle": "wrist",
+   "keys": [
+    [
+     -75,
+     1
+    ],
+    [
+     -40,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_up_35_l",
+   "bone": "hand_l",
+   "angle": "wrist",
+   "keys": [
+    [
+     0,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     10,
+     0.406
+    ],
+    [
+     17.5,
+     0.573
+    ],
+    [
+     26.2,
+     0.78
+    ],
+    [
+     35,
+     1
+    ],
+    [
+     65,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_up_l",
+   "bone": "hand_l",
+   "angle": "wrist",
+   "keys": [
+    [
+     35,
+     0
+    ],
+    [
+     65,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_thumb_l",
+   "bone": "hand_l",
+   "angle": "wrist_side",
+   "keys": [
+    [
+     0,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     10,
+     0.499
+    ],
+    [
+     10.0,
+     0.499
+    ],
+    [
+     15.0,
+     0.75
+    ],
+    [
+     20,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_little_l",
+   "bone": "hand_l",
+   "angle": "wrist_side",
+   "keys": [
+    [
+     -35,
+     1
+    ],
+    [
+     -26.2,
+     0.788
+    ],
+    [
+     -17.5,
+     0.588
+    ],
+    [
+     -10,
+     0.424
+    ],
+    [
+     -5,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_forearm_twist_l",
+   "bone": "lowerarm_twist_01_l",
+   "angle": "forearm",
+   "keys": [
+    [
+     -120,
+     1.0
+    ],
+    [
+     -105,
+     0.643
+    ],
+    [
+     -90,
+     0.414
+    ],
+    [
+     -75,
+     0.26
+    ],
+    [
+     -60,
+     0.155
+    ],
+    [
+     -45,
+     0.082
+    ],
+    [
+     -30,
+     0.035
+    ],
+    [
+     -15,
+     0.009
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     15,
+     0.009
+    ],
+    [
+     30,
+     0.035
+    ],
+    [
+     45,
+     0.082
+    ],
+    [
+     60,
+     0.155
+    ],
+    [
+     75,
+     0.26
+    ],
+    [
+     90,
+     0.414
+    ],
+    [
+     105,
+     0.643
+    ],
+    [
+     120,
+     1.0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_down_40_r",
+   "bone": "hand_r",
+   "angle": "wrist",
+   "keys": [
+    [
+     -75,
+     0
+    ],
+    [
+     -40,
+     1
+    ],
+    [
+     -30.0,
+     0.741
+    ],
+    [
+     -20.0,
+     0.514
+    ],
+    [
+     -10,
+     0.312
+    ],
+    [
+     -5,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_down_r",
+   "bone": "hand_r",
+   "angle": "wrist",
+   "keys": [
+    [
+     -75,
+     1
+    ],
+    [
+     -40,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_up_35_r",
+   "bone": "hand_r",
+   "angle": "wrist",
+   "keys": [
+    [
+     0,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     10,
+     0.406
+    ],
+    [
+     17.5,
+     0.573
+    ],
+    [
+     26.2,
+     0.78
+    ],
+    [
+     35,
+     1
+    ],
+    [
+     65,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_up_r",
+   "bone": "hand_r",
+   "angle": "wrist",
+   "keys": [
+    [
+     35,
+     0
+    ],
+    [
+     65,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_thumb_r",
+   "bone": "hand_r",
+   "angle": "wrist_side",
+   "keys": [
+    [
+     0,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     10,
+     0.499
+    ],
+    [
+     10.0,
+     0.499
+    ],
+    [
+     15.0,
+     0.75
+    ],
+    [
+     20,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_wrist_little_r",
+   "bone": "hand_r",
+   "angle": "wrist_side",
+   "keys": [
+    [
+     -35,
+     1
+    ],
+    [
+     -26.2,
+     0.788
+    ],
+    [
+     -17.5,
+     0.588
+    ],
+    [
+     -10,
+     0.424
+    ],
+    [
+     -5,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_forearm_twist_r",
+   "bone": "lowerarm_twist_01_r",
+   "angle": "forearm",
+   "keys": [
+    [
+     -120,
+     1.0
+    ],
+    [
+     -105,
+     0.643
+    ],
+    [
+     -90,
+     0.414
+    ],
+    [
+     -75,
+     0.26
+    ],
+    [
+     -60,
+     0.155
+    ],
+    [
+     -45,
+     0.082
+    ],
+    [
+     -30,
+     0.035
+    ],
+    [
+     -15,
+     0.009
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     15,
+     0.009
+    ],
+    [
+     30,
+     0.035
+    ],
+    [
+     45,
+     0.082
+    ],
+    [
+     60,
+     0.155
+    ],
+    [
+     75,
+     0.26
+    ],
+    [
+     90,
+     0.414
+    ],
+    [
+     105,
+     0.643
+    ],
+    [
+     120,
+     1.0
+    ]
+   ]
+  },
+  {
    "shape": "fix_foot_down_l",
    "bone": "foot_l",
    "angle": "foot",
@@ -4294,11 +4606,11 @@
   },
   {
    "bone": "lowerarm_twist_01_l",
-   "rule": "turn about its own length by the full twist of hand_l (so the wrist does not wring)"
+   "rule": "turn about its own length by the full twist of hand_l, up to 90 degrees. What is over 90: turn lowerarm itself about its length by .55 of it and this bone by the rest (at most 115), the hand stays where it is (so the wrist does not wring)"
   },
   {
    "bone": "lowerarm_twist_01_r",
-   "rule": "turn about its own length by the full twist of hand_r (so the wrist does not wring)"
+   "rule": "turn about its own length by the full twist of hand_r, up to 90 degrees. What is over 90: turn lowerarm itself about its length by .55 of it and this bone by the rest (at most 115), the hand stays where it is (so the wrist does not wring)"
   },
   {
    "bone": "thigh_twist_01_l",
@@ -4324,7 +4636,7 @@
   "both 0": "normal"
  },
  "wrist_axes": {
-  "about": "angle: wrist is how far the hand is bent to its back (+) or to its palm (-), degrees. Take the line from hand to middle_01 in the space of lowerarm_twist_01 of the same side (turn that bone first, see twist), length 1: angle = arcsin of its part along back, less the same number at rest.",
+  "about": "angle: wrist is how far the hand is bent to its back (+) or to its palm (-), wrist_side how far to the thumb (+) or to the little finger (-), degrees. Take the line from hand to middle_01 in the space of lowerarm_twist_01 of the same side (turn that bone first, see twist), length 1: angle = arcsin of its part along back (wrist) or along thumb (wrist_side), less the same number at rest. angle: forearm is how far lowerarm_twist_01 is turned about its own length from rest (either way counts the same).",
   "back_l": [
    -1.0,
    0.0,
@@ -4334,11 +4646,27 @@
    1.0,
    0.0,
    -3e-06
-  ]
+  ],
+  "thumb_r": [
+   3e-06,
+   0.02888,
+   0.999583
+  ],
+  "thumb_l": [
+   -3e-06,
+   0.02888,
+   0.999583
+  ],
+  "limits": {
+   "down": 75,
+   "up": 65,
+   "to the thumb": 20,
+   "to the little finger": 35
+  }
  },
  "hand_poses": {
   "about": "For each pose the turn of every finger bone against the bone above it (x, y, z, w), ready to be set. Things in the hand: place and turn against the bone hand_r (mirror for the left): object.",
-  "limits": "A finger bends 0-90, 0-105, 0-70 degrees at its three joints; the wrist 65 up, 75 down, 90 each way about its length.",
+  "limits": "A finger bends 0-90, 0-105, 0-70 degrees at its three joints; the wrist 65 up, 75 down, 20 to the thumb, 35 to the little finger; the turn about its length belongs to the forearm.",
   "poses": {
    "fist": {
     "index_01_r": [
