@@ -1,5 +1,5 @@
 {
- "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says also: work out each line of it in the same way and multiply all the strengths. Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise (the fix_arm shapes have only X_big). angle: lift and angle: plane say where the upper arm points, see arm_axes; angle: twist is the turn of the upper arm about its own length against its resting place on the collarbone, + or -. angle: wrist, see wrist_axes. The finger shapes (fix_index_01_l and so on) and part of size, elbow, seat and wrist are on the mesh Hands: give every mesh the same strengths. The way of the fingers and the thumb from one hand pose to another: see hand_motion. angle: tilt says how far the chest looks down: take the front axis of arm_axes with spine_03 as it is now; tilt = arcsin(-its height part): 0 upright, 90 face down, -90 lying on the back.",
+ "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says also: work out each line of it in the same way and multiply all the strengths. Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise (the fix_arm shapes have only X_big). angle: lift and angle: plane say where the upper arm points, see arm_axes; angle: twist is the turn of the upper arm about its own length against its resting place on the collarbone, + or -. angle: wrist, see wrist_axes. The finger shapes (fix_index_01_l and so on) and part of size, elbow, seat and wrist are on the mesh Hands: give every mesh the same strengths. The way of the fingers and the thumb from one hand pose to another: see hand_motion. angle: tilt says how far the chest looks down: take the front axis of arm_axes with spine_03 as it is now; tilt = arcsin(-its height part): 0 upright, 90 face down, -90 lying on the back. The strengths of fix_forearm_turn_a, _b, _c also go below 0 and above 1: switch off any clamping of shapes in the engine.",
  "switches": {
   "seated": "0 = she touches no seat (stand, squat, kick, walk), 1 = she sits on something. The game sets it, no angle can know it. Go from 0 to 1 while she sits down.",
   "chest": "1 = the chest moves a little when the arms go up, when she leans forward and when she lies (fix_chest_...), 0 = it stays as it is when she stands. Free to choose, 1 is the normal setting."
@@ -4318,120 +4318,645 @@
    ]
   },
   {
-   "shape": "fix_forearm_twist_l",
+   "shape": "fix_forearm_turn_a_l",
    "bone": "lowerarm_twist_01_l",
    "angle": "forearm",
    "keys": [
     [
-     -120,
+     -120.0,
+     -1.4388
+    ],
+    [
+     -110.0,
+     -0.0
+    ],
+    [
+     -100.0,
+     0.7157
+    ],
+    [
+     -90.0,
      1.0
     ],
     [
-     -105,
-     0.643
+     -80.0,
+     1.0331
     ],
     [
-     -90,
-     0.414
+     -70.0,
+     0.928
     ],
     [
-     -75,
-     0.26
+     -60.0,
+     0.756
     ],
     [
-     -60,
-     0.155
+     -50.0,
+     0.5629
     ],
     [
-     -45,
-     0.082
+     -40.0,
+     0.3779
     ],
     [
-     -30,
-     0.035
+     -30.0,
+     0.2196
     ],
     [
-     -15,
-     0.009
+     -20.0,
+     0.0996
+    ],
+    [
+     -10.0,
+     0.0252
     ],
     [
      0,
      0
     ],
     [
-     15,
-     0.009
+     10.0,
+     0.0252
     ],
     [
-     30,
-     0.035
+     20.0,
+     0.0996
     ],
     [
-     45,
-     0.082
+     30.0,
+     0.2196
     ],
     [
-     60,
-     0.155
+     40.0,
+     0.3779
     ],
     [
-     75,
-     0.26
+     50.0,
+     0.5629
     ],
     [
-     90,
-     0.414
+     60.0,
+     0.756
     ],
     [
-     105,
-     0.643
+     70.0,
+     0.928
     ],
     [
-     120,
+     80.0,
+     1.0331
+    ],
+    [
+     90.0,
      1.0
+    ],
+    [
+     100.0,
+     0.7157
+    ],
+    [
+     110.0,
+     -0.0
+    ],
+    [
+     120.0,
+     -1.4388
     ]
    ]
   },
   {
-   "shape": "fix_forearm_even_l",
+   "shape": "fix_forearm_turn_b_l",
    "bone": "lowerarm_twist_01_l",
    "angle": "forearm",
    "keys": [
     [
-     94,
+     -120.0,
+     2.1359
+    ],
+    [
+     -110.0,
+     1.0
+    ],
+    [
+     -100.0,
+     0.35
+    ],
+    [
+     -90.0,
+     -0.0
+    ],
+    [
+     -80.0,
+     -0.1662
+    ],
+    [
+     -70.0,
+     -0.2223
+    ],
+    [
+     -60.0,
+     -0.2156
+    ],
+    [
+     -50.0,
+     -0.1768
+    ],
+    [
+     -40.0,
+     -0.1259
+    ],
+    [
+     -30.0,
+     -0.0759
+    ],
+    [
+     -20.0,
+     -0.0353
+    ],
+    [
+     -10.0,
+     -0.009
+    ],
+    [
+     0,
      0
     ],
     [
-     99,
-     1
+     10.0,
+     -0.009
     ],
     [
-     120,
-     1
+     20.0,
+     -0.0353
+    ],
+    [
+     30.0,
+     -0.0759
+    ],
+    [
+     40.0,
+     -0.1259
+    ],
+    [
+     50.0,
+     -0.1768
+    ],
+    [
+     60.0,
+     -0.2156
+    ],
+    [
+     70.0,
+     -0.2223
+    ],
+    [
+     80.0,
+     -0.1662
+    ],
+    [
+     90.0,
+     -0.0
+    ],
+    [
+     100.0,
+     0.35
+    ],
+    [
+     110.0,
+     1.0
+    ],
+    [
+     120.0,
+     2.1359
     ]
-   ],
-   "also": [
-    {
-     "bone": "lowerarm_l",
-     "keys": [
-      [
-       22,
-       0
-      ],
-      [
-       42,
-       1
-      ],
-      [
-       95,
-       1
-      ],
-      [
-       120,
-       0
-      ]
-     ]
-    }
+   ]
+  },
+  {
+   "shape": "fix_forearm_turn_c_l",
+   "bone": "lowerarm_twist_01_l",
+   "angle": "forearm",
+   "keys": [
+    [
+     -120.0,
+     -2.2648
+    ],
+    [
+     -110.0,
+     -1.7187
+    ],
+    [
+     -100.0,
+     -1.3095
+    ],
+    [
+     -90.0,
+     -1.0
+    ],
+    [
+     -80.0,
+     -0.7639
+    ],
+    [
+     -70.0,
+     -0.5821
+    ],
+    [
+     -60.0,
+     -0.4408
+    ],
+    [
+     -50.0,
+     -0.3296
+    ],
+    [
+     -40.0,
+     -0.2406
+    ],
+    [
+     -30.0,
+     -0.1678
+    ],
+    [
+     -20.0,
+     -0.106
+    ],
+    [
+     -10.0,
+     -0.0513
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     10.0,
+     0.0513
+    ],
+    [
+     20.0,
+     0.106
+    ],
+    [
+     30.0,
+     0.1678
+    ],
+    [
+     40.0,
+     0.2406
+    ],
+    [
+     50.0,
+     0.3296
+    ],
+    [
+     60.0,
+     0.4408
+    ],
+    [
+     70.0,
+     0.5821
+    ],
+    [
+     80.0,
+     0.7639
+    ],
+    [
+     90.0,
+     1.0
+    ],
+    [
+     100.0,
+     1.3095
+    ],
+    [
+     110.0,
+     1.7187
+    ],
+    [
+     120.0,
+     2.2648
+    ]
+   ]
+  },
+  {
+   "shape": "fix_forearm_turn_a_r",
+   "bone": "lowerarm_twist_01_r",
+   "angle": "forearm",
+   "keys": [
+    [
+     -120.0,
+     -1.4388
+    ],
+    [
+     -110.0,
+     -0.0
+    ],
+    [
+     -100.0,
+     0.7157
+    ],
+    [
+     -90.0,
+     1.0
+    ],
+    [
+     -80.0,
+     1.0331
+    ],
+    [
+     -70.0,
+     0.928
+    ],
+    [
+     -60.0,
+     0.756
+    ],
+    [
+     -50.0,
+     0.5629
+    ],
+    [
+     -40.0,
+     0.3779
+    ],
+    [
+     -30.0,
+     0.2196
+    ],
+    [
+     -20.0,
+     0.0996
+    ],
+    [
+     -10.0,
+     0.0252
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     10.0,
+     0.0252
+    ],
+    [
+     20.0,
+     0.0996
+    ],
+    [
+     30.0,
+     0.2196
+    ],
+    [
+     40.0,
+     0.3779
+    ],
+    [
+     50.0,
+     0.5629
+    ],
+    [
+     60.0,
+     0.756
+    ],
+    [
+     70.0,
+     0.928
+    ],
+    [
+     80.0,
+     1.0331
+    ],
+    [
+     90.0,
+     1.0
+    ],
+    [
+     100.0,
+     0.7157
+    ],
+    [
+     110.0,
+     -0.0
+    ],
+    [
+     120.0,
+     -1.4388
+    ]
+   ]
+  },
+  {
+   "shape": "fix_forearm_turn_b_r",
+   "bone": "lowerarm_twist_01_r",
+   "angle": "forearm",
+   "keys": [
+    [
+     -120.0,
+     2.1359
+    ],
+    [
+     -110.0,
+     1.0
+    ],
+    [
+     -100.0,
+     0.35
+    ],
+    [
+     -90.0,
+     -0.0
+    ],
+    [
+     -80.0,
+     -0.1662
+    ],
+    [
+     -70.0,
+     -0.2223
+    ],
+    [
+     -60.0,
+     -0.2156
+    ],
+    [
+     -50.0,
+     -0.1768
+    ],
+    [
+     -40.0,
+     -0.1259
+    ],
+    [
+     -30.0,
+     -0.0759
+    ],
+    [
+     -20.0,
+     -0.0353
+    ],
+    [
+     -10.0,
+     -0.009
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     10.0,
+     -0.009
+    ],
+    [
+     20.0,
+     -0.0353
+    ],
+    [
+     30.0,
+     -0.0759
+    ],
+    [
+     40.0,
+     -0.1259
+    ],
+    [
+     50.0,
+     -0.1768
+    ],
+    [
+     60.0,
+     -0.2156
+    ],
+    [
+     70.0,
+     -0.2223
+    ],
+    [
+     80.0,
+     -0.1662
+    ],
+    [
+     90.0,
+     -0.0
+    ],
+    [
+     100.0,
+     0.35
+    ],
+    [
+     110.0,
+     1.0
+    ],
+    [
+     120.0,
+     2.1359
+    ]
+   ]
+  },
+  {
+   "shape": "fix_forearm_turn_c_r",
+   "bone": "lowerarm_twist_01_r",
+   "angle": "forearm",
+   "keys": [
+    [
+     -120.0,
+     -2.2648
+    ],
+    [
+     -110.0,
+     -1.7187
+    ],
+    [
+     -100.0,
+     -1.3095
+    ],
+    [
+     -90.0,
+     -1.0
+    ],
+    [
+     -80.0,
+     -0.7639
+    ],
+    [
+     -70.0,
+     -0.5821
+    ],
+    [
+     -60.0,
+     -0.4408
+    ],
+    [
+     -50.0,
+     -0.3296
+    ],
+    [
+     -40.0,
+     -0.2406
+    ],
+    [
+     -30.0,
+     -0.1678
+    ],
+    [
+     -20.0,
+     -0.106
+    ],
+    [
+     -10.0,
+     -0.0513
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     10.0,
+     0.0513
+    ],
+    [
+     20.0,
+     0.106
+    ],
+    [
+     30.0,
+     0.1678
+    ],
+    [
+     40.0,
+     0.2406
+    ],
+    [
+     50.0,
+     0.3296
+    ],
+    [
+     60.0,
+     0.4408
+    ],
+    [
+     70.0,
+     0.5821
+    ],
+    [
+     80.0,
+     0.7639
+    ],
+    [
+     90.0,
+     1.0
+    ],
+    [
+     100.0,
+     1.3095
+    ],
+    [
+     110.0,
+     1.7187
+    ],
+    [
+     120.0,
+     2.2648
+    ]
    ]
   },
   {
@@ -4593,81 +5118,6 @@
     [
      0,
      0
-    ]
-   ]
-  },
-  {
-   "shape": "fix_forearm_twist_r",
-   "bone": "lowerarm_twist_01_r",
-   "angle": "forearm",
-   "keys": [
-    [
-     -120,
-     1.0
-    ],
-    [
-     -105,
-     0.643
-    ],
-    [
-     -90,
-     0.414
-    ],
-    [
-     -75,
-     0.26
-    ],
-    [
-     -60,
-     0.155
-    ],
-    [
-     -45,
-     0.082
-    ],
-    [
-     -30,
-     0.035
-    ],
-    [
-     -15,
-     0.009
-    ],
-    [
-     0,
-     0
-    ],
-    [
-     15,
-     0.009
-    ],
-    [
-     30,
-     0.035
-    ],
-    [
-     45,
-     0.082
-    ],
-    [
-     60,
-     0.155
-    ],
-    [
-     75,
-     0.26
-    ],
-    [
-     90,
-     0.414
-    ],
-    [
-     105,
-     0.643
-    ],
-    [
-     120,
-     1.0
     ]
    ]
   },
@@ -5034,11 +5484,11 @@
   },
   {
    "bone": "lowerarm_twist_01_l",
-   "rule": "turn about its own length by the full twist of hand_l, up to 90 degrees. What is over 90: turn lowerarm itself about its length by .55 of it and this bone by the rest (at most 115), the hand stays where it is (so the wrist does not wring)"
+   "rule": "turn about its own length by the full twist of hand_l, up to 90 degrees. What is over 90: turn lowerarm itself about its length by .55 of it and this bone by the rest (at most 115), the hand stays where it is (so the wrist does not wring) From one pose to another it turns through 0, never the other way round through 180 degrees."
   },
   {
    "bone": "lowerarm_twist_01_r",
-   "rule": "turn about its own length by the full twist of hand_r, up to 90 degrees. What is over 90: turn lowerarm itself about its length by .55 of it and this bone by the rest (at most 115), the hand stays where it is (so the wrist does not wring)"
+   "rule": "turn about its own length by the full twist of hand_r, up to 90 degrees. What is over 90: turn lowerarm itself about its length by .55 of it and this bone by the rest (at most 115), the hand stays where it is (so the wrist does not wring) From one pose to another it turns through 0, never the other way round through 180 degrees."
   },
   {
    "bone": "thigh_twist_01_l",
@@ -5064,7 +5514,7 @@
   "both 0": "normal"
  },
  "wrist_axes": {
-  "about": "angle: wrist is how far the hand is bent to its back (+) or to its palm (-), wrist_side how far to the thumb (+) or to the little finger (-), degrees. Take the line from hand to middle_01 in the space of lowerarm_twist_01 of the same side (turn that bone first, see twist), length 1: angle = arcsin of its part along back (wrist) or along thumb (wrist_side), less the same number at rest. angle: forearm is how far lowerarm_twist_01 is turned about its own length from rest (either way counts the same).",
+  "about": "angle: wrist is how far the hand is bent to its back (+) or to its palm (-), wrist_side how far to the thumb (+) or to the little finger (-), degrees. Take the line from hand to middle_01 in the space of lowerarm_twist_01 of the same side (turn that bone first, see twist), length 1: angle = arcsin of its part along back (wrist) or along thumb (wrist_side), less the same number at rest. angle: forearm is how far lowerarm_twist_01 is turned about its own length from rest, about the line along_ of its side, + is palm up, - is palm down. The strength of fix_forearm_turn_c goes below 0 when the palm turns down.",
   "back_l": [
    -1.0,
    0.0,
@@ -5090,7 +5540,17 @@
    "up": 65,
    "to the thumb": 20,
    "to the little finger": 35
-  }
+  },
+  "along_l": [
+   0.0,
+   -0.999998,
+   0.002145
+  ],
+  "along_r": [
+   0.0,
+   0.999998,
+   -0.002145
+  ]
  },
  "hand_poses": {
   "about": "For each pose the turn of every finger bone against the bone above it (x, y, z, w), ready to be set. Things in the hand: place and turn against the bone hand_r (mirror for the left): object.",

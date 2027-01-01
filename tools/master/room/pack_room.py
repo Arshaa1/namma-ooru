@@ -41,11 +41,14 @@ def mesh(K,name,slot,mat,p,n,uv,j,w,groups,shapes=(),fine=1.,col=None,extra=None
     if col is not None:o['colour']=K.ints(np.round(col[u]*255),col.shape[1])
     fineP=(np.abs(p[u][:,0])<.745)|(slot!='hands')                # near the join with the arm every number stays exact; the rest of the hand is rounded to 0.02 mm (packs smaller)
     for s,a,b in shapes:                                           # only the points that move
-        a,b=a[u],b[u];new=s.startswith(('fix_chest','fix_elbow_4','fix_elbow_7','fix_elbow_1','fix_hip_one','fix_hip_side','fix_hip_back','fix_hip_fold')) or slot=='legs';ex=(fineP&(not new))|('rest' in s and slot!='legs');k=np.nonzero((np.abs(a).max(1)>np.where(ex,4e-6*fine,(1e-4 if new else 2e-5)*max(1,fine/3)))|(np.abs(b).max(1)>np.where(ex,1.5e-3*fine,2e-2 if new else 6e-3)))[0]
+        a,b=a[u],b[u];new=s.startswith(('fix_chest','fix_forearm_turn','fix_elbow_4','fix_elbow_7','fix_elbow_1','fix_hip_one','fix_hip_side','fix_hip_back','fix_hip_fold')) or slot=='legs';ex=(fineP&(not new))|('rest' in s and slot!='legs');k=np.nonzero((np.abs(a).max(1)>np.where(ex,4e-6*fine,(1e-4 if new else 2e-5)*max(1,fine/3)))|(np.abs(b).max(1)>np.where(ex,1.5e-3*fine,2e-2 if new else 6e-3)))[0]
         if slot=='legs' and s.endswith(('_slim','_big')):k=np.nonzero((np.abs(a).max(1)>3e-4)|(np.abs(b).max(1)>4e-2))[0]   # the leggings: what slim and big add, in steps of .08 mm
+        turn=s.startswith('fix_forearm_turn');more=turn and s.endswith(('_slim','_big'))
+        if more:k=np.nonzero((np.abs(a).max(1)>4e-4)|(np.abs(b).max(1)>6e-2))[0]
         if len(k)==0 or np.abs(a[k]).max()<2e-5:continue
         qa=np.where(ex[k],1,8)[:,None];qb=np.maximum(qa,5) if name.startswith(('Leggings','TankTop')) else qa   # cloth: the light direction to 0.1 degree is enough
         if slot=='legs':qa=qa*(2 if s.endswith(('_slim','_big')) else 1);qb=qa
+        if turn:qa=np.full_like(qa,80 if more else 36);qb=np.full_like(qb,72 if more else 44)   # the turned forearm: .08 mm, light direction to .5 degree (Full may not grow)
         if slot!='hands':nk=((p[u][k][:,1]>1.36)&(p[u][k][:,1]<1.49)&(np.abs(p[u][k][:,0])<.13))[:,None];qa=np.where(nk,3,qa);qb=np.where(nk,np.maximum(qb,16),qb)   # neck: 0.015 mm, and the light direction to 0.5 degree
         if name.startswith('TankTop') and s.startswith('fix_'):qa=np.maximum(qa,5);qb=np.maximum(qb,12)   # the top in a bending shape: .025 mm, light direction to .3 degree
         o['shapes'].append([s,K.ints(k),K.near(np.round(a[k]/PS/qa)*qa,tp,k),K.near(np.round(b[k]/NS/qb)*qb,tp,k),round(float(np.linalg.norm(a[k],axis=1).max()),6)])

@@ -8,8 +8,8 @@ rm -f "$2"/out/{hand,arm}_{work,drivers,lod}.*; "$3" "$T/build.py" "$2/cap" "$2/
 rm -f "$2"/out/che_*; "$3" "$T/chest/shape.py" "$2/out"; "$3" "$T/chest/lite.py" "$2/out"
 # the buttocks smaller, in three sizes and all hip poses
 rm -f "$2"/out/sea_*; "$3" "$T/hip/seat.py" "$2/out"
-# the left forearm of the rifle hold: its turn spread evenly from elbow to wrist
-rm -f "$2"/out/eve_*; "$3" "$T/arm/even.py" "$2/out"
+# the turn of the forearm, both arms, every angle: even from elbow to wrist, full thickness, right light directions
+rm -f "$2"/out/trn_*; "$3" "$T/arm/turn.py" "$2/out"
 # hand shapes (only when they must be made anew, before hands.py): OUT="$2/out" python hand/fist.py; hand/web.py; hand/full.py; hand/thumb_over.py (the closed fist; cushion.py is the older one)
 "$3" "$T/matte.py" "$2/out"; "$3" "$T/foot/paint.py" "$2/out"; "$3" "$T/arm/paint.py" "$2/out"
 "$3" "$T/pack.py" "$2/cap" "$2/out" glb & "$3" "$T/pack.py" "$2/cap" "$2/out" extras; wait

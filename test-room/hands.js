@@ -12,7 +12,9 @@ export const makeHands = ({ THREE, drivers, rest, next, along }) => {
     return out.slerpQuaternions(qa, clear[n], span(u, W.thumb_away) * Math.max(a, b)).slerp(qb, span(u, [mix(mix(W.thumb_free * a, W.thumb_free_wrap, oa[s].wrap), W.thumb_back[0], b), W.thumb_back[1]])); };
   // the hand turns about its length the same way round as its forearm, or the wrist would pinch to a point. k: how far (0 to 1); false: the plain way (slerp) is already right
   const DEG = 180 / Math.PI, wrap = (x) => x - 360 * Math.round(x / 360), angle = (q, a) => 2 * DEG * Math.atan2(q.x * a.x + q.y * a.y + q.z * a.z, q.w), about = (a, d) => Q().setFromAxisAngle(a, d / DEG);
-  const wrist = (s, A, B, k, out) => { const h = 'hand_' + s, t = 'lowerarm_twist_01_' + s, ax = rest[h].p.clone().normalize(), back = rest[h].q.clone().invert(), ha = A[h].q.clone().multiply(back), hb = B[h].q.clone().multiply(back), a = angle(ha, ax), b = angle(hb, ax), fore = wrap(angle(B[t].q, ax) - angle(A[t].q, ax)), d = fore + wrap(b - a - fore);
+  const wrist = (s, A, B, k, out) => { const h = 'hand_' + s, t = 'lowerarm_twist_01_' + s, ax = rest[h].p.clone().normalize(), back = rest[h].q.clone().invert(), ha = A[h].q.clone().multiply(back), hb = B[h].q.clone().multiply(back), a = angle(ha, ax), b = angle(hb, ax), fore = wrap(angle(B[t].q, ax)) - wrap(angle(A[t].q, ax)), d = fore + wrap(b - a - fore);
     if (Math.abs(d) <= 180) return false; const sa = ha.multiply(about(ax, -a)), sb = hb.multiply(about(ax, -b)); out.slerpQuaternions(sa, sb, k).multiply(about(ax, a + d * k)).multiply(rest[h].q); return true; };
-  return { isHand, overs, turn, wrist, bendOf };
+  // a forearm turns from palm up to palm down through the middle, never the other way round through 180 degrees. false: the plain way is already right
+  const forearm = (s, A, B, k, out) => { const t = 'lowerarm_twist_01_' + s, ax = rest['hand_' + s].p.clone().normalize(), a = wrap(angle(A[t].q, ax)), d = wrap(angle(B[t].q, ax)) - a; if (Math.abs(d) <= 180) return false; out.copy(about(ax, a + d * k)); return true; };
+  return { isHand, overs, turn, wrist, forearm, bendOf };
 };
