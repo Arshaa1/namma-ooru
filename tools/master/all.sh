@@ -25,3 +25,5 @@ for f in woman_master woman_phone hair_bun outfit_basic outfit_swim; do "$3" "$T
 "$3" "$T/room/pack_room.py" "$2/out" "$T/../../test-room" "$2/cap"; "$3" "$T/room/squeeze.py" "$T/../../test-room"
 # the ponytail: strand picture, shape on her head, the two packed files
 "$3" "$T/hair/strands.py" "$2/out"; "$3" "$T/hair/shape.py" "$2/out" "$2/out"; "$3" "$T/hair/pack.py" "$2/out" "$2/out" "$T/../../test-room"; node "$T/room/check_size.js"
+# the owner in the information fields of the finished files (new packed game files: run owner.py on them too)
+"$3" "$T/owner.py" "Arshaa1" "$2"/out/*.glb "$2"/out/*.fbx
