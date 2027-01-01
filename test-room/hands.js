@@ -1,0 +1,14 @@
+// The way of a hand from one pose to the next, straight out of drivers.json (hand_motion). Knows nothing of the room: give it three.js, the resting bones, and it can be used in any game.
+// The thumb leaves the fingers first, then the fingers move, the thumb lies down last. Whether the thumb is in the way is read from the real angles, never from the name of a pose.
+export const makeHands = ({ THREE, drivers, rest, next, along }) => {
+  const M = drivers.hand_motion, Q = () => new THREE.Quaternion(), ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (10 - 15 * x + 6 * x * x); }, span = (u, [a, b]) => ease((u - a) / (b - a)), mix = (a, b, t) => a + (b - a) * t;
+  const names = Object.keys(drivers.hand_poses.poses[M.clear]), clear = Object.fromEntries(names.map((n) => [n, Q().fromArray(drivers.hand_poses.poses[M.clear][n])])), isHand = new Set(names);
+  const bendOf = (n, q) => { const c = rest[next(n)].p; return THREE.MathUtils.radToDeg(c.clone().applyQuaternion(q).angleTo(c.clone().applyQuaternion(rest[n].q))); };
+  // 0 = the thumb is free, 1 = it lies over the bent fingers. P: bone name -> { q }, s: l or r
+  const over = (P, s) => M.over.reduce((a, d) => a * along(d.keys, bendOf(d.bone + '_' + s, P[d.bone + '_' + s].q)), 1), overs = (P) => ({ l: over(P, 'l'), r: over(P, 'r') });
+  // the turn of one finger bone at u (0 to 1) of the change; a, b: overs() of the first and the last pose
+  const turn = (n, qa, qb, u, oa, ob, out) => { const s = n.slice(-1), a = oa[s], b = ob[s], W = M.when;
+    if (!n.startsWith('thumb')) return out.slerpQuaternions(qa, qb, span(u, [W.fingers[0] * a, mix(1, W.fingers[1], b)]));
+    return out.slerpQuaternions(qa, clear[n], span(u, W.thumb_away) * Math.max(a, b)).slerp(qb, span(u, [mix(W.thumb_free * a, W.thumb_back[0], b), W.thumb_back[1]])); };
+  return { isHand, overs, turn, bendOf };
+};

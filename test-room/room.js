@@ -2,6 +2,7 @@
 // a button asks for them. The files come from tools/master/room/pack_room.py; the bending shapes are switched on by the list in drivers.json (master/README.md explains it).
 import * as THREE from 'three';
 import { makeGrips } from './grips.js';
+import { makeHands } from './hands.js';
 import { OrbitControls, RoomEnvironment } from 'three';
 import { FILES, net, look as lookKept, read as readFile, wear } from './parts.js';
 
@@ -145,14 +146,14 @@ async function start() {
   let pose = 'stand', t = 1, lifeOn = 1, lifeW = 1, rate = 1, paused = false, slow = false, clock = 0; const face = { shut: 0, open: 0, look: 0 }, was = { open: 0, look: 0 }; let blinkUntil = 0, blinkSeen = 1;
   // a pose with what is needed to go on from it: how low the soles are, where the feet stand, how much she sits
   const known = {}, footAt = () => SIDES.map((s) => bone['foot_' + s].getWorldPosition(V())), lowest = () => { let lo = 9; const p = V(); for (const [n, q] of SOLE) lo = Math.min(lo, p.copy(q).applyMatrix4(bone[n].matrixWorld).y); return lo; };
-  const snap = (P, seat, one, across) => { put(P); return { P, lo: lowest(), feet: footAt(), seat, one, across }; };
-  const full = (k) => { const id = k + size; if (!known[id]) { const live = read(); known[id] = snap(solve(k), POSES[k].cube ? 1 : 0, ['kick', 'side', 'back'].includes(k), ['fist', 'point', 'punch'].includes(k)); put(live); } return known[id]; };
+  const snap = (P, seat, one) => { put(P); return { P, lo: lowest(), feet: footAt(), seat, one, over: hands.overs(P) }; };
+  const full = (k) => { const id = k + size; if (!known[id]) { const live = read(); known[id] = snap(solve(k), POSES[k].cube ? 1 : 0, ['kick', 'side', 'back'].includes(k)); put(live); } return known[id]; };
   // hips and legs lead, then the trunk, then the arms, the hands last
   const LAG = Object.fromEntries(all.map((b) => [b.name, /finger|index|middle|ring|pinky|thumb/.test(b.name) ? 1 : /hand|lowerarm/.test(b.name) ? .85 : /upperarm|clavicle/.test(b.name) ? .55 : /spine|neck|Head/.test(b.name) ? .3 : 0])), soft = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (10 - 15 * x + 6 * x * x); };
-  const LIFT = [20, .5, .62, .4, .5];   // degrees, and when it is up, starts down, starts over, how long that takes
-  const blend = (A, B, u) => { const k0 = soft(u * 1.16); const late = !!B.across - !!A.across;   // a thumb that lies over the fingers comes last and goes first
-    for (const n in B.P) { const v = u * 1.16 - LAG[n] * .16, over = late && HP.poses.open[n] && n.startsWith('thumb'), x = late > 0 ? v : 1 - v, k = !over ? soft(v) : late > 0 ? soft((x - LIFT[3]) / LIFT[4]) : 1 - soft((x - LIFT[3]) / LIFT[4]);
-      bone[n].quaternion.slerpQuaternions(A.P[n].q, B.P[n].q, k); if (over && n.startsWith('thumb_01')) { const N = V(0, -1, 0).applyQuaternion(rest['hand_' + n.slice(-1)].wq.clone().invert()), d = rest[next(n)].p.clone().applyQuaternion((late > 0 ? B : A).P[n].q); bone[n].quaternion.premultiply(Q().setFromAxisAngle(d.cross(N).normalize(), rad(LIFT[0]) * soft(x / LIFT[1]) * (1 - soft((x - LIFT[2]) / (1 - LIFT[2]))))); }   // on its way it lifts, so it does not cut through the finger
+  // the fingers and the thumb have a way of their own (hands.js, drivers.json: hand_motion)
+  const hands = makeHands({ THREE, drivers, rest, next, along });
+  const blend = (A, B, u) => { const k0 = soft(u * 1.16), oa = A.over, ob = B.over;
+    for (const n in B.P) { const k = soft(u * 1.16 - LAG[n] * .16); if (hands.isHand.has(n)) hands.turn(n, A.P[n].q, B.P[n].q, u, oa, ob, bone[n].quaternion); else bone[n].quaternion.slerpQuaternions(A.P[n].q, B.P[n].q, k);
       bone[n].position.lerpVectors(A.P[n].p, B.P[n].p, k); } root.updateMatrixWorld(true); switches.seated = A.seat + (B.seat - A.seat) * k0;
     if (u > 0 && u < 1) { const f = footAt(), w = A.one || B.one ? [1] : [0, 1], m = V(), g = V(); for (const i of w) { m.add(f[i]); g.add(A.feet[i].clone().lerp(B.feet[i], k0)); } m.sub(g).divideScalar(-w.length); m.y = A.lo + (B.lo - A.lo) * k0 - lowest(); const b = bone.pelvis; b.position.copy(b.parent.worldToLocal(b.getWorldPosition(V()).add(m))); root.updateMatrixWorld(true); }
     const c = soft((switches.seated - .12) / .6); cube.visible = c > 0; cube.position.y = .23 - .47 * (1 - c); };
@@ -160,7 +161,7 @@ async function start() {
   const ORDER = ['stand', 'armsup', 'tside', 'forward', 'punch', 'squat', 'kick', 'side', 'back', 'twist', 'sit', 'open', 'fist', 'point', 'thumbsup', 'ball', 'stand'], MOVE = 1.5, HOLD = 1.1, SEG = MOVE + HOLD, WHOLE = HOLD + (ORDER.length - 1) * SEG;
   const list = { on: false, T: 0, bridge: null }, timeOf = (k) => { const i = ORDER.indexOf(k); return i ? i * SEG + HOLD * .5 : 0; };
   const listPose = () => { const x = Math.max(0, list.T - HOLD), i = Math.min(ORDER.length - 2, Math.floor(x / SEG)); return list.T < HOLD ? [ORDER[0], ORDER[0], 1] : [ORDER[i], ORDER[i + 1], Math.min(1, (x - i * SEG) / MOVE)]; };
-  let from = null, to = full('stand'), base = to; const here = () => { const b = read(); return snap(b, switches.seated, base.one, base.across); };
+  let from = null, to = full('stand'), base = to; const here = () => { const b = read(); return snap(b, switches.seated, base.one); };
   const go = (k) => { from = t < 1 || list.on ? (writeBase(), here()) : base; list.on = false; pause(false); pose = k; to = full(k); t = 0; seek(timeOf(k)); marks(); if (film.on) { film.refit(); return; } if (POSES[k].hands || (handsView && POSES[k].weapon)) view('hands'); else if (POSES[k].feet) view('feet'); else if (handsView) view('front'); else if (VIEWS[pressed.view]) view(pressed.view); };
   const playAll = () => { if (list.on && !paused) return pause(true); if (!list.on) { writeBase(); list.bridge = t < 1 ? { A: here(), u: 0 } : null; list.on = true; list.T = timeOf(pose); if (handsView) handsView = false; } pause(false); if (film.on) film.refit(); else view(VIEWS[pressed.view] && !['hands', 'feet', 'face'].includes(pressed.view) ? pressed.view : 'front'); marks(); };
   const scrub = (T) => { const first = !list.on; list.on = true; list.bridge = null; list.T = Math.min(WHOLE, Math.max(0, T)); pause(true); if (first) { handsView = false; if (film.on) film.refit(); else if (!pressed.view || pressed.view === 'hands') view('front'); } };
@@ -288,5 +289,5 @@ async function start() {
   addEventListener('resize', fit); tabs(0); for (const [g, k] of [['pose', 'stand'], ['look', 'real'], ['tone', '1'], ['eye', '0'], ['place', 'studio'], ['quality', 'auto'], ['handside', 'palm'], ['aim', 'ahead'], ['finger', '1'], ['near', ''], ['gun', 'aimbox']]) mark(g, k); boxes('bodypart'); boxes('cambox'); marks(); sizes(); setLook('real'); sharp(); view('front'); camera.position.copy(fly.p1); ctl.target.copy(fly.c1); fly = null; mark('view', 'front');
   renderer.compile(scene, camera); step(0, 0); renderer.render(scene, camera); $('#load').remove(); renderer.setAnimationLoop(loop);
   addEventListener('visibilitychange', () => { last = performance.now(); quality.rest(); });
-  window.room = { wireOf, get film() { return film; }, quality, model, detail, have, want, net, strengths, parts, wear, triangles, FILES, skeleton, cinema, placeOf, shotOf, hair, only, life, playAll, pause, slowly, scrub, list, ORDER, SEG, WHOLE, HOLD, MOVE, full, draw: () => film.draw(), go, view, setLook, setTone, resize, face, step, renderer, scene, camera, ctl, bone, meshes, shapes, bend, POSES, set, tabs, switches, part, THREE, drivers, setHand, things, grip, aim: aim_, SEAT, BACK, trigger, STANCE, POLES, known, moving, HELD, HANDS, boxes, wrist, near: (h, k) => { nearHand = h; handSide = k || handSide; mark('near', h); mark('handside', handSide); view('hands'); }, footSide: (k) => { footSide = k; mark('footside', k); view('feet'); }, handSide: (k) => { handSide = k; mark('handside', k); view('hands'); } };
+  window.room = { hands, wireOf, get film() { return film; }, quality, model, detail, have, want, net, strengths, parts, wear, triangles, FILES, skeleton, cinema, placeOf, shotOf, hair, only, life, playAll, pause, slowly, scrub, list, ORDER, SEG, WHOLE, HOLD, MOVE, full, draw: () => film.draw(), go, view, setLook, setTone, resize, face, step, renderer, scene, camera, ctl, bone, meshes, shapes, bend, POSES, set, tabs, switches, part, THREE, drivers, setHand, things, grip, aim: aim_, SEAT, BACK, trigger, STANCE, POLES, known, moving, HELD, HANDS, boxes, wrist, near: (h, k) => { nearHand = h; handSide = k || handSide; mark('near', h); mark('handside', handSide); view('hands'); }, footSide: (k) => { footSide = k; mark('footside', k); view('feet'); }, handSide: (k) => { handSide = k; mark('handside', k); view('hands'); } };
 }

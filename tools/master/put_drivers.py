@@ -1,6 +1,6 @@
-# python put_drivers.py [work folder] : Hands Part 2 without a full build. Adds the weapons to master/drivers.json and writes that file into the master GLBs that carry the grips (woman_far has a short list without them and stays; only the text part "extras" changes: the number part is copied byte for byte) and into test-room/data/lite.bin (only its header).
+# python put_drivers.py [work folder] : weapons and the hand in motion (hand/motion/rule.py) without a full build. Adds them to master/drivers.json and writes that file into the master GLBs that carry the grips (woman_far has a short list without them and stays; only the text part "extras" changes: the number part is copied byte for byte) and into test-room/data/lite.bin (only its header).
 import sys,os,json,hashlib,struct,gzip,numpy as np
-T=os.path.dirname(os.path.abspath(__file__));R=T+'/../..';sys.path.insert(0,T+'/hand');import weapons
+T=os.path.dirname(os.path.abspath(__file__));R=T+'/../..';sys.path[:0]=[T+'/hand',T+'/hand/motion'];import weapons,rule
 M=R+'/master/';drv=json.load(open(M+'drivers.json'))
 def glb(b):n=struct.unpack('<I',b[12:16])[0];return json.loads(b[20:20+n]),b[20+n:]
 g,_=glb(open(M+'woman_master.glb','rb').read());nodes=g['nodes'];up={c:i for i,n in enumerate(nodes) for c in n.get('children',[])};ID={n.get('name'):i for i,n in enumerate(nodes)}
@@ -17,7 +17,7 @@ def quatpose(R_):                                                # the same as i
     return o
 if __name__=='__main__':
     old=drv['hand_poses']['poses']['glass'];new=quatpose(json.load(open(T+'/hand/grips.json'))['glass']['turn']);d=max(min(np.abs(np.array(old[k])-new[k]).max(),np.abs(np.array(old[k])+new[k]).max()) for k in old);print('check: finger turns of the glass made here and in the full build differ by %.6f'%d);assert d<2e-4
-    weapons.add(drv,N,quatpose);json.dump(drv,open(M+'drivers.json','w'),indent=1)
+    weapons.add(drv,N,quatpose);rule.add(drv);json.dump(drv,open(M+'drivers.json','w'),indent=1)
     if 'only' not in sys.argv:
         for f in sorted(os.listdir(M)):
             if not f.endswith('.glb'):continue

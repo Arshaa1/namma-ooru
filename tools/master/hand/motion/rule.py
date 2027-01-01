@@ -1,0 +1,26 @@
+# Hands in motion: when the shapes of the closed hand are on, and the way of the fingers and the thumb between two poses. add(drv) writes both into drivers.json (called by hands.py and put_drivers.py).
+# The shapes themselves and all finished poses stay as they are (the strengths in every finished pose are the same: test.py same). Only the strengths BETWEEN the poses change:
+# before, fill_65, fill_80 and fill_fist were told apart by the thumb alone, so a thumb that moved before the fingers pulled the skin to a shape made for other fingers: torn skin beside the index finger.
+# Now the bend of the index finger says WHICH shape, the bend of the thumb only HOW MUCH, and all shapes of the pressed thumb fade together (25 to 50 degrees).
+K=lambda *k:[list(x) for x in k]
+KEYS={'fist_thumb':{'thumb_03':K((25,0),(50,1)),'middle_01':K((60,0),(88,1))},
+ 'web':{'thumb_03':K((25,0),(42.5,.8333),(45,1)),'middle_01':K((57,0),(75,1))},
+ 'web_grip':{'thumb_01':K((20,1),(30,0)),'index_01':K((45,0),(60,1)),'thumb_03':K((30,1),(45,0)),'index_02':K((85,1),(100,0))},
+ 'fill_50':{'thumb_03':K((15.5,0),(22,1),(27.1,1),(35.3,0)),'index_01':K((20.5,0),(44.5,1)),'index_02':K((62,1),(72.4,0)),'thumb_01':K((9,1),(24.5,0))},
+ 'fill_65':{'thumb_03':K((27.1,0),(35.3,1),(43.4,0)),'index_01':K((30,0),(44,1)),'thumb_02':K((8,0),(14,1)),'index_02':K((85,1),(95,0))},
+ 'fill_80':{'thumb_03':K((35.3,0),(43.4,1),(43.715,.9711)),'index_01':K((30,0),(44,1)),'thumb_02':K((8,0),(14,1)),'index_02':K((91,1),(112,.00313))},
+ 'fill_fist':{'thumb_03':K((25,0),(50,.99696)),'index_02':K((91,0),(112,1))},
+ 'fill_point':{'thumb_03':K((25,0),(47,1)),'middle_02':K((88,0),(103,1)),'index_01':K((10,1),(50,0))}}
+MOTION={'about':"The way of the hand from one pose to another, so that no finger goes through another and no shape is pulled the wrong way. u = 0 to 1, how far the change has come; ease(x) = x*x*x*(10-15x+6xx), x held between 0 and 1; span(a,b) = ease((u-a)/(b-a)). 1) For the first and the last pose work out over: how much the thumb lies over the bent fingers, from the real bends: the strengths of the lines of over, multiplied (like also). A = over of the first pose, B = over of the last. When a change starts before the last one has finished, the first pose is the hand as it is at that moment. 2) Index, middle, ring and little finger: every bone turns from first to last (slerp) by span(fingers[0]*A, 1-(1-fingers[1])*B): the fingers wait for the thumb only where it lies over them. 3) Thumb bones: first turn from the first pose towards the pose clear by span(thumb_away)*max(A,B), then from there to the last pose by span(x, thumb_back[1]), x = thumb_free*A*(1-B) + thumb_back[0]*B. Left and right hand each by itself. 4) After that work out the strengths of all shapes (correctives) from the real angles, in every picture. Never fade shapes by the name of a pose or by time.",
+ 'seconds':1.2,'clear':'box','over':[{'bone':'thumb_03','keys':K((25,0),(35,1))},{'bone':'middle_01','keys':K((50,0),(65,1))}],
+ 'when':{'thumb_away':[0,.5],'fingers':[.1,.9],'thumb_back':[.45,1],'thumb_free':.25}}
+def line(k,s,it):
+    it=[{'bone':f'{b}_{s}','keys':[list(q) for q in v]} for b,v in it.items()];return {'shape':f'fix_{k}_{s}',**it[0],'also':it[1:]}
+def add(drv):
+    L=drv['correctives']
+    for i,d in enumerate(L):
+        k=d['shape'];n=k[4:-2]
+        if k[-2:] in('_l','_r') and n in KEYS:L[i]=line(n,k[-1],KEYS[n])
+    drv['hand_motion']=MOTION
+    s=' The way of the fingers and the thumb from one hand pose to another: see hand_motion.'
+    if s not in drv['about']:drv['about']+=s

@@ -1,5 +1,5 @@
 {
- "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says also: work out each line of it in the same way and multiply all the strengths. Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise (the fix_arm shapes have only X_big). angle: lift and angle: plane say where the upper arm points, see arm_axes; angle: twist is the turn of the upper arm about its own length against its resting place on the collarbone, + or -. angle: wrist, see wrist_axes. The finger shapes (fix_index_01_l and so on) and part of size, elbow, seat and wrist are on the mesh Hands: give every mesh the same strengths.",
+ "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says also: work out each line of it in the same way and multiply all the strengths. Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise (the fix_arm shapes have only X_big). angle: lift and angle: plane say where the upper arm points, see arm_axes; angle: twist is the turn of the upper arm about its own length against its resting place on the collarbone, + or -. angle: wrist, see wrist_axes. The finger shapes (fix_index_01_l and so on) and part of size, elbow, seat and wrist are on the mesh Hands: give every mesh the same strengths. The way of the fingers and the thumb from one hand pose to another: see hand_motion.",
  "switches": {
   "seated": "0 = she touches no seat (stand, squat, kick, walk), 1 = she sits on something. The game sets it, no angle can know it. Go from 0 to 1 while she sits down."
  },
@@ -2899,8 +2899,12 @@
    "bone": "thumb_03_l",
    "keys": [
     [
-     30,
+     25,
      0
+    ],
+    [
+     42.5,
+     0.8333
     ],
     [
      45,
@@ -2959,6 +2963,19 @@
       ],
       [
        45,
+       0
+      ]
+     ]
+    },
+    {
+     "bone": "index_02_l",
+     "keys": [
+      [
+       85,
+       1
+      ],
+      [
+       100,
        0
       ]
      ]
@@ -3086,8 +3103,12 @@
    "bone": "thumb_03_r",
    "keys": [
     [
-     30,
+     25,
      0
+    ],
+    [
+     42.5,
+     0.8333
     ],
     [
      45,
@@ -3149,6 +3170,19 @@
        0
       ]
      ]
+    },
+    {
+     "bone": "index_02_r",
+     "keys": [
+      [
+       85,
+       1
+      ],
+      [
+       100,
+       0
+      ]
+     ]
     }
    ]
   },
@@ -3157,7 +3191,7 @@
    "bone": "thumb_03_l",
    "keys": [
     [
-     15,
+     15.5,
      0
     ],
     [
@@ -3191,11 +3225,11 @@
      "bone": "index_02_l",
      "keys": [
       [
-       69,
+       62,
        1
       ],
       [
-       72.2,
+       72.4,
        0
       ]
      ]
@@ -3204,11 +3238,11 @@
      "bone": "thumb_01_l",
      "keys": [
       [
-       9.6,
+       9,
        1
       ],
       [
-       12.4,
+       24.5,
        0
       ]
      ]
@@ -3258,6 +3292,19 @@
        1
       ]
      ]
+    },
+    {
+     "bone": "index_02_l",
+     "keys": [
+      [
+       85,
+       1
+      ],
+      [
+       95,
+       0
+      ]
+     ]
     }
    ]
   },
@@ -3274,8 +3321,8 @@
      1
     ],
     [
-     54.3,
-     0
+     43.715,
+     0.9711
     ]
    ],
    "also": [
@@ -3304,6 +3351,19 @@
        1
       ]
      ]
+    },
+    {
+     "bone": "index_02_l",
+     "keys": [
+      [
+       91,
+       1
+      ],
+      [
+       112,
+       0.00313
+      ]
+     ]
     }
    ]
   },
@@ -3312,12 +3372,12 @@
    "bone": "thumb_03_l",
    "keys": [
     [
-     43.4,
+     25,
      0
     ],
     [
-     54.3,
-     1
+     50,
+     0.99696
     ]
    ],
    "also": [
@@ -3325,11 +3385,11 @@
      "bone": "index_02_l",
      "keys": [
       [
-       78,
+       91,
        0
       ],
       [
-       90,
+       112,
        1
       ]
      ]
@@ -3341,7 +3401,7 @@
    "bone": "thumb_03_l",
    "keys": [
     [
-     30,
+     25,
      0
     ],
     [
@@ -3383,7 +3443,7 @@
    "bone": "thumb_03_r",
    "keys": [
     [
-     15,
+     15.5,
      0
     ],
     [
@@ -3417,11 +3477,11 @@
      "bone": "index_02_r",
      "keys": [
       [
-       69,
+       62,
        1
       ],
       [
-       72.2,
+       72.4,
        0
       ]
      ]
@@ -3430,11 +3490,11 @@
      "bone": "thumb_01_r",
      "keys": [
       [
-       9.6,
+       9,
        1
       ],
       [
-       12.4,
+       24.5,
        0
       ]
      ]
@@ -3484,6 +3544,19 @@
        1
       ]
      ]
+    },
+    {
+     "bone": "index_02_r",
+     "keys": [
+      [
+       85,
+       1
+      ],
+      [
+       95,
+       0
+      ]
+     ]
     }
    ]
   },
@@ -3500,8 +3573,8 @@
      1
     ],
     [
-     54.3,
-     0
+     43.715,
+     0.9711
     ]
    ],
    "also": [
@@ -3530,6 +3603,19 @@
        1
       ]
      ]
+    },
+    {
+     "bone": "index_02_r",
+     "keys": [
+      [
+       91,
+       1
+      ],
+      [
+       112,
+       0.00313
+      ]
+     ]
     }
    ]
   },
@@ -3538,12 +3624,12 @@
    "bone": "thumb_03_r",
    "keys": [
     [
-     43.4,
+     25,
      0
     ],
     [
-     54.3,
-     1
+     50,
+     0.99696
     ]
    ],
    "also": [
@@ -3551,11 +3637,11 @@
      "bone": "index_02_r",
      "keys": [
       [
-       78,
+       91,
        0
       ],
       [
-       90,
+       112,
        1
       ]
      ]
@@ -3567,7 +3653,7 @@
    "bone": "thumb_03_r",
    "keys": [
     [
-     30,
+     25,
      0
     ],
     [
@@ -11130,6 +11216,54 @@
     -0.945538,
     0.325511
    ]
+  }
+ },
+ "hand_motion": {
+  "about": "The way of the hand from one pose to another, so that no finger goes through another and no shape is pulled the wrong way. u = 0 to 1, how far the change has come; ease(x) = x*x*x*(10-15x+6xx), x held between 0 and 1; span(a,b) = ease((u-a)/(b-a)). 1) For the first and the last pose work out over: how much the thumb lies over the bent fingers, from the real bends: the strengths of the lines of over, multiplied (like also). A = over of the first pose, B = over of the last. When a change starts before the last one has finished, the first pose is the hand as it is at that moment. 2) Index, middle, ring and little finger: every bone turns from first to last (slerp) by span(fingers[0]*A, 1-(1-fingers[1])*B): the fingers wait for the thumb only where it lies over them. 3) Thumb bones: first turn from the first pose towards the pose clear by span(thumb_away)*max(A,B), then from there to the last pose by span(x, thumb_back[1]), x = thumb_free*A*(1-B) + thumb_back[0]*B. Left and right hand each by itself. 4) After that work out the strengths of all shapes (correctives) from the real angles, in every picture. Never fade shapes by the name of a pose or by time.",
+  "seconds": 1.2,
+  "clear": "box",
+  "over": [
+   {
+    "bone": "thumb_03",
+    "keys": [
+     [
+      25,
+      0
+     ],
+     [
+      35,
+      1
+     ]
+    ]
+   },
+   {
+    "bone": "middle_01",
+    "keys": [
+     [
+      50,
+      0
+     ],
+     [
+      65,
+      1
+     ]
+    ]
+   }
+  ],
+  "when": {
+   "thumb_away": [
+    0,
+    0.5
+   ],
+   "fingers": [
+    0.1,
+    0.9
+   ],
+   "thumb_back": [
+    0.45,
+    1
+   ],
+   "thumb_free": 0.25
   }
  }
 }
