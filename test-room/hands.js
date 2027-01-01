@@ -5,7 +5,7 @@ export const makeHands = ({ THREE, drivers, rest, next, along }) => {
   const names = Object.keys(drivers.hand_poses.poses[M.clear]), clear = Object.fromEntries(names.map((n) => [n, Q().fromArray(drivers.hand_poses.poses[M.clear][n])])), isHand = new Set(names);
   const bendOf = (n, q) => { const c = rest[next(n)].p; return THREE.MathUtils.radToDeg(c.clone().applyQuaternion(q).angleTo(c.clone().applyQuaternion(rest[n].q))); };
   // 0 = the thumb is free, 1 = it lies over the bent fingers. P: bone name -> { q }, s: l or r
-  const over = (P, s) => M.over.reduce((a, d) => a * along(d.keys, bendOf(d.bone + '_' + s, P[d.bone + '_' + s].q)), 1), overs = (P) => ({ l: over(P, 'l'), r: over(P, 'r') });
+  const over = (P, s) => Math.max(...M.over.map((g) => g.reduce((a, d) => a * along(d.keys, bendOf(d.bone + '_' + s, P[d.bone + '_' + s].q)), 1))), overs = (P) => ({ l: over(P, 'l'), r: over(P, 'r') });
   // the turn of one finger bone at u (0 to 1) of the change; a, b: overs() of the first and the last pose
   const turn = (n, qa, qb, u, oa, ob, out) => { const s = n.slice(-1), a = oa[s], b = ob[s], W = M.when;
     if (!n.startsWith('thumb')) return out.slerpQuaternions(qa, qb, span(u, [W.fingers[0] * a, mix(1, W.fingers[1], b)]));

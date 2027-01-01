@@ -2816,7 +2816,15 @@
      0
     ],
     [
-     100,
+     88,
+     0.3333
+    ],
+    [
+     98,
+     0.35
+    ],
+    [
+     104,
      1
     ]
    ],
@@ -3020,7 +3028,15 @@
      0
     ],
     [
-     100,
+     88,
+     0.3333
+    ],
+    [
+     98,
+     0.35
+    ],
+    [
+     104,
      1
     ]
    ],
@@ -3305,6 +3321,19 @@
        0
       ]
      ]
+    },
+    {
+     "bone": "thumb_01_l",
+     "keys": [
+      [
+       12,
+       1
+      ],
+      [
+       16,
+       0
+      ]
+     ]
     }
    ]
   },
@@ -3355,6 +3384,14 @@
     {
      "bone": "index_02_l",
      "keys": [
+      [
+       74,
+       0
+      ],
+      [
+       75.834,
+       1
+      ],
       [
        91,
        1
@@ -3557,6 +3594,19 @@
        0
       ]
      ]
+    },
+    {
+     "bone": "thumb_01_r",
+     "keys": [
+      [
+       12,
+       1
+      ],
+      [
+       16,
+       0
+      ]
+     ]
     }
    ]
   },
@@ -3607,6 +3657,14 @@
     {
      "bone": "index_02_r",
      "keys": [
+      [
+       74,
+       0
+      ],
+      [
+       75.834,
+       1
+      ],
       [
        91,
        1
@@ -11219,36 +11277,66 @@
   }
  },
  "hand_motion": {
-  "about": "The way of the hand from one pose to another, so that no finger goes through another and no shape is pulled the wrong way. u = 0 to 1, how far the change has come; ease(x) = x*x*x*(10-15x+6xx), x held between 0 and 1; span(a,b) = ease((u-a)/(b-a)). 1) For the first and the last pose work out over: how much the thumb lies over the bent fingers, from the real bends: the strengths of the lines of over, multiplied (like also). A = over of the first pose, B = over of the last. When a change starts before the last one has finished, the first pose is the hand as it is at that moment. 2) Index, middle, ring and little finger: every bone turns from first to last (slerp) by span(fingers[0]*A, 1-(1-fingers[1])*B): the fingers wait for the thumb only where it lies over them. 3) Thumb bones: first turn from the first pose towards the pose clear by span(thumb_away)*max(A,B), then from there to the last pose by span(x, thumb_back[1]), x = thumb_free*A*(1-B) + thumb_back[0]*B. Left and right hand each by itself. 4) After that work out the strengths of all shapes (correctives) from the real angles, in every picture. Never fade shapes by the name of a pose or by time.",
+  "about": "The way of the hand from one pose to another, so that no finger goes through another and no shape is pulled the wrong way. u = 0 to 1, how far the change has come; ease(x) = x*x*x*(10-15x+6xx), x held between 0 and 1; span(a,b) = ease((u-a)/(b-a)). 1) For the first and the last pose work out over: how much the thumb lies over the bent fingers, from the real bends: over has groups; in a group the strengths of the lines are multiplied (like also), the greatest group counts. A = over of the first pose, B = over of the last. When a change starts before the last one has finished, the first pose is the hand as it is at that moment. 2) Index, middle, ring and little finger: every bone turns from first to last (slerp) by span(fingers[0]*A, 1-(1-fingers[1])*B): the fingers wait for the thumb only where it lies over them. 3) Thumb bones: first turn from the first pose towards the pose clear by span(thumb_away)*max(A,B), then from there to the last pose by span(x, thumb_back[1]), x = thumb_free*A*(1-B) + thumb_back[0]*B. Left and right hand each by itself. 4) After that work out the strengths of all shapes (correctives) from the real angles, in every picture. Never fade shapes by the name of a pose or by time.",
   "seconds": 1.2,
-  "clear": "box",
+  "clear": "glass",
   "over": [
-   {
-    "bone": "thumb_03",
-    "keys": [
-     [
-      25,
-      0
-     ],
-     [
-      35,
-      1
+   [
+    {
+     "bone": "thumb_03",
+     "keys": [
+      [
+       25,
+       0
+      ],
+      [
+       35,
+       1
+      ]
      ]
-    ]
-   },
-   {
-    "bone": "middle_01",
-    "keys": [
-     [
-      50,
-      0
-     ],
-     [
-      65,
-      1
+    },
+    {
+     "bone": "middle_01",
+     "keys": [
+      [
+       50,
+       0
+      ],
+      [
+       65,
+       1
+      ]
      ]
-    ]
-   }
+    }
+   ],
+   [
+    {
+     "bone": "index_02",
+     "keys": [
+      [
+       75,
+       0
+      ],
+      [
+       84,
+       1
+      ]
+     ]
+    },
+    {
+     "bone": "thumb_01",
+     "keys": [
+      [
+       22,
+       1
+      ],
+      [
+       30,
+       0
+      ]
+     ]
+    }
+   ]
   ],
   "when": {
    "thumb_away": [
@@ -11260,10 +11348,10 @@
     0.9
    ],
    "thumb_back": [
-    0.45,
+    0.5,
     1
    ],
-   "thumb_free": 0.25
+   "thumb_free": 0.35
   }
  }
 }

@@ -9,9 +9,9 @@ def lib():
     o=os.path.join(tempfile.gettempdir(),'see_%d.so'%os.getuid());c=os.path.dirname(os.path.abspath(__file__))+'/see.c'
     if not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(c):q=o+str(os.getpid());subprocess.run(['gcc','-O3','-ffast-math','-shared','-fPIC','-o',q,c,'-lm'],check=True);os.replace(q,o)
     return ctypes.CDLL(o)
-PX=.0006;_L=None;DIRS=[(0,-1,0),(0,1,0),(0,0,1),(0,0,-1),(-1,0,0),(0,-1,1),(0,1,1),(0,-1,-1),(-1,-1,0),(-1,1,0)]   # palm, back, thumb side, little finger side, tips, and between
+PX=.0006;CUFF=-.712;_L=None;DIRS=[(0,-1,0),(0,1,0),(0,0,1),(0,0,-1),(-1,0,0),(0,-1,1),(0,1,1),(0,-1,-1),(-1,-1,0),(-1,1,0)]   # palm, back, thumb side, little finger side, tips, and between
 def seen(g,P,n,fn,sharp):
-    global _L;_L=_L or lib();T=g['T'].astype('i4');fp=lambda a,t:a.ctypes.data_as(ctypes.POINTER(t));pr=g['pair'];W=H=420;c=P[g['first']].mean(0);o=[];vis=np.zeros(len(pr),bool);nf=unit(n[T].sum(1));off=(nf*fn).sum(1)<.26;cuff=(g['p'][T][:,:,0]>-.712).any(1)   # cuff: the open end at the arm, one looks into it
+    global _L;_L=_L or lib();T=g['T'].astype('i4');fp=lambda a,t:a.ctypes.data_as(ctypes.POINTER(t));pr=g['pair'];W=H=420;c=P[g['first']].mean(0);o=[];vis=np.zeros(len(pr),bool);nf=unit(n[T].sum(1));off=(nf*fn).sum(1)<.26;cuff=(g['p'][T][:,:,0]>CUFF).any(1)   # cuff: the open end at the arm, one looks into it
     for d in DIRS:
         z=np.array(d,float);z/=np.linalg.norm(z);x=np.cross([0,0,1] if abs(z[2])<.9 else [0,1,0],z);x/=np.linalg.norm(x);y=np.cross(z,x);q=((P-c)@np.stack([x,y,z],1)/PX);q[:,:2]+=W/2;q=np.ascontiguousarray(q,'f4');a,f=np.empty(W*H,'i4'),np.empty(W*H,'i4');za,zf=np.empty(W*H,'f4'),np.empty(W*H,'f4')
         _L.see(fp(q,ctypes.c_float),fp(T,ctypes.c_int),len(T),W,H,fp(a,ctypes.c_int),fp(f,ctypes.c_int),fp(za,ctypes.c_float),fp(zf,ctypes.c_float))
