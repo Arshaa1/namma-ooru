@@ -1,5 +1,6 @@
 # OUT=<work folder>/out python guns_solve.py trigger|support|fore|post|save : finds the grips of Hands Part 2, in the same way as grips.py. The finger that presses moves alone.
 import sys;ARG=sys.argv[1:];sys.argv=sys.argv[:1]
+import fist as _F;_on=_F.on;_F.on=lambda k:_on(k) if k in _F.KEYS else (lambda B:0.)     # shapes of the rolled fist only: never in these grips
 from grips import *
 import guns as GU
 MK=HERE+'/make/grip_%s.json'
@@ -63,7 +64,11 @@ def tighten(name,typ,parts,grip,strong,free=(1,)*6,ob=None,more=None,x=None,M=No
         c=M[:3,3].copy();M_=M;fun=lambda x_,o_,p_:np.r_[(x_[[3,7,11,15]]-np.array(spread))*.2,np.diff(x_[[1,5,9,13]])*.05,np.diff(x_[[2,6,10,14]])*.08,more(M_,c,x_,o_,p_) if more else []]
         x,o,cost=solve(x0=x,obj=ob(M),mob=c,grip=grip,touch=touch,n=n,prior=pr,strong=strong,free_mob=free,clear=.0004,hard=2.5,fun=fun,same=.02);M=moved(M,o,c)
     P=pose(x);d=ob(M)(P)*1000;gap={(q if isinstance(q,str) else q[0]+str(q[1]+1)):round(float(d[first[SUB_ALL[q]]].min()),2) for q in grip};print(name,'cost %.1f inside %.2f'%(cost,-d.min()),'gaps',gap,{k:round(float(v),1) for k,v in through(P).items() if v<-.3},'\n ',x.round(0).tolist(),flush=True);save(name+tag,typ,x,M,round(float(-d.min()),2),gap,parts);return x,M,cost
-def fore():tighten('fore','two-hand',GU.FORE,FA+['palm',('thumb',2),('index',0),('middle',0),('ring',0)],('palm',('index',0),('index',1),('middle',1)),(1,1,.05,.3,.3,.4),spread=(6,2,-3,-13))
+def fore(phi=40.,roll=-44.):                                       # the left hand lies diagonal under the front part, palm up: phi = how far the barrel is turned in the palm from straight across (30: start from grip_fore_start, then from each result to the next 8 degrees). roll: how far the hand is turned round the barrel (guns.py). The magazine is in the way, so it is part of the search
+    zl=GU.WEAPONS['rifle']['left'][2];mag=dict(next(p for p in GU.RIFLE if p.get('at')==[0,28,101]));mag['at']=(Ro.from_euler('z',-roll,degrees=True).apply([0,-52,101-zl+225.])+[0,80,0]).tolist();mag['turn']=[-10,0,-roll];q=json.load(open(MK%'fore'));x,M=np.array(q['x']),np.array(q['m'])
+    for p_ in(30.,38.,phi):
+        c=(M@np.r_[0,.0605,.225,1])[:3];M=moved(M,np.r_[0,0,0,0,-(p_-np.degrees(np.arctan2(-M[0,2],M[2,2]))),0],c)
+        x,M,_=tighten('fore','two-hand',GU.FORE+[mag],FA+['palm',('thumb',2),('index',0),('middle',0),('ring',0)],('palm',('index',0),('index',1),('middle',1),('ring',1),('pinky',1)),(1,1,.05,.3,.08,.4),spread=(6,2,-3,-13),steps=((12,.03),(12,.02)),x=x,M=M)
 def post():tighten('post','two-hand',GU.POST,FA+['palm',('thumb',2)],('palm',('middle',1),('ring',1)),(1,.1,1,.3,.05,.3),spread=(5,2,-3,-19))
 def sdd(p,q,n):                                                  # as sd, but sees also points that lie deep (2 cm) in the other hand
     d,i=cKDTree(q).query(p);s=((p-q[i])*n[i]).sum(1);return np.where((d<.02)&(s<0),-np.minimum(-s,d),d)

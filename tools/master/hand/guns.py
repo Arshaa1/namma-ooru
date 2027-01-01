@@ -31,5 +31,5 @@ SADDLE=[-4,43,-442]                                                # where the t
 WEAPONS={   # roll: about which axis (0 x, 1 y, 2 z) and how many degrees the left hand is turned round its round handle, so that the wrist is straight; parts, the grip of each hand and where it holds (mm), where it meets the shoulder and which shoulder point of the body it wants
  'handgun':{'parts':HANDGUN,'grips':{'right':'trigger'},'left':None,'shoulder':None},
  'handgun_two':{'parts':HANDGUN,'grips':{'right':'trigger_two','left':'support'},'left':[0,0,0],'shoulder':None},
- 'rifle':{'parts':RIFLE,'grips':{'right':'trigger','left':'fore'},'left':[0,80,162],'lean':LEAN['rifle'],'roll':[2,30],'shoulder':(BUTT,'pocket')},
+ 'rifle':{'parts':RIFLE,'grips':{'right':'trigger','left':'fore'},'left':[0,80,192],'lean':LEAN['rifle'],'roll':[2,44],'shoulder':(BUTT,'pocket')},
  'launcher':{'parts':LAUNCHER,'grips':{'right':'trigger','left':'post'},'left':[0,8,140],'lean':LEAN['launcher'],'roll':[1,-110],'shoulder':(SADDLE,'top')}}
