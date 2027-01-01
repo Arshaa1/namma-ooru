@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Model test room</title>
-<meta name="claude:search" content="A 3D test room for one character model of a woman. Turn the camera, zoom in, change her body size and skin tone, switch between real skin, grey clay and skeleton, try poses and face movements, play all poses, and take a picture. A cinematic mode adds four places, film light, camera moves and hair. Opens with a light model; full detail, single parts, hair and film scenes load on tap. Plain light grey room with a one metre floor grid, made for a phone.">
+<meta name="claude:search" content="A 3D test room for one character model of a woman. Turn the camera, zoom in, change her body size and skin tone, switch between real skin, grey clay and skeleton, try poses and face movements, pick any activity from two lists, play all of them one by one, mark each as OK or as a problem, and take a picture. A cinematic mode adds four places, film light, camera moves and hair. Opens with a light model; full detail, single parts, hair and film scenes load on tap. Plain light grey room with a one metre floor grid, made for a phone.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 :root{color-scheme:light;--ink:#1c1d1f;--soft:#5b5f66;--card:#ffffffee;--line:#d3d5d9;--on:#1c1d1f}
@@ -8,26 +8,46 @@
 html,body{height:100%}body{margin:0;overflow:hidden;background:#d9dadc;color:var(--ink);font:16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #info{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));padding:6px 10px;border-radius:10px;background:var(--card);font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none;max-width:calc(100% - 150px)}
-.bare #info,.bare #shot,.bare #panel{display:none}#hint{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#1c1d1fcc;color:#fff;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}#hint.open{opacity:1}
+[hidden]{display:none!important}
+:root{--safe:env(safe-area-inset-bottom);--b:clamp(40px,calc((33.3vh - 36px - var(--safe))/4),52px)}
+.bare #info,.bare #shot,.bare #panel,.bare #mini,.small #panel{display:none}#hint{position:fixed;left:50%;bottom:calc(28px + var(--safe));transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#1c1d1fcc;color:#fff;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}#hint.open{opacity:1}
 #shot{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));background:var(--on);color:#fff;border-color:var(--on)}
-#panel{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:640px;background:var(--card);border-radius:16px 16px 0 0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 18px #0002}
-button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-button[aria-pressed=true],button[aria-selected=true]{background:var(--on);border-color:var(--on);color:#fff}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#fff}button:disabled{opacity:.4}
 button:focus-visible,input:focus-visible{outline:3px solid #2f74d0;outline-offset:2px}
-#tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 40px;gap:5px}#tabs button{padding:0;border-color:transparent;background:#eceded}#tabs button[aria-selected=true]{background:var(--on)}
-.page{padding-top:10px;display:none}.page.open{display:block}.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.row button{padding:0 4px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.one{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.gap{height:6px}.page .row button{font-size:14px;line-height:1.1}
-label,.name{display:block;font-size:14px;color:var(--soft);margin:2px 0 4px}.row+.name{margin-top:10px}
+#panel{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:640px;background:var(--card);border-radius:16px 16px 0 0;padding:8px 8px calc(8px + var(--safe));box-shadow:0 -2px 18px #0002}
+#panel,#idle,#play,#cams{display:grid;gap:6px}.r{display:grid;gap:5px;grid-auto-rows:var(--b)}.r button{min-height:0;padding:0 2px;line-height:1.1}
+.r small{display:block;font-size:12px;opacity:.7;font-weight:400}.pick{grid-template-columns:1fr 1fr 46px}.pick .drop{text-align:left;padding:0 22px 0 9px;position:relative;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.drop span{display:block;white-space:normal;font-size:clamp(13px,calc(var(--b)*.29),15px);line-height:1.05}.drop:after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%)}
+.go{grid-template-columns:5fr 2fr 3fr 3fr}.big{background:#1463b8;border-color:#1463b8;color:#fff;font-weight:600}.now{grid-template-columns:minmax(0,1fr) 76px 46px}.now div{align-self:center}.now div{padding-left:6px;min-width:0}.now b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar{height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}#bar i{display:block;height:100%;width:100%;background:#1463b8;transform-origin:0 0;transform:scaleX(0)}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.one{grid-template-columns:minmax(0,1fr)}.six{grid-template-columns:repeat(2,9fr) 8fr 9fr repeat(2,12fr)}.five{grid-template-columns:repeat(5,minmax(0,1fr))}.six button{font-size:13.5px;padding:0}.five button{font-size:15px}
+#ok{border:2px solid #1c7c3c;color:#14602d;font-weight:600}#ok[aria-pressed=true]{background:#1c7c3c;color:#fff}#bad{border:2px solid #b3261e;color:#9c1c15;font-weight:600}#bad[aria-pressed=true]{background:#b3261e;color:#fff}
+#more{display:grid;gap:6px}.head{grid-template-columns:5fr 3fr 46px}#pages{height:calc(3*var(--b) + 12px);overflow-y:auto;overscroll-behavior:contain;padding:0 2px}.page .r{grid-auto-rows:minmax(44px,auto)}.page .r+.r{margin-top:6px}.page button{font-size:15px}
+.name,label{display:block;font-size:14px;color:var(--soft);margin:8px 0 4px}.page>.name:first-child,.page>label:first-child{margin-top:0}
 input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--on)}.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin:-6px 0 8px}
 #tones{display:flex;gap:10px}#tones button{flex:1;max-width:64px;min-height:44px;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}#tones button[aria-pressed=true]{box-shadow:0 0 0 3px var(--on)}
-#note{font-size:14px;color:var(--soft);margin:8px 2px 0}#note:empty{display:none}#net{font-size:13px;color:var(--soft);margin:8px 2px 0}[hidden]{display:none!important}
+#lists{height:calc(3*var(--b) + 12px);overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:44px;gap:5px;align-content:start}#lists button{min-height:0;padding:0 4px;font-size:15px;line-height:1.1}.drop[aria-expanded=true]{border:2px solid var(--on)}
+#note{position:absolute;left:8px;bottom:100%;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#1c1d1fdd;color:#fff;font-size:15px;pointer-events:none}#note:empty{display:none}#net{font-size:13px;color:var(--soft);margin:8px 2px 0}
+#mini{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + var(--safe));display:none;gap:8px;align-items:center}.small #mini{display:flex}#mini span{background:var(--card);border-radius:10px;padding:8px 12px;font-weight:600}#mini span:empty{display:none}#mini button{min-height:50px;background:var(--on);color:#fff}
+#report{position:fixed;inset:0;background:#f4f5f6;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + var(--safe))}#report h1{margin:0;font-size:22px}#report textarea{width:100%;max-width:640px;height:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:16px/1.45 system-ui,sans-serif;background:#fff;color:var(--ink);resize:none;-webkit-user-select:text;user-select:text}#report div{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:640px}#report button{min-height:52px}
 #load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#d9dadc;font-size:17px}#load progress{width:min(70vw,280px);accent-color:var(--on)}
 #pic{position:fixed;inset:0;background:#1c1d1ff2;display:none;grid-template-rows:minmax(0,1fr) auto auto;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));color:#fff;text-align:center}#pic.open{display:grid}#pic img{width:100%;height:100%;object-fit:contain;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}#pic div{display:flex;gap:8px;justify-content:center}#pic p{margin:0;font-size:15px}
-@media(min-width:900px){#panel{left:auto;right:14px;bottom:14px;margin:0;width:380px;border-radius:16px}}
+@media(min-width:900px){#panel{left:auto;right:14px;bottom:14px;margin:0;width:400px;border-radius:16px}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.min.js"}}</script></head><body>
 <canvas id="c" aria-label="The model in the test room"></canvas>
 <div id="info">Loading</div><button id="shot">Take picture</button>
-<div id="panel"><div id="tabs" role="tablist"></div><div id="pages"></div><p id="note" role="status"></p></div>
+<div id="panel"><p id="note" role="status"></p>
+<div id="idle"><div class="r pick"><button class="drop" data-r="groups"><small>Group</small><span id="gname"></span></button><button class="drop" data-r="acts"><small>Activity</small><span id="aname"></span></button><button data-r="hide" aria-label="Hide the buttons">▼</button></div>
+<div class="r go" id="go"><button class="big" data-r="playall">▶ Play all</button><button data-g="scope" data-k="all">All</button><button data-g="scope" data-k="group">This group</button><button data-r="speed"></button></div></div>
+<div id="play" hidden><div class="r now"><div><b id="pname"></b><p id="bar" style="margin-bottom:0"><i></i></p></div><button data-r="speed"></button><button data-r="hide" aria-label="Hide the buttons">▼</button></div>
+<div class="r four"><button data-r="prev">Back</button><button data-r="pause">Pause</button><button data-r="next">Next</button><button data-r="stop">Stop</button></div>
+<div class="r two"><button id="ok" data-r="ok">OK</button><button id="bad" data-r="bad">PROBLEM</button></div></div>
+<div id="more" hidden><div class="r head"><button class="drop" data-r="section" style="text-align:left;padding-left:10px;position:relative;font-weight:600"></button><button data-r="less">Close</button><button data-r="hide" aria-label="Hide the buttons">▼</button></div></div>
+<div id="lists" hidden></div><div id="pages" hidden></div>
+<div id="cams" class="r six"></div>
+<div id="sets" class="r five"><button data-r="size"></button><button data-r="skin"></button><button data-r="leg"></button><button data-r="lite"></button><button data-r="more"><small>Open</small>More</button></div></div>
+<div id="mini"><span id="mname"></span><button data-r="hide">▲ Buttons</button></div>
+<div id="report" hidden><h1></h1><textarea readonly aria-label="List of the problems"></textarea><div><button class="big" data-r="copy">Copy</button><button data-r="closereport">Close</button></div></div>
 <div id="hint">Tap the picture to bring the buttons back</div>
 <div id="load"><span id="lt">Loading the model</span><progress id="lp" max="1" value="0"></progress></div>
 <div id="pic"><img alt="Picture of the model"><p>Press and hold the picture to save it.</p><div><button id="save" hidden>Save</button><button id="close">Close</button></div></div>

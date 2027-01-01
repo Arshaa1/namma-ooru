@@ -269,7 +269,7 @@ Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwat
 - Cinematic (`test-room/film.js`), tab "Film": 4 places (studio, sunset, night city, daylight), key / fill / back light, soft shadow, contact shadow, skin with soft light edge, light in the eyes, 4 camera moves, blur, glow, dark edges, hair (`hair_bun.glb`), full screen (a tap brings the buttons back). The plain view stays the default and looks as before.
 - The low hero camera stays at chest height in squat, sit, kick and leg poses (owner's rule: no views between the legs).
 - Quality: Auto begins with Medium on a phone, steps down under 29 pictures per second, up over 50. Low (cinematic only) uses `woman_phone.glb` and `outfit_basic_phone.glb`. The plain view always shows the master.
-- `tools/master/room/playback.js <port>` measures the time line. `pictures.js` switches natural life off.
+- The time line is gone (now `tools/master/room/play.js`). `pictures.js` switches natural life off.
 - NOT measured: the speed on a real phone (here there is only a slow software picture: high 988 ms, medium 640, low 246 for one picture).
 - Does not look real yet: hairline and hair (dark, few strands, bare spot at the parting), eyelids (blink), eyes stare a little, skin has no fine wetness or hairs, cloth has no weave or folds, painted backgrounds, no shade where body parts touch.
 
@@ -291,7 +291,7 @@ Later, leave space, do not build: walk, run, sprint, jump, dance, swim, underwat
 - Way: shapes are added up by the page, only those in use, only the points they move, only when a strength changes (`parts.js`, `wear`). Hands, face, feet, rest are parts of their own. The light model throws the shadow also in Full. Now Full 251 ms (2.7 times faster), Lite 189 (3.6 times); shapes in memory 286 -> 16 (Full) / 3 MB (Lite). NOT measured: a real phone.
 - Auto works in the plain view: Lite aims at 50 pictures per second (first less sharp), Full and cinematic at 30; Full falls back to the Lite model and says so.
 - Checked: Full against the old master room, 24 poses x 3 sizes: 0.03 mm at most, pictures the same. Joins, every mix of light and full parts the room can show: gap 0.015 mm at most, direction 0.04 degrees; the join at the ankle lies under the leggings (the full foot goes 2 cm higher under the hem, or a light spot showed under the light leggings). Lite against Full: skin 0.19 mm, hands 0.11 mm, clothes 1.4 mm on average (the phone outfit sits a little further out).
-- Tests: `room/tap1.js <port> 1|2`, `tap2.js`, `tap3.js <port> a|b`, `playback.js`, `check_size.js`.
+- Tests: now others, see TEST ROOM ON THE PHONE at the end. `check_size.js`.
 
 ## HANDS PART 1: fist, wrist, pointing, daily grips (master and test room), waits for the owner's OK
 - CLAUDE.md is on `main` (commit 18919ff, only that file; the live game did not change).
@@ -535,9 +535,19 @@ Test both in Lite first.
 
 Owner: rifle left hand, two-hand and one-hand pistol APPROVED and locked (hands, gun places, arms). Right hand on rifle and launcher stays as it is for now.
 
-## FOREARM TURN (done, in the test room, WAITS FOR THE OWNER'S OK; guide 25; backup branch `backup-before-forearm`)
+## FOREARM TURN (APPROVED and LOCKED: both arms, all turns, all weapon poses; guide 25; backup branch `backup-before-forearm`)
 - Cause 1 (the ridge): LIGHT directions. `fix_forearm_twist` had the light directions of its own puffed-up form, not of the turned skin: wrong by up to 35 degrees at 110 degrees of turn, before the middle one way, behind it the other way. Cause 2: the two bones did up to 26 % of the turn in one tenth of the forearm, and 10-17 mm of girth was lost.
 - Fix: `arm/turn.py` (was `arm/even.py`): shapes `fix_forearm_turn_a/_b/_c` (each _l/_r, and _slim/_big), exact for every angle by calculation; skin weights and bones unchanged. Gone: `fix_forearm_twist`, `fix_forearm_even_l` (rifle only). Angle `forearm` is signed now (+ palm up). Strengths go below 0 and above 1: no clamping in the engine.
 - Found on the way: between palm down and palm far up the forearm turned the back way round through 180 degrees. Now through 0 (`hands.js`: `forearm`, `wrist`).
 - Trap: a shape that thickens the skin to undo the thinning of the bones must get the light directions of the FINISHED skin, brought back through the bones; never those of the thick form.
 - Checks: palm down to up (-110 to 110) in 5 degree steps, both arms, 3 sizes: girth -1.4 / +2.1 mm at most, most of the turn in one tenth 17 %, light error 4-5 degrees at every angle (the same as standing). 59 poses x 3 sizes: outside the forearm skin 0.0 mm, standing 0.0 mm, join at the hand 0.0 mm. Lite 4.40 MB, 85,154 triangles; Full 2.89 MB, 82,990. Master 70,865 points, 134,424 triangles, 73 bones; shapes Body 222 -> 237, Hands 77 -> 76.
+
+## TEST ROOM ON THE PHONE (room only, the model was not changed; WAITS FOR THE OWNER'S OK; backup branch `backup-before-room-ui`)
+- Names and groups: only in `test-room/activities.js`. New movement: pose in `room.js` (POSES), then one line there. The lists and "Play all" read it. 64 activities: 59 poses (both legs) and 5 of the face.
+- Panel: four rows, one third of the screen, never another height; an open list takes the place of three rows. Before playing: lists, Play all / this group, speed, cameras, Body / Show / Leg / Model / More. While playing: name "x of 64", Back, Pause, Next, Stop, OK, PROBLEM, cameras. Everything old is under "More" (8 pages).
+- Player: 3 s each (1.2 s move). Next, Back in the middle of a move start from where she is. The old slider (time line) and slow motion are gone: Pause, Back, Next, Speed do it.
+- Camera: a button of the row frames all poses that are played, so it never has to move; turned by hand it stays; "Close to hands" goes along with the hand. She ends above the panel, measured with the real skin.
+- Poses are worked out ahead, one at a time while she stands still (`warm`), and without the breath (before, the breath of that moment was in it: up to 4.5 mm at the pistol hands).
+- Tests (`tools/master/room/`, no port needed): `lists.js <part> <of> [width height]`, `play.js all|slow|fast|taps`, `buttons.js a|b|c`, `live.js` (2 minutes), `check_size.js`.
+- Checks: 59 poses x 3 sizes the same numbers as before (difference 0). Every activity opens, all of her in the free part in 5 cameras at 393x760 and 360x640 (least 6 pixels). All speeds from start to end in order, no errors. Greatest step between two pictures 98 mm (toes, high kick left to right; the change of the standing leg there is as it always was). Sums for one picture 0.3 ms in the middle, 13 at most. Lite 4.41 MB (was 4.40), 85,154 triangles; Full 2.89 MB on top.
+- 60 pictures per second cannot be seen on this computer (no graphics chip): the owner looks at it on the phone.
