@@ -5,11 +5,11 @@ export const makeHands = ({ THREE, drivers, rest, next, along }) => {
   const names = Object.keys(drivers.hand_poses.poses[M.clear]), clear = Object.fromEntries(names.map((n) => [n, Q().fromArray(drivers.hand_poses.poses[M.clear][n])])), isHand = new Set(names);
   const bendOf = (n, q) => { const c = rest[next(n)].p; return THREE.MathUtils.radToDeg(c.clone().applyQuaternion(q).angleTo(c.clone().applyQuaternion(rest[n].q))); };
   // 0 = the thumb is free, 1 = it lies over the bent fingers. P: bone name -> { q }, s: l or r
-  const over = (P, s) => Math.max(...M.over.map((g) => g.reduce((a, d) => a * along(d.keys, bendOf(d.bone + '_' + s, P[d.bone + '_' + s].q)), 1))), overs = (P) => ({ l: over(P, 'l'), r: over(P, 'r') });
+  const group = (G, P, s) => Math.max(...G.map((g) => g.reduce((a, d) => a * along(d.keys, bendOf(d.bone + '_' + s, P[d.bone + '_' + s].q)), 1))), overs = (P) => { const o = (s) => ({ over: group(M.over, P, s), wrap: group(M.wrap, P, s) }); return { l: o('l'), r: o('r') }; };   // wrap: 1 = the closed fist, the thumb lies over the rolled fingers
   // the turn of one finger bone at u (0 to 1) of the change; a, b: overs() of the first and the last pose
-  const turn = (n, qa, qb, u, oa, ob, out) => { const s = n.slice(-1), a = oa[s], b = ob[s], W = M.when;
-    if (!n.startsWith('thumb')) return out.slerpQuaternions(qa, qb, span(u, [W.fingers[0] * a, mix(1, W.fingers[1], b)]));
-    return out.slerpQuaternions(qa, clear[n], span(u, W.thumb_away) * Math.max(a, b)).slerp(qb, span(u, [mix(W.thumb_free * a, W.thumb_back[0], b), W.thumb_back[1]])); };
+  const turn = (n, qa, qb, u, oa, ob, out) => { const s = n.slice(-1), a = oa[s].over, b = ob[s].over, W = M.when;
+    if (!n.startsWith('thumb')) return out.slerpQuaternions(qa, qb, span(u, [mix(W.fingers[0] * a, W.fingers_wrap[0], oa[s].wrap), mix(mix(1, W.fingers[1], b), W.fingers_wrap[1], ob[s].wrap)]));
+    return out.slerpQuaternions(qa, clear[n], span(u, W.thumb_away) * Math.max(a, b)).slerp(qb, span(u, [mix(mix(W.thumb_free * a, W.thumb_free_wrap, oa[s].wrap), W.thumb_back[0], b), W.thumb_back[1]])); };
   // the hand turns about its length the same way round as its forearm, or the wrist would pinch to a point. k: how far (0 to 1); false: the plain way (slerp) is already right
   const DEG = 180 / Math.PI, wrap = (x) => x - 360 * Math.round(x / 360), angle = (q, a) => 2 * DEG * Math.atan2(q.x * a.x + q.y * a.y + q.z * a.z, q.w), about = (a, d) => Q().setFromAxisAngle(a, d / DEG);
   const wrist = (s, A, B, k, out) => { const h = 'hand_' + s, t = 'lowerarm_twist_01_' + s, ax = rest[h].p.clone().normalize(), back = rest[h].q.clone().invert(), ha = A[h].q.clone().multiply(back), hb = B[h].q.clone().multiply(back), a = angle(ha, ax), b = angle(hb, ax), fore = wrap(angle(B[t].q, ax) - angle(A[t].q, ax)), d = fore + wrap(b - a - fore);

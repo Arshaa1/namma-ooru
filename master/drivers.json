@@ -3267,78 +3267,6 @@
    ]
   },
   {
-   "shape": "fix_fill_65_l",
-   "bone": "thumb_03_l",
-   "keys": [
-    [
-     27.1,
-     0
-    ],
-    [
-     35.3,
-     1
-    ],
-    [
-     43.4,
-     0
-    ]
-   ],
-   "also": [
-    {
-     "bone": "index_01_l",
-     "keys": [
-      [
-       30,
-       0
-      ],
-      [
-       44,
-       1
-      ]
-     ]
-    },
-    {
-     "bone": "thumb_02_l",
-     "keys": [
-      [
-       8,
-       0
-      ],
-      [
-       14,
-       1
-      ]
-     ]
-    },
-    {
-     "bone": "index_02_l",
-     "keys": [
-      [
-       85,
-       1
-      ],
-      [
-       95,
-       0
-      ]
-     ]
-    },
-    {
-     "bone": "thumb_01_l",
-     "keys": [
-      [
-       12,
-       1
-      ],
-      [
-       16,
-       0
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "shape": "fix_fill_80_l",
    "bone": "thumb_03_l",
    "keys": [
@@ -3410,12 +3338,12 @@
    "bone": "thumb_03_l",
    "keys": [
     [
-     25,
+     26,
      0
     ],
     [
-     50,
-     0.99696
+     61,
+     1
     ]
    ],
    "also": [
@@ -3471,6 +3399,35 @@
       [
        50,
        0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_index_roll_l",
+   "bone": "index_03_l",
+   "keys": [
+    [
+     72,
+     0
+    ],
+    [
+     88,
+     1
+    ]
+   ],
+   "also": [
+    {
+     "bone": "index_02_l",
+     "keys": [
+      [
+       95,
+       0
+      ],
+      [
+       112,
+       1
       ]
      ]
     }
@@ -3533,78 +3490,6 @@
       ],
       [
        24.5,
-       0
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "shape": "fix_fill_65_r",
-   "bone": "thumb_03_r",
-   "keys": [
-    [
-     27.1,
-     0
-    ],
-    [
-     35.3,
-     1
-    ],
-    [
-     43.4,
-     0
-    ]
-   ],
-   "also": [
-    {
-     "bone": "index_01_r",
-     "keys": [
-      [
-       30,
-       0
-      ],
-      [
-       44,
-       1
-      ]
-     ]
-    },
-    {
-     "bone": "thumb_02_r",
-     "keys": [
-      [
-       8,
-       0
-      ],
-      [
-       14,
-       1
-      ]
-     ]
-    },
-    {
-     "bone": "index_02_r",
-     "keys": [
-      [
-       85,
-       1
-      ],
-      [
-       95,
-       0
-      ]
-     ]
-    },
-    {
-     "bone": "thumb_01_r",
-     "keys": [
-      [
-       12,
-       1
-      ],
-      [
-       16,
        0
       ]
      ]
@@ -3683,12 +3568,12 @@
    "bone": "thumb_03_r",
    "keys": [
     [
-     25,
+     26,
      0
     ],
     [
-     50,
-     0.99696
+     61,
+     1
     ]
    ],
    "also": [
@@ -3744,6 +3629,35 @@
       [
        50,
        0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "shape": "fix_index_roll_r",
+   "bone": "index_03_r",
+   "keys": [
+    [
+     72,
+     0
+    ],
+    [
+     88,
+     1
+    ]
+   ],
+   "also": [
+    {
+     "bone": "index_02_r",
+     "keys": [
+      [
+       95,
+       0
+      ],
+      [
+       112,
+       1
       ]
      ]
     }
@@ -4428,184 +4342,184 @@
   "poses": {
    "fist": {
     "index_01_r": [
-     -0.43757,
-     0.56256,
-     -0.5537,
-     -0.43068
+     -0.45155,
+     0.55137,
+     -0.50191,
+     -0.49008
     ],
     "index_01_l": [
-     0.43757,
-     0.56256,
-     -0.5537,
-     0.43068
+     0.45155,
+     0.55137,
+     -0.50191,
+     0.49008
     ],
     "index_02_r": [
-     0.83836,
-     -0.02295,
-     0.00116,
-     0.54464
+     0.85685,
+     -0.02346,
+     0.0011,
+     0.51504
     ],
     "index_02_l": [
-     0.83836,
-     0.02295,
-     -0.00116,
-     0.54464
+     0.85685,
+     0.02346,
+     -0.0011,
+     0.51504
     ],
     "index_03_r": [
-     0.64251,
-     -0.01905,
-     0.0001,
-     0.76604
+     0.7006,
+     -0.02078,
+     9e-05,
+     0.71325
     ],
     "index_03_l": [
-     0.64251,
-     0.01905,
-     -0.0001,
-     0.76604
+     0.7006,
+     0.02078,
+     -9e-05,
+     0.71325
     ],
     "middle_01_r": [
-     0.48346,
-     -0.52363,
-     0.54756,
-     0.43847
+     -0.48278,
+     0.52427,
+     -0.52423,
+     -0.4661
     ],
     "middle_01_l": [
-     -0.48346,
-     -0.52363,
-     0.54756,
-     -0.43847
+     0.48278,
+     0.52427,
+     -0.52423,
+     0.4661
     ],
     "middle_02_r": [
-     0.78852,
-     -0.02727,
-     -0.00238,
-     0.6144
+     0.84754,
+     -0.02932,
+     -0.00206,
+     0.52992
     ],
     "middle_02_l": [
-     0.78852,
-     0.02727,
-     0.00238,
-     0.6144
+     0.84754,
+     0.02932,
+     0.00206,
+     0.52992
     ],
     "middle_03_r": [
-     0.56162,
-     -0.01906,
-     0.00266,
-     0.82717
+     0.57325,
+     -0.01946,
+     0.00263,
+     0.81915
     ],
     "middle_03_l": [
-     0.56162,
-     0.01906,
-     -0.00266,
-     0.82717
+     0.57325,
+     0.01946,
+     -0.00263,
+     0.81915
     ],
     "ring_01_r": [
-     0.50377,
-     -0.50414,
-     0.51107,
-     0.48049
+     0.51473,
+     -0.49294,
+     0.50257,
+     0.48938
     ],
     "ring_01_l": [
-     -0.50377,
-     -0.50414,
-     0.51107,
-     -0.48049
+     0.51473,
+     0.49294,
+     -0.50257,
+     0.48938
     ],
     "ring_02_r": [
-     0.84011,
-     -0.00512,
-     -0.00135,
-     0.5424
+     0.84803,
+     -0.00517,
+     -0.00132,
+     0.52992
     ],
     "ring_02_l": [
-     0.84011,
-     0.00512,
-     0.00135,
-     0.5424
+     0.84803,
+     0.00517,
+     0.00132,
+     0.52992
     ],
     "ring_03_r": [
-     0.56182,
-     -0.004,
-     0.00288,
-     0.82725
+     0.57356,
+     -0.00408,
+     0.00285,
+     0.81915
     ],
     "ring_03_l": [
-     0.56182,
-     0.004,
-     -0.00288,
-     0.82725
+     0.57356,
+     0.00408,
+     -0.00285,
+     0.81915
     ],
     "pinky_01_r": [
-     0.55024,
-     -0.45296,
-     0.46074,
-     0.52894
+     0.55911,
+     -0.44195,
+     0.46321,
+     0.52679
     ],
     "pinky_01_l": [
-     0.55024,
-     0.45296,
-     -0.46074,
-     0.52894
+     0.55911,
+     0.44195,
+     -0.46321,
+     0.52679
     ],
     "pinky_02_r": [
-     0.8201,
-     -0.03868,
-     0.00097,
-     0.57091
+     0.83584,
+     -0.03942,
+     0.00093,
+     0.54756
     ],
     "pinky_02_l": [
-     0.8201,
-     0.03868,
-     -0.00097,
-     0.57091
+     0.83584,
+     0.03942,
+     -0.00093,
+     0.54756
     ],
     "pinky_03_r": [
-     0.50343,
-     -0.02314,
-     -0.00251,
-     0.86372
+     0.57011,
+     -0.02621,
+     -0.00238,
+     0.82115
     ],
     "pinky_03_l": [
-     0.50343,
-     0.02314,
-     0.00251,
-     0.86372
+     0.57011,
+     0.02621,
+     0.00238,
+     0.82115
     ],
     "thumb_01_r": [
-     -0.3787,
-     0.90067,
-     0.02549,
-     -0.21152
+     -0.35103,
+     0.92982,
+     0.08704,
+     0.0681
     ],
     "thumb_01_l": [
-     0.3787,
-     0.90067,
-     0.02549,
-     0.21152
+     0.35103,
+     0.92982,
+     0.08704,
+     -0.0681
     ],
     "thumb_02_r": [
-     0.21383,
-     -0.00023,
-     0.10365,
-     0.97136
+     0.00584,
+     -0.00019,
+     0.00236,
+     0.99998
     ],
     "thumb_02_l": [
-     0.21383,
-     0.00023,
-     -0.10365,
-     0.97136
+     0.00584,
+     0.00019,
+     -0.00236,
+     0.99998
     ],
     "thumb_03_r": [
-     0.40895,
+     0.46069,
      -8e-05,
-     0.19932,
-     0.89052
+     0.22449,
+     0.8587
     ],
     "thumb_03_l": [
-     0.40895,
+     0.46069,
      8e-05,
-     -0.19932,
-     0.89052
+     -0.22449,
+     0.8587
     ]
    },
    "point": {
@@ -5880,6 +5794,188 @@
      0.00286,
      -0.03062,
      0.99944
+    ]
+   },
+   "half": {
+    "index_01_r": [
+     -0.23532,
+     0.68802,
+     -0.30184,
+     -0.61655
+    ],
+    "index_01_l": [
+     0.23532,
+     0.68802,
+     -0.30184,
+     0.61655
+    ],
+    "index_02_r": [
+     0.47698,
+     -0.01306,
+     0.00188,
+     0.87882
+    ],
+    "index_02_l": [
+     0.47698,
+     0.01306,
+     -0.00188,
+     0.87882
+    ],
+    "index_03_r": [
+     0.34187,
+     -0.01014,
+     0.00012,
+     0.93969
+    ],
+    "index_03_l": [
+     0.34187,
+     0.01014,
+     -0.00012,
+     0.93969
+    ],
+    "middle_01_r": [
+     -0.25933,
+     0.67124,
+     -0.303,
+     -0.62479
+    ],
+    "middle_01_l": [
+     0.25933,
+     0.67124,
+     -0.303,
+     0.62479
+    ],
+    "middle_02_r": [
+     0.43883,
+     -0.01518,
+     -0.00348,
+     0.89844
+    ],
+    "middle_02_l": [
+     0.43883,
+     0.01518,
+     0.00348,
+     0.89844
+    ],
+    "middle_03_r": [
+     0.29379,
+     -0.00997,
+     0.00307,
+     0.95581
+    ],
+    "middle_03_l": [
+     0.29379,
+     0.00997,
+     -0.00307,
+     0.95581
+    ],
+    "ring_01_r": [
+     -0.27491,
+     0.65762,
+     -0.27607,
+     -0.64478
+    ],
+    "ring_01_l": [
+     0.27491,
+     0.65762,
+     -0.27607,
+     0.64478
+    ],
+    "ring_02_r": [
+     0.47832,
+     -0.00292,
+     -0.00218,
+     0.87818
+    ],
+    "ring_02_l": [
+     0.47832,
+     0.00292,
+     0.00218,
+     0.87818
+    ],
+    "ring_03_r": [
+     0.29389,
+     -0.00209,
+     0.00333,
+     0.95583
+    ],
+    "ring_03_l": [
+     0.29389,
+     0.00209,
+     -0.00333,
+     0.95583
+    ],
+    "pinky_01_r": [
+     0.29332,
+     -0.63034,
+     0.25604,
+     0.67162
+    ],
+    "pinky_01_l": [
+     0.29332,
+     0.63034,
+     -0.25604,
+     0.67162
+    ],
+    "pinky_02_r": [
+     0.46268,
+     -0.02182,
+     0.00151,
+     0.88626
+    ],
+    "pinky_02_l": [
+     0.46268,
+     0.02182,
+     -0.00151,
+     0.88626
+    ],
+    "pinky_03_r": [
+     0.26076,
+     -0.01199,
+     -0.0028,
+     0.96533
+    ],
+    "pinky_03_l": [
+     0.26076,
+     0.01199,
+     0.0028,
+     0.96533
+    ],
+    "thumb_01_r": [
+     -0.3242,
+     0.93104,
+     0.10783,
+     -0.12814
+    ],
+    "thumb_01_l": [
+     0.3242,
+     0.93104,
+     0.10783,
+     0.12814
+    ],
+    "thumb_02_r": [
+     0.10864,
+     -0.00021,
+     0.05242,
+     0.9927
+    ],
+    "thumb_02_l": [
+     0.10864,
+     0.00021,
+     -0.05242,
+     0.9927
+    ],
+    "thumb_03_r": [
+     0.20968,
+     -7e-05,
+     0.10239,
+     0.97239
+    ],
+    "thumb_03_l": [
+     0.20968,
+     7e-05,
+     -0.10239,
+     0.97239
     ]
    },
    "glass": {
@@ -11499,7 +11595,7 @@
   }
  },
  "hand_motion": {
-  "about": "The way of the hand from one pose to another, so that no finger goes through another and no shape is pulled the wrong way. u = 0 to 1, how far the change has come; ease(x) = x*x*x*(10-15x+6xx), x held between 0 and 1; span(a,b) = ease((u-a)/(b-a)). 1) For the first and the last pose work out over: how much the thumb lies over the bent fingers, from the real bends: over has groups; in a group the strengths of the lines are multiplied (like also), the greatest group counts. A = over of the first pose, B = over of the last. When a change starts before the last one has finished, the first pose is the hand as it is at that moment. 2) Index, middle, ring and little finger: every bone turns from first to last (slerp) by span(fingers[0]*A, 1-(1-fingers[1])*B): the fingers wait for the thumb only where it lies over them. 3) Thumb bones: first turn from the first pose towards the pose clear by span(thumb_away)*max(A,B), then from there to the last pose by span(x, thumb_back[1]), x = thumb_free*A*(1-B) + thumb_back[0]*B. Left and right hand each by itself. 4) The bone hand: split its turn (against its resting turn) into a swing and a turn about its own length, as for the twist bones. If the turn about the length, going the same way round as lowerarm_twist_01 does, is more than 180 degrees, do not use slerp: slerp the swing and take the turn about the length in a straight line that way. Else the wrist is pinched to a point half-way (open hand to rifle, left). 5) After that work out the strengths of all shapes (correctives) from the real angles, in every picture. Never fade shapes by the name of a pose or by time.",
+  "about": "The way of the hand from one pose to another, so that no finger goes through another and no shape is pulled the wrong way. u = 0 to 1, how far the change has come; ease(x) = x*x*x*(10-15x+6xx), x held between 0 and 1; span(a,b) = ease((u-a)/(b-a)). 1) For the first and the last pose work out over: how much the thumb lies over the bent fingers, from the real bends: over has groups; in a group the strengths of the lines are multiplied (like also), the greatest group counts. A = over of the first pose, B = over of the last. When a change starts before the last one has finished, the first pose is the hand as it is at that moment. 2) Index, middle, ring and little finger: every bone turns from first to last (slerp) by span(fingers[0]*A, 1-(1-fingers[1])*B): the fingers wait for the thumb only where it lies over them. In the closed fist the thumb lies OVER the rolled fingers (wrap, worked out like over: WA for the first pose, WB for the last), so there the fingers are first all the way in and the thumb closes after them, and the other way round when it opens: the two numbers become mix(fingers[0]*A, fingers_wrap[0], WA) and mix(1-(1-fingers[1])*B, fingers_wrap[1], WB), mix(a,b,t) = a+(b-a)*t. 3) Thumb bones: first turn from the first pose towards the pose clear by span(thumb_away)*max(A,B), then from there to the last pose by span(x, thumb_back[1]), x = mix(mix(thumb_free*A, thumb_free_wrap, WA), thumb_back[0], B). Left and right hand each by itself. 4) The bone hand: split its turn (against its resting turn) into a swing and a turn about its own length, as for the twist bones. If the turn about the length, going the same way round as lowerarm_twist_01 does, is more than 180 degrees, do not use slerp: slerp the swing and take the turn about the length in a straight line that way. Else the wrist is pinched to a point half-way (open hand to rifle, left). 5) After that work out the strengths of all shapes (correctives) from the real angles, in every picture. Never fade shapes by the name of a pose or by time.",
   "seconds": 1.2,
   "clear": "glass",
   "over": [
@@ -11560,10 +11656,44 @@
     }
    ]
   ],
+  "wrap": [
+   [
+    {
+     "bone": "index_02",
+     "keys": [
+      [
+       112,
+       0
+      ],
+      [
+       117,
+       1
+      ]
+     ]
+    },
+    {
+     "bone": "thumb_03",
+     "keys": [
+      [
+       45,
+       0
+      ],
+      [
+       60,
+       1
+      ]
+     ]
+    }
+   ]
+  ],
   "when": {
    "thumb_away": [
     0,
     0.5
+   ],
+   "fingers_wrap": [
+    0.35,
+    0.65
    ],
    "fingers": [
     0.1,
@@ -11573,7 +11703,8 @@
     0.5,
     1
    ],
-   "thumb_free": 0.35
+   "thumb_free": 0.35,
+   "thumb_free_wrap": 0.55
   }
  },
  "foot_axes": {

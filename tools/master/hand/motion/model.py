@@ -19,7 +19,7 @@ class Hand:
         s.r0={n:Ro.from_quat(s.rest[n]).apply(s.next[n]) for n in BN};P=s.D['hand_poses']['poses'];s.P={k:{n:np.array(v[n]) for n in BN if n in v} for k,v in P.items()}
         for k,v in s.P.items():
             for n in BN:v.setdefault(n,s.rest[n])
-        s.P['half']={n:slerp(s.rest[n],s.P['fist'][n],.5) for n in BN};s.P['rest']={n:s.rest[n] for n in BN}
+        s.P['rest']={n:s.rest[n] for n in BN}
     def bends(s,Q):
         o={}
         for n in BN:a=Ro.from_quat(Q[n]).apply(s.next[n]);o[n]=float(np.degrees(np.arctan2(np.linalg.norm(np.cross(a,s.r0[n])),a@s.r0[n])))

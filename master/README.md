@@ -38,7 +38,7 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 ## Grips and holding points
 `drivers.json` holds everything a game needs; no grip needs a shape of its own.
 
-Muscle between thumb and index finger: `fix_fill_50/65/80` (half closed, on the way to the fist), `fix_fill_fist`, `fix_fill_point`, each `_l/_r`. The bend of the index finger says which of them is on, the bend of the thumb how much (`keys` and `also` in `drivers.json`). They are 0 in relaxed, open, thumbs up, pistol and all grips. They also carry the knuckles and tendons of the closed hand.
+Muscle between thumb and index finger: `fix_fill_50/80` (half closed, on the way to the fist), `fix_index_roll` (fingers closed, thumb still away), `fix_fill_fist`, `fix_fill_point`, each `_l/_r`. The bend of the index finger says which of them is on, the bend of the thumb how much (`keys` and `also` in `drivers.json`). They are 0 in relaxed, open, thumbs up, pistol and all grips. They also carry the knuckles and tendons of the closed hand.
 - `grips.types`: round, fingertip, tool, hook, two-hand, trigger. `grips.hands.<name>`: `type`, and for `right` and `left` the holding point in the space of the hand bone.
 - `hand_poses.poses.<name>`: the finger turns of that grip.
 - `things.<name>`: `grip` (which grip it uses), `both` (two hands), `points` (`right`, `left`, `shoulder`) in the space of the object, `parts` (the simple object).
@@ -72,3 +72,5 @@ The test room does not open these files. It opens small packed copies of the sam
 - Made by `tools/master/upper.py` (part of `all.sh`). Give the outfit the same strengths as the body.
 
 Neck, neckline and fist round: the neck is one even surface with soft forms (same points and triangles); `fix_fill_fist_l/_r` now also lay the palm against the index finger; the tank top has a round neckline that stays even in every pose.
+
+Closed fist (thumb over the fingers): pose `fist` is new, `half` (half closed) is its own pose in `hand_poses`. `fix_index_roll_l/r` takes the place of `fix_fill_65_l/r`; `fix_fill_fist_l/r` is only for the closed fist. On the way to the fist the fingers close first, then the thumb: `wrap`, `fingers_wrap` and `thumb_free_wrap` in `hand_motion` of `drivers.json`.
