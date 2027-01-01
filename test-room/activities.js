@@ -8,7 +8,7 @@ export const GROUPS = [
     ['armsup', 'Arms up'], ['forward', 'Arms forward'], ['tside', 'Arms to side'], ['armsback', 'Arms back'], ['across', 'Arms crossed'], ['elbows', 'Elbows bent'], ['punch', 'Punch'],
     ['headleft', 'Head turned'], ['headup', 'Look up'], ['headdown', 'Look down']]],
   ['Hands', [
-    ['relaxed', 'Relaxed hand'], ['open', 'Open hand'], ['half', 'Half closed'], ['fist', 'Fist'], ['point', 'Pointing'], ['thumbsup', 'Thumbs up'], ['pistol', 'Pistol grip'], ['ball', 'Hold ball'],
+    ['relaxed', 'Relaxed hand'], ['open', 'Open hand'], ['half', 'Half closed'], ['loose', 'Loose fist'], ['fist', 'Fist'], ['point', 'Pointing'], ['thumbsup', 'Thumbs up'], ['pistol', 'Pistol grip'], ['ball', 'Hold ball'],
     ['wristturn', 'Palm up'], ['palmdown', 'Palm down'], ['wristup', 'Wrist up'], ['wristdown', 'Wrist down'], ['wristthumb', 'Wrist to thumb side'], ['wristlittle', 'Wrist to little finger']]],
   ['Daily grips', [
     ['phone', 'Phone'], ['glass', 'Glass'], ['cup', 'Cup'], ['spoon', 'Spoon'], ['food', 'Food'], ['knife', 'Knife'], ['pan', 'Pan'], ['bag', 'Bag'], ['box', 'Box']]],

@@ -3,10 +3,10 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 
 | File | Triangles | Shapes |
 |---|---|---|
-| woman_master .glb .fbx | 134,448 | 151 (hands 70) |
-| woman_phone .glb .fbx | 29,676 | 151 (hands 70) |
-| woman_middle .glb | 11,445 | 149 (no blink) |
-| woman_far .glb | 3,051 | 60 |
+| woman_master .glb .fbx | 134,424 | 237 (hands 82) |
+| woman_phone .glb .fbx | 29,698 | 237 (hands 82) |
+| woman_middle .glb | 11,467 | 235 (no blink) |
+| woman_far .glb | 3,075 | 60 |
 | hair_bun .glb .fbx | 39,385 | - |
 | outfit_basic .glb .fbx (tank top, leggings) | 36,865 | as the body |
 | outfit_basic_phone / _middle .glb | 8,096 / 3,163 | as the body |
@@ -21,7 +21,7 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 - Shoulder round: `fix_arm_<direction>_l/_r` for 11 directions of the arm (side45, side90, side135, front45, across45, front90, across90, front135, across135, back45, up180) and `fix_arm_twist_l/_r`. Only the big size has add-ons (`_big`).
 - **The collarbone must move with the arm.** Rule: `collarbone` in `drivers.json` (`raise` by the lift of the arm, `reach` by its direction, `reach_fade`). The three angles of the arm (lift, plane, twist) are explained in `arm_axes`. Set the collarbone first, then the upper arm. There is no shoulder blade bone: the skin over the blade follows the collarbone bone.
 - Hand round: the hands are a mesh of their own, `Hands` (both hands, own pictures `hands_*`), joined to the arm at the wrist point for point. Give `Body` and `Hands` the same shape strengths. Shapes: `fix_<finger>_01/02/03_l/_r`, `fix_wrist_down_40`, `_down`, `_up_35`, `_up`, `_thumb`, `_little`, `fix_forearm_turn_a/_b/_c` (on `Body`; angles `wrist`, `wrist_side`, `forearm`).
-- `hand_poses` in `drivers.json`: relaxed, open, fist, point, thumbs_up, pistol, ball, phone, for each finger bone its turn against the bone above it; `objects` says where the thing lies against `hand_r` (mirror for the left). The angle `wrist` is explained in `wrist_axes`. The way from one pose to another is in `hand_motion`.
+- `hand_poses` in `drivers.json`: relaxed, loose, open, half, fist, point, thumbsup, pistol, ball and every grip, for each finger bone its turn against the bone above it; `objects` says where the thing lies against `hand_r` (mirror for the left). The angle `wrist` is explained in `wrist_axes`. The way from one pose to another is in `hand_motion`.
 - `hand_motion` in `drivers.json`: the way of the fingers, the thumb and the wrist from one hand pose to another, for any game (`about` explains it step by step, `seconds` is the time, `over` says from real angles when the thumb lies over the fingers). `test-room/hands.js` is a ready example. Thumb away first, fingers next, thumb back last. Work out the strength of every fix shape from the real angles in every picture, never by pose name or by time.
 - The hand shape is made from "Human Base Meshes" by Blender Studio (`GEO-body_female_realistic`, Dan Ulrich), licence CC0. Fitted to her size, joints, skin and arm.
 - Feet: one piece with the leg, toes joined, made from the same CC0 "Human Base Meshes". Length 26.0 cm. Soles exactly on 0.
@@ -38,6 +38,14 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 - The soles stand on 0, in the resting pose and in Pose_Stand. Pose_Sit is as approved (soles within 1 mm of 0).
 - FBX holds every picture: colour, relief, eyes, lashes and `skin_roughness` (grey: dark = shiny). Some programs do not connect that one by themselves.
 - `extras.covered_from` on the Body mesh (GLB): from this index on come the triangles that the basic outfit always covers. Do not draw them when she wears it (three.js: `geometry.setDrawRange(0, covered_from)`), then no skin can shine through.
+
+## Relaxed hand and loose fist
+- `hand_poses.poses.relaxed`: the hand that has nothing to do (the same turns are in the clip `Pose_Stand`). The thumb lies loosely beside the index finger, nail to the side and a little up; index finger a little straighter, little finger bent the most.
+- `hand_poses.poses.loose`: the LOOSE FIST FOR RUNNING. Fingers softly curled, not pressed, thumb on the side of the index finger. Use it for every step of the real run, both hands.
+- Their skin: `fix_relaxed`, `fix_loose`, `fix_relaxed_down`, each `_l/_r`, on `Hands` only (full thumb muscle, round web; the last one a round heel when the relaxed hand is bent down).
+- New driver angle `away`: how far a bone is turned away from the turn given in `from` (x, y, z, w; the turn against the bone above it), degrees: `2 * arccos(|turn now . from|)`. Then `keys` as always. So the shape is on only where the thumb really is in that place, and 0 in every other hand pose. `also` works as before (here: a second finger, or the bend of the wrist).
+- To the cup the thumb goes round the tip of the hooked index finger: `hook` and `clear_hook` in `hand_motion`.
+- Made by `tools/master/hand/relaxed.py` (last step before the files are packed).
 
 ## Grips and holding points
 `drivers.json` holds everything a game needs; no grip needs a shape of its own.
