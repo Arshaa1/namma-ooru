@@ -32,9 +32,11 @@ def mesh(K,name,slot,mat,p,n,uv,j,w,groups,shapes=(),fine=1.,col=None,extra=None
     if col is not None:o['colour']=K.ints(np.round(col[u]*255),col.shape[1])
     fineP=(np.abs(p[u][:,0])<.745)|(slot!='hands')                # near the join with the arm every number stays exact; the rest of the hand is rounded to 0.02 mm (packs smaller)
     for s,a,b in shapes:                                           # only the points that move
-        a,b=a[u],b[u];new=s.startswith(('fix_chest','fix_elbow_4','fix_elbow_7','fix_elbow_1','fix_hip_one','fix_hip_side','fix_hip_back','fix_hip_fold'));ex=(fineP&(not new))|('rest' in s);k=np.nonzero((np.abs(a).max(1)>np.where(ex,4e-6*fine,(1e-4 if new else 2e-5)*max(1,fine/3)))|(np.abs(b).max(1)>np.where(ex,1.5e-3*fine,2e-2 if new else 6e-3)))[0]
+        a,b=a[u],b[u];new=s.startswith(('fix_chest','fix_elbow_4','fix_elbow_7','fix_elbow_1','fix_hip_one','fix_hip_side','fix_hip_back','fix_hip_fold')) or slot=='legs';ex=(fineP&(not new))|('rest' in s and slot!='legs');k=np.nonzero((np.abs(a).max(1)>np.where(ex,4e-6*fine,(1e-4 if new else 2e-5)*max(1,fine/3)))|(np.abs(b).max(1)>np.where(ex,1.5e-3*fine,2e-2 if new else 6e-3)))[0]
+        if slot=='legs' and s.endswith(('_slim','_big')):k=np.nonzero((np.abs(a).max(1)>3e-4)|(np.abs(b).max(1)>4e-2))[0]   # the leggings: what slim and big add, in steps of .08 mm
         if len(k)==0 or np.abs(a[k]).max()<2e-5:continue
         qa=np.where(ex[k],1,8)[:,None];qb=np.maximum(qa,5) if name.startswith(('Leggings','TankTop')) else qa   # cloth: the light direction to 0.1 degree is enough
+        if slot=='legs':qa=qa*(2 if s.endswith(('_slim','_big')) else 1);qb=qa
         if slot!='hands':nk=((p[u][k][:,1]>1.36)&(p[u][k][:,1]<1.49)&(np.abs(p[u][k][:,0])<.13))[:,None];qa=np.where(nk,3,qa);qb=np.where(nk,np.maximum(qb,16),qb)   # neck: 0.015 mm, and the light direction to 0.5 degree
         o['shapes'].append([s,K.ints(k),K.ints(np.round(a[k]/PS/qa)*qa,3),K.ints(np.round(b[k]/NS/qb)*qb,3),round(float(np.linalg.norm(a[k],axis=1).max()),6)])
     o.update(extra or {});K.h['meshes'].append(o);return len(ix)//3
@@ -59,10 +61,13 @@ sh=[str(x) for x in W['sh']];BS=[(s,W['SP'][i],W['SN'][i]) for i,s in enumerate(
 one=lambda n:(np.tile([head,0,0,0],(n,1)),np.tile([1.,0,0,0],(n,1)));img=lambda n,s=None:(lambda i:i if s in(None,i.width) else i.resize((s,s),Image.LANCZOS))(Image.open(f'{out}/{n}.png'))
 def eyes(K,ei,li,fine,s=''):
     t=mesh(K,'Eyes'+s,'face','Eyes',W['ep'],W['en'],eu,np.c_[W['ej'],np.zeros((len(eu),3),int)],one(len(eu))[1],[ei]);z=np.zeros_like(W['lp']);return t+mesh(K,'Lashes'+s,'face','Lashes',W['lp'],W['ln'],W['lu'],*one(len(W['lp'])),[li],[(k,W['lb'][i],z) for i,k in enumerate(('blink_l','blink_r'))],fine)
-def clothes(K,f,fine,s=''):
+def clothes(K,f,fine,s='',only='',slot='rest'):
     g,acc,_=glb(f);t=0
     for m in g['meshes']:
-        p=m['primitives'][0];a=p['attributes'];names=m['extras']['targetNames'];t+=mesh(K,m['name']+s,'rest',m['name'],*[acc(a[k]) for k in('POSITION','NORMAL','TEXCOORD_0')],acc(a['JOINTS_0']).astype(int),acc(a['WEIGHTS_0']),[acc(p['indices']).ravel().astype(int)],[(n,acc(q['POSITION']),acc(q['NORMAL'])) for n,q in zip(names,p['targets'])],fine)
+        if m['name']!=only:continue
+        p=m['primitives'][0];a=p['attributes'];names=m['extras']['targetNames'];P,N=acc(a['POSITION']),acc(a['NORMAL'])
+        if slot=='legs':P=P-N*(.004*np.clip((P[:,1]-.994)/.012,0,1))[:,None]   # the fine leggings go 4 mm in where the (coarser) top of Lite covers them: no dark dot through it
+        t+=mesh(K,m['name']+s,slot,m['name'],P,N,acc(a['TEXCOORD_0']),acc(a['JOINTS_0']).astype(int),acc(a['WEIGHTS_0']),[acc(p['indices']).ravel().astype(int)],[(n,acc(q['POSITION']),acc(q['NORMAL'])) for n,q in zip(names,p['targets'])],fine)
     return t
 def atlas(ix,size=4096,pad=12):                                    # a part gets a picture of its own: its islands cut out of the big one, not scaled
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as cc
@@ -110,7 +115,7 @@ def lite():
             if c['target']['node']<nb and c['target']['path']!='weights':o.setdefault(K.h['bones'][c['target']['node']][0],{})[{'rotation':'quaternion','translation':'position'}[c['target']['path']]]=[round(float(v),8) for v in acc(a['samplers'][c['sampler']]['output'])[0]]
         K.h['clips'][a['name']]=o
     # the hands are in Lite with every triangle and picture of the master: one file less, and round knuckles
-    K.h['drivers']=json.load(open(MASTER+'drivers.json'));G=split(lod['body']);t=mesh(K,'Body','body','Skin',R0,W['n0'],W['UV'],W['J'],W['W'],G,BS,3)+mesh(K,'Hands','hands','Hands',H['P'],H['n'],huv,H['J'],H['W'],[H['IX']],HS)+eyes(K,np.array(lod['eyes']),np.array(lod['lash']),3)+clothes(K,MASTER+'outfit_basic_phone.glb',3)
+    K.h['drivers']=json.load(open(MASTER+'drivers.json'));G=split(lod['body']);t=mesh(K,'Body','body','Skin',R0,W['n0'],W['UV'],W['J'],W['W'],G,BS,3)+mesh(K,'Hands','hands','Hands',H['P'],H['n'],huv,H['J'],H['W'],[H['IX']],HS)+eyes(K,np.array(lod['eyes']),np.array(lod['lash']),3)+clothes(K,MASTER+'outfit_basic_phone.glb',3,only='TankTop')+clothes(K,MASTER+'outfit_basic.glb',1,only='Leggings',slot='legs')   # the leggings are in Lite with every triangle of the master, for Lite and Full: small even triangles, a round outline
     skin(K,'',{'skin':img('skin',2048),'orm':img('orm',1024),'normal':img('normal',2048)},(92,90,90));K.picture('eye',img('eye',512),'colour',86);K.picture('lash',img('lash',512),'alpha');skin(K,'_hands',{n:img('hands_'+n) for n in('skin','orm','normal')});done('lite',K,t)
 F=split(W['IX'],.02)
 def part(k,i):
@@ -118,7 +123,7 @@ def part(k,i):
     if k=='face':t+=eyes(K,W['ei'],W['li'],1,'+');K.picture('eye',img('eye'),'colour',92);K.picture('lash',img('lash'),'alpha')
     print(k,'picture',pic['skin'].size);done(k,K,t)
 def rest():
-    K=Pack();t=mesh(K,'Body+','rest','Skin',R0,W['n0'],W['UV'],W['J'],W['W'],[F[1]],BS)+clothes(K,MASTER+'outfit_basic.glb',1,'+')
+    K=Pack();t=mesh(K,'Body+','rest','Skin',R0,W['n0'],W['UV'],W['J'],W['W'],[F[1]],BS)+clothes(K,MASTER+'outfit_basic.glb',1,'+','TankTop')
     keep=np.zeros((512,512),bool);c=(W['UV'][F[1].reshape(-1,3)]*512);a=np.clip(np.floor(c.min(1)).astype(int)-2,0,511);b=np.clip(np.ceil(c.max(1)).astype(int)+3,0,512)
     for (x,y),(p,q) in zip(a,b):keep[y:q,x:p]=1
     pic={}                                                         # where only the face, the feet or covered skin would look, the picture is plain: that costs nothing
