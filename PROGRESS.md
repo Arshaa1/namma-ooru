@@ -561,3 +561,11 @@ Owner: rifle left hand, two-hand and one-hand pistol APPROVED and locked (hands,
 - Lite 4.49 MB (4.41), 85,154 triangles; Full 2.89 MB on top, 82,990. Master 70,865 points, 134,424 triangles, 73 bones, same pictures; hand shapes 76 -> 82, all old numbers the same.
 - SEEN, LOCKED, NOT CHANGED (ask the owner): `half` (Half closed) still has the old "O", thumb tip sits in the index tip; in one-hand pistol the free left hand sits 2-3 cm in the thigh (as before); on the quick way food/spoon <-> fist and out of `half` the thumb brushes the index tip.
 - Traps: the numbers of a test are wrong when the computer is overloaded (slow play: run again alone). Screenshots of the probe are at most 1000 high.
+- OWNER: relaxed hand and loose fist APPROVED and LOCKED. Unlocked only for the next job: the three old mistakes above.
+
+## KNEES, AND THREE HAND FIXES (started; backup branch `backup-before-knees`; guides 27 = now over guide, 17 = six poses)
+- First: A "Half closed" no "O", thumb not in the index tip. B one-hand pistol: free left hand not in the thigh. C food/spoon -> fist and half -> fist: thumb not through the index tip.
+- KNEES, both legs, 0-140 degrees, ONE general solution: front round and firm, soft kneecap, no point/ridge/broken edge/flat side; side smooth, no dent; back one or two soft folds, calf and thigh press softly, not into each other; not thinner at any angle; standing leg the same; even triangles at the knee on body and leggings (as at the hips); leggings follow, no skin; light directions checked.
+- New poses for the lists: "Kneel on one knee" (knee ON the floor), "Heel to back" (guide 17).
+- Locked: hips, buttocks, feet, ankles, leg length, hands, all else. Approved hip look in sit, squat, crouch, run, kicks stays.
+- Fast preview first (crouch, running step, squat next to 27). Then build; both legs, 3 sizes, steps of 10 degrees. Lite under 4.8 MB, Full not bigger. Show BEFORE/NOW/GUIDE crouch, run, kneel, heel to back; BEFORE/NOW squat, sit, standing side, three hand fixes. Test room, STOP.

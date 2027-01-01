@@ -12,6 +12,8 @@ rm -f "$2"/out/sea_*; "$3" "$T/hip/seat.py" "$2/out"
 rm -f "$2"/out/trn_*; "$3" "$T/arm/turn.py" "$2/out"
 # the relaxed hand (thumb beside the index finger, full thumb muscle) and the loose fist for running, both hands; also the standing clip and the newest way of the hands between two poses
 rm -f "$2"/out/rel_*; "$3" "$T/hand/relaxed.py" "$2/out"
+# the knee, both legs, every angle from standing to 145 degrees with one rule; then "Half closed", the hand that holds the foot and the way food / spoon / half closed <-> fist
+rm -f "$2"/out/kne_*; "$3" "$T/knee/knee.py" "$2/out"; "$3" "$T/hand/half.py" "$2/out"
 # hand shapes (only when they must be made anew, before hands.py): OUT="$2/out" python hand/fist.py; hand/web.py; hand/full.py; hand/thumb_over.py (the closed fist; cushion.py is the older one)
 "$3" "$T/matte.py" "$2/out"; "$3" "$T/foot/paint.py" "$2/out"; "$3" "$T/arm/paint.py" "$2/out"
 "$3" "$T/pack.py" "$2/cap" "$2/out" glb & "$3" "$T/pack.py" "$2/cap" "$2/out" extras; wait
