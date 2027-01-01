@@ -9,21 +9,21 @@ def lib():
     o=os.path.join(tempfile.gettempdir(),'see_%d.so'%os.getuid());c=os.path.dirname(os.path.abspath(__file__))+'/see.c'
     if not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(c):q=o+str(os.getpid());subprocess.run(['gcc','-O3','-ffast-math','-shared','-fPIC','-o',q,c,'-lm'],check=True);os.replace(q,o)
     return ctypes.CDLL(o)
-PX=.0006;CUFF=-.712;_L=None;DIRS=[(0,-1,0),(0,1,0),(0,0,1),(0,0,-1),(-1,0,0),(0,-1,1),(0,1,1),(0,-1,-1),(-1,-1,0),(-1,1,0)]   # palm, back, thumb side, little finger side, tips, and between
+PX=.0006;CUFF=-.72;LEFT=os.environ.get('SIDE')=='l';sw=lambda n:n[:-2]+{'_l':'_r','_r':'_l'}.get(n[-2:],n[-2:]) if LEFT else n;_L=None;DIRS=[(0,-1,0),(0,1,0),(0,0,1),(0,0,-1),(-1,0,0),(0,-1,1),(0,1,1),(0,-1,-1),(-1,-1,0),(-1,1,0)]   # palm, back, thumb side, little finger side, tips, and between
 def seen(g,P,n,fn,sharp):
-    global _L;_L=_L or lib();T=g['T'].astype('i4');fp=lambda a,t:a.ctypes.data_as(ctypes.POINTER(t));pr=g['pair'];W=H=420;c=P[g['first']].mean(0);o=[];vis=np.zeros(len(pr),bool);nf=unit(n[T].sum(1));off=(nf*fn).sum(1)<.26;cuff=(g['p'][T][:,:,0]>CUFF).any(1)   # cuff: the open end at the arm, one looks into it
+    global _L;_L=_L or lib();T=g['T'].astype('i4');fp=lambda a,t:a.ctypes.data_as(ctypes.POINTER(t));pr=g['pair'];W=H=420;c=P[g['first']].mean(0);o=[];vis=np.zeros(len(pr),bool);nf=unit(n[T].sum(1));off=(nf*fn).sum(1)<.26;cuff=(g['p'][T][:,:,0]*(-1 if LEFT else 1)>CUFF).any(1)   # cuff: the open end at the arm, one looks into it
     for d in DIRS:
-        z=np.array(d,float);z/=np.linalg.norm(z);x=np.cross([0,0,1] if abs(z[2])<.9 else [0,1,0],z);x/=np.linalg.norm(x);y=np.cross(z,x);q=((P-c)@np.stack([x,y,z],1)/PX);q[:,:2]+=W/2;q=np.ascontiguousarray(q,'f4');a,f=np.empty(W*H,'i4'),np.empty(W*H,'i4');za,zf=np.empty(W*H,'f4'),np.empty(W*H,'f4')
+        z=np.array(d,float)*[-1 if LEFT else 1,1,1];z/=np.linalg.norm(z);x=np.cross([0,0,1] if abs(z[2])<.9 else [0,1,0],z);x/=np.linalg.norm(x);y=np.cross(z,x);q=((P-c)@np.stack([x,y,z],1)/PX);q[:,:2]+=W/2;q=np.ascontiguousarray(q,'f4');a,f=np.empty(W*H,'i4'),np.empty(W*H,'i4');za,zf=np.empty(W*H,'f4'),np.empty(W*H,'f4')
         _L.see(fp(q,ctypes.c_float),fp(T,ctypes.c_int),len(T),W,H,fp(a,ctypes.c_int),fp(f,ctypes.c_int),fp(za,ctypes.c_float),fp(zf,ctypes.c_float))
         k=a>=0;back=k&(a!=f)&(za-zf>.35);back&=~cuff[a];s=np.zeros(len(T),bool);s[a[k&~back]]=1;e=sharp&(s[pr[:,0]]|s[pr[:,1]]);vis|=e;m=f[k&(f>=0)];o.append((back.sum()*PX*PX*1e6,off[m].sum()*PX*PX*1e6))
     return np.array(o),vis
 def load(w):
-    g=json.load(open(w+'/geo.json'));G={k:np.array(g[k],float).reshape(-1,c) for k,c in(('p',3),('n',3),('uv',2),('w',4))};J=np.array(g['j']).reshape(-1,4);I=np.array(g['i']).reshape(-1,3);N=g['names'];B=np.array(g['bind']).reshape(-1,4,4).transpose(0,2,1)
+    g=json.load(open(w+'/geo.json'));G={k:np.array(g[k],float).reshape(-1,c) for k,c in(('p',3),('n',3),('uv',2),('w',4))};J=np.array(g['j']).reshape(-1,4);I=np.array(g['i']).reshape(-1,3);N=[sw(n) for n in g['names']];B=np.array(g['bind']).reshape(-1,4,4).transpose(0,2,1)
     side=np.array([N[j].endswith('_r') for j in J[np.arange(len(J)),G['w'].argmax(1)]]);ix=np.nonzero(side)[0];_nb={};m=-np.ones(len(J),int);m[ix]=np.arange(len(ix));T=m[I];T=T[(T>=0).all(1)]
     G.update(p=G['p'][ix],n=G['n'][ix],uv=G['uv'][ix],w=G['w'][ix]);o=dict(G,J=J[ix],T=T,N=N,B=B,par=g['parent'],pos=np.array(g['pos']),S={},SN={})
     for s in g['shapes']:
         a=np.zeros((len(ix),3));i=np.array(s['i'],int);k=m[i];q=k>=0
-        if q.any():a[k[q]]=np.array(s['a']).reshape(-1,3)[q];b=np.zeros_like(a);b[k[q]]=np.array(s['b']).reshape(-1,3)[q];o['S'][s['name']]=a;o['SN'][s['name']]=b
+        if q.any():a[k[q]]=np.array(s['a']).reshape(-1,3)[q];b=np.zeros_like(a);b[k[q]]=np.array(s['b']).reshape(-1,3)[q];o['S'][sw(s['name'])]=a;o['SN'][sw(s['name'])]=b
     _,f,u=np.unique(o['p'].round(6),axis=0,return_index=True,return_inverse=True);o['weld']=u.ravel();o['first']=f
     E={};W=o['weld']
     for i,t in enumerate(W[T]):
@@ -75,16 +75,17 @@ def one(g,Q,V):
     ok=np.minimum(ar[pr[:,0]],ar[pr[:,1]])>1e-9;an=np.where(ok,an,0);s,vis=seen(g,P,n,fn,an>75);return dict(P=P,an=an,el=el,see=s,vis=vis,deep=depth(g,P,normals(g,P)),vol=volume(g,P),push=np.linalg.norm(P-L,axis=1)*1000)
 def change(g,name,fr):                                           # fr: list of (Q,V)
     R=[one(g,*f) for f in fr];a,z=R[0],R[-1];n=len(R)-1;ba=np.maximum(a['an'],z['an']);o=[]
-    bd={k:max(a['deep'][k],z['deep'][k]) for k in a['deep']};bs=np.maximum(a['see'],z['see']);bv=a['vis']|z['vis']
+    X=[one(g,*_ends[q]) for q in name.split('>')[1:-2]] if name.count('>')==3 else [];E_=[a,z]+X;ba=np.maximum.reduce([e['an'] for e in E_])
+    bd={k:max(e['deep'][k] for e in E_) for k in a['deep']};bs=np.maximum.reduce([e['see'] for e in E_]);pu=np.maximum.reduce([e['push'] for e in E_]);va=min(e['vol'] for e in E_)
     for i,r in enumerate(R):
         w=max(((r['deep'][k]-bd[k],k) for k in bd));x=(r['an']>100)&(ba<90);s=np.maximum(r['see']-bs,0).max(0)
-        o.append(dict(hole=s[0],dark=s[1],edge=r['el'][r['vis']&(ba<60)].sum(),bad=r['el'][x].sum(),deep=max(0,w[0]),what=w[1],vol=(r['vol']/max(1e-9,min(a['vol'],z['vol']))-1)*100,far=(r['push']-np.maximum(a['push'],z['push'])).max(),step=np.linalg.norm(r['P']-R[i-1]['P'],axis=1).max()*1000 if i else 0,jerk=np.linalg.norm(r['P']-2*R[i-1]['P']+R[i-2]['P'],axis=1).max()*1000 if i>1 else 0))
+        o.append(dict(hole=s[0],dark=s[1],edge=r['el'][r['vis']&(ba<60)].sum(),bad=r['el'][x].sum(),deep=max(0,w[0]),what=w[1],vol=(r['vol']/va-1)*100,far=(r['push']-pu).max(),step=np.linalg.norm(r['P']-R[i-1]['P'],axis=1).max()*1000 if i else 0,jerk=np.linalg.norm(r['P']-2*R[i-1]['P']+R[i-2]['P'],axis=1).max()*1000 if i>1 else 0))
     return name,o
-_g=None
+_g=None;_ends={}
 def _job(a):return change(_g,*a)
 def frames(d,every=1):
     for f in sorted(glob.glob(d)):
-        j=json.load(open(f));b,s=j['bones'],j['shapes']
+        j=json.load(open(f));b,s=[sw(x) for x in j['bones']],[sw(x) for x in j['shapes']]
         for name,fr in j['runs']:yield name,[({n:q[i*4:i*4+4] for i,n in enumerate(b)},dict(zip(s,v))) for q,v in fr[::every]]
 score=lambda o:max(x['hole']*.5+x['dark']*.08+x['edge']*1.+x['deep']*.7+max(0,-x['vol']-1)*.5+max(0,x['far']-1.5)*.15 for x in o)
 def worst(R,n=15):
@@ -94,5 +95,7 @@ def worst(R,n=15):
     print('all',len(R),'| mean score %.2f'%np.mean([sc(o) for _,o in R]),'| most',' '.join(f'{q} {max(x[q]*(-1 if q=="vol" else 1) for _,o in R for x in o):.2f}' for q in('hole','dark','edge','bad','deep','vol','far','jerk','step')),flush=True)
 if __name__=='__main__':
     W,D,OUT=sys.argv[1:4];_g=load(W);every=int(sys.argv[4]) if len(sys.argv)>4 else 2
+    if 'tap' in D:
+        for n,f in frames(os.path.dirname(D)+'/pairs_[0-9].json',20):_ends[n.split('>')[1]]=f[-1]
     with Pool(4) as p:R=p.map(_job,list(frames(D,every)),chunksize=2)
     json.dump(R,open(OUT,'w'),default=float);worst(R)

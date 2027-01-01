@@ -10,5 +10,9 @@ export const makeHands = ({ THREE, drivers, rest, next, along }) => {
   const turn = (n, qa, qb, u, oa, ob, out) => { const s = n.slice(-1), a = oa[s], b = ob[s], W = M.when;
     if (!n.startsWith('thumb')) return out.slerpQuaternions(qa, qb, span(u, [W.fingers[0] * a, mix(1, W.fingers[1], b)]));
     return out.slerpQuaternions(qa, clear[n], span(u, W.thumb_away) * Math.max(a, b)).slerp(qb, span(u, [mix(W.thumb_free * a, W.thumb_back[0], b), W.thumb_back[1]])); };
-  return { isHand, overs, turn, bendOf };
+  // the hand turns about its length the same way round as its forearm, or the wrist would pinch to a point. k: how far (0 to 1); false: the plain way (slerp) is already right
+  const DEG = 180 / Math.PI, wrap = (x) => x - 360 * Math.round(x / 360), angle = (q, a) => 2 * DEG * Math.atan2(q.x * a.x + q.y * a.y + q.z * a.z, q.w), about = (a, d) => Q().setFromAxisAngle(a, d / DEG);
+  const wrist = (s, A, B, k, out) => { const h = 'hand_' + s, t = 'lowerarm_twist_01_' + s, ax = rest[h].p.clone().normalize(), back = rest[h].q.clone().invert(), ha = A[h].q.clone().multiply(back), hb = B[h].q.clone().multiply(back), a = angle(ha, ax), b = angle(hb, ax), fore = wrap(angle(B[t].q, ax) - angle(A[t].q, ax)), d = fore + wrap(b - a - fore);
+    if (Math.abs(d) <= 180) return false; const sa = ha.multiply(about(ax, -a)), sb = hb.multiply(about(ax, -b)); out.slerpQuaternions(sa, sb, k).multiply(about(ax, a + d * k)).multiply(rest[h].q); return true; };
+  return { isHand, overs, turn, wrist, bendOf };
 };

@@ -153,7 +153,7 @@ async function start() {
   // the fingers and the thumb have a way of their own (hands.js, drivers.json: hand_motion)
   const hands = makeHands({ THREE, drivers, rest, next, along });
   const blend = (A, B, u) => { const k0 = soft(u * 1.16), oa = A.over, ob = B.over;
-    for (const n in B.P) { const k = soft(u * 1.16 - LAG[n] * .16); if (hands.isHand.has(n)) hands.turn(n, A.P[n].q, B.P[n].q, u, oa, ob, bone[n].quaternion); else bone[n].quaternion.slerpQuaternions(A.P[n].q, B.P[n].q, k);
+    for (const n in B.P) { const k = soft(u * 1.16 - LAG[n] * .16); if (hands.isHand.has(n)) hands.turn(n, A.P[n].q, B.P[n].q, u, oa, ob, bone[n].quaternion); else if (!/^hand_/.test(n) || !hands.wrist(n.slice(-1), A.P, B.P, k, bone[n].quaternion)) bone[n].quaternion.slerpQuaternions(A.P[n].q, B.P[n].q, k);
       bone[n].position.lerpVectors(A.P[n].p, B.P[n].p, k); } root.updateMatrixWorld(true); switches.seated = A.seat + (B.seat - A.seat) * k0;
     if (u > 0 && u < 1) { const f = footAt(), w = A.one || B.one ? [1] : [0, 1], m = V(), g = V(); for (const i of w) { m.add(f[i]); g.add(A.feet[i].clone().lerp(B.feet[i], k0)); } m.sub(g).divideScalar(-w.length); m.y = A.lo + (B.lo - A.lo) * k0 - lowest(); const b = bone.pelvis; b.position.copy(b.parent.worldToLocal(b.getWorldPosition(V()).add(m))); root.updateMatrixWorld(true); }
     const c = soft((switches.seated - .12) / .6); cube.visible = c > 0; cube.position.y = .23 - .47 * (1 - c); };
