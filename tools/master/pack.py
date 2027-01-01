@@ -1,5 +1,5 @@
 # python pack.py <captured folder> <work folder> pictures|lodin|glb : the pictures, the input for lod.mjs, and the GLB files
-import json,sys,struct,io,numpy as np
+import json,os,sys,struct,io,numpy as np
 from PIL import Image
 from scipy import ndimage
 cap,out,what=sys.argv[1:4];meta=json.load(open(cap+'/meta.json'));Wk=np.load(out+'/work.npz');wj=json.load(open(out+'/work.json'));S=meta['size'];SEG={k:slice(int(a),int(b)) for k,a,b in Wk['seg']};PATCH={'nail':(3240,90,64),'mouth':(3400,90,64),'lid':(2850,70,256)}
@@ -84,7 +84,8 @@ def handmat(G,z):                                                # the picture o
     G.g['materials'].append(m);return len(G.g['materials'])-1
 HEM=.098                                                         # the hem of the leggings, metres above the floor as she stands: level all round
 def cloth(old,low):                                                 # how far inside the top and the leggings each point of the skin lies
-    ax,y,z=abs(old[:,0]),old[:,1],old[:,2];f=sm(-.075,-.03,z);dn=.07*(1-f)+.1*f;q=(1.5-y)/dn;le=np.hypot(ax/.08,q);nk=np.where(q<0,ax-.08,(le-1)*le/np.maximum(.001,np.hypot(ax/.0064,q/dn)));xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,low-HEM))
+    x,y,z=abs(R0[:,0]),R0[:,1],R0[:,2];f=sm(-.128,-.102,z);dn=.07*(1-f)+.1*f;q=(1.45-y)/dn;le=np.hypot(x/.08,q);nk=np.where(q<0,x-.08,(le-1)*le/np.maximum(.001,np.hypot(x/.0064,q/dn)))   # the neckline: half an ellipse in front, a flatter one at the back, straight over the shoulder where they meet, on the skin as it is now
+    ax,y=abs(old[:,0]),old[:,1];xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,low-HEM))
     return tank,leg
 FT=int(Wk['foot_from']) if 'foot_from' in Wk else len(R0);len_=0
 def worn(a):                                                     # the skin as the game wore it, and after it the points that were added later (wrists, feet), at rest
@@ -93,7 +94,7 @@ if what=='glb':
     drv=json.load(open(out+'/drivers.json'));lod=json.load(open(out+'/lod.json'));sh=list(Wk['sh']);SP,SN=Wk['SP'],Wk['SN'];eu=(Wk['eu']-[.4932,.4985])/.36720+.5;head=int(Wk['head']);one=lambda n:(np.tile([head,0,0,0],(n,1)),np.tile([1,0,0,0],(n,1)))
     keep={'woman_master':sh,'woman_phone':sh,'woman_middle':[s for s in sh if not s.startswith(('blink'))],'woman_far':['size_slim','size_big']+[s for s in sh if s.startswith(('fix_hip_bend80','fix_hip_bend120','fix_hip_open','fix_seat','fix_knee_sit','fix_knee_mid','fix_knee_deep','fix_arm_front90','fix_arm_side135','fix_arm_front135','fix_arm_up180'))]};pics={'woman_master':(S,2048,S,1024,1024),'woman_phone':(2048,1024,1024,512,512),'woman_middle':(1024,512,512,256,256),'woman_far':(512,0,0,128,0)};rep={};hz={'woman_master':2048,'woman_phone':1024,'woman_middle':512,'woman_far':128};hs=[str(k) for k in Hd['sh']]
     old=np.fromfile(cap+'/rest1.raw','f4').reshape(-1,3).astype('f8');old=worn(old);cv=np.maximum(*cloth(old,R0[:,1]));cv[len_:FT]=-1
-    for f in keep:
+    for f in [f for f in keep if f in os.environ.get('ONLY',f).split()]:
         L=lod.get(f.split('_')[1]) or {'body':Wk['IX'],'eyes':Wk['ei'],'lash':Wk['li'],'hands':Hd['IX']};G=Glb();skeleton(G,{'drivers':drv,'licence':'CC0: made from Universal Base Characters by Quaternius; hands and feet from the Blender Studio Human Base Meshes (CC0)'});skinmat(G,pics[f]);sel=[(s,SP[i],SN[i]) for i,s in enumerate(sh) if s in keep[f]]
         bt=np.array(L['body'],'u4').reshape(-1,3);under=(cv[bt]>.007).all(1);bt=np.vstack([bt[~under],bt[under]])   # the skin that the basic outfit always covers comes last
         a=mesh(G,'Body',R0,Wk['n0'],Wk['UV'],J,W,bt.ravel(),0,sel);G.g['meshes'][-1]['extras']['covered_from']=int((~under).sum()*3);e=mesh(G,'Eyes',Wk['ep'],Wk['en'],eu,np.c_[Wk['ej'],np.zeros((len(eu),3),int)],one(len(eu))[1],np.array(L['eyes'],'u4'),1,[]);t=a[1]+e[1];v=a[2]+e[2]
@@ -164,17 +165,50 @@ if what=='extras':
         ci=Wk['cl_i'];WD[ci]=Wk['cl_w']
         for a,k in enumerate(Wk['cl_s']):SP[sh.index(k)][ci]=Wk['cl_p'][a];SN[sh.index(k)][ci]=Wk['cl_n'][a]
     full=np.hstack([weld(Wk['R0']),weld(Wk['n0']),Wk['UV'][:n_],WD]+[weld(SP[i]) for i in ks]+[weld(SN[i]) for i in ks])
-    for nm,ix in(('outfit_basic',Wk['IX']),('outfit_basic_phone',np.array(lod['lite']['body'],'u4')),('outfit_basic_middle',np.array(lod['middle']['body'],'u4'))):
+    def edge(x,y,z):x=abs(x);f=sm(-.128,-.102,z);dn=.07*(1-f)+.1*f;q=(1.45-y)/dn;le=np.hypot(x/.08,q);return np.where(q<0,x-.08,(le-1)*le/np.maximum(.001,np.hypot(x/.0064,q/dn)))   # the neckline of cloth()
+    def finer(V,T,F,most):                                       # long triangles on the neckline are split before the cut, so the curve is round also where the skin has large triangles
+        one=lambda V:np.array([min(a) for a in cKDTree(V[:,:3]).query_ball_point(V[:,:3],3e-6)])   # points on one place (picture seams) are treated alike
+        for _ in range(5):
+            r1=one(V);F=F[r1];E=np.sort(np.vstack([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1);P=V[:,:3];L=np.linalg.norm(P[E[:,0]]-P[E[:,1]],axis=1);near=(np.abs(F[E]).min(1)<.0015)|(F[E[:,0]]*F[E[:,1]]<0);on=near&(L>most)&(P[E][:,:,1].mean(1)>1.31)&(np.abs(P[E][:,:,0]).mean(1)<.125);u,i=np.unique(E,axis=0,return_inverse=True);i=i.ravel();cut=np.zeros(len(u),bool);cut[i[on]]=1;_,g_=np.unique(np.sort(r1[u],1),axis=0,return_inverse=True);g_=g_.ravel();cut=(np.bincount(g_,cut)>0)[g_]
+            if not cut.any():break
+            id_=np.full(len(u),-1);id_[cut]=len(V)+np.arange(cut.sum());e=u[cut];N=(V[e[:,0]]+V[e[:,1]])/2;V=np.vstack([V,N]);F=np.r_[F,np.where(np.abs(F[e]).max(1)<.05,edge(N[:,0],N[:,1],N[:,2]),F[e].mean(1))];m=id_[i].reshape(3,-1).T;O=[]
+            for (a,b,c),(x,y,z) in zip(T,m):
+                n=int(x>=0)+int(y>=0)+int(z>=0)
+                if n==0:O.append((a,b,c))
+                elif n==3:O+=[(a,x,z),(x,b,y),(z,y,c),(x,y,z)]
+                else:
+                    while not(x>=0 and (n==1 or y>=0)):a,b,c,x,y,z=b,c,a,y,z,x
+                    O+=[(a,x,c),(x,b,c)] if n==1 else [(x,b,y),(a,x,y),(a,y,c)]
+            T=np.array(O)
+        F=F[one(V)];F=np.where((V[:,1]>1.33)&(np.abs(V[:,0])<.13),np.where(F>0,np.maximum(F,.0004),np.minimum(F,-.0004)),F);return V,T,F   # no point right on the line: it would be cut into dust
+    def taut(v,t,reach=.032,around=25,inside=60):                     # the neckline: cloth is taut, it does not sink into every hollow of the neck. Its edge (place, weights and shapes) is smoothed along its own line, and the cloth 3 cm beside it comes along; only outwards, never into the skin
+        gk=cKDTree(v[:,:3]).query_ball_point(v[:,:3],2e-6);rp=np.array([min(a) for a in gk]);u,wk=np.unique(rp,return_inverse=True);X=v[u].copy();X[:,3:6]/=np.linalg.norm(X[:,3:6],axis=1,keepdims=True);k=len(u);T_=wk[t.astype(int)];E=np.sort(np.vstack([T_[:,[0,1]],T_[:,[1,2]],T_[:,[2,0]]]),1);E=E[E[:,0]!=E[:,1]];E,c=np.unique(E,axis=0,return_counts=True);P=X[:,:3].copy();B=E[c==1];B=B[((np.abs(P[B][:,:,0])<.13)&(P[B][:,:,1]>1.33)).all(1)]
+        if not len(B):return v
+        lp=lambda e:(lambda A:sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1e-9))@A)(sp.coo_matrix((np.tile(1/np.maximum(np.linalg.norm(P[e[:,0]]-P[e[:,1]],axis=1),3e-4),2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(k,k)).tocsr());b=np.unique(B);c2=np.r_[:6,8:X.shape[1]];LB_=lp(B);Y=X[:,c2].copy();hold=np.zeros((k,1));hold[b]=1
+        step=np.mean(np.linalg.norm(P[B[:,0]]-P[B[:,1]],axis=1));n_r=int(np.clip(around*(.004/step)**2,4,1500))
+        def soft(Y):
+            Y=Y.copy()
+            for _ in range(n_r):Z=Y[b];Y[b]=Z+.5*((LB_@Y)[b]-Z)
+            return Y
+        A_=soft(Y);Y=A_+soft(Y-A_);d=Y-X[:,c2];near=cKDTree(P[b]).query(P)[0];f=(1-sm(.0,reach,near))[:,None];I=np.nonzero((near<reach)&(hold[:,0]==0))[0];L_=lp(E)[I];g=d.copy()
+        for _ in range(inside*3):g[I]=(L_@g)*(f[I]**.15)
+        out_=(g[:,:3]*X[:,3:6]).sum(1);g[:,:3]+=X[:,3:6]*np.maximum(-out_,0)[:,None];print('neckline taut: edge',len(b),'rounds',n_r,'most mm %.1f'%(np.linalg.norm(g[:,:3],axis=1).max()*1000));X[:,c2]+=g
+        sk_=cKDTree(R0);nt=np.nonzero(near<reach*1.1)[0]         # never under the skin
+        for _ in range(4):
+            q,i=sk_.query(X[nt,:3],k=6);s_=(((X[nt,None,:3]-R0[i])*Wk['n0'][i]).sum(2)*np.exp(-(q/.004)**2)).sum(1)/np.maximum(np.exp(-(q/.004)**2).sum(1),1e-9);h=np.zeros(k);h[nt]=np.maximum(.0003-s_,0);h=np.maximum(h,.9*(lp(E)@h));X[:,:3]+=X[:,3:6]*h[:,None]
+        r=v.copy();r[:,c2]=X[wk][:,c2];r[:,8:8+len(bone)]=np.maximum(r[:,8:8+len(bone)],0);return r
+    def four(v):w=v[:,8:8+len(bone)];j=np.argsort(-w,1,kind='stable')[:,:4];w=np.take_along_axis(w,j,1);w[w<1e-3]=0;w/=w.sum(1,keepdims=True);j[w==0]=0;return j,w
+    for nm,ix in [q for q in(('outfit_basic',Wk['IX']),('outfit_basic_phone',np.array(lod['lite']['body'],'u4')),('outfit_basic_middle',np.array(lod['middle']['body'],'u4'))) if q[0] in os.environ.get('ONLY',q[0]).split()]:
         G=Glb();skeleton(G,{'use':'join to the bones of the same name; give it the same strengths of size_... and fix_... as the body'});tri=0;more={'outfit_basic_phone':.0016,'outfit_basic_middle':.0034}.get(nm,0);ix=ix.reshape(-1,3);ix=ix[(ix<n_).all(1)]
         for name,fld,lift,col in(('Leggings',leg,.0022,[.045,.05,.062]),('TankTop',tank,.0034,[.32,.36,.42])):
-            lift+=more;v,t=knife(full,ix,fld);G.g['materials'].append({'name':name,'doubleSided':True,'pbrMetallicRoughness':{'baseColorFactor':col+[1],'metallicFactor':0,'roughnessFactor':.85}});nb=len(bone);w=v[:,8:8+nb];j=np.argsort(-w,1,kind='stable')[:,:4];w=np.take_along_axis(w,j,1);w[w<1e-3]=0;w/=w.sum(1,keepdims=True);j[w==0]=0;nn=v[:,3:6]/np.linalg.norm(v[:,3:6],axis=1,keepdims=True);o=8+nb;m=len(ks);D=[]
+            lift+=more;v,t=knife(*(finer(full,ix.astype(int),fld,.006 if more else .009) if name=='TankTop' else (full,ix,fld)));_r=np.array([min(a) for a in cKDTree(v[:,:3]).query_ball_point(v[:,:3],2e-6)])[t.astype(int)];t=t[(_r[:,0]!=_r[:,1])&(_r[:,1]!=_r[:,2])&(_r[:,2]!=_r[:,0])];v0=v;v=taut(v,t) if name=='TankTop' else v;G.g['materials'].append({'name':name,'doubleSided':True,'pbrMetallicRoughness':{'baseColorFactor':col+[1],'metallicFactor':0,'roughnessFactor':.85}});nb=len(bone);j,w=four(v);nn=v[:,3:6]/np.linalg.norm(v[:,3:6],axis=1,keepdims=True);o=8+nb;m=len(ks);D=[]
             for a,i in enumerate(ks):
                 dp=v[:,o+3*a:o+3*a+3];dn_=v[:,o+3*(m+a):o+3*(m+a)+3];D.append((sh[i],dp+dn_*lift,dn_))
             V_=v[:,:3]+nn*lift;U_=v[:,6:8];w=w.astype('f4')
             if 1:                                                # top: every edge; leggings: only the hem at the ankles
                 #                                 # a hem: the cut edge goes in to the skin, so nobody can look in under the cloth (that was the white line at the armhole)
                 deep={'phone':.004,'middle':.014}.get(nm.split('_')[-1],.0012)   # large triangles bend less exactly: there it has to go in further
-                gk=cKDTree(v[:,:3]).query_ball_point(v[:,:3],2e-6);rp=np.array([min(a) for a in gk]);E=np.vstack([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]).astype(int);q=np.sort(rp[E],1);_,inv,cn=np.unique(q,axis=0,return_inverse=True,return_counts=True);E=E[(cn[inv.ravel()]==1)&(q[:,0]!=q[:,1])];E=E if name=='TankTop' else E[v[E][:,:,1].max(1)<HEM+.0005];b=np.unique(E);m_=np.full(len(v),-1);m_[b]=np.arange(len(b))+len(v);add_=lambda a:np.vstack([a,a[b]])
-                D=[(k,np.vstack([dp,(dp-dn_*(lift+deep))[b]]),add_(dn_)) for k,dp,dn_ in D];V_=np.vstack([V_,(v[:,:3]-nn*deep)[b]]);nn=add_(nn);U_=add_(U_);j=add_(j);w=add_(w);t=np.vstack([t,np.c_[E[:,1],E[:,0],m_[E[:,0]]],np.c_[E[:,1],m_[E[:,0]],m_[E[:,1]]]]).astype('u4');print('hem',len(E),'edges')
+                gk=cKDTree(v0[:,:3]).query_ball_point(v0[:,:3],2e-6);rp=np.array([min(a) for a in gk]);E=np.vstack([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]).astype(int);q=np.sort(rp[E],1);_,inv,cn=np.unique(q,axis=0,return_inverse=True,return_counts=True);E=E[(cn[inv.ravel()]==1)&(q[:,0]!=q[:,1])];E=E if name=='TankTop' else E[v[E][:,:,1].max(1)<HEM+.0005];b=np.unique(E);m_=np.full(len(v),-1);m_[b]=np.arange(len(b))+len(v);add_=lambda a:np.vstack([a,a[b]])
+                n0_=v0[:,3:6]/np.linalg.norm(v0[:,3:6],axis=1,keepdims=True);D=[(k,np.vstack([dp,(v0[:,o+3*a:o+3*a+3]-v0[:,o+3*(m+a):o+3*(m+a)+3]*deep)[b]]),add_(dn_)) for a,(k,dp,dn_) in enumerate(D)];V_=np.vstack([V_,(v0[:,:3]-n0_*deep)[b]]);nn=add_(nn);U_=add_(U_);j0,w0=four(v0);j=np.vstack([j,j0[b]]);w=np.vstack([w,w0[b].astype('f4')]);t=np.vstack([t,np.c_[E[:,1],E[:,0],m_[E[:,0]]],np.c_[E[:,1],m_[E[:,0]],m_[E[:,1]]]]).astype('u4');print('hem',len(E),'edges')
             e=mesh(G,name,V_,nn,U_,j,w,t.ravel(),len(G.g['materials'])-1,D);tri+=e[1]
         G.save(f'{out}/{nm}.glb');print(nm,'triangles',tri,'MB %.1f'%(len(G.b)/1e6))

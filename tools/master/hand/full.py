@@ -97,4 +97,5 @@ if __name__=='__main__':
         if name=='fill_fist':Q=cushion(Q)
         Q=back_(Q,r,much);iA=np.linalg.inv(A[:,:3,:3]);f=sm(.702,.715,-P0[:,0])[:,None];d=np.einsum('nij,nj->ni',iA,Q-P)*f;d[np.abs(d).max(1)<3e-5]=0
         nn=unit(np.einsum('nij,nj->ni',iA,normals(P+np.einsum('nij,nj->ni',A[:,:3,:3],d))));z=smooth((np.abs(d).max(1)>0).astype(float)[:,None],None,2);b=(nn-light(r))*f*np.clip(z*2,0,1);F[name]=d.astype('f4');F['n_'+name]=b.astype('f4');print(name,'most mm %.1f'%(np.linalg.norm(d,axis=1).max()*1000),'points',(np.abs(d).max(1)>0).sum(),'strength at its pose',on(name)(bends(r)),flush=True)
+    if os.path.exists(HERE+'/fill_fist.npz'):os.remove(HERE+'/fill_fist.npz')   # made anew: cushion.py (run it next) keeps a copy
     np.savez_compressed(HERE+'/fist.npz',**F);json.dump(J,open(HERE+'/poses.json','w'))

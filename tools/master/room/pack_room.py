@@ -35,6 +35,7 @@ def mesh(K,name,slot,mat,p,n,uv,j,w,groups,shapes=(),fine=1.,col=None,extra=None
         a,b=a[u],b[u];new=s.startswith(('fix_chest','fix_elbow_4','fix_elbow_7','fix_elbow_1'));ex=(fineP&(not new))|('rest' in s);k=np.nonzero((np.abs(a).max(1)>np.where(ex,4e-6*fine,(1e-4 if new else 2e-5)*max(1,fine/3)))|(np.abs(b).max(1)>np.where(ex,1.5e-3*fine,2e-2 if new else 6e-3)))[0]
         if len(k)==0 or np.abs(a[k]).max()<2e-5:continue
         qa=np.where(ex[k],1,8)[:,None];qb=np.maximum(qa,5) if name.startswith(('Leggings','TankTop')) else qa   # cloth: the light direction to 0.1 degree is enough
+        if slot!='hands':nk=((p[u][k][:,1]>1.36)&(p[u][k][:,1]<1.49)&(np.abs(p[u][k][:,0])<.13))[:,None];qa=np.where(nk,3,qa);qb=np.where(nk,np.maximum(qb,10),qb)   # neck: 0.015 mm, and the light direction to 0.3 degree
         o['shapes'].append([s,K.ints(k),K.ints(np.round(a[k]/PS/qa)*qa,3),K.ints(np.round(b[k]/NS/qb)*qb,3),round(float(np.linalg.norm(a[k],axis=1).max()),6)])
     o.update(extra or {});K.h['meshes'].append(o);return len(ix)//3
 def glb(f):
@@ -46,8 +47,10 @@ def glb(f):
         if 'sparse' in a:q=a['sparse'];r=r.copy();r[raw(q['indices']['bufferView'],q['indices'].get('byteOffset',0),q['indices']['componentType'],1,q['count'])[:,0]]=raw(q['values']['bufferView'],q['values'].get('byteOffset',0),a['componentType'],c,q['count'])
         return r/({5121:255,5123:65535}[a['componentType']] if a.get('normalized') else 1)
     return g,acc,lambda i:Image.open(io.BytesIO(B[g['bufferViews'][g['images'][i]['bufferView']].get('byteOffset',0):][:g['bufferViews'][g['images'][i]['bufferView']]['byteLength']]))
-def cloth(old,low):                                                    # the same rule as in pack.py: which skin the basic outfit always covers
-    sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));ax,y,z=abs(old[:,0]),old[:,1],old[:,2];f=sm(-.075,-.03,z);dn=.07*(1-f)+.1*f;q=(1.5-y)/dn;le=np.hypot(ax/.08,q);nk=np.where(q<0,ax-.08,(le-1)*le/np.maximum(.001,np.hypot(ax/.0064,q/dn)));xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,low-.098));return np.maximum(tank,leg)
+sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+def cloth(old,low):                                                 # the same rule as in pack.py: which skin the basic outfit always covers
+    x,y,z=abs(R0[:,0]),R0[:,1],R0[:,2];f=sm(-.128,-.102,z);dn=.07*(1-f)+.1*f;q=(1.45-y)/dn;le=np.hypot(x/.08,q);nk=np.where(q<0,x-.08,(le-1)*le/np.maximum(.001,np.hypot(x/.0064,q/dn)))   # the neckline: half an ellipse in front, a flatter one at the back, straight over the shoulder where they meet, on the skin as it is now
+    ax,y=abs(old[:,0]),old[:,1];xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,low-.098));return np.maximum(tank,leg)
 R0=W['R0'];old=np.fromfile(sys.argv[3]+'/rest1.raw','f4').reshape(-1,3).astype('f8');ol=len(old);FT=int(W['foot_from']);cv=cloth(np.vstack([old,R0[ol:]]),R0[:,1]);cv[ol:FT]=-1
 def split(ix,more=0):                                              # feet, rest, face; what the outfit covers is left out
     t=np.asarray(ix).reshape(-1,3).astype(int);r=reg[t].min(1);y=R0[t].mean(1)[:,1];hid=(cv[t]>.007).all(1);low=(r==2)&(y<.125+more)&(~hid|(cv[t]<=.007+more).any(1)&(more>0));face=np.isin(r,(0,3,6,7))   # more: the full foot goes this much higher under the hem, so no gap shows under the light leggings

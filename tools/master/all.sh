@@ -4,8 +4,8 @@ rm -f "$2"/out/{hand,arm}_{work,drivers,lod}.*; "$3" "$T/build.py" "$2/cap" "$2/
 # once with the old feet: the leggings are cut from that skin; then the new feet and the light versions again
 "$3" "$T/pack.py" "$2/cap" "$2/out" lodin; (cd "$2" && node "$T/lod.mjs" out); "$3" "$T/feet.py" "$2/out"
 "$3" "$T/pack.py" "$2/cap" "$2/out" pictures & "$3" "$T/pack.py" "$2/cap" "$2/out" lodin; (cd "$2" && node "$T/lod.mjs" out); wait
-# hand shapes (only when they must be made anew, before hands.py): OUT="$2/out" python hand/fist.py; hand/web.py; hand/full.py
-"$3" "$T/matte.py" "$2/out"; "$3" "$T/foot/paint.py" "$2/out"
+# hand shapes (only when they must be made anew, before hands.py): OUT="$2/out" python hand/fist.py; hand/web.py; hand/full.py; hand/cushion.py
+"$3" "$T/matte.py" "$2/out"; "$3" "$T/foot/paint.py" "$2/out"; "$3" "$T/arm/paint.py" "$2/out"
 "$3" "$T/pack.py" "$2/cap" "$2/out" glb & "$3" "$T/pack.py" "$2/cap" "$2/out" extras; wait
 for f in woman_master woman_phone hair_bun outfit_basic; do "$3" "$T/fbx.py" "$2/out/$f.glb" "$2/out/$f.fbx" > "$2/out/$f.log" 2>&1 & done; wait; grep -h ^bones "$2"/out/*.log
 # the files of the test room, from the same source, then the size check

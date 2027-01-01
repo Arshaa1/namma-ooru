@@ -18,6 +18,10 @@ def normals(P,T,k=None,nk_=None):
     k=np.arange(len(P)) if k is None else k;nk_=nk_ or len(P);n=np.zeros((nk_,3));c=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]])
     for a in range(3):np.add.at(n,k[T[:,a]],c)
     return unit(n)[k]
+def sum_n(X,t):
+    n=np.zeros_like(X);c=np.cross(X[t[:,1]]-X[t[:,0]],X[t[:,2]]-X[t[:,0]])
+    for a in range(3):np.add.at(n,t[:,a],c)
+    return n
 def dense(J,W):Z=np.zeros((len(J),nb));np.add.at(Z,(np.arange(len(J))[:,None],J),W);return Z
 def four(Z):o=np.argsort(-Z,1,kind='stable')[:,:4];v=np.take_along_axis(Z,o,1);v[v<2e-3]=0;v/=v.sum(1,keepdims=True);return np.where(v>0,o,0),v
 WD=dense(J,W);TB=IX[body];geo=lambda P:normals(P,TB,key,nk);iS,iB=sh.index('size_slim'),sh.index('size_big')
@@ -40,13 +44,14 @@ for k in('normal','slim'):
     for g in(1,-1):
         P=V[k]*[g,1,1];T=TB[(P[TB][:,:,0]>.12).all(1)&(P[TB][:,:,1]>1.2).all(1)];T=T if g>0 else T[:,::-1];tab=A.factor(P,T,A.GOAL[k],.75,D);d[k]+=A.push(P,arm(R0,g),tab)*[g,1,1]
 sk=(np.arange(n_)<seg);N1=unit(g0['normal'])
-o=NE.even(R0,N1,key,TB);Y=R0+o;o+=NE.strokes(Y,geo(Y));o[~sk]=0                        # the same change at every size
-for k in V:d[k]+=o
+NW={}
+for k in V:                                                      # the neck, for each size on its own
+    o,wn=NE.shape(V[k],key,TB,lambda X,t:unit(sum_n(X,t)));o[~sk]=0;wn[~sk]=0;d[k]+=o;NW[k]=sm(0,.5,wn)[:,None]
 print('arms: skin moves most, mm',{k:round(float(np.linalg.norm(v[(abs(R0[:,0])>.17)],axis=1).max()*1000),1) for k,v in d.items()},'neck',round(float(np.linalg.norm(d['big'],axis=1).max()*1000),1))
 g1={k:geo(V[k]+d[k]) for k in V};mv=np.zeros(nk,bool)
 for k in V:mv|=np.bincount(key,np.linalg.norm(d[k],axis=1),nk)>1e-7
 mv=mv[key]                                                        # the light directions change only where the skin does, and one row round it
-old={'normal':n0.copy(),'slim':n0+SN[iS],'big':n0+SN[iB]};R0=R0+d['normal'];new={k:unit(old[k]+g1[k]-g0[k]) for k in V}
+old={'normal':n0.copy(),'slim':n0+SN[iS],'big':n0+SN[iB]};R0=R0+d['normal'];new={k:unit(unit(old[k]+g1[k]-g0[k])*(1-NW[k])+g1[k]*NW[k]) for k in V}   # the new neck takes its light direction from its own surface
 ch={k:np.linalg.norm(g1[k]-g0[k],axis=1)>1e-5 for k in V}
 n0=np.where(ch['normal'][:,None],new['normal'],n0)
 for k,i in(('slim',iS),('big',iB)):
@@ -143,7 +148,49 @@ for g,(row0,top) in zip((1,-1),LT):
     for t in T:                                                  # of the points at one place take the three that lie together in the picture
         import itertools;LN.append(min(itertools.product(*[fi[k2[i]] for i in t]),key=lambda z:sum(np.abs(UV[z[i]]-UV[z[i-1]]).sum() for i in range(3))))
     LN+=top.tolist();print('Lite, one arm: edge of the kept part',len(A_),'points, band',len(T),'rings',len(top))
+# Lite: the front of the neck with all its triangles too, or the soft forms turn into dents; sewn to the approved ones round it
+from scipy.spatial import cKDTree
+LB=np.vstack([LB,np.array(LN)]);LN=[];k2=np.unique(R0.round(6),axis=0,return_inverse=True)[1].ravel();Fb=IX[(IX<seg).all(1)];gn=normals(R0,Fb,k2,k2.max()+1);ce=R0[Fb];box=lambda q,m:((np.abs(q[...,0])<.088+m)&(q[...,1]>1.338-m)&(q[...,1]<1.470+m)).all(-1)
+fine_=Fb[box(ce,0)&(gn[Fb][:,:,2]>.02).all(1)];zone=np.zeros(len(Fb),bool)
+def loops(T):
+    e=np.vstack([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]);q=np.sort(k2[e],1);_,iv,cn=np.unique(q,axis=0,return_inverse=True,return_counts=True);b=e[cn[iv.ravel()]==1];nx={};[nx.setdefault(k2[x],[]).append(k2[y]) for x,y in b];o=[]
+    while nx:
+        a=next(iter(nx));l=[a]
+        while True:
+            z=nx[l[-1]].pop()
+            if not nx[l[-1]]:nx.pop(l[-1])
+            if z==a:break
+            l.append(z)
+        o.append(l)
+    return o
+def piece(T):                                                    # only the greatest connected piece, without corners that hang on one point
+    import scipy.sparse.csgraph as cg
+    while True:
+        e=np.vstack([np.c_[np.sort(k2[T[:,[i,(i+1)%3]]],1),np.arange(len(T))] for i in range(3)]);e=e[np.lexsort(e[:,:2].T)];m=(e[1:,:2]==e[:-1,:2]).all(1);c=cg.connected_components(sp.coo_matrix((np.ones(m.sum()),(e[1:][m,2],e[:-1][m,2])),(len(T),)*2))[1];T=T[c==np.bincount(c).argmax()]
+        l=max(loops(T),key=len);u,n_c=np.unique(l,return_counts=True);bad=u[n_c>1]
+        if not len(bad):return T
+        T=T[~np.isin(k2[T],bad).any(1)]
+fine_=piece(fine_);inside=cKDTree(R0[fine_].mean(1));mid=lambda T:np.stack([R0[T]@0+0 if 0 else (R0[T]*np.array(w_)[None,:,None]).sum(1) for w_ in([1,0,0],[0,1,0],[0,0,1],[.5,.5,0],[0,.5,.5],[.5,0,.5],[1/3,1/3,1/3],[.6,.2,.2],[.2,.6,.2],[.2,.2,.6])],1)
+cand=(np.abs(R0[LB][:,:,0]).min(1)<.11)&(R0[LB][:,:,1].max(1)>1.32)&(R0[LB][:,:,1].min(1)<1.50)&(LB<seg).all(1)&(gn[LB][:,:,2].max(1)>0);out_=np.zeros(len(LB),bool);ci=np.nonzero(cand)[0];out_[ci]=(inside.query(mid(LB[ci]))[0]<.0052).any(1)
+hole=LB[out_];hole=piece(hole);hk=set(map(tuple,hole.tolist()));out_=np.array([tuple(t) in hk for t in LB.tolist()])&out_;rest_=LB[~out_];lo_=max(loops(hole),key=len);li_=max(loops(fine_),key=len);print('Lite neck: taken out',out_.sum(),'put in',len(fine_),'edges outside/inside',len(lo_),len(li_),'rings',len(loops(hole)),len(loops(fine_)))
+fi={};[fi.setdefault(k2[i],[]).append(i) for i in np.unique(np.r_[hole.ravel(),fine_.ravel()])];c=R0[fine_].mean((0,1));A_=np.array([fi[x][0] for x in lo_]);B_=np.array([fi[x][0] for x in li_]);h=np.argmin(np.linalg.norm(R0[B_]-R0[A_[0]],axis=1));T=np.array(sew(R0,A_,np.roll(B_,-h)));T=T[(k2[T[:,0]]!=k2[T[:,1]])&(k2[T[:,1]]!=k2[T[:,2]])&(k2[T[:,0]]!=k2[T[:,2]])]
+nf=np.cross(R0[T[:,1]]-R0[T[:,0]],R0[T[:,2]]-R0[T[:,0]]);f_=(nf*gn[T].sum(1)).sum(1)<0;print('   band',len(T),'turned',f_.sum())
+T=T if f_.mean()<.5 else T[:,::-1]
+import itertools
+for t in T:LN.append(min(itertools.product(*[fi[k2[i]] for i in t]),key=lambda z:sum(np.abs(UV[z[i]]-UV[z[i-1]]).sum() for i in range(3))))
+LB=np.vstack([rest_,fine_]);ex=np.sort(k2[np.vstack([LB,np.array(LN)])],1)
 json.dump([int(v) for v in np.vstack([LB,LN]).ravel()],open(out+'/lite_body.json','w'),separators=(',',':'))
 w['IXc']=w['IX']
 if os.path.exists(H+'/arm/move.py'):exec(open(H+'/arm/move.py').read())
-w.update(R0=R0,n0=n0,UV=UV,J=J,W=W.astype('f4'),IX=IX.ravel().astype('u4'),SP=SP.astype('f4'),SN=SN.astype('f4'),sh=np.array(sh),arm_from=np.array(n_));w.pop('IXc');np.savez(out+'/work.npz',**w);json.dump(wj,open(out+'/work.json','w'));json.dump(drv,open(out+'/drivers.json','w'));print('points',n_,'->',len(R0),'triangles',len(w['IX'])//3)
+# the shapes of the arms carried the small dents of the old neck: in the new neck they move it softly, with light directions from its own surface
+kf=np.unique(R0.round(6),axis=0,return_inverse=True)[1].ravel();Tf=IX.reshape(-1,3).astype(int);Tf=Tf[(Tf<seg).all(1)];nf_=kf.max()+1;ff=np.zeros(nf_,int);ff[kf]=np.arange(len(R0));e=kf[np.vstack([Tf[:,[0,1]],Tf[:,[1,2]],Tf[:,[2,0]]])];e=np.unique(np.sort(e,1),axis=0);e=e[e[:,0]!=e[:,1]];AF=sp.coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(nf_,nf_)).tocsr();LF=sp.diags(1/np.maximum(np.asarray(AF.sum(1)).ravel(),1))@AF
+def soft(v,m,it):
+    x=v[ff].astype('f8');m=m[ff][:,None]
+    for _ in range(it):x=x+.5*m*(LF@x-x)
+    return x[kf]
+zn=np.r_[NW['normal'][:,0],np.zeros(len(R0)-n_)];zw=np.clip(soft(zn[:,None],np.ones(len(R0)),10)[:,0]*1.3,0,1);zw*=sm(1.366,1.392,R0[:,1])*(1-sm(1.462,1.476,R0[:,1]))*(1-sm(.095,.120,np.abs(R0[:,0])));zw[kf>=0]=zw;most_=0
+for i,nm in enumerate(sh):
+    if nm.startswith(('size','blink')) or np.abs(SP[i][zn>.3]).max()<2e-5:continue
+    q=soft(SP[i],zw,120);most_=max(most_,np.linalg.norm(q-SP[i],axis=1).max()*1000);SP[i]=q;SN[i]=SN[i]*(1-zw[:,None])+(normals(R0+q,Tf,kf,nf_)-normals(R0,Tf,kf,nf_))*zw[:,None];print('   softer in the neck:',nm,end='')
+print('\nsoftened by mm at most %.1f'%most_)
+w.update(R0=R0,n0=n0,UV=UV,J=J,W=W.astype('f4'),IX=IX.ravel().astype('u4'),SP=SP.astype('f4'),SN=SN.astype('f4'),sh=np.array(sh),arm_from=np.array(n_));w.pop('IXc');np.savez(out+'/work.npz',**w);np.save(out+'/neck_w.npy',np.r_[NW['normal'][:,0],np.zeros(len(R0)-n_)]);json.dump(wj,open(out+'/work.json','w'));json.dump(drv,open(out+'/drivers.json','w'));print('points',n_,'->',len(R0),'triangles',len(w['IX'])//3)
