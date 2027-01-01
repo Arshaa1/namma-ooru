@@ -563,9 +563,19 @@ Owner: rifle left hand, two-hand and one-hand pistol APPROVED and locked (hands,
 - Traps: the numbers of a test are wrong when the computer is overloaded (slow play: run again alone). Screenshots of the probe are at most 1000 high.
 - OWNER: relaxed hand and loose fist APPROVED and LOCKED. Unlocked only for the next job: the three old mistakes above.
 
-## KNEES, AND THREE HAND FIXES (started; backup branch `backup-before-knees`; guides 27 = now over guide, 17 = six poses)
+## KNEES, AND THREE HAND FIXES (in the test room, WAITS FOR THE OWNER'S OK; backup branch `backup-before-knees`; guides 27 = now over guide, 17 = six poses)
 - First: A "Half closed" no "O", thumb not in the index tip. B one-hand pistol: free left hand not in the thigh. C food/spoon -> fist and half -> fist: thumb not through the index tip.
 - KNEES, both legs, 0-140 degrees, ONE general solution: front round and firm, soft kneecap, no point/ridge/broken edge/flat side; side smooth, no dent; back one or two soft folds, calf and thigh press softly, not into each other; not thinner at any angle; standing leg the same; even triangles at the knee on body and leggings (as at the hips); leggings follow, no skin; light directions checked.
 - New poses for the lists: "Kneel on one knee" (knee ON the floor), "Heel to back" (guide 17).
 - Locked: hips, buttocks, feet, ankles, leg length, hands, all else. Approved hip look in sit, squat, crouch, run, kicks stays.
 - Fast preview first (crouch, running step, squat next to 27). Then build; both legs, 3 sizes, steps of 10 degrees. Lite under 4.8 MB, Full not bigger. Show BEFORE/NOW/GUIDE crouch, run, kneel, heel to back; BEFORE/NOW squat, sit, standing side, three hand fixes. Test room, STOP.
+- DONE. Knee: `tools/master/knee/knee.py`, one rule for 7.3 to 145 degrees, kept as 8 shapes `fix_knee_1..8` (_l/_r, 3 sizes) with curves over the bend (some below 0: no clamping). Knobs in KNOB; the round kneecap comes from fa .04, hf .065, cap_h .0015, cap_r .035 (sharpest turn of the outline over 24 mm: 12 degrees, before these knobs 18).
+- Knee check (`knee/check.py <ports> 0,1,-1`), 3 sizes, both legs the same: front corner 25 or less to 100 degrees, 40 at 120, 60 / 83 at 130 / 140 (old knee 146-180). Thigh and calf into each other 0 mm to 120, 0.9 at 130, 2.1 at 140 (old 17-20 mm from 90). Girth near the knee never under standing by more than 0.1-0.5 cm in single cuts (slim size at 20 and 100 degrees), mostly more. Light directions (99 % of the points): sit 111 -> 7, running step 50 -> 4, crouch 35 -> 13.
+- Before -> now: standing 0.02 mm, hips and buttocks 0.00 mm in all poses, feet and hem up to 0.7 mm when the knee is bent (the old knee shape pulled them).
+- Triangles at the knee: already even at rest (longest side to height 1.7 in the middle, 2.9 at most), not changed.
+- Sit: each forearm comes up 2.2 degrees in `hand/half.py`, as the knee is fuller. Hands in the thigh: normal 4.8 -> 1.4 mm, big 6.6 -> 4.6, slim 5.3 -> touching.
+- Hand fixes: `hand/half.py` (Half closed; hand on the foot `foot`), group `near` in `hand/motion/rule.py` and `test-room/hands.js` (fingers open a little before the thumb passes), one-hand pistol free arm in `room.js` (12 mm free).
+- New poses: kneel, kneel_r, heelback, heelback_r (69 activities, 64 poses). Knee 1.4 mm over the floor, hand touches the foot.
+- Sizes: Lite 4.50 MB, 85,154 triangles; Full 2.89 MB on top, 82,990. Master 70,865 points, 134,424 triangles, 73 bones, same pictures; body shapes 237 -> 261.
+- SEEN, OLD, NOT CHANGED: in "Lean forward" a few pixels of skin show at the ankle (big size most; the same before this job).
+- Traps: data and `hands.js` / `room.js` belong together (old data + new js hangs). `lists.js` wants `1 9 360 640`, not `1/9`. After a change of the kneecap measure `KNEE.low` in room.js again (`low`: knee on the floor).

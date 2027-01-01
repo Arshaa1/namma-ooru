@@ -10,8 +10,8 @@ for n in old:
     if n.startswith('thumb'):P['half'][n]=slerp(P['relaxed'][n],old[n],K_)
 J=json.load(open(H+'/foot_hold.json'));P['foot']=J['pose'];D['hand_poses']['holds']={'about':'The hand that holds her own lifted foot (pose foot): at and turn of the bone hand_r in the space of the bone foot_r, hand_l in foot_l.','foot':J['hold']}   # for "Heel to back"
 rule.add(D);json.dump(D,open(out+'/drivers.json','w'),indent=1);print('half closed: thumb',{n:q for n,q in P['half'].items() if n.startswith('thumb')})
-# Sitting (Pose_Sit, 3 sizes): the knee is full and round now, so the hands on the thighs come up a little: each forearm turns 1.5 degrees in the elbow (7 mm at the knuckles). Nothing else of the sitting pose moves.
-w=dict(np.load(out+'/work.npz'));wj=json.load(open(out+'/work.json'));B=wj['bones'];bn=[b[0] for b in B];L=np.load(out+'/kne_work.npz')['L'].copy();UP=1.5
+# Sitting (Pose_Sit, 3 sizes): the knee is full and round now, so the hands on the thighs come up a little: each forearm turns 2.2 degrees in the elbow (10 mm at the knuckles). Nothing else of the sitting pose moves.
+w=dict(np.load(out+'/work.npz'));wj=json.load(open(out+'/work.json'));B=wj['bones'];bn=[b[0] for b in B];L=np.load(out+'/kne_work.npz')['L'].copy();UP=2.2
 for k,st in enumerate(str(x) for x in w['st']):
     if not st.startswith('sit'):continue
     for s in'lr':
