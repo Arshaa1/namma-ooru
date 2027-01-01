@@ -438,3 +438,6 @@ Test both in Lite first.
 - Hands in motion again with the NEW hand (`geo.json` must be made anew, not copied): 110 changes score .88 -> .89, 52 grips and weapons 1.01 -> 1.00, 1,176 taps .499 degrees. Worst finger through finger .41 -> .57 mm, hand slimmer half-way 7.1 -> 7.3 %.
 - Lite 4.39 MB, 76,420 triangles (was 4.22 / 71,801). Full on top 4.57 MB, 95,775 (was 4.59 / 95,729). Master 70,865 points, 134,424 triangles, 73 bones, 187 + 70 shapes: the same as before.
 - FOR LATER: the cloth stands up as a small tip at the shoulder end of the neckline; with arms up the neckline comes in a little at the sides; faint darker spots on the cloth of the chest in Full with arms up and rifle (were there before); two drawn palm lines cross in the fist (skin).
+
+## FIST POSE (started; backup branch `backup-before-fist-pose`)
+- Owner: NECK and NECKLINE APPROVED and LOCKED. Fist NOT approved: the thumb sticks out and the fist is open; pose first, then skin. Open in this round: only the closed fist (Fist, Punch, Kick, both hands) and the way of closing (fingers first, then thumb). Open hand, other hand poses, grips, weapons locked; the fist gets its own copy where something is shared.
