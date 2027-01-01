@@ -52,8 +52,8 @@ n0=np.where(ch['normal'][:,None],new['normal'],n0)
 for k,i in(('slim',iS),('big',iB)):
     SP[i]+=d[k]-d['normal'];m=ch[k]|ch['normal'];t=np.where(ch[k][:,None],new[k],old[k]);SN[i][m]=(t-n0)[m]
 assert np.abs(d['normal'][ring]).max()<1e-9
-# ---------------------------------------------------------------- 2. elbow and forearm: 32 points round, rows of 10 mm, the edge flow of the CC0 arm
-X0,X1,NR,NC=.345,.6905,36,32;Pn,Nn,Un,Jn,Wn,Tn,Sp,Snn=[],[],[],[],[],[],[],[];gone=np.zeros(len(IX),bool);base=n_;info=[]
+# ---------------------------------------------------------------- 2. elbow and forearm: 24 points round, rows of 12 mm, the edge flow of the CC0 arm
+X0,X1,NR,NC=.345,.6905,30,24;Pn,Nn,Un,Jn,Wn,Tn,Sp,Snn=[],[],[],[],[],[],[],[];gone=np.zeros(len(IX),bool);base=n_;info=[]
 for g in(1,-1):
     P=R0*[g,1,1];t=body&(P[IX][:,:,0]>.26).all(1)&(P[IX][:,:,1]>1.2).all(1);cutoff=t&(P[IX][:,:,0].max(1)>X0-.004);gone|=cutoff;Tc=IX[cutoff];Ta=IX[t];flip=(lambda T:T) if g>0 else (lambda T:T[:,::-1])
     nn=n0*[g,1,1];kept=IX[t&~cutoff]
@@ -101,7 +101,7 @@ for g in(1,-1):
             p=T[i,k];uv=ext[i,k] if far[i,k] else own[p];L=cl.setdefault(p,[]);h=next((a for a in L if np.abs(pts[a][1]-uv).max()<.005),None)
             if h is None:h=len(pts);pts.append([p,uv,far[i,k]]);L.append(h)
             corner[i,k]=h
-    src=np.array([p[0] for p in pts]);uv=np.array([p[1] for p in pts]);onold=old_i[src]>=0
+    src=np.array([p[0] for p in pts]);uv=np.clip(np.array([p[1] for p in pts]),.0005,.9995);onold=old_i[src]>=0
     # everything else a point carries comes from the old skin under it, evened out along the rings; the two rings that stay keep their own
     Lg=[(gi[:,j],gi[:,(j+1)%NC]) for j in range(NC)]+[(gi[i],gi[i+1]) for i in range(NR-1)];e=np.vstack([np.c_[a,b] for a,b in Lg]);AA=sp.coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(len(G),)*2).tocsr();AA=sp.diags(1/np.asarray(AA.sum(1)).ravel())@AA;inner=np.zeros(len(G));inner[gi[1:-1]]=1
     def take(a,n=14):
@@ -114,7 +114,12 @@ for g in(1,-1):
     for i in range(len(sh)):
         q=np.abs(SP[i][To]).max()
         if q<1e-6:continue
-        v=take(SP[i]*m3);s1[i]=v[src]*m3;vn=unit(normals(WP+v,T)-ng+nw)-nw;vn=vn*edge+take(SN[i]*m3,0)*(1-edge);vn[ol:]=(SN[i]*m3)[old_i[ol:]];s2[i]=vn[src]*m3
+        v=take(SP[i]*m3,1 if sh[i].startswith('size') else 8)
+        if i==iB:                                                # the biggest size keeps its girth: what the even rings took away comes back
+            b_=SP[i]*m3+P;q_=nearest(WP+v,b_,To)[0];c_=(q_-WP-v)[:ol]
+            for _ in range(6):c_=c_+.5*(AA@c_-c_)
+            v[:ol]+=c_*edge[:ol]
+        s1[i]=v[src]*m3;vn=unit(normals(WP+v,T)-ng+nw)-nw;vn=vn*edge+take(SN[i]*m3,0)*(1-edge);vn[ol:]=(SN[i]*m3)[old_i[ol:]];s2[i]=vn[src]*m3
     # points of the two rings with the same picture place are the old points themselves
     nid=np.zeros(len(src),int);add=[]
     for a in range(len(src)):

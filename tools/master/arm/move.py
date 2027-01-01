@@ -33,9 +33,9 @@ CHEST={'up':(0,7,-1.5),'lean':(-1,-1.5,8),'lie':(5,2.5,-7)};N0=geo(R0)
 for g,s in((1,'l'),(-1,'r')):
     P=R0*[g,1,1];k=np.exp(-.5*(((P[:,0]-.075)/.040)**2+((P[:,1]-1.222)/.040)**2));k=np.maximum(k-.03,0)/.97*sm(.0,.5,N0[:,2])*sm(.0,.03,P[:,0])*(P[:,1]>.9);k=np.where(np.arange(len(R0))<seg,k,0)
     for nm,v in CHEST.items():
-        dp=k[:,None]*np.array(v)/1000*[g,1,1];more(f'move_chest_{nm}_{s}',dp,(geo(R0+dp)-N0)*(k>0)[:,None])
-        ks={'up':dict(bone='upperarm_'+s,angle='lift',keys=[[60,0],[150,1]]),'lean':dict(bone='spine_03',angle='tilt',keys=[[25,0],[80,1]]),'lie':dict(bone='spine_03',angle='tilt',keys=[[-80,1],[-20,0]])}[nm];drv['correctives'].append({'shape':f'move_chest_{nm}_{s}',**ks,'switch':'chest'})
-drv['switches']['chest']='1 = the chest moves a little when the arms go up, when she leans forward and when she lies (move_chest_...), 0 = it stays as it is when she stands. Free to choose, 1 is the normal setting.'
+        dp=k[:,None]*np.array(v)/1000*[g,1,1];more(f'fix_chest_{nm}_{s}',dp,(geo(R0+dp)-N0)*(k>0)[:,None])
+        ks={'up':dict(bone='upperarm_'+s,angle='lift',keys=[[60,0],[150,1]]),'lean':dict(bone='spine_03',angle='tilt',keys=[[25,0],[80,1]]),'lie':dict(bone='spine_03',angle='tilt',keys=[[-80,1],[-20,0]])}[nm];drv['correctives'].append({'shape':f'fix_chest_{nm}_{s}',**ks,'switch':'chest'})
+drv['switches']['chest']='1 = the chest moves a little when the arms go up, when she leans forward and when she lies (fix_chest_...), 0 = it stays as it is when she stands. Free to choose, 1 is the normal setting.'
 drv['about']+=' angle: tilt says how far the chest looks down: take the front axis of arm_axes with spine_03 as it is now; tilt = arcsin(-its height part): 0 upright, 90 face down, -90 lying on the back.'
 SP=np.concatenate([SP,np.array(newP)]);SN=np.concatenate([SN,np.array(newN)]);sh+=newS
 print('bending shapes',len(newS),'most mm',round(float(np.linalg.norm(np.array(newP),axis=2).max()*1000),1))

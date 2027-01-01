@@ -1,7 +1,8 @@
 {
- "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says also: work out each line of it in the same way and multiply all the strengths. Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise (the fix_arm shapes have only X_big). angle: lift and angle: plane say where the upper arm points, see arm_axes; angle: twist is the turn of the upper arm about its own length against its resting place on the collarbone, + or -. angle: wrist, see wrist_axes. The finger shapes (fix_index_01_l and so on) and part of size, elbow, seat and wrist are on the mesh Hands: give every mesh the same strengths. The way of the fingers and the thumb from one hand pose to another: see hand_motion.",
+ "about": "The angle is how far the bone has bent away from its resting line (degrees), seen from the bone above it. Between two keys the strength goes in a straight line; outside the keys it stays at the last one. Where it says angle: forward, only the part of the bend that lifts the thigh to the front counts: take the shortest turn from the resting line of the bone to its line now, in the space of the pelvis, and of that turn (axis times degrees) the part about forward_axis; to the side it is 0, to the back it is less than 0. angle: sideways is the part about sideways_axis, away from the other leg (for a bone ending in _r take minus that part). Where it says also: work out each line of it in the same way and multiply all the strengths. Where it says switch: seated, multiply the strength by the number of that name under switches. A shape X also has X_slim and X_big: strength of X_slim = strength of X times size_slim, X_big likewise (the fix_arm shapes have only X_big). angle: lift and angle: plane say where the upper arm points, see arm_axes; angle: twist is the turn of the upper arm about its own length against its resting place on the collarbone, + or -. angle: wrist, see wrist_axes. The finger shapes (fix_index_01_l and so on) and part of size, elbow, seat and wrist are on the mesh Hands: give every mesh the same strengths. The way of the fingers and the thumb from one hand pose to another: see hand_motion. angle: tilt says how far the chest looks down: take the front axis of arm_axes with spine_03 as it is now; tilt = arcsin(-its height part): 0 upright, 90 face down, -90 lying on the back.",
  "switches": {
-  "seated": "0 = she touches no seat (stand, squat, kick, walk), 1 = she sits on something. The game sets it, no angle can know it. Go from 0 to 1 while she sits down."
+  "seated": "0 = she touches no seat (stand, squat, kick, walk), 1 = she sits on something. The game sets it, no angle can know it. Go from 0 to 1 while she sits down.",
+  "chest": "1 = the chest moves a little when the arms go up, when she leans forward and when she lies (fix_chest_...), 0 = it stays as it is when she stands. Free to choose, 1 is the normal setting."
  },
  "forward_axis": {
   "bone": "pelvis",
@@ -3749,6 +3750,274 @@
    ]
   },
   {
+   "shape": "fix_elbow_45_l",
+   "bone": "lowerarm_l",
+   "keys": [
+    [
+     20,
+     0
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     75,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_75_l",
+   "bone": "lowerarm_l",
+   "keys": [
+    [
+     45,
+     0
+    ],
+    [
+     75,
+     1
+    ],
+    [
+     105,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_105_l",
+   "bone": "lowerarm_l",
+   "keys": [
+    [
+     75,
+     0
+    ],
+    [
+     105,
+     1
+    ],
+    [
+     125,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_125_l",
+   "bone": "lowerarm_l",
+   "keys": [
+    [
+     105,
+     0
+    ],
+    [
+     125,
+     1
+    ],
+    [
+     140,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_140_l",
+   "bone": "lowerarm_l",
+   "keys": [
+    [
+     125,
+     0
+    ],
+    [
+     140,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_45_r",
+   "bone": "lowerarm_r",
+   "keys": [
+    [
+     20,
+     0
+    ],
+    [
+     45,
+     1
+    ],
+    [
+     75,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_75_r",
+   "bone": "lowerarm_r",
+   "keys": [
+    [
+     45,
+     0
+    ],
+    [
+     75,
+     1
+    ],
+    [
+     105,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_105_r",
+   "bone": "lowerarm_r",
+   "keys": [
+    [
+     75,
+     0
+    ],
+    [
+     105,
+     1
+    ],
+    [
+     125,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_125_r",
+   "bone": "lowerarm_r",
+   "keys": [
+    [
+     105,
+     0
+    ],
+    [
+     125,
+     1
+    ],
+    [
+     140,
+     0
+    ]
+   ]
+  },
+  {
+   "shape": "fix_elbow_140_r",
+   "bone": "lowerarm_r",
+   "keys": [
+    [
+     125,
+     0
+    ],
+    [
+     140,
+     1
+    ]
+   ]
+  },
+  {
+   "shape": "fix_chest_up_l",
+   "bone": "upperarm_l",
+   "angle": "lift",
+   "keys": [
+    [
+     60,
+     0
+    ],
+    [
+     150,
+     1
+    ]
+   ],
+   "switch": "chest"
+  },
+  {
+   "shape": "fix_chest_lean_l",
+   "bone": "spine_03",
+   "angle": "tilt",
+   "keys": [
+    [
+     25,
+     0
+    ],
+    [
+     80,
+     1
+    ]
+   ],
+   "switch": "chest"
+  },
+  {
+   "shape": "fix_chest_lie_l",
+   "bone": "spine_03",
+   "angle": "tilt",
+   "keys": [
+    [
+     -80,
+     1
+    ],
+    [
+     -20,
+     0
+    ]
+   ],
+   "switch": "chest"
+  },
+  {
+   "shape": "fix_chest_up_r",
+   "bone": "upperarm_r",
+   "angle": "lift",
+   "keys": [
+    [
+     60,
+     0
+    ],
+    [
+     150,
+     1
+    ]
+   ],
+   "switch": "chest"
+  },
+  {
+   "shape": "fix_chest_lean_r",
+   "bone": "spine_03",
+   "angle": "tilt",
+   "keys": [
+    [
+     25,
+     0
+    ],
+    [
+     80,
+     1
+    ]
+   ],
+   "switch": "chest"
+  },
+  {
+   "shape": "fix_chest_lie_r",
+   "bone": "spine_03",
+   "angle": "tilt",
+   "keys": [
+    [
+     -80,
+     1
+    ],
+    [
+     -20,
+     0
+    ]
+   ],
+   "switch": "chest"
+  },
+  {
    "shape": "fix_foot_down_l",
    "bone": "foot_l",
    "angle": "foot",
@@ -7251,6 +7520,188 @@
      0.84116
     ]
    },
+   "trigger_two": {
+    "index_01_r": [
+     0.14187,
+     -0.69422,
+     0.04364,
+     0.70429
+    ],
+    "index_01_l": [
+     0.14187,
+     0.69422,
+     -0.04364,
+     0.70429
+    ],
+    "index_02_r": [
+     0.3285,
+     -0.00899,
+     0.00202,
+     0.94446
+    ],
+    "index_02_l": [
+     0.3285,
+     0.00899,
+     -0.00202,
+     0.94446
+    ],
+    "index_03_r": [
+     0.30377,
+     -0.00901,
+     0.00012,
+     0.9527
+    ],
+    "index_03_l": [
+     0.30377,
+     0.00901,
+     -0.00012,
+     0.9527
+    ],
+    "middle_01_r": [
+     -0.3434,
+     0.62381,
+     -0.39292,
+     -0.58185
+    ],
+    "middle_01_l": [
+     0.3434,
+     0.62381,
+     -0.39292,
+     0.58185
+    ],
+    "middle_02_r": [
+     0.68648,
+     -0.02374,
+     -0.00282,
+     0.72676
+    ],
+    "middle_02_l": [
+     0.68648,
+     0.02374,
+     0.00282,
+     0.72676
+    ],
+    "middle_03_r": [
+     0.32397,
+     -0.011,
+     0.00304,
+     0.946
+    ],
+    "middle_03_l": [
+     0.32397,
+     0.011,
+     -0.00304,
+     0.946
+    ],
+    "ring_01_r": [
+     0.43769,
+     -0.56208,
+     0.38268,
+     0.58826
+    ],
+    "ring_01_l": [
+     0.43769,
+     0.56208,
+     -0.38268,
+     0.58826
+    ],
+    "ring_02_r": [
+     0.64557,
+     -0.00394,
+     -0.00189,
+     0.76369
+    ],
+    "ring_02_l": [
+     0.64557,
+     0.00394,
+     0.00189,
+     0.76369
+    ],
+    "ring_03_r": [
+     0.3493,
+     -0.00248,
+     0.00327,
+     0.937
+    ],
+    "ring_03_l": [
+     0.3493,
+     0.00248,
+     -0.00327,
+     0.937
+    ],
+    "pinky_01_r": [
+     0.46756,
+     -0.53718,
+     0.27996,
+     0.64378
+    ],
+    "pinky_01_l": [
+     0.46756,
+     0.53718,
+     -0.27996,
+     0.64378
+    ],
+    "pinky_02_r": [
+     0.46477,
+     -0.02192,
+     0.00151,
+     0.88516
+    ],
+    "pinky_02_l": [
+     0.46477,
+     0.02192,
+     -0.00151,
+     0.88516
+    ],
+    "pinky_03_r": [
+     0.29435,
+     -0.01353,
+     -0.00277,
+     0.9556
+    ],
+    "pinky_03_l": [
+     0.29435,
+     0.01353,
+     0.00277,
+     0.9556
+    ],
+    "thumb_01_r": [
+     -0.13641,
+     0.88679,
+     0.40142,
+     -0.184
+    ],
+    "thumb_01_l": [
+     0.13641,
+     0.88679,
+     0.40142,
+     0.184
+    ],
+    "thumb_02_r": [
+     0.14948,
+     -0.00022,
+     0.07231,
+     0.98612
+    ],
+    "thumb_02_l": [
+     0.14948,
+     0.00022,
+     -0.07231,
+     0.98612
+    ],
+    "thumb_03_r": [
+     0.17032,
+     -7e-05,
+     0.08324,
+     0.98187
+    ],
+    "thumb_03_l": [
+     0.17032,
+     7e-05,
+     -0.08324,
+     0.98187
+    ]
+   },
    "trigger_straight": {
     "index_01_r": [
      0.08594,
@@ -8160,188 +8611,6 @@
      -0.16266,
      0.92858
     ]
-   },
-   "trigger_two": {
-    "index_01_r": [
-     0.14187,
-     -0.69422,
-     0.04364,
-     0.70429
-    ],
-    "index_01_l": [
-     0.14187,
-     0.69422,
-     -0.04364,
-     0.70429
-    ],
-    "index_02_r": [
-     0.3285,
-     -0.00899,
-     0.00202,
-     0.94446
-    ],
-    "index_02_l": [
-     0.3285,
-     0.00899,
-     -0.00202,
-     0.94446
-    ],
-    "index_03_r": [
-     0.30377,
-     -0.00901,
-     0.00012,
-     0.9527
-    ],
-    "index_03_l": [
-     0.30377,
-     0.00901,
-     -0.00012,
-     0.9527
-    ],
-    "middle_01_r": [
-     -0.3434,
-     0.62381,
-     -0.39292,
-     -0.58185
-    ],
-    "middle_01_l": [
-     0.3434,
-     0.62381,
-     -0.39292,
-     0.58185
-    ],
-    "middle_02_r": [
-     0.68648,
-     -0.02374,
-     -0.00282,
-     0.72676
-    ],
-    "middle_02_l": [
-     0.68648,
-     0.02374,
-     0.00282,
-     0.72676
-    ],
-    "middle_03_r": [
-     0.32397,
-     -0.011,
-     0.00304,
-     0.946
-    ],
-    "middle_03_l": [
-     0.32397,
-     0.011,
-     -0.00304,
-     0.946
-    ],
-    "ring_01_r": [
-     0.43769,
-     -0.56208,
-     0.38268,
-     0.58826
-    ],
-    "ring_01_l": [
-     0.43769,
-     0.56208,
-     -0.38268,
-     0.58826
-    ],
-    "ring_02_r": [
-     0.64557,
-     -0.00394,
-     -0.00189,
-     0.76369
-    ],
-    "ring_02_l": [
-     0.64557,
-     0.00394,
-     0.00189,
-     0.76369
-    ],
-    "ring_03_r": [
-     0.3493,
-     -0.00248,
-     0.00327,
-     0.937
-    ],
-    "ring_03_l": [
-     0.3493,
-     0.00248,
-     -0.00327,
-     0.937
-    ],
-    "pinky_01_r": [
-     0.46756,
-     -0.53718,
-     0.27996,
-     0.64378
-    ],
-    "pinky_01_l": [
-     0.46756,
-     0.53718,
-     -0.27996,
-     0.64378
-    ],
-    "pinky_02_r": [
-     0.46477,
-     -0.02192,
-     0.00151,
-     0.88516
-    ],
-    "pinky_02_l": [
-     0.46477,
-     0.02192,
-     -0.00151,
-     0.88516
-    ],
-    "pinky_03_r": [
-     0.29435,
-     -0.01353,
-     -0.00277,
-     0.9556
-    ],
-    "pinky_03_l": [
-     0.29435,
-     0.01353,
-     0.00277,
-     0.9556
-    ],
-    "thumb_01_r": [
-     -0.13641,
-     0.88679,
-     0.40142,
-     -0.184
-    ],
-    "thumb_01_l": [
-     0.13641,
-     0.88679,
-     0.40142,
-     0.184
-    ],
-    "thumb_02_r": [
-     0.14948,
-     -0.00022,
-     0.07231,
-     0.98612
-    ],
-    "thumb_02_l": [
-     0.14948,
-     0.00022,
-     -0.07231,
-     0.98612
-    ],
-    "thumb_03_r": [
-     0.17032,
-     -7e-05,
-     0.08324,
-     0.98187
-    ],
-    "thumb_03_l": [
-     0.17032,
-     7e-05,
-     -0.08324,
-     0.98187
-    ]
    }
   },
   "objects": {
@@ -8747,6 +9016,35 @@
      ]
     }
    },
+   "trigger_two": {
+    "type": "trigger",
+    "right": {
+     "at": [
+      -0.034443,
+      0.07153,
+      -0.003664
+     ],
+     "turn": [
+      -0.050214,
+      0.70548,
+      0.70692,
+      -0.006413
+     ]
+    },
+    "left": {
+     "at": [
+      0.034443,
+      0.07153,
+      -0.003664
+     ],
+     "turn": [
+      0.050214,
+      0.70548,
+      0.70692,
+      0.006413
+     ]
+    }
+   },
    "support": {
     "type": "two-hand",
     "right": {
@@ -8831,35 +9129,6 @@
       0.640396,
       0.515115,
       -0.508551
-     ]
-    }
-   },
-   "trigger_two": {
-    "type": "trigger",
-    "right": {
-     "at": [
-      -0.034443,
-      0.07153,
-      -0.003664
-     ],
-     "turn": [
-      -0.050214,
-      0.70548,
-      0.70692,
-      -0.006413
-     ]
-    },
-    "left": {
-     "at": [
-      0.034443,
-      0.07153,
-      -0.003664
-     ],
-     "turn": [
-      0.050214,
-      0.70548,
-      0.70692,
-      0.006413
      ]
     }
    }
@@ -11229,53 +11498,6 @@
    ]
   }
  },
- "foot_axes": {
-  "about": "angle foot: how far the foot is bent down (+) or up (-) at the ankle, or the toes at the toe bone. angle foot_side: how far the sole is turned out (+) or in (-). Both in degrees: take the turn of the bone against its resting place, both in the space of the bone above it (now times resting inverse), write it as axis times degrees, and take the part along the axis given here for the bone.",
-  "foot": {
-   "foot_l": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "ball_l": [
-    1.0,
-    -0.000198,
-    -0.000529
-   ],
-   "foot_r": [
-    1.0,
-    -0.0,
-    -0.0
-   ],
-   "ball_r": [
-    1.0,
-    0.000198,
-    0.000529
-   ]
-  },
-  "foot_side": {
-   "foot_l": [
-    0.0,
-    -0.037044,
-    -0.999314
-   ],
-   "ball_l": [
-    1.5e-05,
-    0.945538,
-    -0.325511
-   ],
-   "foot_r": [
-    0.0,
-    0.037044,
-    0.999314
-   ],
-   "ball_r": [
-    1.5e-05,
-    -0.945538,
-    0.325511
-   ]
-  }
- },
  "hand_motion": {
   "about": "The way of the hand from one pose to another, so that no finger goes through another and no shape is pulled the wrong way. u = 0 to 1, how far the change has come; ease(x) = x*x*x*(10-15x+6xx), x held between 0 and 1; span(a,b) = ease((u-a)/(b-a)). 1) For the first and the last pose work out over: how much the thumb lies over the bent fingers, from the real bends: over has groups; in a group the strengths of the lines are multiplied (like also), the greatest group counts. A = over of the first pose, B = over of the last. When a change starts before the last one has finished, the first pose is the hand as it is at that moment. 2) Index, middle, ring and little finger: every bone turns from first to last (slerp) by span(fingers[0]*A, 1-(1-fingers[1])*B): the fingers wait for the thumb only where it lies over them. 3) Thumb bones: first turn from the first pose towards the pose clear by span(thumb_away)*max(A,B), then from there to the last pose by span(x, thumb_back[1]), x = thumb_free*A*(1-B) + thumb_back[0]*B. Left and right hand each by itself. 4) The bone hand: split its turn (against its resting turn) into a swing and a turn about its own length, as for the twist bones. If the turn about the length, going the same way round as lowerarm_twist_01 does, is more than 180 degrees, do not use slerp: slerp the swing and take the turn about the length in a straight line that way. Else the wrist is pinched to a point half-way (open hand to rifle, left). 5) After that work out the strengths of all shapes (correctives) from the real angles, in every picture. Never fade shapes by the name of a pose or by time.",
   "seconds": 1.2,
@@ -11352,6 +11574,53 @@
     1
    ],
    "thumb_free": 0.35
+  }
+ },
+ "foot_axes": {
+  "about": "angle foot: how far the foot is bent down (+) or up (-) at the ankle, or the toes at the toe bone. angle foot_side: how far the sole is turned out (+) or in (-). Both in degrees: take the turn of the bone against its resting place, both in the space of the bone above it (now times resting inverse), write it as axis times degrees, and take the part along the axis given here for the bone.",
+  "foot": {
+   "foot_l": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "ball_l": [
+    1.0,
+    -0.000198,
+    -0.000529
+   ],
+   "foot_r": [
+    1.0,
+    -0.0,
+    -0.0
+   ],
+   "ball_r": [
+    1.0,
+    0.000198,
+    0.000529
+   ]
+  },
+  "foot_side": {
+   "foot_l": [
+    0.0,
+    -0.037044,
+    -0.999314
+   ],
+   "ball_l": [
+    1.5e-05,
+    0.945538,
+    -0.325511
+   ],
+   "foot_r": [
+    0.0,
+    0.037044,
+    0.999314
+   ],
+   "ball_r": [
+    1.5e-05,
+    -0.945538,
+    0.325511
+   ]
   }
  }
 }
