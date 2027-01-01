@@ -486,3 +486,10 @@ Test both in Lite first.
 - MEASURED: all approved poses 0.000 mm at full, 3 sizes (on the way to the high kick up to .7 mm, punch 1.1 mm); pictures of sit, kick, side, back, stand pixel by pixel the same. Squat: hip width the same 43.1 cm, .7 cm deeper, .4 cm higher. Thigh in the running step not thinner than standing at any place (+2.1 / +2.4 / +.7 / +.4 cm). Worst fold in the running step 64 degrees (big 75, was 101). 312 ways: no jump.
 - Lite 4.41 MB (4.90), 84,416 triangles; Full on top 3.02 MB (3.38), 82,994. Master: same points, triangles, bones, pictures, 221 shapes; GLB 32.0 MB (31.9).
 - CAMERAS for checks: straight behind, and behind and 33 degrees above (like the phone).
+- OWNER: HIPS, RUNNING STEP, CROUCH, SQUAT APPROVED. ALL HIP POSES LOCKED.
+- REMEMBER for the real sprint: the knee goes higher there, so check the raised hip again from the high camera (behind, 33 degrees above).
+
+## CHEST SHAPE (started; backup branch `backup-before-chest`)
+- Owner: chest unlocked for this job only. Guide 16 = chest shape only; her own top, arms, waist, face stay. Measure first (fullest part, ribs under it, height of the fullest point). Target normal size 91-92 cm at the fullest part, ribs and waist the same, fullest point about 2 cm higher. Lifted, round, soft, gentle slope from the collarbone, fuller in the lower half; even; no dents or bulge at the side near the underarm, one smooth curve underarm to ribs. Slim and big the same in proportion. Top follows, no skin through, neckline stays.
+- Movement: arms up, forward, crossed, punch, rifle, pistol, twist, lean, lying. Arms not into the chest, no sharp folds; weapon and hand poses must fit. If an arm touches: tell the owner before a pose is changed. Locked: neck, collarbones, shoulders, arms, waist, hips, hands, all else.
+- Lite under 4.7 MB, Full not bigger. Fast preview first (front, 3/4, side against 16), then build. Show BEFORE/NOW/GUIDE front, 3/4, side, arms up; BEFORE/NOW rifle, arms crossed, slim, big; sizes. Then test room and STOP.
