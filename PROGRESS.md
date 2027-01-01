@@ -412,3 +412,8 @@ Test both in Lite first.
 - Lite 4.14 MB (4.13), 69,954 triangles (same). Full on top 4.63 MB (same), 95,785 triangles (same). `check_same.py`: points, triangles, bones, shapes, pictures the same; only the text part of the GLB files grew by 2.5 KB; FBX not touched.
 - Check again: `bash tools/master/hand/motion/all.sh <room> <work>` (35 s); quick taps: `dump.js tap`, `measure.py`, `jump.py`; finished poses: `same.py`.
 - FOR LATER (small points left, not to be done before the owner asks): fingertips look narrow at 35-50 % when the nails face the viewer; Half closed itself (locked) has a thin skin edge between thumb and index, seen from 70 %; soft folds in the palm beside the thumb at 40-60 % (fist -> pointing, grips -> fist); hand 7 % slimmer half-way fist <-> pointing; cup and food: thumb and index up to 1.9 mm into each other on the way; a quick tap stops the hand for an instant; hidden folds in the closed hand up to 8.6 cm. NOT measured: a real phone.
+
+## UPPER BODY (started; the owner's list of 10 points, guide picture given: shape only, the sizes win)
+- Backup of the state before: branch `backup-before-upper-body`.
+- Opened by the owner for this round: arms, neck, chest (shape and size of the chest stay). LOCKED: face, head, hands, hips, buttocks, legs, feet, arm length, chest size, hands in motion.
+- Hands in motion, for later (the owner's three): narrow fingertips at 35-50 %; the hand stops when a new pose is tapped early; hand 7 % thinner half-way.
