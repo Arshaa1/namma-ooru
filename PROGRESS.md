@@ -581,7 +581,7 @@ Owner: rifle left hand, two-hand and one-hand pistol APPROVED and locked (hands,
 - Traps: data and `hands.js` / `room.js` belong together (old data + new js hangs). `lists.js` wants `1 9 360 640`, not `1/9`. After a change of the kneecap measure `KNEE.low` in room.js again (`low`: knee on the floor).
 - OWNER: knees, three hand fixes, two new poses, forearm lift in Sit APPROVED and LOCKED.
 
-## SPORTS SWIMSUIT AND THE SKIN IT SHOWS (in the test room, WAITS FOR THE OWNER'S OK; backup branch `backup-before-swimsuit`)
+## SPORTS SWIMSUIT AND THE SKIN IT SHOWS (APPROVED AND LOCKED; backup branch `backup-before-swimsuit`)
 - First: "Lean forward": skin dot at the ankle, fix in the leggings only.
 - Rule: the sports swimsuit is allowed in pictures like tank top and leggings. Never undressed, no close-ups of chest or hips.
 - Sporty two-piece (beach volleyball): sports top with wide straps, short high-waist shorts, plain dark blue, thick, solid, close, clean soft edge, no gaps. Belly/waist natural and fit (soft middle line, light side muscle, natural navel), back soft spine line, light shoulder blades. Skin same colour and detail as the arms, no lines, blur or dark spots: belly, back, upper legs, knees.
@@ -594,3 +594,13 @@ Owner: rifle left hand, two-hand and one-hand pistol APPROVED and locked (hands,
 - Skin colour of belly, back, thighs, knees within 2 of 255 of the arms. 13 poses x 3 sizes: nothing comes through the swimsuit except single pixels (1 to 3 in a pose, all views together).
 - Known: single dark pixels along the arm seam in some views, also in the fitness dress. The mesh is closed there (0 apart, all pairs), so it is the drawing on this computer. An inner side for the skin made it worse (471 instead of 277), not used.
 - Traps: `np.load` inside a loop over shapes eats the memory: `dict(np.load())`. Page numbers in `buttons.js` move when a More page is added. A wrong pose name breaks the probe page: reload.
+- OWNER: sports swimsuit and ankle fix APPROVED and LOCKED. The 5 KB more in Full is OK.
+- NOTE FOR THE LATER SKIN STEP: make the navel deeper and more natural. It looks like a dot now.
+
+## GAME RELEASE 309 (quick release, LIVE on `main`, commit 7bde745). THE VILLAGE GAME IS PAUSED AGAIN
+- The owner lifted the pause for this one job: see her body shape in the game.
+- Backup: branch `backup-308` (the live version before). Go back: put its files on `main` with a HIGHER number in all links (`?v=310`), as a normal commit, so phones load them. Saves stay good both ways (308 ignores `outfit.fit`).
+- `tools/master/room/pack_game.py <game>/models/characters/her.bin <work>` makes `her.bin` (Lite body, phone hands, 2.33 MB, 47,894 triangles) and `her_swim.bin` (2.11 MB, loaded only when chosen). Links `?m=2`.
+- `js/hernew.js`: reads the new packed format, all new angle rules, swimsuit. The choice is `profile.outfit.fit` ('swim', anything else = fitness dress). The old saved outfit stays in the save untouched and is not drawn. Barefoot, no far copy for her.
+- Wardrobe and clothes shop: `WARDROBE_LOCK` in `js/main.js`: other clothes show a lock and "Coming soon". Set it to false to open them again (and let `avatar3.js` setOutfit draw them on the new woman again: `this.neu ?`). Hair, face and the men's wardrobe as before.
+- One quick check only, as the owner asked: opens, both choices, moves, an old save with a locked dress loads and keeps outfit, owned things and coins. No fit, walk, climb or activity tests: mistakes in movement are possible.
