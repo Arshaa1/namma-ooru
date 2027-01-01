@@ -22,7 +22,7 @@ GLB is the main file, FBX is a copy. Metres, Y up, looks to +Z, rests in a T-pos
 - Feet: one piece with the leg, toes joined, made from the same CC0 "Human Base Meshes". Length 26.0 cm. Soles exactly on 0.
 - Foot shapes (each `_l` `_r`): `fix_foot_down`, `fix_foot_up`, `fix_foot_in`, `fix_foot_out`, `fix_toe_up`. Drivers of the types `foot` and `foot_side` in `drivers.json`, axes in `foot_axes` (foot_side: + = sole turned out, - = sole turned in; the first 2 degrees do nothing).
 - `ball_l/r` (the one toe bone) now sits at (.1045, .0165, .0590), its end at (.1010, .0065, .1330). In the Half and Sit movements the foot bones also have positions, not only turns: use them, or the soles float 5-6 mm.
-- The leggings end level at 9.8 cm with a hem that goes in to the skin.
+- The leggings end level at 9.8 cm with a hem that goes in to the skin. At the ankle they have weights and foot shapes of their own: they hang on the lower leg, not on the foot, so the hem stays level. Use the same `fix_foot_*` strengths for them as for the body.
 - The tank top has a hem that goes in to the skin, so nobody can look in under its edge.
 - Some shapes depend on more than one joint angle: `also` in `drivers.json` is a list of further conditions with the same fields; all strengths are multiplied. A script that does not know `also` shows wrong bends.
 - `drivers.json`, the small file beside the GLB: which joint angle turns on which bending shape, and how the twist bones follow. No engine does this by itself: a small script must read it.

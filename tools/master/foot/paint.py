@@ -24,7 +24,9 @@ for a,b,c in((0,1,2),(0,2,3)):
     for i in(a,b,c):np.add.at(n3,Q3[:,i],c_)
 n3=unit(n3);ix=np.arange(len(Q3)*4).reshape(-1,4);h,on3=lay(U3.reshape(-1,2),np.vstack([ix[:,[0,1,2]],ix[:,[0,2,3]]]),np.hstack([n3,V3])[Q3.ravel()])
 far=ndimage.distance_transform_edt(~on,return_indices=True)[1];g=g[far[0],far[1]];P=g[...,:3];N=unit(g[...,3:6]);x,y,z=P[...,0],P[...,1],P[...,2]
-hn=unit(h[...,:3]);same=on3&(np.linalg.norm(h[...,3:6]-P,axis=-1)<.0025)&((hn*N).sum(-1)>.35);same=ndimage.gaussian_filter(same.astype('f4'),2)*same;fine=(same*(1-sm(.088,.106,y)))[...,None];hn=unit(N+(hn-N)*fine)
+hn=unit(h[...,:3]);same=on3&(np.linalg.norm(h[...,3:6]-P,axis=-1)<.0025)&((hn*N).sum(-1)>.35);same=ndimage.gaussian_filter(same.astype('f4'),2)*same;calm=np.maximum(.9*(1-sm(-.075,-.055,z))*sm(.022,.040,y),.8*sm(.064,.076,z+.5*np.maximum(x-.085,0))*(1-sm(.5,.9,N[...,1])));fine=(same*(1-sm(.088,.106,y))*(1-calm))[...,None]   # calm: in the grooves beside the heel tendon and between the toes the shape itself is enough, the picture would draw it twice, as a line
+
+hn=unit(N+(hn-N)*fine)
 B_=g[...,9:12];T_=g[...,6:9];T_=unit(T_-N*(T_*N).sum(-1,keepdims=True));B_=unit(B_-N*(B_*N).sum(-1,keepdims=True)-T_*(B_*T_).sum(-1,keepdims=True));rel=np.stack([(hn*T_).sum(-1),(hn*B_).sum(-1),np.maximum((hn*N).sum(-1),.2)],-1)
 # the nails: middle, direction of the tip, half width, half length (metres); the edges are those of the base mesh
 nail=np.zeros((HH,WW));moon=np.zeros((HH,WW))

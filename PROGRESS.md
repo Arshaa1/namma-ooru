@@ -378,7 +378,7 @@ Test both in Lite first.
 - Neck and face of the CC0 fit were not good enough to judge by folds.
 - Recommended: improve only some areas, no rebuild. Order: 1 feet (toes and ankle), 2 eyelids and mouth, 3 wrist and lower forearm. Hands, shoulders, hips, buttocks: keep. Knees and elbows: weights and fix shapes, not mesh.
 
-## FEET AND ANKLES (done, online in the test room). WAITING FOR THE OWNER'S OK. Do not start anything else.
+## FEET AND ANKLES, first round (done; the owner: much better, one more round, see below)
 - Backup of the state before: branch `backup-before-feet`.
 - Made by `tools/master/feet.py` and `tools/master/foot/` (called in `all.sh`): the old feet and 10 loose toes cut off, one CC0 foot per side (9,310 triangles) sewn to the leg, 10 new fix shapes, own skin picture field.
 - Length 27.7 -> 26.0 cm (owner's choice; ANSUR II for her height 26.0, normal 25.1-26.9). Width 9.5 (9.6), ball girth 23.2 (23.7 +- 1.0), heel 6.15 (6.9: narrow).
@@ -387,3 +387,16 @@ Test both in Lite first.
 - Folds over 45 degrees more than at rest at ankle, seam, under the toes: 0 cm in stand, tiptoe, pointed, up, in, out; push-off and kick 2.2 cm, 49 degrees at the ankle, squat .7 cm, 46 degrees, sit 0. Top of the toe joint in tiptoe: was 124 degrees, 2.6 cm, now 0 (`fillet` in bend.py). No open edges in all 5 files.
 - Lite 4.01 -> 4.13 MB, 68,045 -> 69,913 triangles. Full on top 4.64 MB (same), 85,237 -> 95,785 triangles. Master 124,680 -> 134,448 triangles, 65,604 -> 70,848 points, 73 bones (same), 10 more shapes, GLB 25.9 -> 27.0 MB, FBX 24.1 -> 25.4 MB.
 - Not perfect: ankle bones, Achilles tendon and tendons on the top softer than in the guide; heel narrow; toe tips a little up, nails of the small toes faint; 15 cm of small folds between the toes at rest; the hem tilts with the foot in tiptoe and pointed; far model 2 edges with more than 2 faces; triangles of the lower legs in the phone file were chosen anew (shape the same). NOT measured: a real phone.
+
+## FEET, second round: the owner's 7 points (done, online in the test room). WAITING FOR THE OWNER'S OK. Do not start anything else.
+- Backup of the state before: branch `backup-feet-round1`.
+1. Ankle bones 7.27 -> 7.63 cm wide, grooves beside the Achilles tendon deeper, 5 tendons on top as real shape (`ankle`, `CORD` in foot/make/shape.py). Still softer than the guide on purpose.
+2. Heel 6.15 -> 6.78 cm (`heel`).
+3. Small toes .95 mm fuller all round, gaps at least 1.4 mm, big toe tip 5.6 mm lower, nails on all 10 toes bigger, lighter, with an edge (`skin`, `tip`, `spread`; paint.py). The picture relief is calm in the grooves and between the toes (`calm`), it drew dark lines there.
+4. Dent above the heel against a straight line: pointed 43 -> 8 mm, 41 degrees 37 -> 9, 27 degrees 27 -> 9, 14 degrees 18 -> 7 (`heelcord`, `soft_` in bend.py; the first numbers are without the curve).
+5. Folds over 45 degrees more than at rest: 0 cm at ankle, seam, toes in all 10 test poses, squat tested at 27.5/7 and 35/8 degrees.
+6. Leggings: below 15-17 cm they hang on the lower leg only, so the hem stays level (tiptoe, pointed, push-off, kick, in, out: within 4 mm). When the foot comes up (squat, foot up) the hem slides up in front as one straight edge, about 2.4 cm, because the instep is there. `fitcloth` keeps the skin inside the big cloth triangles at full, 3/4 and half bend. Check: `foot/check/hem_check.py` (needs a running room with R on a port; it also counts the instep under a tilted hem, those few hits are not skin through the cloth).
+7. Inner side view: only she is cut (`NEAR` in room.js), the floor stays whole.
+- Same as before: length 26.00, width 9.50, ball girth 23.2, soles 0 in stand, sit, squat. Body above 17 cm .015 mm at most in 41 poses x 3 sizes, joints 0. Leg between 12.5 and 17 cm moves only while the foot bends: pointed 11.9 mm at most (before 6.1).
+- Lite 4.13 MB (same), 69,954 triangles (69,913). Full on top 4.63 MB (4.64), 95,785 triangles (same). Master 134,448 triangles, 70,848 points, 73 bones, 151 shapes, all the same; GLB 27.0 MB.
+- Not perfect: tendons and ankle bones softer than the guide; between the toes at rest still 9 cm of small folds, 99 degrees at the worst, and 6.5 cm under the toes (before together 21.7 cm); hem front edge not perfectly smooth in the squat; far model 2 edges with more than 2 faces (as before). NOT measured: a real phone.
