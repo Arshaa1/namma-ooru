@@ -35,5 +35,17 @@ export default {
   "bytes": 2769623,
   "hash": "db116d7afa196c8fe2016b27eb0a21a14e11625ff53ef6d25e55e735ec05c0e1",
   "triangles": 64322
+ },
+ "pony": {
+  "file": "./data/pony.bin",
+  "bytes": 177992,
+  "triangles": 9184,
+  "hash": "3731ea521c90ca2229a739243f3284968b93186deacc49191c005b63a7baec61"
+ },
+ "ponyfine": {
+  "file": "./data/ponyfine.bin",
+  "bytes": 777235,
+  "triangles": 71912,
+  "hash": "a04a6beba1b8238b0dfa4d63d5969c13c6b43212cbed1047aaf3ce690a7f3c45"
  }
 };

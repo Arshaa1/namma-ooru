@@ -185,7 +185,7 @@ def hair():
 def picture_a(s,name,im):f=io.BytesIO();im.save(f,'WEBP',quality=88,alpha_quality=100,exact=True,method=6);b=f.getvalue();s.h['pictures'][name]=[s.put(b),len(b),'image/webp']
 Pack.picture_a=picture_a
 ALLF={'lite':lite,'face':lambda:part('face',2),'feet':lambda:part('feet',0),'rest':rest,'hair':hair,'swim':swim};only=sys.argv[4:]   # names after the third argument: only these are made again
-if only:rep.update({k:v for k,v in json.loads(open(room+'/files.js').read().split('export default ')[1].rstrip().rstrip(';')).items() if k in ALLF})
+if only:rep.update({k:v for k,v in json.loads(open(room+'/files.js').read().split('export default ')[1].rstrip().rstrip(';')).items() })
 for k,f in ALLF.items():
     if not only or k in only:f()
 open(room+'/files.js','w').write('// made by tools/master/room/pack_room.py: what can be loaded, how big it is, and the mark by which the phone knows a kept copy\nexport default '+json.dumps(rep,indent=1)+';\n')

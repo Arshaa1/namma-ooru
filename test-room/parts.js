@@ -1,6 +1,7 @@
 // Loads the packed files of the test room (made by tools/master/room/pack_room.py), keeps them on the phone, and moves the shapes.
 import * as THREE from 'three';
 import FILES from './files.js';
+import { addAlong, hairMaterial, bandMaterial } from './hair.js';
 export { FILES };
 
 // ---------------------------------------------------------------- a copy on the phone, known by the mark (hash) of the file. Where the browser forbids it, everything still works, it only loads again
@@ -31,12 +32,13 @@ export const read = async (k, seen) => {
   const { h, d } = await open(await fetchFile(k, seen)), P = {}; await Promise.all(Object.keys(h.pictures).map(async (n) => { P[n] = await picture(h, d, n, !/^(orm|normal)/.test(n)); }));
   const material = (m) => { const f = (o) => new THREE.MeshStandardMaterial({ metalness: 0, ...o }), skin = (s) => { const x = f({ map: P['skin' + s], roughnessMap: P['orm' + s], normalMap: P['normal' + s], roughness: 1 }); x.normalScale.y = -1; x.map.anisotropy = x.normalMap.anisotropy = 4; return x; };
     if (m.look) { const b = m.look.blend, t = P[m.look.picture]; t.wrapS = t.wrapT = THREE.RepeatWrapping; return f({ map: t, roughness: m.look.rough, side: THREE.DoubleSide, transparent: b, depthWrite: !b, vertexColors: !!m.colour }); }
-    switch (m.material) { case 'Skin': return skin(''); case 'Hands': return skin('_hands'); case 'Eyes': P.eye.anisotropy = 4; return f({ map: P.eye, roughness: .12 }); case 'Lashes': P.lash.anisotropy = 4; return f({ map: P.lash, roughness: .9, transparent: true, depthWrite: false, side: THREE.DoubleSide }); }
+    switch (m.material) { case 'Hair': return hairMaterial(P.hair); case 'Band': return bandMaterial(); case 'Skin': return skin(''); case 'Hands': return skin('_hands'); case 'Eyes': P.eye.anisotropy = 4; return f({ map: P.eye, roughness: .12 }); case 'Lashes': P.lash.anisotropy = 4; return f({ map: P.lash, roughness: .9, transparent: true, depthWrite: false, side: THREE.DoubleSide }); }
     const x = f({ roughness: .85, side: THREE.FrontSide, shadowSide: THREE.DoubleSide }); x.color.setRGB(...{ Leggings: [.045, .05, .062], TankTop: [.32, .36, .42], SwimTop: [.008, .018, .066], SwimShorts: [.008, .018, .066] }[m.material]); if (/^Swim/.test(m.material)) x.roughness = .7; return x; };   // the inside of the cloth would show as dots along her outline
   const s = h.step, parts = h.meshes.map((m) => { const n = m.points, ix = ints(d, m.index, 1, n > 65535 ? Uint32Array : Uint16Array); let top = 0; for (let i = 0; i < ix.length; i++) { const v = top - ix[i]; ix[i] = v; if (v === top) top++; }
     const tp = topo(ix, n), p = near(d, m.place, s.place, tp), q = near(d, m.normal, s.normal, tp), A = { position: attribute(p, 3, 1), normal: attribute(q, 3, 1), uv: attribute(near(d, m.uv, s.uv, tp), 2), skinIndex: attribute(ints(d, m.joint, 1, Uint8Array), 4), skinWeight: attribute(ints(d, m.weight, s.weight), 4) }; if (m.colour) A.color = attribute(ints(d, m.colour, 1 / 255), m.colour[2]);
-    const index = attribute(ix, 1), geo = (from, count) => { const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(index); g.setDrawRange(from, count); return g; }, mat = material(m), slots = m.groups.length > 1 ? ['feet', 'rest', 'face'] : [m.slot]; let from = 0;
+    const index = attribute(ix, 1), geo = (from, count) => { const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(index); g.setDrawRange(from, count); if (m.material === 'Hair') addAlong(g); return g; }, mat = material(m), slots = m.groups.length > 1 ? ['feet', 'rest', 'face'] : [m.slot]; let from = 0;
     const meshes = slots.map((slot, i) => { const o = new THREE.SkinnedMesh(geo(from, m.groups[i]), mat); from += m.groups[i]; o.name = slots.length > 1 ? m.name + '_' + slot : m.name; Object.assign(o.userData, { slot, kind: { Skin: 'skin', Hands: 'hands', Eyes: 'eyes', Lashes: 'lashes', Leggings: 'cloth', TankTop: 'cloth', SwimTop: 'cloth', SwimShorts: 'cloth' }[m.material] || 'hair', real: mat }); o.frustumCulled = false; return o; });
+    if (m.material === 'Hair') { const o = new THREE.SkinnedMesh(meshes[0].geometry, hairMaterial(P.hair, 1)); o.name = m.name + '_soft'; Object.assign(o.userData, { slot: m.slot, kind: 'hair', real: o.material }); o.frustumCulled = false; o.renderOrder = 1; meshes.push(o); }
     return { name: m.name, meshes, P: A.position, N: A.normal, p0: p.slice(), n0: q.slice(), shapes: m.shapes.map(([name, i, a, b, most]) => { const k = ints(d, i, 1, Uint16Array); return { name, most, now: 0, i: k, a: near(d, a, s.place, tp, k), b: near(d, b, s.normal, tp, k) }; }) }; });
   return { h, parts };
 };

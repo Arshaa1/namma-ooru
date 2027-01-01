@@ -22,4 +22,6 @@ rm -f "$2"/out/kne_*; "$3" "$T/knee/knee.py" "$2/out"; "$3" "$T/hand/half.py" "$
 "$3" "$T/pack.py" "$2/cap" "$2/out" glb & "$3" "$T/pack.py" "$2/cap" "$2/out" extras; wait
 for f in woman_master woman_phone hair_bun outfit_basic outfit_swim; do "$3" "$T/fbx.py" "$2/out/$f.glb" "$2/out/$f.fbx" > "$2/out/$f.log" 2>&1 & done; wait; grep -h ^bones "$2"/out/*.log
 # the files of the test room, from the same source, then the size check
-"$3" "$T/room/pack_room.py" "$2/out" "$T/../../test-room" "$2/cap"; "$3" "$T/room/squeeze.py" "$T/../../test-room"; node "$T/room/check_size.js"
+"$3" "$T/room/pack_room.py" "$2/out" "$T/../../test-room" "$2/cap"; "$3" "$T/room/squeeze.py" "$T/../../test-room"
+# the ponytail: strand picture, shape on her head, the two packed files
+"$3" "$T/hair/strands.py" "$2/out"; "$3" "$T/hair/shape.py" "$2/out" "$2/out"; "$3" "$T/hair/pack.py" "$2/out" "$2/out" "$T/../../test-room"; node "$T/room/check_size.js"
