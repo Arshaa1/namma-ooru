@@ -65,3 +65,8 @@ Fine pores, light through the skin, the wet film and depth of the eyes and the s
 Made by `tools/master/all.sh`. Never goes to `main` with a game release.
 
 The test room does not open these files. It opens small packed copies of the same source (`test-room/data`, made by `tools/master/room/pack_room.py`). New games use the files here.
+
+## Upper body
+
+- `fix_elbow_45/75/105/125/140_l/_r` (with `_slim`, `_big`): the bent elbow. `fix_chest_up/lean/lie_l/_r`: small movement of the chest. All strengths by the rules in `drivers.json`; `"switch": "chest"` = 1 on, 0 off. `angle: tilt` is explained in the text `about`.
+- Made by `tools/master/upper.py` (part of `all.sh`). Give the outfit the same strengths as the body.
