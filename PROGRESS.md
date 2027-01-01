@@ -519,3 +519,8 @@ Test both in Lite first.
   - Left wrist 15 (was 11), aiming up 16, down 13; slim 14-18, big 11-12. Elbow 63 (was 59). Eye, cheek, stock, right hand as before.
   - `arm/even.py`: the forearm shape is now on from 94 to 99 degrees (was 95-107), because the forearm turns 100 degrees now (was 110). "Turn palm" is at 93, so it stays off there.
   - All 58 other poses x 3 sizes: 0.00 mm. Lite 4.40 MB, 85,154 triangles. Full 2.89 MB on top, 82,990. Master: points, triangles, bones, shapes, pictures the same.
+- OWNER: rifle stays locked from here (next message: "rifle and all other poses stay locked").
+
+## TWO-HAND PISTOL (started; backup branch `backup-before-pistol`, guide 24)
+- Main mistake: her right thumb is on her RIGHT side of the gun. Wanted: right hand deep round the back of the grip, high, thumb round the back to her LEFT side, three fingers round the front; trigger finger soft, tip on the front of the trigger; left palm on her left side of the grip, its four fingers over the three right ones, under the guard; both thumbs on her LEFT side forward on the dark lower part, right above left; grip a little bigger if needed, nothing else on the pistol; sights at eye height, arms nearly straight, elbows soft and down, wrists straight; no finger in the gun or another finger, none floats.
+- Check and REPORT only: thumb side and closing of launcher, knife, all other tools. Fix the one-hand pistol if it has the same mistake. Everything else locked. Lite under 4.7 MB, Full not bigger. 3 sizes. Show right+guide, left, front, above, upper body. Then STOP.
