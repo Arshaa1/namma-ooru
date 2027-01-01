@@ -84,7 +84,7 @@ def handmat(G,z):                                                # the picture o
     G.g['materials'].append(m);return len(G.g['materials'])-1
 HEM=.098                                                         # the hem of the leggings, metres above the floor as she stands: level all round
 def cloth(old,low):                                                 # how far inside the top and the leggings each point of the skin lies
-    ax,y,z=abs(old[:,0]),old[:,1],old[:,2];f=sm(-.03,.03,z);dn=.07*(1-f)+.1*f;q=(1.5-y)/dn;le=np.hypot(ax/.08,q);nk=np.where(q<0,ax-.08,(le-1)*le/np.maximum(.001,np.hypot(ax/.0064,q/dn)));xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,low-HEM))
+    ax,y,z=abs(old[:,0]),old[:,1],old[:,2];f=sm(-.075,-.03,z);dn=.07*(1-f)+.1*f;q=(1.5-y)/dn;le=np.hypot(ax/.08,q);nk=np.where(q<0,ax-.08,(le-1)*le/np.maximum(.001,np.hypot(ax/.0064,q/dn)));xo=.15+.05*np.clip((1.44-y)/.14,0,1);top=np.minimum(nk,np.minimum(xo-ax,1.56-y));top=np.where(y<1.19,.5,np.maximum(top,(1.24-y)*8));tank=np.minimum(top,y-1.035);leg=np.minimum(np.where(ax<.32,1,-1)*.5,np.minimum(1.062-y,low-HEM))
     return tank,leg
 FT=int(Wk['foot_from']) if 'foot_from' in Wk else len(R0);len_=0
 def worn(a):                                                     # the skin as the game wore it, and after it the points that were added later (wrists, feet), at rest
