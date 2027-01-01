@@ -1,4 +1,4 @@
-# OUT=<work folder>/out python guns_solve.py trigger|support|fore|post|save : finds the grips of Hands Part 2, in the same way as grips.py. The finger that presses moves alone.
+# OUT=<work folder>/out python guns_solve.py trigger|finger|fore|post|pack : finds the grips of Hands Part 2, in the same way as grips.py. The finger that presses moves alone. The pistol's own hands: folder pistol/.
 import sys;ARG=sys.argv[1:];sys.argv=sys.argv[:1]
 import fist as _F;_on=_F.on;_F.on=lambda k:_on(k) if k in _F.KEYS else (lambda B:0.)     # shapes of the rolled fist only: never in these grips
 from grips import *
@@ -34,15 +34,6 @@ def finger():                                                    # only the inde
     tr=[WALL(-5)];x,_,co=solve(x0=x0+np.r_[[2,6,4,0],np.zeros(17)],obj=lambda p:dist(pr+tr,(p-c)@M[:3,:3]),lock=lock,n=40,prior=.03,clear=.0004,hard=2.5,fun=lambda x_,o_,p_:np.sort(dist(tr,(p_[SEG[('index',2)]]-c)@M[:3,:3]))[:4].mean()*2500);_,i,g=rep('press',x,M,pr,[('index',2)]);save('trigger_press','trigger',x,M,i,g,pr)
 FA=[(n,a) for n in FN for a in(1,2)]
 def line(M,p):v=(p[SEG[('thumb',2)]].mean(0)-p[SEG[('thumb',1)]].mean(0))@M[:3,:3];return v/np.linalg.norm(v)   # which way the end of the thumb points, as the pistol sees it: +z = forward
-def trigger_two():                                               # the right hand of the two-hand hold: the trigger grip, only its thumb is straight and lies forward on the slide, so the left thumb has room below it
-    q=json.load(open(MK%'trigger'));x=np.array(q['x']);M=np.array(q['m']);SL=[GU.HANDGUN[len(GU.HANDLE)+1]];pt=GU.HANDLE+GU.FRAME+SL;loc=lambda p:(p-M[:3,3])@M[:3,:3];lo,hi=LO[19:].copy(),HI[19:].copy();LO[19:],HI[19:]=(-6,-6),(22,22)
-    hi_=lambda p:loc(p[SEG[('thumb',2)]]).mean(0)[1]*1000-78
-    def co(p,nn):q=p[th_];return (np.minimum(np.sort(dist(pt,loc(q)))[:20]-.0004,0)**2).sum()*4e6+(1-line(M,p)[2])*60+np.sort(dist(SL,loc(p[SEG[('thumb',2)]])))[:5].mean()*1500+abs(hi_(p))*.3
-    th_=np.isin(np.arange(len(SUB)),SS['thumb'])|(bone[SUB]>12);x,_=thumb(x,co,n=260,keep=3,center=[0,0,10,8,5])
-    x,_,c=solve(x0=x,obj=lambda p:dist(pt,loc(p)),lock=list(range(16)),n=30,prior=.02,clear=.0004,hard=2.5,fun=lambda x_,o_,p:np.r_[line(M,p)[:2]*10,np.sort(dist(SL,loc(p[SEG[('thumb',2)]])))[:5].mean()*2000,hi_(p)*.05]);LO[19:],HI[19:]=lo,hi
-    P,i,g=rep(f'trigger_two {c:.1f}',x,M,pt,[('thumb',2),('thumb',1)]);print('thumb points',line(M,state(x)[0]).round(2),'height',round(float(hi_(state(x)[0])+78)));save('trigger_two','trigger',x,M,i,g,pt)
-def other():                                                     # the hand that is already on the trigger, as the second hand sees it (mirror image), in the space of the gun
-    q=json.load(open(MK%'trigger_two'));M=np.array(q['m']);P=pose(np.array(q['x']));n=normals(P);K=np.array([-1,1,1.]);return ((P-M[:3,3])@M[:3,:3])[first]*K,(n@M[:3,:3])[first]*K
 def second(name,typ,parts,x0,thumbs,M,grip,strong,free=(1,)*6,skin=None,fun=None,steps=((12,.05),(12,.03),(14,.02))):
     best=None
     for t in thumbs:
@@ -89,22 +80,9 @@ def fore(phi=43.,tip=112.):                                       # the left han
 def post():tighten('post','two-hand',GU.POST,FA+['palm',('thumb',2)],('palm',('middle',1),('ring',1)),(1,.1,1,.3,.05,.3),spread=(5,2,-3,-19))
 def sdd(p,q,n):                                                  # as sd, but sees also points that lie deep (2 cm) in the other hand
     d,i=cKDTree(q).query(p);s=((p-q[i])*n[i]).sum(1);return np.where((d<.02)&(s<0),-np.minimum(-s,d),d)
-def support():                                                   # over the hand on the trigger. Start: make/grip_support_start.json (found from many random starts). The fingers lie over the fingers of the right hand, the thumb is straight and points forward along the side
-    sk=other();FILL=[{'box':[2.2,17,32],'round':2,'at':[0,37,59]}];SL=[GU.HANDGUN[len(GU.HANDLE)+1]];parts=GU.HANDLE+GU.FRAME+SL;q=json.load(open(MK%'support_start'));x=np.array(q['x']);M=np.array(q['m']);k_=int(os.environ.get('K',0));rng=np.random.default_rng(k_);th=np.isin(np.arange(len(SUB)),SS['thumb'])|(bone[SUB]>12)
-    def ob(M):return lambda q_:np.minimum(dist(TH.solid(parts+FILL),(q_-M[:3,3])@M[:3,:3]),sdd((q_-M[:3,3])@M[:3,:3],*sk)+.0004)   # skin on skin may press 0.4 mm more
-    want=[(n,2) for n in FN]+[(n,1) for n in FN]+['palm'];M[:3,3]+=rng.normal(size=3)*.003*(k_>0);x[:16]+=rng.normal(size=16)*4*(k_>0)
-    ob0=lambda M:(lambda o1:lambda p:np.where(th,.05,o1(p)) if len(p)==len(th) else o1(p))(ob(M))
-    x[16:]=0;x,M,_=tighten('support','two-hand',parts,want,('palm',('middle',1),('ring',1),('pinky',1)),(1,1,1,.4,.4,.4),ob0,None,x,M,touch=SIDE(FN),steps=((10,.06),(12,.03)),tag='_f%d'%k_)
-    o1=ob(M);fr=lambda p:dist(GU.FRAME+SL,(p-M[:3,3])@M[:3,:3])
-    def co(p,nn):v=line(M,p);d=o1(p[th]);return (np.minimum(np.sort(d)[:20]-.0004,0)**2).sum()*4e6+(1-v[2])*120+np.sort(fr(p[SEG[('thumb',2)]]))[:5].mean()*1500
-    LO[19:],HI[19:]=(-6,-6),(14,14);x,_=thumb(x,co,n=260,keep=3,center=[0,0,10,4,3],seed=k_)
-    more=lambda M_,c,x_,o_,p_:np.r_[(lambda v:[v[0]*15,v[1]*15])(line(M_,back(p_,o_,c))),(x_[19:]-[4,3])*.2,np.sort(dist(GU.FRAME+SL,(back(p_[SEG[('thumb',2)]],o_,c)-M_[:3,3])@M_[:3,:3]))[:5].mean()*1200]
-    x,M,c=tighten('support','two-hand',parts,want,('palm',('middle',1),('ring',1),('pinky',1)),(1,1,1,.4,.4,.4),ob,more,x,M,steps=((12,.03),(12,.02)),tag=str(k_))   # K=3 won: make/grip_support.json
-    p=state(x)[0];G=(pose(x)-M[:3,3])@M[:3,:3];print('thumb points',line(M,p).round(2),'pistol %.2f skin %.2f in'%(-dist(parts,G).min()*1000,-sdd(G,*sk).min()*1000))
-    f=OUT+f'/look/support{k_}.json';q=json.load(open(f));k=len(q['p'])//3;p=(sk[0]@M[:3,:3].T+M[:3,3]);t_=wk[T];q['p']+=p.round(6).ravel().tolist();q['i']+=(t_[:,[0,2,1]]+k).ravel().tolist();q['c']+=[.5,.42,.36]*len(p);json.dump(q,open(f,'w'))
 def pack():                                                      # all results in one file for weapons.py
     o={}
-    for n in('trigger','trigger_two','trigger_straight','trigger_press','support','fore','post'):q=json.load(open(MK%n));o[n]={**{k:q[k] for k in('type','m','inside','gap')},'turn':mats(np.array(q['x']))}
+    for n in('trigger','trigger_straight','trigger_press','handgun','handgun_straight','handgun_press','support','fore','post'):q=json.load(open(MK%n));o[n]={**{k:q[k] for k in('type','m','inside','gap')},'turn':mats(np.array(q['x']))}
     json.dump(o,open(HERE+'/weapons.json','w'));print('saved',list(o))
 if __name__=='__main__':
     for a in ARG:globals()[a]()
