@@ -47,6 +47,7 @@ def mesh(K,name,slot,mat,p,n,uv,j,w,groups,shapes=(),fine=1.,col=None,extra=None
         qa=np.where(ex[k],1,8)[:,None];qb=np.maximum(qa,5) if name.startswith(('Leggings','TankTop')) else qa   # cloth: the light direction to 0.1 degree is enough
         if slot=='legs':qa=qa*(2 if s.endswith(('_slim','_big')) else 1);qb=qa
         if slot!='hands':nk=((p[u][k][:,1]>1.36)&(p[u][k][:,1]<1.49)&(np.abs(p[u][k][:,0])<.13))[:,None];qa=np.where(nk,3,qa);qb=np.where(nk,np.maximum(qb,16),qb)   # neck: 0.015 mm, and the light direction to 0.5 degree
+        if name.startswith('TankTop') and s.startswith('fix_'):qa=np.maximum(qa,5);qb=np.maximum(qb,12)   # the top in a bending shape: .025 mm, light direction to .3 degree
         o['shapes'].append([s,K.ints(k),K.near(np.round(a[k]/PS/qa)*qa,tp,k),K.near(np.round(b[k]/NS/qb)*qb,tp,k),round(float(np.linalg.norm(a[k],axis=1).max()),6)])
     o.update(extra or {});K.h['meshes'].append(o);return len(ix)//3
 def glb(f):

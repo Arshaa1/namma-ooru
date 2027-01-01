@@ -73,6 +73,7 @@ The test room does not open these files. It opens small packed copies of the sam
 ## Upper body
 
 - `fix_elbow_45/75/105/125/140_l/_r` (with `_slim`, `_big`): the bent elbow. `fix_chest_up/lean/lie_l/_r`: small movement of the chest. All strengths by the rules in `drivers.json`; `"switch": "chest"` = 1 on, 0 off. `angle: tilt` is explained in the text `about`.
+- Chest form at rest: `tools/master/chest/shape.py` (sizes and heights in its first lines: GOAL, SHIFT, F).
 - Made by `tools/master/upper.py` (part of `all.sh`). Give the outfit the same strengths as the body.
 
 Neck, neckline and fist round: the neck is one even surface with soft forms (same points and triangles); `fix_fill_fist_l/_r` now also lay the palm against the index finger; the tank top has a round neckline that stays even in every pose.
