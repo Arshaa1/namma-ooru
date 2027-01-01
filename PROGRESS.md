@@ -428,3 +428,6 @@ Test both in Lite first.
 - Weapons: every hand contact the same. Rifle aimed up 18 degrees: butt 1.6 mm off the shoulder (before .2 in).
 - Lite 4.22 MB (4.14), 71,801 triangles (69,954). Full on top 4.59 MB (4.63), 95,729 triangles (95,785). Master GLB 134,424 triangles (134,448), 187 body shapes (151). FBX against GLB in 9 poses: .001 mm.
 - STILL BAD: neckline of the top slightly cornered at the bottom and pointed at the shoulder; armpit folds (arm hanging) as before, mostly under the top; biggest size: a few sharp folds in the elbow crease from 105 degrees; neck muscles soft, little seen in skin colour; arms-up pose has nearly straight arms, guide has bent ones; rifle butt see above; Lite has 1,847 triangles more.
+
+## NECK, NECKLINE, FIST (started; backup branch `backup-before-neck-fist`)
+- Owner: arms, elbows and chest APPROVED and LOCKED. Open in this round only: 1. neck (soft and simple like the guide, no dark blotches), 2. neckline of the tank top (one round curve, also when punching, aiming, arms up), 3. fist from the thumb side (no crumpled skin or hollow, index finger closed, 1-2 soft palm folds, thumb stays). Everything else locked.
