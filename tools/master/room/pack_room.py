@@ -32,7 +32,7 @@ def mesh(K,name,slot,mat,p,n,uv,j,w,groups,shapes=(),fine=1.,col=None,extra=None
     if col is not None:o['colour']=K.ints(np.round(col[u]*255),col.shape[1])
     fineP=(np.abs(p[u][:,0])<.745)|(slot!='hands')                # near the join with the arm every number stays exact; the rest of the hand is rounded to 0.02 mm (packs smaller)
     for s,a,b in shapes:                                           # only the points that move
-        a,b=a[u],b[u];new=s.startswith(('fix_chest','fix_elbow_4','fix_elbow_7','fix_elbow_1'));ex=(fineP&(not new))|('rest' in s);k=np.nonzero((np.abs(a).max(1)>np.where(ex,4e-6*fine,(1e-4 if new else 2e-5)*max(1,fine/3)))|(np.abs(b).max(1)>np.where(ex,1.5e-3*fine,2e-2 if new else 6e-3)))[0]
+        a,b=a[u],b[u];new=s.startswith(('fix_chest','fix_elbow_4','fix_elbow_7','fix_elbow_1','fix_hip_one','fix_hip_side','fix_hip_back','fix_hip_fold'));ex=(fineP&(not new))|('rest' in s);k=np.nonzero((np.abs(a).max(1)>np.where(ex,4e-6*fine,(1e-4 if new else 2e-5)*max(1,fine/3)))|(np.abs(b).max(1)>np.where(ex,1.5e-3*fine,2e-2 if new else 6e-3)))[0]
         if len(k)==0 or np.abs(a[k]).max()<2e-5:continue
         qa=np.where(ex[k],1,8)[:,None];qb=np.maximum(qa,5) if name.startswith(('Leggings','TankTop')) else qa   # cloth: the light direction to 0.1 degree is enough
         if slot!='hands':nk=((p[u][k][:,1]>1.36)&(p[u][k][:,1]<1.49)&(np.abs(p[u][k][:,0])<.13))[:,None];qa=np.where(nk,3,qa);qb=np.where(nk,np.maximum(qb,16),qb)   # neck: 0.015 mm, and the light direction to 0.5 degree

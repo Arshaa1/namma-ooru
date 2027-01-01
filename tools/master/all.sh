@@ -1,6 +1,6 @@
 # bash all.sh <game folder> <work folder> <python with numpy scipy pillow bpy zopfli> : makes every file of the master character again. Needs node with playwright and meshoptimizer.
 set -e; T=$(cd "$(dirname "$0")"; pwd); mkdir -p "$2/out"; [ -d "$2/cap" ] || node "$T/capture.js" "$1" "$2/cap"
-rm -f "$2"/out/{hand,arm}_{work,drivers,lod}.*; "$3" "$T/build.py" "$2/cap" "$2/out"; "$3" "$T/hands.py" "$2/out"; "$3" "$T/upper.py" "$2/out"; rm -f "$2"/out/wri_*; "$3" "$T/wrist.py" "$2/out"; cp "$T"/../../master/textures/hands_orm.png "$2/out/"; cp "$T"/hand/pictures/hands_*.png "$2/out/"
+rm -f "$2"/out/{hand,arm}_{work,drivers,lod}.*; "$3" "$T/build.py" "$2/cap" "$2/out"; "$3" "$T/hands.py" "$2/out"; "$3" "$T/upper.py" "$2/out"; rm -f "$2"/out/wri_*; "$3" "$T/wrist.py" "$2/out"; rm -f "$2"/out/hip_*; "$3" "$T/hip/flow.py" "$2/out"; cp "$T"/../../master/textures/hands_orm.png "$2/out/"; cp "$T"/hand/pictures/hands_*.png "$2/out/"
 # once with the old feet: the leggings are cut from that skin; then the new feet and the light versions again
 "$3" "$T/pack.py" "$2/cap" "$2/out" lodin; (cd "$2" && node "$T/lod.mjs" out); "$3" "$T/feet.py" "$2/out"
 "$3" "$T/pack.py" "$2/cap" "$2/out" pictures & "$3" "$T/pack.py" "$2/cap" "$2/out" lodin; (cd "$2" && node "$T/lod.mjs" out); wait

@@ -2,8 +2,8 @@
 export default {
  "lite": {
   "file": "./data/lite.bin",
-  "bytes": 3611811,
-  "hash": "81374cbd2a190edab6929811b878080dbc50bceba396740cbaa99c5db075756c",
+  "bytes": 3607657,
+  "hash": "bd3bbc6f7a3953a55770cad7c4302017ccfb4fb91bf218cfd085e4406a7dbed2",
   "triangles": 76420
  },
  "face": {
@@ -20,8 +20,8 @@ export default {
  },
  "rest": {
   "file": "./data/rest.bin",
-  "bytes": 3002087,
-  "hash": "f4a745cce8432c6e8a03d8465e1835f6fd71b61588df7f0780b17a9fa36bf5fd",
+  "bytes": 2971645,
+  "hash": "59d9b1a12a53e4120e38555066d56b0710a99fc01bcd2ad10f632e27341baadb",
   "triangles": 45131
  },
  "hair": {
