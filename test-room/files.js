@@ -2,9 +2,9 @@
 export default {
  "lite": {
   "file": "./data/lite.bin",
-  "bytes": 3437413,
-  "hash": "1c02ea178e7313aaa87d79634d39df7984a079d20be4315c3a98f22989ca5f92",
-  "triangles": 69913
+  "bytes": 3443398,
+  "hash": "5242ab186ff4a057508c2bf95d311e781bd97b886969d870fd8dbb4a5592a55b",
+  "triangles": 69954
  },
  "face": {
   "file": "./data/face.bin",
@@ -14,14 +14,14 @@ export default {
  },
  "feet": {
   "file": "./data/feet.bin",
-  "bytes": 366285,
-  "hash": "94866b82b7d83c3ca0d029ba0b787dc145507a6f4325c7087f78ad9c702f7c54",
+  "bytes": 362693,
+  "hash": "5eb081e4fb7a780aaad780c1a6a1ae0efcb7f76ece9629597afb5805becaf10b",
   "triangles": 18678
  },
  "rest": {
   "file": "./data/rest.bin",
-  "bytes": 3142196,
-  "hash": "b1df2cb5338e2f1c5dbd3b8edc75e36f326f168b5fd95c038fb710d3392cab54",
+  "bytes": 3142739,
+  "hash": "b271168f9a2ed22ff5219f1d44ad0cebf5eb8d5bb284171b5cc1143842e0b99f",
   "triangles": 45141
  },
  "hair": {

@@ -159,6 +159,10 @@ if what=='extras':
     pr=np.vstack([cKDTree(old).query_pairs(3e-6,output_type='ndarray'),cKDTree(R0).query_pairs(3e-6,output_type='ndarray')]);gr=connected_components(sp.coo_matrix((np.ones(len(pr)),(pr[:,0],pr[:,1])),shape=(n_,n_)))[1]
     def weld(a):
         s=np.zeros((gr.max()+1,3));np.add.at(s,gr,a[:n_]);return (s/np.bincount(gr)[:,None])[gr]
+    SP,SN=SP.copy(),SN.copy()
+    if 'cl_i' in Wk:                                              # the leggings at the ankle have weights and foot shapes of their own (bend.py): the hem stays level
+        ci=Wk['cl_i'];WD[ci]=Wk['cl_w']
+        for a,k in enumerate(Wk['cl_s']):SP[sh.index(k)][ci]=Wk['cl_p'][a];SN[sh.index(k)][ci]=Wk['cl_n'][a]
     full=np.hstack([weld(Wk['R0']),weld(Wk['n0']),Wk['UV'][:n_],WD]+[weld(SP[i]) for i in ks]+[weld(SN[i]) for i in ks])
     for nm,ix in(('outfit_basic',Wk['IX']),('outfit_basic_phone',np.array(lod['lite']['body'],'u4')),('outfit_basic_middle',np.array(lod['middle']['body'],'u4'))):
         G=Glb();skeleton(G,{'use':'join to the bones of the same name; give it the same strengths of size_... and fix_... as the body'});tri=0;more={'outfit_basic_phone':.0016,'outfit_basic_middle':.0034}.get(nm,0);ix=ix.reshape(-1,3);ix=ix[(ix<n_).all(1)]

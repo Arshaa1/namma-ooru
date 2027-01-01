@@ -4,7 +4,7 @@ import sys,os,numpy as np
 from PIL import Image
 from scipy import ndimage
 o=sys.argv[1];H=os.path.dirname(os.path.abspath(__file__));G=np.load(H+'/foot_geo.npz');w=np.load(o+'/work.npz');unit=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12);sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
-X0,Y0,WW,HH=1904,928,1288,968;Z=4096;SKIN=np.array([224.,172.,139.]);NAIL=np.array([236.,184.,163.])
+X0,Y0,WW,HH=1904,928,1288,968;Z=4096;SKIN=np.array([224.,172.,139.]);NAIL=np.array([240.,192.,172.])
 fr=int(w['foot_from']);R0,n0,UV=w['R0'],w['n0'],w['UV'];T=w['IX'].reshape(-1,3).astype(int);T=T[(T>=fr).all(1)&(R0[T][:,:,0]>0).all(1)]
 def lay(uv,T,vals):                                              # values of the points, for every dot of the field
     g=np.zeros((HH,WW,vals.shape[1]),'f4');k=np.zeros((HH,WW),bool);p=uv*Z-[X0,Y0]-.5
@@ -28,8 +28,9 @@ hn=unit(h[...,:3]);same=on3&(np.linalg.norm(h[...,3:6]-P,axis=-1)<.0025)&((hn*N)
 B_=g[...,9:12];T_=g[...,6:9];T_=unit(T_-N*(T_*N).sum(-1,keepdims=True));B_=unit(B_-N*(B_*N).sum(-1,keepdims=True)-T_*(B_*T_).sum(-1,keepdims=True));rel=np.stack([(hn*T_).sum(-1),(hn*B_).sum(-1),np.maximum((hn*N).sum(-1),.2)],-1)
 # the nails: middle, direction of the tip, half width, half length (metres); the edges are those of the base mesh
 nail=np.zeros((HH,WW));moon=np.zeros((HH,WW))
-for c,t,hw,hl in(((.0787,.0225,.1298),(0,-.12,1),.0077,.0087),((.1055,.0124,.1312),(.05,-.45,1),.0040,.0046),((.1196,.0102,.1212),(.12,-.75,1),.0038,.0042),((.1332,.0087,.1085),(.05,-.75,1),.0035,.0040),((.1428,.0066,.1003),(.1,-.9,1),.0026,.0027)):
-    c,t=np.array(c),unit(np.array(t,float));s=unit(np.cross([0,1.,0],t));up=np.cross(t,s);q=P-c;a,b,e=q@s/hw,q@t/hl,q@up;r=(abs(a)**2.8+abs(b)**np.where(b>0,3.5,2.6))**(1/2.8);m=(1-sm(.90,1.04,r))*(np.abs(e)<.0045)*sm(.1,.35,N@up);nail=np.maximum(nail,m);moon=np.maximum(moon,m*(1-sm(.28,.5,np.hypot(a*1.0,(b+.95)*1.1))))
+plate=np.zeros((HH,WW));rim=np.zeros((HH,WW));edge=np.zeros((HH,WW))
+for c,t,hw,hl in(((.0787,.0192,.1298),(0,-.321,1),.0079,.0090),((.1039,.0132,.1316),(.038,-.505,1),.0045,.0051),((.1186,.0110,.1218),(.121,-.807,1),.0043,.0047),((.1334,.0092,.1091),(.076,-.824,1),.0040,.0044),((.1435,.0070,.1013),(.126,-.767,1),.0032,.0034)):
+    c,t=np.array(c),unit(np.array(t,float));s=unit(np.cross([0,1.,0],t));up=np.cross(t,s);q=P-c;a,b,e=q@s/hw,q@t/hl,q@up;r=(abs(a)**2.8+abs(b)**np.where(b>0,3.5,2.6))**(1/2.8);m=(1-sm(.90,1.04,r))*(np.abs(e)<.0045)*sm(.1,.35,N@up);nail=np.maximum(nail,m);on_=(np.abs(e)<.0045)*sm(.0,.3,N@up);plate=np.maximum(plate,(1-sm(.80,1.0,r))*on_);rim=np.maximum(rim,np.exp(-.5*((r-1.07)/.055)**2)*on_);edge=np.maximum(edge,m*sm(.60,.78,b));moon=np.maximum(moon,m*(1-sm(.28,.5,np.hypot(a*1.0,(b+.95)*1.1))))
 # colour
 rng=np.random.default_rng(5);noise=lambda s,k=1:(lambda q:q/q.std()*k)(ndimage.gaussian_filter(rng.standard_normal((HH,WW)),s));low=ndimage.gaussian_filter(1-sm(-.90,.10,N[...,1]),5);sole=low*(1-sm(.004,.030,y));blob=lambda c,r:np.exp(-.5*(((P-np.array(c))/np.array(r))**2).sum(-1))
 arch=blob([.085,.012,.0],[.020,.02,.032]);pink=np.zeros((HH,WW));pink+=sole*(.48-.30*arch);pink+=.55*blob([.0985,.012,-.108],[.030,.020,.022])*(1-sole);pink+=.45*sm(.112,.137,z+.62*np.maximum(x-.079,0));pink+=.25*sm(.085,.105,z+.62*np.maximum(x-.079,0))*(1-sole)
@@ -44,17 +45,12 @@ for i,(s0,dp) in enumerate(((.0850,.00016),(.0905,.00012))):crease(ln+wob*1.2-s0
 for i,s0 in enumerate((-.045,-.022,-.004,.013,.028)):crease(z+wb2*2.2+.25*(x-.095)*(-1)**i-s0,.00040,.00009,sole*blob([.095+.012*(-1)**i,.004,s0],[.017,.03,.02]))
 crease(x-.092+wb2*2+.12*(z-.0),.0005,.00007,sole*blob([.092,.004,.005],[.02,.03,.030]))
 back=sm(.35,.75,-N[...,2])
-# the tendons on the top of the foot: soft ridges from the front of the ankle to the toes, only in the relief
-ridge=np.zeros((HH,WW));topw=sm(.25,.65,N[...,1])*(1-nail)
-for ex,ez,hh in((.0815,.078,.00055),(.1040,.086,.00050),(.1175,.078,.00050),(.1300,.067,.00042),(.1405,.056,.00030)):
-    a_=np.array([.0965+.18*(ex-.1),-.028]);b_=np.array([ex,ez]);q=P[...,[0,2]];t_=np.clip((q-a_)@(b_-a_)/((b_-a_)@(b_-a_)),0,1);e=np.linalg.norm(q-a_-t_[...,None]*(b_-a_),axis=-1);ridge+=hh*np.exp(-.5*(e/(.0021+.0008*t_))**2)*sm(.08,.40,t_)*(1-sm(.75,1.,t_))
-ridge=ndimage.gaussian_filter(ridge*topw,2)
 for s0,dp,cx,w_,b_ in((.0470,.00006,.1005,.0075,.05),(.0535,.00010,.0970,.0100,-.04),(.0610,.00008,.0995,.0085,.07)):crease(y+wob*1.3+b_*(x-.0985)-9*(x-.0985)**2-s0,.00050,dp,back*blob([cx,s0,-.112],[w_,.03,.02]))
 for tx,tz,hw in((.079,.104,.010),(.1035,.1135,.0055),(.1185,.1035,.0052),(.1315,.0935,.0050)):
     for q,dp in((-.0016,.00009),(.0002,.00012),(.0019,.00008)):crease(z+wob*.45-(tz+q),.00030,dp,sm(.35,.7,N[...,1])*np.exp(-.5*((x-tx)/hw)**4))
 line+=noise(1.6,.0000035)*(1-nail)*(1-sm(.09,.106,y));line=ndimage.gaussian_filter(line*(1-nail),.7);c*=(1+np.clip(line/.00016,-1,0)*.075)[...,None]
-c=c*(1-nail[...,None])+(NAIL*(1+.045*moon[...,None]*np.array([.2,1,1.2])))*nail[...,None];k=sm(.092,.108,y)[...,None];c=c*(1-k)+(SKIN*(1+noise(1.5,.004))[...,None])*k
-du=np.maximum(np.linalg.norm(np.gradient(P,axis=1),axis=-1),4e-5);dv=np.maximum(np.linalg.norm(np.gradient(P,axis=0),axis=-1),4e-5);ins=ndimage.minimum_filter(on,5);line=line+ridge;rel[...,0]-=np.clip(np.gradient(line,axis=1)/du,-.5,.5)*ins;rel[...,1]+=np.clip(np.gradient(line,axis=0)/dv,-.5,.5)*ins;rel=unit(rel)
+c=c*(1-nail[...,None])+(NAIL*(1+.045*moon[...,None]*np.array([.2,1,1.2])))*nail[...,None];c=c*(1+edge[...,None]*np.array([.010,.055,.075]))*(1-.10*(rim*(1-nail))[...,None]*np.array([.6,1,1]));k=sm(.092,.108,y)[...,None];c=c*(1-k)+(SKIN*(1+noise(1.5,.004))[...,None])*k
+du=np.maximum(np.linalg.norm(np.gradient(P,axis=1),axis=-1),4e-5);dv=np.maximum(np.linalg.norm(np.gradient(P,axis=0),axis=-1),4e-5);ins=ndimage.minimum_filter(on,5);line=line+ndimage.gaussian_filter(.00042*plate-.00022*rim,1);rel[...,0]-=np.clip(np.gradient(line,axis=1)/du,-.5,.5)*ins;rel[...,1]+=np.clip(np.gradient(line,axis=0)/dv,-.5,.5)*ins;rel=unit(rel)
 rough=.62+.05*pink-.32*nail
 grow=ndimage.distance_transform_edt(~on)<14;sp=lambda a:a[far[0],far[1]]
 def put(f,a,s=1):

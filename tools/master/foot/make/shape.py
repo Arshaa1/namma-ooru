@@ -45,9 +45,37 @@ def make(P,ref=None,lead=True):
     if 'y0' not in ref:
         f=Q[:,2]<-.03;h=Q[f][:,1].min();b=Q[(Q[:,2]>.03)][:,1].min();ref['y0']=min(h,b);ref['yh'],ref['yb']=h,b
     t=sm(-.06,.05,Q[:,2]);Q[:,1]-=(ref['yh']*(1-t)+ref['yb']*t)*(1-sm(.02,.09,Q[:,1]))
-    Q=toes(Q,ref);y=Q[:,1];Q[:,1]=np.where(y<.006,floor(y),y)
+    Q=heel(Q);Q=tip(Q);Q=toes(Q,ref);y=Q[:,1];Q[:,1]=np.where(y<.006,floor(y),y)
     if lead:Q=led(Q,ref)
     return Q,ref
+def heel(Q):                                                     # a round heel, 6.8 cm wide
+    x,y,z=Q.T;f=(1-sm(-.060,.010,z))*(1-sm(.040,.078,y));Q=Q.copy();Q[:,0]=.0985+(x-.0985)*(1+.102*f);return Q
+def tip(Q):                                                      # the tip of the big toe lies flatter; the small toes a little
+    x,y,z=Q.T;b=1-sm(.0915,.0945,x);Q=Q.copy();Q[:,1]-=.0056*sm(.108,.139,z)*b*(1-.45*(1-sm(.002,.012,y)));return Q
+ROOT=((.1020,.0975),(.1180,.0950),(.1310,.0890),(.1420,.0830));CORD=((.0790,.090,.0007),(.1035,.092,.00065),(.1180,.086,.0006),(.1305,.077,.00055),(.1415,.068,.0003))
+def spread(V,e):                                                 # the small toes stand a little apart; each toe is found as a piece of its own in front of the line of the webs
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as cc
+    x,y,z=V.T;rz=np.interp(x,[.092,.110,.1245,.1395,.150],[.0975,.1000,.0965,.0935,.0905]);on=z>rz;k=e[on[e].all(1)];l=cc(coo_matrix((np.ones(len(k)),(k[:,0],k[:,1])),(len(V),)*2))[1];s=np.zeros(len(V));c=np.bincount(l[on]);big=[a for a in np.argsort(-c)[:5]];big.sort(key=lambda a:x[on&(l==a)].mean());print('toes found',[(int(c[a]),round(x[on&(l==a)].mean()*1000,1)) for a in big])
+    for a,m in zip(big,(0,-.0017,-.0011,.0001,.0019)):s+=m*(on&(l==a))*sm(0,.016,z-rz)
+    return s
+def skin(V,Q,ref=None):                                          # along the normal: small toes fuller, the tendons on the top of the foot
+    T=tri(Q);n=np.zeros_like(V);c=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]])
+    for k in range(3):np.add.at(n,T[:,k],c)
+    n=u(n);e_=np.vstack([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]);e_=np.vstack([e_,e_[:,::-1]]);kn=np.maximum(np.bincount(e_[:,0],minlength=len(V)),1);fineness=int(np.log(len(V)/5000)/np.log(4)+.5)+1;av=lambda d:np.bincount(e_[:,0],d[e_[:,1]],len(V))/kn
+    V=V.copy();V[:,0]+=spread(V,e_);x,y,z=V.T;ns=n
+    for _ in range({1:3,2:8,3:24}[fineness]):ns=np.stack([.5*ns[:,k]+.5*av(ns[:,k]) for k in range(3)],1)
+    ns=u(ns);rz=np.interp(x,*zip(*ROOT));f=sm(.0925,.0950,x)*sm(rz+.001,rz+.013,z)*(1-sm(.05,.07,y));d=.00095*f*sm(.0003,.0065,y)
+    # the gaps between the toes: never closer than 1.6 mm, so nothing touches and no dark fold is left
+    near=np.nonzero((z>.078)&(x>.085)&(y<.04))[0];tr=cKDTree(V[near]);gap=np.full(len(V),.02)
+    for i,js in zip(near,tr.query_ball_point(V[near],.006)):
+        j=near[js];v=V[j]-V[i];l=np.linalg.norm(v,axis=1);k=(n[j]@n[i]<-.35)&(np.abs(v[:,0])>.6*l)&(l>1e-6)&(v@n[i]>.55*l)
+        if k.any():gap[i]=l[k].min()
+    d=np.minimum(d,np.maximum((gap-.0014)/2,0));
+    for _ in range({1:2,2:4,3:12}[fineness]):d=.5*d+.5*av(d)
+    top=sm(.30,.70,n[:,1])*(1-sm(.070,.090,y));a_=np.array([.0975,-.036])
+    for ex,ez,h in CORD:
+        b_=np.array([ex,ez]);a0=a_+[.20*(ex-.100),0];p=np.c_[x,z];t=np.clip((p-a0)@(b_-a0)/((b_-a0)@(b_-a0)),0,1);e=np.linalg.norm(p-a0-t[:,None]*(b_-a0),axis=1);w=.0023+.0009*t;d+=top*h*(np.exp(-.5*(e/w)**2)-.35*np.exp(-.5*((e-2.6*w)/w)**2))*sm(.10,.62,t)*(1-sm(.78,1.,t))
+    V=V+ns*d[:,None];V[:,1]=np.maximum(V[:,1],0);return V
 def toes(Q,ref):                                                 # the toe pads come down to the floor, each in its own place
     if 'tz' not in ref:
         f=(Q[:,1]<.012)&(Q[:,2]>.092);p=Q[f];ref['tz']=[];xs=np.linspace(p[:,0].min()+.004,p[:,0].max()-.003,24);lift=np.array([p[np.abs(p[:,0]-x)<.0045][:,1].min() for x in xs]);k=np.exp(-.5*(np.arange(-3,4)/1.2)**2);k/=k.sum();ref['tz']=(xs,np.convolve(np.pad(lift,3,'edge'),k,'valid'));print('toe pads were above the floor, mm',(lift*1000).round(1))
@@ -62,9 +90,11 @@ def bump(Q,c,rad,h,d):                                           # a soft hill, 
     e=((Q-c)/rad);return h*np.exp(-.5*(e**2).sum(1))[:,None]*np.array(d)
 def ankle(Q):
     x,y,z=Q.T;Q=Q.copy();inn,out_=x<.0965,x>=.0965;a=np.zeros_like(Q)
-    a+=bump(Q,[.062,.078,-.064],np.array([.03,.0105,.0092]),.0052,[-1,0,0])*(1-sm(.085,.100,x))[:,None]      # inner ankle bone, higher and further forward
-    a+=bump(Q,[.134,.068,-.077],np.array([.03,.0110,.0086]),.0056,[1,0,0])*sm(.092,.108,x)[:,None]            # outer one, lower and further back
-    for g,cx in((1,.0775),(-1,.1190)):a+=bump(Q,[cx,.081,-.0985],np.array([.0105,.021,.0085]),.0040,[g,0,.3])   # the hollows beside the Achilles tendon
+    hill=lambda cy,cz,rz,up,dn,h:h*np.exp(-.5*((z-cz)/rz)**2)*np.exp(-.5*((y-cy)/np.where(y>cy,up,dn))**2)      # steep below, running out upwards
+    a[:,0]-=(hill(.0800,-.0625,.0092,.017,.0078,.0062)-hill(.0560,-.0790,.0100,.010,.010,.0016)-hill(.0620,-.0460,.0090,.010,.010,.0010))*(1-sm(.085,.100,x))      # inner ankle bone, higher and further forward, with the soft hollows round it
+    a[:,0]+=(hill(.0710,-.0775,.0084,.019,.0074,.0068)-hill(.0560,-.0620,.0110,.009,.009,.0016)-hill(.0700,-.0560,.0075,.012,.010,.0014))*sm(.092,.108,x)          # outer one, lower and further back
+    for g,cx in((1,.0790),(-1,.1185)):a+=bump(Q,[cx,.083,-.0990],np.array([.0095,.022,.0080]),.0062,[g,0,.3])   # the hollows beside the Achilles tendon
+    a[:,2]-=.0011*np.exp(-.5*((x-.0985)/.0060)**2)*np.exp(-.5*((y-.080)/.020)**2)*(1-sm(-.100,-.085,z))         # and the tendon itself
     return Q+a*(1-sm(.100,.112,y))[:,None]
 def led(Q,ref):                                                  # softly over into her own leg
     if 'mine' not in ref:ref['mine']=soft(Leg(R0,T0,np.arange(.094,.31,.004)))

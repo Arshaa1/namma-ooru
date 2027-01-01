@@ -17,14 +17,14 @@ def folds(q):
     x=q[T];n=np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-15);return np.degrees(np.arccos(np.clip((n[ed[:,2]]*n[ed[:,3]]).sum(1),-1,1))),np.linalg.norm(q[fg[ed[:,0]]]-q[fg[ed[:,1]]],axis=1)*100
 _r=folds(P)[0];z=P[fg[ed[:,0]]];zone={'ankle':(z[:,1]>.035)&(z[:,2]<.05),'under toes':(z[:,1]<.03)&(z[:,2]>.03)&(z[:,2]<.09),'seam':(z[:,1]>.108)&(z[:,1]<.133),'toes':z[:,2]>.09,'top of toe joint':(z[:,1]>=.03)&(z[:,2]>=.05)&(z[:,2]<=.09)}
 new=lambda an:(an>45)&(an-_r>15)   # sharper than at rest
-TEST={'standing':((0,0,0),(0,0,0)),'tiptoe':((38,0,0),(-52,0,0)),'push-off':((22,0,0),(-38,0,0)),'pointed':((55,0,0),(12,0,0)),'foot up':((-25,0,0),(-10,0,0)),'turned out':((0,0,18),(0,0,0)),'turned in':((8,0,-25),(0,0,0)),'squat':((-35,0,-8),(0,0,0)),'kick':((22,0,0),(0,0,0)),'sit':((3,0,0),(0,0,0))};ims=[]
+TEST={'standing':((0,0,0),(0,0,0)),'tiptoe':((38,0,0),(-52,0,0)),'push-off':((22,0,0),(-38,0,0)),'pointed':((55,0,0),(12,0,0)),'foot up':((-25,0,0),(-10,0,0)),'turned out':((0,0,18),(0,0,0)),'turned in':((8,0,-25),(0,0,0)),'squat':((-27.5,0,-7),(0,0,0)),'kick':((22,0,0),(0,0,0)),'sit':((3,0,0),(0,0,0))};ims=[]
 print('at rest, over 45:',', '.join(f'{a} {folds(P)[1][m&(_r>45)].sum():.1f} cm, {_r[m].max():.0f}' for a,m in zone.items()));zz=np.argwhere(_r>100).ravel();print('sharpest at rest',[(P[fg[ed[k,0]]].round(3).tolist(),round(_r[k])) for k in zz[:12]])
 for k,(f,v) in TEST.items():
     o=k.ljust(11)
     for fx in(0,1):
         q,n=pose(f,v,fx);an,l=folds(q);o+=(' || with shapes: ' if fx else ' bones only: ')+', '.join(f'{a} {l[m&new(an)].sum():.1f} cm, {max(an[m&new(an)],default=0):.0f}°' for a,m in zone.items())
     print(o)
-    for cam in((-1,.15,.25),(1,.2,.35),(0,-.8,-.6)):
+    for cam in((-1,0,0),(1,.2,-.5),(0,.1,-1)):
         im=raster(q,T,n,cam,np.array([0,1.,0]),(520,520),1500,np.array([.1,.08,.0]));ims.append(Image.fromarray((np.clip(im,0,1)*255).astype('u1')));ImageDraw.Draw(ims[-1]).text((8,6),k,fill='black')
 w=Image.new('RGB',(520*10,1560))
 for i,im in enumerate(ims):w.paste(im,(i//3*520,i%3*520))

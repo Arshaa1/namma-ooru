@@ -1,6 +1,6 @@
 # the foot as a file: left foot in the resting space of the master, level rows, picture places
 import numpy as np,shape;from shape import *;from loops import loops;from mathutils_free import nearest
-V,Q,U=get(1);V2,Q2,_=get(2);hi=(V2,tri(Q2));TL=IB[((R0[IB][:,:,0]>0)&(R0[IB][:,:,1]>.09)&(R0[IB][:,:,1]<.2)).all(1)];Y0=.1130
+V,Q,U=get(1);V2,Q2,_=get(2);V2=skin(V2,Q2);hi=(V2,tri(Q2));TL=IB[((R0[IB][:,:,0]>0)&(R0[IB][:,:,1]>.09)&(R0[IB][:,:,1]<.2)).all(1)];Y0=.1130
 L,_,_=loops(V,Q,np.zeros((0,3),int));R=sorted([p for c,p in L if c and len(p)>14 and .10<V[p][:,1].mean()<.12],key=lambda p:abs(V[p][:,1].mean()-Y0))[0];R=R[:-1] if R[0]==R[-1] else R
 V=level(V,Q,R,Y0,hi);
 def snap(V):q,_,_=nearest(V,R0,TL);t=sm(.100,.112,V[:,1])[:,None];return np.where(V[:,1:2]>.09,V*(1-t)+q*t,V)
@@ -9,14 +9,14 @@ def web(V,Q):                                                    # between the t
     for a,t in enumerate(T.tolist()):
         for j in range(3):E.setdefault(tuple(sorted((t[j],t[j-1]))),[]).append(a)
     ed=np.array([(*k,*g) for k,g in E.items() if len(g)==2])
-    for it in range(80):
-        x=W[T];N=np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]);N/=np.maximum(np.linalg.norm(N,axis=1)[:,None],1e-15);c=(N[ed[:,2]]*N[ed[:,3]]).sum(1);b=(c<np.cos(np.radians(75)))&(V[ed[:,0],2]>.075)
+    for it in range(160):
+        x=W[T];N=np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]);N/=np.maximum(np.linalg.norm(N,axis=1)[:,None],1e-15);c=(N[ed[:,2]]*N[ed[:,3]]).sum(1);b=(c<np.cos(np.radians(62)))&(V[ed[:,0],2]>.075)
         if not b.any():break
         h=np.zeros(n);h[T[ed[b][:,2:]].ravel()]=1;s_=np.zeros((n,3));k=np.zeros(n)
         for a,b_ in((0,1),(1,0)):np.add.at(s_,e[:,a],W[e[:,b_]]);np.add.at(k,e[:,a],1)
         W+=(s_/np.maximum(k,1)[:,None]-W)*(h*.4)[:,None]
     print('between the toes: rounds',it,'points moved',(np.abs(W-V).max(1)>1e-5).sum(),'most mm',np.linalg.norm(W-V,axis=1).max()*1000,'edges still over 75:',b.sum());return W
-V=web(V,Q);V3,Q3,U3=get(3);V=snap(V);V3=snap(V3);print('ring after',V[R][:,1].min(),V[R][:,1].max(),len(R))
+V=skin(web(V,Q),Q);V3,Q3,U3=get(3);V3=skin(V3,Q3);V=snap(V);V3=snap(V3);print('ring after',V[R][:,1].min(),V[R][:,1].max(),len(R))
 # faces below the ring
 rs=set(map(tuple,np.sort(np.c_[R,np.roll(R,-1)],1)));own={};[own.setdefault(tuple(sorted((int(f[i]),int(f[i-1])))),[]).append(k) for k,f in enumerate(Q) for i in range(4)]
 st=[int(V[Q].mean(1)[:,2].argmax())];on=np.zeros(len(Q),bool);on[st]=1
