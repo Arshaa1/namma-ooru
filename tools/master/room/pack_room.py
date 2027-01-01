@@ -1,6 +1,6 @@
 # python pack_room.py <work folder>/out <test-room folder> : the files the test room loads, from the same source as the master files (needs lod.json with "lite").
 # lite.bin = the whole light model. face.bin, feet.bin, rest.bin = full detail in three parts (the full hands are inside lite.bin); together they are the full model. hair.bin = the hair.
-# Every number is a whole number in fine steps (places 0.005 mm), written as differences, byte by byte, then gzip. Shapes hold only the points they move.
+# Every number is a whole number in fine steps (places 0.005 mm), written as the difference to a guess from the neighbours, byte by byte, then gzip. Shapes hold only the points they move.
 import sys,json,struct,gzip,io,os,hashlib,subprocess,tempfile,numpy as np
 from PIL import Image
 out,room=sys.argv[1:3];HERE=os.path.dirname(os.path.abspath(__file__));MASTER=os.environ.get('MASTER',os.path.join(HERE,'../../../master/'))
@@ -14,21 +14,30 @@ class Pack:
         if diff:a=np.diff(a,axis=0,prepend=np.zeros((1,c),'i8'));a=np.where(a<0,-2*a-1,2*a)
         a=a.T.ravel();m=int(a.max()) if a.size else 0;B=1 if m<256 else 2 if m<65536 else 3 if m<1<<24 else 4
         return [s.put(b''.join(((a>>(8*k))&255).astype('u1').tobytes() for k in range(B))),len(a)//c,c,B,int(diff)]
+    def near(s,a,tp,k=None):                                       # as ints, but each row is guessed from rows that came before: across each edge the far corner of the next triangle (a+b-c), else the middle of the neighbours, else the row before. Kept is only what the guess misses; nothing is lost
+        a=np.asarray(a,'i8').reshape(len(a),-1);g=int(np.gcd.reduce(np.abs(a).ravel())) or 1;n,c=a.shape;u=a//g;k=np.arange(n) if k is None else k;N=tp['n'];F=np.zeros((N,c),'i8');F[k]=u;K=np.zeros(N,bool);K[k]=1;r=np.zeros(N,int);r[k]=np.arange(n);o=np.vstack([np.zeros((1,c),'i8'),u[:-1]])
+        for (v,*q),W_ in((tp['edge'],(1,)),(tp['quad'],(1,1,-1))):
+            m=K[v]&np.all([K[x] for x in q],0);S_=np.zeros((n,c),'i8');C=np.zeros((n,1),'i8');np.add.at(S_,r[v[m]],sum(z*F[x[m]] for z,x in zip(W_,q)));np.add.at(C,r[v[m]],1);o=np.where(C>0,(2*S_+C)//np.maximum(2*C,1),o)
+        e=u-o;e=np.where(e<0,-2*e-1,2*e).T.ravel();m=int(e.max()) if e.size else 0;B=1 if m<256 else 2 if m<65536 else 3 if m<1<<24 else 4
+        return [s.put(b''.join(((e>>(8*j))&255).astype('u1').tobytes() for j in range(B))),n,c,B,2,g]
     def picture(s,name,im,kind,q=90):
         f=io.BytesIO()
         if kind in('alpha','exact'):(im if kind=='alpha' else im.convert('RGB')).save(f,'WEBP',lossless=True,exact=True,method=6)
         elif kind=='colour':im.convert('RGB').save(f,'WEBP',quality=q,method=6)
-        elif kind=='grey':im.convert('RGB').split()[1].save(f,'JPEG',quality=q,optimize=True)
-        else:im.convert('RGB').save(f,'JPEG',quality=q,subsampling=0,optimize=True)
+        elif kind=='grey':im.convert('RGB').split()[1].save(f,'JPEG',quality=q,optimize=True,progressive=True)
+        else:im.convert('RGB').save(f,'JPEG',quality=q,subsampling=0,optimize=True,progressive=True)
         b=f.getvalue();s.h['pictures'][name]=[s.put(b),len(b),'image/webp' if kind in('alpha','colour','exact') else 'image/jpeg'];return len(b)
     def save(s,f):
         j=json.dumps(s.h,separators=(',',':')).encode();b=gzip.compress(struct.pack('<I',len(j))+j+b''.join(s.b),9,mtime=0);open(f,'wb').write(b);return len(b)
 def order(ix):                                                     # triangles in the order the graphics chip likes best
     d=tempfile.mkdtemp();np.asarray(ix,'u4').tofile(d+'/a');subprocess.run(['node',HERE+'/order.mjs',d+'/a'],check=True,cwd=os.path.join(out,'..'));return np.fromfile(d+'/a','u4')
+def topo(ix,n):                                                    # which earlier points can guess a point: over each edge (the first two triangles that share it), and the neighbours
+    t=ix.reshape(-1,3);e=np.stack([t,np.roll(t,-1,1),np.roll(t,-2,1)],2).reshape(-1,3);a,b,c=np.minimum(e[:,0],e[:,1]),np.maximum(e[:,0],e[:,1]),e[:,2];key=a*n+b;o=np.argsort(key,kind='stable');f=np.r_[True,key[o][1:]!=key[o][:-1]];i=np.nonzero(f)[0];i2=i+1;ok=i2<len(o);ok[ok]&=~f[i2[ok]]
+    A,B_=a[o[i]],b[o[i]];p,q=c[o[i[ok]]],c[o[i2[ok]]];v,w=np.maximum(p,q),np.minimum(p,q);A2,B2=A[ok],B_[ok];m=v>B2;return {'n':n,'edge':(B_,A),'quad':(v[m],A2[m],B2[m],w[m])}
 def mesh(K,name,slot,mat,p,n,uv,j,w,groups,shapes=(),fine=1.,col=None,extra=None):
     ix=np.concatenate([order(g) if len(g) else np.zeros(0,'u4') for g in groups]).astype(int);_,f=np.unique(ix,return_index=True);u=ix[np.sort(f)];m=np.full(len(p),-1);m[u]=np.arange(len(u));ix=m[ix];top=np.maximum.accumulate(np.r_[-1,ix[:-1]])
     n=n/np.linalg.norm(n,axis=1,keepdims=True);g=[int(len(x)) for x in groups];ww=np.round(w[u]/w[u].sum(1,keepdims=True)/WS).astype(int);ww[:,0]+=round(1/WS)-ww.sum(1)
-    o={'name':name,'slot':slot,'material':mat,'groups':g,'points':len(u),'index':K.ints(top+1-ix,1,False),'place':K.ints(np.round(p[u]/PS),3),'normal':K.ints(np.round(n[u]/NS),3),'uv':K.ints(np.round(uv[u]/US),2),'joint':K.ints(j[u]*(ww>0),4),'weight':K.ints(ww,4),'shapes':[]}
+    tp=topo(ix,len(u));o={'name':name,'slot':slot,'material':mat,'groups':g,'points':len(u),'index':K.ints(top+1-ix,1,False),'place':K.near(np.round(p[u]/PS),tp),'normal':K.near(np.round(n[u]/NS),tp),'uv':K.near(np.round(uv[u]/US),tp),'joint':K.ints(j[u]*(ww>0),4),'weight':K.ints(ww,4),'shapes':[]}
     if col is not None:o['colour']=K.ints(np.round(col[u]*255),col.shape[1])
     fineP=(np.abs(p[u][:,0])<.745)|(slot!='hands')                # near the join with the arm every number stays exact; the rest of the hand is rounded to 0.02 mm (packs smaller)
     for s,a,b in shapes:                                           # only the points that move
@@ -38,7 +47,7 @@ def mesh(K,name,slot,mat,p,n,uv,j,w,groups,shapes=(),fine=1.,col=None,extra=None
         qa=np.where(ex[k],1,8)[:,None];qb=np.maximum(qa,5) if name.startswith(('Leggings','TankTop')) else qa   # cloth: the light direction to 0.1 degree is enough
         if slot=='legs':qa=qa*(2 if s.endswith(('_slim','_big')) else 1);qb=qa
         if slot!='hands':nk=((p[u][k][:,1]>1.36)&(p[u][k][:,1]<1.49)&(np.abs(p[u][k][:,0])<.13))[:,None];qa=np.where(nk,3,qa);qb=np.where(nk,np.maximum(qb,16),qb)   # neck: 0.015 mm, and the light direction to 0.5 degree
-        o['shapes'].append([s,K.ints(k),K.ints(np.round(a[k]/PS/qa)*qa,3),K.ints(np.round(b[k]/NS/qb)*qb,3),round(float(np.linalg.norm(a[k],axis=1).max()),6)])
+        o['shapes'].append([s,K.ints(k),K.near(np.round(a[k]/PS/qa)*qa,tp,k),K.near(np.round(b[k]/NS/qb)*qb,tp,k),round(float(np.linalg.norm(a[k],axis=1).max()),6)])
     o.update(extra or {});K.h['meshes'].append(o);return len(ix)//3
 def glb(f):
     b=open(f,'rb').read();n=struct.unpack('<I',b[12:16])[0];g=json.loads(b[20:20+n]);B=b[28+n:];CT={5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}

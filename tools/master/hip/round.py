@@ -5,20 +5,26 @@ import sys,os;PRE,POSES='rnd_','poses2.json';exec(open(os.path.dirname(os.path.a
 x0,y0,z0=cn.T;ax=abs(x0);SEAT=.4625;no=~HP.arm;FREE_=no&HP.used
 def press(q,h,k=.006):                                            # nothing lies lower than the seat; the edge of the flat part is round
     o=q.copy();d=(q[:,1]-h)/k;t=(y0>.58)&no;o[:,1]=np.where((d>12)|~t,q[:,1],h+k*np.logaddexp(0,np.clip(d,-60,12.1)));return o
-def goal(kind,q,sd,g='1',q0=None):
+LINE={'run':(.012,.006),'low':(.022,.0072),'open':(.022,.0082)};PULL=(.012,.003)                # m: how deep the soft middle line is, how round the two sides are (they get back what the line takes); how far the outer side of the raised thigh goes in and the dent under the waist comes out
+def middle(o,M,d,s=.024,e=.007,end=0.):                                  # two soft round sides with a shallow line between them, as thick sports leggings show; x: across the pelvis, in the pose; end: 1 = the line fades out where it would run under her
+    m=M[bi['pelvis']];x=((o-m[:3,3])@m[:3,:3])[:,0];n=unit(HP.soft(HP.normals(o),np.full(len(o),.02)));f=(n@m[:3,:3])@np.array([0,-.5,-.866])
+    k=sm(.15,.75,f)*sm(1.015,.95,y0)*sm(.55,.66,y0)*no;low_=1-end*sm(-.15,-.11,z0)*sm(.93,.89,y0);return o-(k*(d[0]*low_*np.exp(-(np.sqrt(x*x+e*e)-e)/s)-d[1]*np.exp(-((abs(x)-.082)/.042)**2)))[:,None]*n
+def inward(o,M,sd,d):                                             # the outer side of the raised hip a little in: waist, hip, thigh and knee in one line
+    m=M[bi['pelvis']];a=m[:3,0]*sd;n=unit(HP.soft(HP.normals(o),np.full(len(o),.02)));k=sm(.1,.8,n@a)*sm(.02,.08,x0*sd)*no*(d[0]*sm(.68,.82,y0)*sm(.96,.86,y0)-d[1]*sm(.86,.95,y0)*sm(1.09,1.0,y0));o=o-k[:,None]*a;return HP.fair(o,.016*sm(.05,.10,x0*sd)*sm(.60,.72,y0)*sm(1.12,1.04,y0)*no)
+def goal(kind,q,sd,g='1',q0=None,M=None):
     x=x0*sd;low=sm(1.06,.97,y0)*no;mid=sm(.0,.05,ax)
     if kind=='stand':
         f=sm(-.02,-.07,z0)*sm(.70,.77,y0)*sm(.90,.84,y0)*sm(.01,.05,ax)*no;return lay(q,A_['stand']*f,f)
     if kind=='run':
-        on=sm(-.02,.05,x);rear=sm(.06,-.05,z0)*sm(.52,.70,y0)*low*on;cre=np.minimum(1,1.3*HP.crease*sm(.02,.06,x)*no);a=A_['run']*rear*(1-cre)+A_['run2']*sm(.0,-.05,z0)*sm(.64,.72,y0)*low*(1-on)*no
-        return lay(q,a,sm(.05,-.03,z0)*sm(.56,.76,y0)*sm(1.03,.92,y0)*on*(.3+.7*sm(.04,.12,x))*(1-cre)+.3*(1-on)*sm(.0,-.05,z0)*sm(.64,.72,y0)*low)
+        on=sm(-.02,.05,x);rear=sm(.06,-.05,z0)*sm(.52,.70,y0)*low*on;cre=np.minimum(1,1.3*HP.crease*sm(.02,.06,x)*no);a=A_['run']*np.maximum(rear*(1-cre),1.2*sm(.05,.02,ax)*sm(.05,-.02,z0)*sm(.70,.78,y0)*low)+A_['run2']*sm(.0,-.05,z0)*sm(.64,.72,y0)*low*(1-on)*no
+        return middle(inward(lay(q,a,sm(.05,-.03,z0)*sm(.56,.76,y0)*sm(1.03,.92,y0)*on*(.3+.7*sm(.04,.12,x))*(1-cre)+.3*(1-on)*sm(.0,-.05,z0)*sm(.64,.72,y0)*low),M,sd,PULL),M,LINE['run'],e=.012,s=.030,end=1.)
     if kind=='low':
-        rear=sm(.09,-.03,z0)*sm(.52,.70,y0)*low;cre=np.minimum(1,1.2*HP.crease*(ax<.12));a=A_['low']*rear*(1-cre);return lay(q,a,rear*(.35+.65*sm(.02,.10,ax))*(1-cre))
+        rear=sm(.09,-.03,z0)*sm(.52,.70,y0)*low;cre=np.minimum(1,1.2*HP.crease*(ax<.12));a=A_['low']*rear*(1-cre);return middle(lay(q,a,rear*(.35+.65*sm(.02,.10,ax))*(1-cre)),M,LINE['low'])
     if kind=='rear':
         # the cut that shows from the side is the one of the leg she stands on: both sides are laid
         fold=sm(.02,-.05,z0)*sm(1.02,.90,y0)*no*mid;a=fold*np.where(x>0,A_['rear']*sm(.50,.78,y0),A_['rear2']*sm(.58,.72,y0));return lay(q,a,fold*sm(.60,.80,y0))
     if kind=='open':
-        rear=sm(.10,-.02,z0)*sm(.54,.72,y0)*low;cre=np.minimum(1,1.2*HP.crease*(ax<.12));a=A_['open']*rear*(1-cre);return lay(q,a,rear*(.6+.4*sm(.02,.10,ax))*(1-cre))
+        rear=sm(.10,-.02,z0)*sm(.54,.72,y0)*low;cre=np.minimum(1,1.2*HP.crease*(ax<.12));a=A_['open']*rear*(1-cre);return middle(lay(q,a,rear*(.6+.4*sm(.02,.10,ax))*(1-cre)),M,LINE['open'])
     if kind=='seat':                                               # q: the sitting hip without any seat. What the seat pushes away comes out at the sides and behind
         zone=sm(.10,.02,z0)*sm(.45,.58,y0)*low;o=HP.fair(HP.soft(q,.5*A_['seat']*zone),A_['seat']*zone);f_=o;o=press(f_,SEAT)
         wide=2*sm(.05,.13,ax)*sm(.60,.72,y0)*low+.8*sm(-.04,-.10,z0)*sm(.78,.86,y0)*low
@@ -42,8 +48,9 @@ def job(c):
         for h in'lr':
             for e in{'',EXT[g]}:p1-=S3('fix_seat_'+h+e)[0]
         q=HP.down(ap(A,p1))
-    o=goal(kind,q,sd,g,q0);d=(o-q0)[G];iv=np.linalg.inv(A[:,:3,:3]);dp=np.einsum('nij,nj->ni',iv,d);dn=dark(A,nn,HP.normals(o)-HP.normals(q0));m=np.linalg.norm(dp,axis=1)>3e-5;dp[~m]=0;dn[(~m)&(np.linalg.norm(dn,axis=1)<.01)]=0;t=HP.p[:,1]>.5
+    o=goal(kind,q,sd,g,q0,M);d=(o-q0)[G];iv=np.linalg.inv(A[:,:3,:3]);dp=np.einsum('nij,nj->ni',iv,d);dn=dark(A,nn,HP.normals(o)-HP.normals(q0),.014*(1-.85*np.exp(-(ax/.035)**2)) if kind in LINE else .014);m=np.linalg.norm(dp,axis=1)>3e-5;dp[~m]=0;dn[(~m)&(np.linalg.norm(dn,axis=1)<.01)]=0;t=HP.p[:,1]>.5
     return kind,s,g,dp,dn,(angle(M,'thigh_'+s,'forward'),angle(M,'thigh_'+('r' if s=='l' else 'l'),'forward')),{'moved mm':round(np.linalg.norm(d,axis=1).max()*1000,1),'volume cm3':round(V(q0,o)*1e6,1),'widest cm':round(float(np.ptp(q0[t&no,0])*100),1),'against no seat cm3':round(getattr(HP,'lost',0),1),'now':round(float(np.ptp(o[t&no,0])*100),1)}
+SIZES=os.environ.get('SIZES','103')                                # '1': only the normal size, for a fast look
 if __name__=='__main__':
     import multiprocessing as mp
     run=lambda L:mp.get_context('fork').Pool(4).map(job,L,chunksize=1)
@@ -68,12 +75,12 @@ if __name__=='__main__':
             for n in('fix_hip_back10_','fix_hip_back_'):SN[si[n+o_]][:nB]+=dn*(1-f)
         else:SN[si['fix_hip_side_'+s]][:nB]+=dn*f/st['fix_hip_side_'+s]
     w['SP'],w['SN']=SP,SN
-    R=run([('open','l',g,{}) for g in'103']+[('seat','l',g,{}) for g in'103']);X={}
+    R=run([('open','l',g,{}) for g in SIZES]+[('seat','l',g,{}) for g in SIZES]);X={}
     for kind,s,g,a,b,an,i in R:
         print(kind,g,i);X[kind,g]=(a,b);a,b=(a,b) if g=='1' else (a-X[kind,'1'][0],b-X[kind,'1'][1])
         for h in'lr':k=si[f'{JOB[kind][1]}_{h}{EXT[g]}'];f=(half if h=='l' else 1-half)[:,None];SP[k][:nB]+=a*f;SN[k][:nB]+=b*f
     w['SP'],w['SN']=SP,SN                                          # the crouch uses the new squat shape
-    R=run([(k,s,g,{}) for k in('run','low','rear') for s in'lr' for g in'103']);X={}
+    R=run([(k,s,g,{}) for k in('run','low','rear') for s in'lr' for g in SIZES]);X={}
     for kind,s,g,a,b,an,i in R:
         print(kind,s,g,i);n=JOB[kind][1]+'_'+s;X[n,g]=(a,b)
         if g=='1':

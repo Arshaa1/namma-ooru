@@ -2,32 +2,32 @@
 export default {
  "lite": {
   "file": "./data/lite.bin",
-  "bytes": 4194202,
-  "hash": "f5611d80aa6a4012b77d2178b7a97dca021a11ea7d0e5a2a002c3cf1ebb23f98",
+  "bytes": 3704317,
+  "hash": "1565e78a2f24669c93996a066a7bb53e92091eef72e05db2be77b30c9ae1c862",
   "triangles": 84416
  },
  "face": {
   "file": "./data/face.bin",
-  "bytes": 1115874,
-  "hash": "45978dc24c936f1d466cd40dac10edcfccb69b0e278c63fd89ec5062197e6aa2",
+  "bytes": 1084211,
+  "hash": "1753935c054419407077349b6207b32747190c761ed8ddf59d16f728a9cb1d24",
   "triangles": 31966
  },
  "feet": {
   "file": "./data/feet.bin",
-  "bytes": 341521,
-  "hash": "23a7525e58cc367fd946cca7ed4155c13d061e5004c74ba3072c8545fbee5b8a",
+  "bytes": 296870,
+  "hash": "bacba2214179dc641fc66e5612747e91b78d894e9087d6dced60eeab02bc84c7",
   "triangles": 18678
  },
  "rest": {
   "file": "./data/rest.bin",
-  "bytes": 1919572,
-  "hash": "134bc0ebb27a7b52c574c61f304b5509ce925169980610dee44434868c84a2bb",
+  "bytes": 1638372,
+  "hash": "e538b60100ac17e209f0f8365bba505811f61d0578c2e4f8f92ccd9e1266bfb9",
   "triangles": 32350
  },
  "hair": {
   "file": "./data/hair.bin",
-  "bytes": 961009,
-  "hash": "e0b66d3e906b3eeddd1fb295281cd25be01d79c9abbf8a83a080cedcda690d41",
+  "bytes": 921232,
+  "hash": "ec9c9582fb976401967a8145bc2e4b35006f62a9f9306a5e1a13a65ab283b4bd",
   "triangles": 39385
  }
 };
